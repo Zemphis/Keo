@@ -25,7 +25,11 @@ const SUPABASE_STUB = /* sql */ `
 
   grant usage on schema public, auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated;
-  -- Like Supabase: new tables in public are granted to the API roles; RLS is what restricts them.
+`;
+
+// Projects with auto_expose_new_tables on (the older default) grant every new table in public to the
+// API roles; with it off (newer projects), tables start with no grants. Migrations must work both ways.
+const AUTO_EXPOSE = /* sql */ `
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
@@ -38,9 +42,10 @@ export interface TestDb {
   as<T>(userId: string | null, fn: (db: PGlite) => Promise<T>): Promise<T>;
 }
 
-export async function createTestDb(): Promise<TestDb> {
+export async function createTestDb({ autoExpose }: { autoExpose: boolean }): Promise<TestDb> {
   const db = await PGlite.create();
   await db.exec(SUPABASE_STUB);
+  if (autoExpose) await db.exec(AUTO_EXPOSE);
   for (const file of readdirSync(MIGRATIONS)
     .filter((f) => f.endsWith('.sql'))
     .sort()) {

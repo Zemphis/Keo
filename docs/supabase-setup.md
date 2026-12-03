@@ -125,11 +125,11 @@ rows.
 
 ## Troubleshooting
 
-| Symptom                                                      | Likely cause                                                                                  |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Back on Keo with "redirect_to is not allowed" or on Home     | The redirect URL isn't in **Authentication → URL Configuration**.                             |
-| Google says `redirect_uri_mismatch`                          | The Google client's redirect URI must be the Supabase callback URL, not a localhost URL.      |
-| Google says "access blocked: app not verified" / not tester  | Add your account under **Audience → Test users**.                                             |
-| Magic link opens Keo but says the link expired or is invalid | Opened in a different browser than the one that asked for it. Use the 6-digit code instead.   |
-| No email arrives                                             | Built-in email only sends to your Supabase org's members, a few per hour. Check spam or wait. |
-| `npm run test:rls` says "skipped"                            | `.env.local` or `.env.test.local` is missing a value.                                         |
+| Symptom                                                      | Likely cause                                                                                       |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Back on Keo with "redirect_to is not allowed" or on Home     | The redirect URL isn't in **Authentication → URL Configuration**.                                  |
+| Google says `redirect_uri_mismatch`                          | The Google client's redirect URI must be the Supabase callback URL, not a localhost URL.           |
+| Google says "access blocked: app not verified" / not tester  | Add your account under **Audience → Test users**.                                                  |
+| Magic link opens Keo but says the link expired or is invalid | Opened in a different browser than the one that asked for it. Use the code from the email instead. |
+| No email arrives                                             | Built-in email only sends to your Supabase org's members, a few per hour. Check spam or wait.      |
+| `npm run test:rls` says "skipped"                            | `.env.local` or `.env.test.local` is missing a value.                                              |

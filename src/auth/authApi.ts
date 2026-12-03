@@ -50,8 +50,9 @@ export async function signInWithGoogle(next: string) {
 }
 
 /**
- * Emails a sign-in link that also carries a 6-digit code (see docs/supabase-setup.md for the
- * template). The link only works in this browser (PKCE); the code works anywhere.
+ * Emails a sign-in link that also carries a one-time code (6–10 digits, set per project; see
+ * docs/supabase-setup.md for the template). The link only works in this browser (PKCE); the code
+ * works anywhere.
  */
 export async function sendMagicLink(email: string, next: string) {
   rememberNext(next);

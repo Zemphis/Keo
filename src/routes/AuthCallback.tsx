@@ -43,7 +43,7 @@ export default function AuthCallback() {
             </p>
             <p className={styles.sub}>
               Magic links only work in the browser you requested them from. If you opened the email elsewhere, use the
-              6-digit code instead.
+              code from the email instead.
             </p>
             <Link to="/signin">Try again</Link>
           </>

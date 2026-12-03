@@ -144,7 +144,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - Development uses a hosted Supabase dev project (no Docker). The RLS rules are tested twice: in an in-process Postgres
   (PGlite with a stub of Supabase's `auth` schema, part of `npm test` and CI) and against the hosted project
   (`npm run test:rls`, using a service-role key from the git-ignored `.env.test.local`).
-- Auth uses the PKCE flow. A magic link only works in the browser that requested it, so the email also carries a 6-digit
+- Auth uses the PKCE flow. A magic link only works in the browser that requested it, so the email also carries a one-time
   code (the Magic Link and Confirm signup templates need `{{ .Token }}`).
 - Supabase's built-in email only reaches members of your Supabase org, a few per hour; custom SMTP is needed before
   launch (step 44).

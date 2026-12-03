@@ -105,8 +105,8 @@ export default function SignIn() {
         {sentTo ? (
           <form className={styles.form} onSubmit={verify}>
             <p className={styles.notice} role="status">
-              We sent a sign-in link to <strong>{sentTo}</strong>. Open it in this browser, or enter the 6-digit code
-              from the email.
+              We sent a sign-in link to <strong>{sentTo}</strong>. Open it in this browser, or enter the code from the
+              email.
             </p>
             <label className={styles.label} htmlFor="otp">
               Code
