@@ -1,0 +1,6 @@
+- id: beta:order
+  type: order-lines
+  prompt: Order these.
+  lines: [a, b, c]
+  language: text
+  explanation: Alphabetical.

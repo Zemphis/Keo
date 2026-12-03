@@ -1,0 +1,13 @@
+id: running-max
+title: Running maximum
+difficulty: easy
+tags: [arrays]
+signature:
+  function: runningMax
+  returns: vector<int>
+  params:
+    - { name: nums, type: vector<int> }
+hints:
+  - Keep track of something.
+  - The best so far.
+  - Update it each step.

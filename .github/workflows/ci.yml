@@ -18,7 +18,15 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      # The precompiled C++ header takes ~30 s to build; reuse it unless the
+      # compiler version or toolchain config changed.
+      - uses: actions/cache@v4
+        with:
+          path: public/toolchain
+          key: pch-${{ hashFiles('package-lock.json', 'src/runner/cpp/toolchain.json', 'scripts/build-pch.mjs') }}
       - run: npm test
+      # Schema, ids lock, and every reference solution / starter / predict-output drill compiled and run.
+      - run: npm run check:content
 
   e2e:
     runs-on: ubuntu-latest

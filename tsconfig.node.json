@@ -19,5 +19,13 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vitest.rls.config.ts", "playwright.config.ts", "e2e", "supabase/tests"]
+  "include": [
+    "vite.config.ts",
+    "vitest.rls.config.ts",
+    "playwright.config.ts",
+    "e2e",
+    "supabase/tests",
+    "scripts/**/*.ts",
+    "tools"
+  ]
 }

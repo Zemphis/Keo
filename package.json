@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build:pch && vite",
-    "build": "npm run build:pch && tsc -b && vite build",
+    "build": "npm run build:pch && npm run build:content && tsc -b && vite build",
     "build:pch": "node scripts/build-pch.mjs",
     "preview": "vite preview",
     "lint": "oxlint",
@@ -16,7 +16,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "spike:cpp-node": "node scripts/spike-cpp-node.mjs",
-    "test:rls": "vitest run --config vitest.rls.config.ts"
+    "test:rls": "vitest run --config vitest.rls.config.ts",
+    "build:content": "node scripts/build-content.ts",
+    "check:content": "npm run build:pch && node scripts/check-content.ts",
+    "generate": "node tools/generate/generate.ts"
   },
   "dependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",
@@ -42,6 +45,7 @@
     "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@electric-sql/pglite": "^0.6.1",
     "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
@@ -59,10 +63,12 @@
     "supabase": "^3.5.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "license": "GPL-3.0-or-later"
 }

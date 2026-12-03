@@ -1,0 +1,19 @@
+tracks:
+  - id: t
+    title: Test track
+    units:
+      - id: u1
+        title: Unit one
+        lessons:
+          - id: alpha
+            title: Alpha
+            kind: concept
+            brief: A concept lesson.
+          - id: beta
+            title: Beta
+            kind: coding
+            brief: A coding lesson.
+          - id: gamma
+            title: Gamma
+            kind: concept
+            brief: Not written yet.

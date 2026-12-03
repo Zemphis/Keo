@@ -1,0 +1,282 @@
+# Keo syllabus: the hand-written outline of every track, unit and lesson.
+#
+# - Order here is the order in the app. Lessons appear in the app only once an approved folder exists at
+#   content/<track>/<unit>/<lesson>/ (see docs/content.md).
+# - Ids are permanent: user progress is keyed by them. Never rename one that has shipped.
+# - kind: concept = notes + drills + cards; coding = also a C++ problem; theory = no code to run.
+# - brief: what the lesson must cover. The generator (npm run generate) writes the draft from it.
+
+tracks:
+  - id: dsa
+    title: DSA Fundamentals
+    description: The data structures and algorithms every coding interview builds on.
+    units:
+      - id: dsa-complexity
+        title: Complexity
+        lessons:
+          - id: big-o
+            title: Big-O notation
+            kind: concept
+            brief: >
+              What Big-O measures and why constants and lower-order terms are dropped. The common classes
+              O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n) with a C++ example of each. Counting loops,
+              nested loops, and loops that halve. Best/worst/average case in plain terms.
+          - id: space-complexity
+            title: Space complexity
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              Auxiliary vs total space, the call stack as memory (recursion depth), in-place algorithms,
+              and the time/space trade-off (e.g. a hash set to avoid a nested loop).
+          - id: amortized-analysis
+            title: Amortized analysis
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              Why std::vector::push_back is O(1) amortized: capacity doubling, the aggregate method,
+              and when amortized bounds matter (latency-sensitive code). Reserve.
+
+      - id: dsa-arrays
+        title: Arrays & Hashing
+        lessons:
+          - id: arrays-basics
+            title: Arrays and strings
+            kind: coding
+            prerequisites: [big-o]
+            brief: >
+              std::vector and std::string in practice: indexing, iteration, insert/erase costs, building strings
+              efficiently, common off-by-one traps. Problem: a single-pass array scan (easy).
+          - id: hash-maps
+            title: Hash maps
+            kind: coding
+            prerequisites: [arrays-basics]
+            brief: >
+              std::unordered_map / unordered_set: average O(1) operations, how hashing and buckets work,
+              worst case, counting frequencies, "have I seen this before" lookups, and when std::map
+              (ordered, O(log n)) is the better choice. Problem: a lookup-based pair/complement search (easy).
+          - id: prefix-sums
+            title: Prefix sums
+            kind: coding
+            prerequisites: [arrays-basics]
+            brief: >
+              Building a prefix-sum array, O(1) range-sum queries, the off-by-one convention (prefix[0] = 0),
+              and combining prefix sums with a hash map to count subarrays with a target sum. Problem (medium).
+
+      - id: dsa-two-pointers
+        title: Two Pointers & Sliding Window
+        lessons:
+          - id: two-pointers
+            title: Two pointers
+            kind: coding
+            prerequisites: [arrays-basics]
+            brief: >
+              Opposite-end pointers on sorted data, same-direction read/write pointers for in-place filtering,
+              and how to argue each step discards no answer. Problem: in-place compaction (easy).
+          - id: sliding-window
+            title: Sliding window
+            kind: coding
+            prerequisites: [two-pointers, hash-maps]
+            brief: >
+              Fixed and variable-size windows, the expand/shrink loop invariant, tracking window contents with
+              a count map. Problem: longest window satisfying a constraint (medium).
+
+      - id: dsa-stacks-queues
+        title: Stacks & Queues
+        lessons:
+          - id: stacks
+            title: Stacks
+            kind: coding
+            prerequisites: [arrays-basics]
+            brief: >
+              std::stack / vector as a stack, LIFO problems: matching brackets, undo, evaluating expressions.
+              Monotonic stacks for "next greater element". Problem (medium).
+          - id: queues-deques
+            title: Queues and deques
+            kind: concept
+            prerequisites: [stacks]
+            brief: >
+              std::queue and std::deque, FIFO processing, the monotonic deque for sliding-window maximum,
+              and why queues underpin BFS.
+
+      - id: dsa-linked-lists
+        title: Linked Lists
+        lessons:
+          - id: linked-lists
+            title: Linked lists
+            kind: concept
+            prerequisites: [arrays-basics]
+            brief: >
+              Singly and doubly linked lists, pointer manipulation (insert, delete, reverse), dummy head nodes,
+              fast/slow pointers for cycle detection and middle node. Costs vs arrays and cache behavior.
+
+      - id: dsa-binary-search
+        title: Binary Search
+        lessons:
+          - id: binary-search
+            title: Binary search
+            kind: coding
+            prerequisites: [big-o]
+            brief: >
+              Searching a sorted array, the lo/hi invariant, avoiding infinite loops and overflow, lower_bound /
+              upper_bound, and binary search on the answer (monotonic predicate). Problem (medium).
+
+      - id: dsa-trees
+        title: Trees
+        lessons:
+          - id: binary-trees
+            title: Binary trees
+            kind: concept
+            prerequisites: [linked-lists]
+            brief: >
+              Tree vocabulary, recursive traversals (pre/in/post-order), level-order with a queue, height and
+              depth, and thinking recursively about subtrees.
+          - id: binary-search-trees
+            title: Binary search trees
+            kind: concept
+            prerequisites: [binary-trees, binary-search]
+            brief: >
+              The BST property, search/insert/delete, in-order traversal yields sorted order, balanced vs
+              degenerate trees, and std::set / std::map as balanced BSTs.
+
+      - id: dsa-heaps
+        title: Heaps
+        lessons:
+          - id: heaps
+            title: Heaps and priority queues
+            kind: coding
+            prerequisites: [binary-trees]
+            brief: >
+              Binary heap as an array, sift up/down, O(log n) push/pop, std::priority_queue (max-heap by default,
+              min-heap with greater<>), top-k patterns. Problem: k-th largest style selection (medium).
+
+      - id: dsa-graphs
+        title: Graphs
+        lessons:
+          - id: graph-basics
+            title: Graph representations
+            kind: concept
+            prerequisites: [hash-maps]
+            brief: >
+              Vertices and edges, directed vs undirected, weighted, adjacency list vs matrix trade-offs,
+              grids as implicit graphs.
+          - id: bfs-dfs
+            title: BFS and DFS
+            kind: coding
+            prerequisites: [graph-basics, queues-deques]
+            brief: >
+              Breadth-first and depth-first search, visited sets, shortest paths in unweighted graphs, connected
+              components, iterative vs recursive DFS. Problem: count regions in a grid (medium).
+          - id: topological-sort
+            title: Topological sort
+            kind: coding
+            prerequisites: [bfs-dfs]
+            brief: >
+              DAGs, Kahn's algorithm with in-degrees, DFS post-order, and detecting cycles. Problem: order tasks
+              with dependencies (medium).
+          - id: union-find
+            title: Union-find
+            kind: coding
+            prerequisites: [graph-basics]
+            brief: >
+              Disjoint-set union with path compression and union by rank/size, near-constant amortized cost,
+              uses in connectivity and Kruskal. Problem (medium).
+
+      - id: dsa-recursion
+        title: Recursion & Backtracking
+        lessons:
+          - id: recursion
+            title: Recursion
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              Base case and recursive case, the call stack, recursion trees for complexity, tail calls (and that
+              C++ doesn't guarantee them), and converting recursion to iteration.
+          - id: backtracking
+            title: Backtracking
+            kind: coding
+            prerequisites: [recursion]
+            brief: >
+              Choose / explore / un-choose, generating subsets, permutations and combinations, pruning.
+              Problem: generate all valid combinations under a constraint (medium).
+
+      - id: dsa-dynamic-programming
+        title: Dynamic Programming
+        lessons:
+          - id: dp-intro
+            title: Intro to dynamic programming
+            kind: coding
+            prerequisites: [recursion]
+            brief: >
+              Overlapping subproblems and optimal substructure, memoization vs tabulation, defining the state
+              and transition, 1-D DP. Problem: count ways to reach a target (easy/medium).
+          - id: dp-2d
+            title: 2-D dynamic programming
+            kind: coding
+            prerequisites: [dp-intro]
+            brief: >
+              Grid paths, sequences compared pairwise (LCS-style), space optimization to one row.
+              Problem (medium).
+
+      - id: dsa-greedy-intervals
+        title: Greedy & Intervals
+        lessons:
+          - id: greedy
+            title: Greedy algorithms
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              The greedy choice property, exchange arguments, when greedy fails (counterexamples), and classic
+              examples like activity selection.
+          - id: intervals
+            title: Intervals
+            kind: coding
+            prerequisites: [greedy]
+            brief: >
+              Sorting by start or end, merging overlapping intervals, counting overlaps with a sweep line.
+              Problem: merge or count intervals (medium).
+
+      - id: dsa-tries
+        title: Tries
+        lessons:
+          - id: tries
+            title: Tries
+            kind: concept
+            prerequisites: [binary-trees, hash-maps]
+            brief: >
+              Prefix trees, node layout (array of 26 vs map of children), insert/search/startsWith, memory
+              cost, and use in autocomplete and word search.
+
+  - id: patterns
+    title: Interview Patterns
+    description: Recognising which technique a problem needs, with original practice problems.
+    units:
+      - id: patterns-two-pointers
+        title: Two Pointers
+        lessons:
+          - id: opposite-ends
+            title: Opposite ends
+            kind: coding
+            prerequisites: [two-pointers]
+            brief: >
+              Spotting problems where pointers at both ends of sorted data can move inward. Problem (medium).
+          - id: fast-slow
+            title: Fast and slow pointers
+            kind: concept
+            prerequisites: [linked-lists]
+            brief: >
+              Floyd's cycle detection, finding the cycle start, middle of a list, and "happy number"-style
+              implicit sequences.
+
+  - id: systems
+    title: System Design
+    description: CS theory and the building blocks of scalable systems.
+    units:
+      - id: systems-caching
+        title: Caching
+        lessons:
+          - id: cache-basics
+            title: Cache basics
+            kind: theory
+            brief: >
+              Why caches work (locality), hit rate, eviction policies (LRU, LFU, FIFO), write-through vs
+              write-back vs write-around, cache invalidation and TTLs, and where caches sit in a web stack.

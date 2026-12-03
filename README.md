@@ -10,7 +10,7 @@ The Phase 0 checks and a local-data panel are at `/dev`, and the component galle
 
 ## Getting started
 
-Requires Node 22+.
+Requires Node 22.18+ (it runs the TypeScript scripts directly).
 
 ```sh
 npm install

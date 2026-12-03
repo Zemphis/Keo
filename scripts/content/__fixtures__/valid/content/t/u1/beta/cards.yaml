@@ -1,0 +1,7 @@
+- id: beta:front
+  type: basic
+  front: Q?
+  back: A.
+- id: beta:cloze
+  type: cloze
+  text: A hash map lookup is {{O(1)}} on average.

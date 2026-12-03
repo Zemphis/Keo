@@ -1,0 +1,5 @@
+- { args: [[1, 3, 2]], expected: [1, 3, 3] }
+- { args: [[5]], expected: [5] }
+- { args: [[]], expected: [], hidden: true }
+- { args: [[-1, -2, 0]], expected: [-1, -1, 0], hidden: true }
+- { args: [[2, 2, 2]], expected: [2, 2, 2], hidden: true }

@@ -34,3 +34,9 @@ public/toolchain/
 # Test output
 test-results/
 playwright-report/
+
+# Built by scripts/build-content.ts
+public/content/
+
+# Lesson drafts from the generator (local until approved)
+content/_drafts/
