@@ -33,7 +33,9 @@ export function contentPlugin(): Plugin {
 
       let timer: ReturnType<typeof setTimeout> | undefined;
       server.watcher.add(paths.content);
-      server.watcher.on('all', (_event, file) => {
+      server.watcher.on('all', (event, file) => {
+        // Creating an empty folder changes nothing that gets built.
+        if (event === 'addDir') return;
         const rel = relative(paths.content, file);
         if (rel.startsWith('..') || rel.startsWith(`_drafts${sep}`) || rel === '_drafts' || rel === 'ids.lock.json')
           return;

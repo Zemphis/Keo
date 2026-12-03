@@ -40,6 +40,7 @@ export function Sidebar() {
         <nav aria-label="Developer" className={styles.devNav}>
           <NavItem to="/dev" icon="flask" label="Phase 0 checks" />
           <NavItem to="/dev/ui" icon="code" label="UI gallery" />
+          <NavItem to="/dev/review" icon="file" label="Content review" />
         </nav>
       )}
     </div>

@@ -23,6 +23,7 @@ export const router = createBrowserRouter([
       { element: <RequireAccount />, children: [{ path: 'account', element: <Account /> }] },
       // Developer pages: loaded on demand, kept in production builds for the e2e tests.
       { path: 'dev', lazy: async () => ({ Component: (await import('../routes/dev/DevSpikes')).default }) },
+      { path: 'dev/review', lazy: async () => ({ Component: (await import('../routes/dev/ContentReview')).default }) },
       { path: 'dev/ui', lazy: async () => ({ Component: (await import('../routes/dev/UiGallery')).default }) },
       { path: '*', element: <NotFound /> },
     ],

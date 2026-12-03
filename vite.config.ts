@@ -1,11 +1,12 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { reviewPlugin } from './scripts/content/reviewPlugin.ts';
 import { contentPlugin } from './scripts/content/vitePlugin.ts';
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), contentPlugin()],
+  plugins: [react(), contentPlugin(), reviewPlugin()],
   // The clang toolchain loads its .wasm/.tar files via new URL(..., import.meta.url);
   // pre-bundling would break those paths, so leave it as-is.
   optimizeDeps: {

@@ -98,3 +98,8 @@ test('unknown lessons show not found', async ({ page }) => {
   await page.goto('/lesson/no-such-lesson');
   await expect(page.getByText('Page not found')).toBeVisible();
 });
+
+test('content review explains it only runs in the dev server', async ({ page }) => {
+  await page.goto('/dev/review');
+  await expect(page.getByText('Review mode runs in the dev server')).toBeVisible();
+});

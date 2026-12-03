@@ -1,0 +1,213 @@
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4) var(--space-2);
+  border-right: 1px solid var(--border);
+}
+
+.page {
+  padding: var(--space-5) var(--space-6) var(--space-7);
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.sectionTitle {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.draftButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.draftButton:hover {
+  background: var(--bg-hover);
+}
+
+.draftButton[aria-current='true'] {
+  background: var(--bg-active);
+}
+
+.draftButton span:last-child {
+  font-size: var(--text-xs);
+}
+
+.draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.draftTitle {
+  margin: var(--space-1) 0;
+}
+
+.muted,
+.itemMeta {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.good {
+  color: var(--accent-2-text);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.issues {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.item {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cardSides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fileButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileButton:hover {
+  background: var(--bg-hover);
+}
+
+.fileButton[aria-selected='true'] {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.editorMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.textarea {
+  min-height: 60vh;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  tab-size: 2;
+  resize: vertical;
+}
+
+.textarea:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.editorBar,
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.approve {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.results,
+.checklist {
+  list-style: none;
+  margin: var(--space-2) 0;
+  padding: 0;
+}
+
+.results li,
+.checklist li {
+  padding: var(--space-1) 0;
+}
+
+.checklist label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.details {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2);
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+  .layout,
+  .editor,
+  .cardSides {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,6 @@
 // Drafts live in content/_drafts/<lesson-id>/ with the same files as an approved lesson. They are git-ignored
 // and never built into the app until approved, which moves them to content/<track>/<unit>/<lesson-id>/.
-import { existsSync, mkdirSync, readdirSync, renameSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { BuiltLesson } from '../../src/content/schema.ts';
 import { approvedLessonIds, buildContent } from './build.ts';
@@ -23,6 +23,22 @@ export interface LoadedDraft {
   issues: Issue[];
   /** True when an approved lesson with this id already exists (approving would replace it). */
   replacesApproved: boolean;
+}
+
+/**
+ * Moves a folder. Windows (and OneDrive) refuse to rename a folder that a file watcher has open, so fall back to
+ * copying it and deleting the original.
+ */
+export function moveDir(from: string, to: string) {
+  mkdirSync(dirname(to), { recursive: true });
+  try {
+    renameSync(from, to);
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES' && code !== 'EXDEV') throw e;
+    cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
+    rmSync(from, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
 }
 
 export function draftIds(paths: ContentPaths): string[] {
@@ -72,17 +88,15 @@ export function approveDraft(
   let backup: string | null = null;
   if (existsSync(target)) {
     backup = join(paths.drafts, '_replaced', `${id}-${Date.now()}`);
-    mkdirSync(dirname(backup), { recursive: true });
-    renameSync(target, backup);
+    moveDir(target, backup);
   }
-  mkdirSync(dirname(target), { recursive: true });
-  renameSync(draft.dir, target);
+  moveDir(draft.dir, target);
 
   const after = buildContent(paths);
   if (after.issues.length) {
     // Put everything back the way it was.
-    renameSync(target, draft.dir);
-    if (backup) renameSync(backup, target);
+    moveDir(target, draft.dir);
+    if (backup) moveDir(backup, target);
     return { ok: false, issues: after.issues };
   }
   return { ok: true, dir: target };
