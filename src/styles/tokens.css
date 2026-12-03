@@ -1,0 +1,128 @@
+/*
+ * Design tokens. Every component reads colors, spacing and type from these variables.
+ * Dark is the default theme; light overrides only the color tokens.
+ */
+:root,
+[data-theme='dark'] {
+  /* Surfaces: primary is the reading area, secondary the sidebars and bars. */
+  --bg: #1e1e1e;
+  --bg-alt: #262626;
+  --bg-raised: #2e2e2e;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.1);
+  --bg-overlay: rgba(0, 0, 0, 0.55);
+  --border: #363636;
+  --border-strong: #4a4a4a;
+
+  --text: #dcddde;
+  --text-muted: #a3a3a3;
+  --text-faint: #7a7a7a;
+  --text-on-accent: #1e1e1e;
+
+  /* Orange: main accent (actions, streak). Teal: success, "due", mastery. */
+  --accent: #f28c28;
+  --accent-hover: #f5a04d;
+  --accent-muted: rgba(242, 140, 40, 0.16);
+  --accent-text: #f5a04d;
+  --accent-2: #2bb3a3;
+  --accent-2-hover: #3fc7b7;
+  --accent-2-muted: rgba(43, 179, 163, 0.16);
+  --accent-2-text: #3fc7b7;
+  --danger: #e5534b;
+  --danger-muted: rgba(229, 83, 75, 0.16);
+  --warning: #e0b341;
+  --warning-muted: rgba(224, 179, 65, 0.16);
+  --info: #5a9ee6;
+  --info-muted: rgba(90, 158, 230, 0.16);
+
+  --code-bg: #262626;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 2px var(--accent);
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-alt: #f6f6f6;
+  --bg-raised: #ffffff;
+  --bg-hover: rgba(0, 0, 0, 0.05);
+  --bg-active: rgba(0, 0, 0, 0.09);
+  --bg-overlay: rgba(0, 0, 0, 0.35);
+  --border: #e0e0e0;
+  --border-strong: #c8c8c8;
+
+  --text: #222222;
+  --text-muted: #5c5c5c;
+  --text-faint: #8a8a8a;
+  --text-on-accent: #ffffff;
+
+  /* Darker shades in light mode so text and icons keep AA contrast on white. */
+  --accent: #d26a0b;
+  --accent-hover: #b85c08;
+  --accent-muted: rgba(210, 106, 11, 0.12);
+  --accent-text: #a8540a;
+  --accent-2: #13857a;
+  --accent-2-hover: #0f6f66;
+  --accent-2-muted: rgba(19, 133, 122, 0.12);
+  --accent-2-text: #0f6f66;
+  --danger: #c8372f;
+  --danger-muted: rgba(200, 55, 47, 0.1);
+  --warning: #a87a00;
+  --warning-muted: rgba(168, 122, 0, 0.12);
+  --info: #2f6fbf;
+  --info-muted: rgba(47, 111, 191, 0.1);
+
+  --code-bg: #f3f3f3;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+
+  color-scheme: light;
+}
+
+:root {
+  --font-sans: 'Inter Variable', Inter, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --leading: 1.5;
+  --leading-reading: 1.7;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+
+  --sidebar-width: 272px;
+  --right-panel-width: 280px;
+  --statusbar-height: 28px;
+  --topbar-height: 44px;
+  --reading-width: 720px;
+
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}

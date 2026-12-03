@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { Outlet } from 'react-router';
+import { IconButton } from '../components/Button/Button';
+import { Icon } from '../components/Icon/Icon';
+import { Sidebar } from '../components/Sidebar/Sidebar';
+import { StatusBar } from '../components/StatusBar/StatusBar';
+import { useLayout } from './layout';
+import { LayoutProvider } from './LayoutProvider';
+import styles from './AppLayout.module.css';
+
+function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) => void }) {
+  const { isMobile, sidebarOpen, rightOpen, toggleSidebar, toggleRight, closeDrawers, rightPanelCount } = useLayout();
+  const hasRight = rightPanelCount > 0;
+  const showRight = hasRight && rightOpen;
+  const drawerOpen = isMobile && (sidebarOpen || showRight);
+
+  return (
+    <div
+      className={styles.app}
+      data-mobile={isMobile}
+      data-sidebar={sidebarOpen ? 'open' : 'closed'}
+      data-right={showRight ? 'open' : 'closed'}
+      data-testid="app-shell"
+    >
+      <header className={styles.topbar}>
+        <IconButton
+          label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+          onClick={toggleSidebar}
+          aria-expanded={sidebarOpen}
+          aria-controls="sidebar"
+          data-testid="toggle-sidebar"
+        >
+          <Icon name={isMobile ? 'menu' : 'sidebar'} />
+        </IconButton>
+        <span className={styles.brand}>
+          <span className={styles.logo} aria-hidden="true" />
+          Keo
+        </span>
+        <span className={styles.spacer} />
+        {hasRight && (
+          <IconButton
+            label={rightOpen ? 'Hide side panel' : 'Show side panel'}
+            onClick={toggleRight}
+            aria-expanded={rightOpen}
+            aria-controls="right-panel"
+            data-testid="toggle-right"
+          >
+            <Icon name="panelRight" />
+          </IconButton>
+        )}
+      </header>
+
+      <aside
+        id="sidebar"
+        className={styles.sidebar}
+        aria-label="Sidebar"
+        aria-hidden={!sidebarOpen}
+        inert={!sidebarOpen}
+      >
+        <Sidebar />
+      </aside>
+
+      <main className={styles.main} id="main">
+        <Outlet />
+      </main>
+
+      <aside
+        id="right-panel"
+        className={styles.right}
+        aria-label="Side panel"
+        aria-hidden={!showRight}
+        inert={!showRight}
+        ref={setRightTarget}
+      />
+
+      {drawerOpen && <div className={styles.scrim} onClick={closeDrawers} data-testid="drawer-scrim" />}
+
+      <div className={styles.status}>
+        <StatusBar />
+      </div>
+    </div>
+  );
+}
+
+/** Obsidian-style shell: sidebar | main view | optional right panel, with a status bar along the bottom. */
+export function AppLayout() {
+  const [rightTarget, setRightTarget] = useState<HTMLElement | null>(null);
+  return (
+    <LayoutProvider rightPanelTarget={rightTarget}>
+      <Shell setRightTarget={setRightTarget} />
+    </LayoutProvider>
+  );
+}

@@ -8,7 +8,7 @@ async function runSample(page: Page, sample: string) {
 }
 
 test('C++ runner: compiles, runs, and handles failures', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/dev');
 
   const ok = await runSample(page, 'STL demo');
   await expect(ok).toHaveAttribute('data-status', 'ok');
@@ -24,7 +24,7 @@ test('C++ runner: compiles, runs, and handles failures', async ({ page }) => {
 });
 
 test('FSRS demo: grading a card schedules it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/dev');
   await page.getByRole('button', { name: 'Show answer' }).click();
   await page.getByRole('button', { name: /^Good/ }).click();
   await expect(page.getByText(/#1 Good → due in 10m \(Learning\)/)).toBeVisible();

@@ -1,0 +1,58 @@
+import { useStatus, type SyncState } from '../../hooks/useStatus';
+import { useTheme } from '../../theme/theme';
+import { IconButton } from '../Button/Button';
+import { Icon } from '../Icon/Icon';
+import { ProgressRing } from '../ProgressRing/ProgressRing';
+import { Tooltip } from '../Tooltip/Tooltip';
+import styles from './StatusBar.module.css';
+
+const SYNC_LABEL: Record<SyncState, string> = {
+  synced: 'All changes synced',
+  syncing: 'Syncing…',
+  offline: 'Offline: changes are saved on this device',
+};
+
+export function StatusBar() {
+  const { streak, dueToday, goal, sync } = useStatus();
+  const { theme, toggleTheme } = useTheme();
+
+  return (
+    <footer className={styles.bar} aria-label="Status">
+      <Tooltip content={`${streak}-day streak`}>
+        <span className={`${styles.item} ${styles.streak}`} tabIndex={0} data-testid="status-streak">
+          <Icon name="flame" size={14} />
+          {streak}
+        </span>
+      </Tooltip>
+      <Tooltip content="Review cards due today">
+        <span className={`${styles.item} ${styles.due}`} tabIndex={0} data-testid="status-due">
+          <Icon name="cards" size={14} />
+          {dueToday} due
+        </span>
+      </Tooltip>
+      <Tooltip content={`Daily goal: ${goal.done}/${goal.target} ${goal.unit}`}>
+        <span className={styles.item} tabIndex={0}>
+          <ProgressRing value={goal.done / goal.target} size={14} stroke={2.5} label="Daily goal" />
+          {goal.done}/{goal.target} {goal.unit}
+        </span>
+      </Tooltip>
+      <span className={styles.spacer} />
+      <Tooltip content={SYNC_LABEL[sync]}>
+        <span className={styles.item} tabIndex={0} data-sync={sync}>
+          <span className={styles.syncDot} aria-hidden="true" />
+          <span className={styles.syncText}>
+            {sync === 'synced' ? 'Synced' : sync === 'syncing' ? 'Syncing' : 'Offline'}
+          </span>
+        </span>
+      </Tooltip>
+      <IconButton
+        label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        onClick={toggleTheme}
+        className={styles.themeButton}
+        data-testid="theme-toggle"
+      >
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={14} />
+      </IconButton>
+    </footer>
+  );
+}

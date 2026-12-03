@@ -1,0 +1,33 @@
+.ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.track {
+  stroke: var(--border);
+}
+
+.bar {
+  transition: stroke-dashoffset 400ms var(--ease);
+}
+
+.accent {
+  stroke: var(--accent);
+}
+
+.teal {
+  stroke: var(--accent-2);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

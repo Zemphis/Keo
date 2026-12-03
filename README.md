@@ -3,8 +3,9 @@
 Learn coding concepts for technical interviews step by step: short lessons and drills, spaced-repetition review, and
 coding problems you solve in C++ (Python later), all in the browser.
 
-See [ROADMAP.md](ROADMAP.md) for the plan. The project is in **Phase 0**: the riskiest building blocks are proven on a
-dev page, and there is no real UI yet.
+See [ROADMAP.md](ROADMAP.md) for the plan. Phase 1 is done: the app shell (sidebar, routes,
+status bar), the Obsidian-style design system and the Markdown note renderer, all running on mock data. The Phase 0
+checks are at `/dev`, and the component gallery is at `/dev/ui`.
 
 ## Getting started
 
@@ -47,10 +48,17 @@ a `throw` aborts the program and is reported as a runtime error.
 ## Project layout
 
 ```
+src/app/        router, app layout (sidebar | view | right panel, status bar)
+src/components/ design-system components (Button, Tabs, Modal, Toast, Callout, Markdown, Sidebar, …)
+src/styles/     design tokens and global styles
+src/theme/      dark/light theme provider
+src/routes/     pages; routes/dev/ has the Phase 0 checks and the UI gallery
+src/data/       content types and the mock curriculum (until Phase 3)
+src/hooks/      shared hooks (mock status until Phases 5 and 7)
 src/runner/     code runners (C++ now, Python later)
 src/srs/        spaced-repetition scheduler (FSRS via ts-fsrs)
 src/lib/        shared clients (Supabase)
-src/spikes/     Phase 0 dev page components
+src/spikes/     Phase 0 check components (shown at /dev)
 scripts/        build-time scripts
 supabase/       Supabase config and SQL migrations
 e2e/            Playwright tests

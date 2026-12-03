@@ -1,17 +1,17 @@
-import { CppSpike } from './spikes/CppSpike';
-import { FsrsSpike } from './spikes/FsrsSpike';
-import { SupabaseStatus } from './spikes/SupabaseStatus';
+import { RouterProvider } from 'react-router';
+import { router } from './app/router';
+import { ToastProvider } from './components/Toast/ToastProvider';
+import { TooltipProvider } from './components/Tooltip/Tooltip';
+import { ThemeProvider } from './theme/ThemeProvider';
 
-// Phase 0 dev page: checks the riskiest building blocks work before the real UI exists.
 export default function App() {
   return (
-    <>
-      <h1>
-        Keo <span className="muted">· Phase 0 checks</span>
-      </h1>
-      <CppSpike />
-      <FsrsSpike />
-      <SupabaseStatus />
-    </>
+    <ThemeProvider>
+      <TooltipProvider delayDuration={300}>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }

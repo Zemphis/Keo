@@ -1,0 +1,23 @@
+import { createBrowserRouter } from 'react-router';
+import Home from '../routes/Home';
+import Lesson from '../routes/Lesson';
+import NotFound from '../routes/NotFound';
+import Review from '../routes/Review';
+import Settings from '../routes/Settings';
+import { AppLayout } from './AppLayout';
+
+export const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: 'lesson/:lessonId', element: <Lesson /> },
+      { path: 'review', element: <Review /> },
+      { path: 'settings', element: <Settings /> },
+      // Developer pages: loaded on demand, kept in production builds for the e2e tests.
+      { path: 'dev', lazy: async () => ({ Component: (await import('../routes/dev/DevSpikes')).default }) },
+      { path: 'dev/ui', lazy: async () => ({ Component: (await import('../routes/dev/UiGallery')).default }) },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]);

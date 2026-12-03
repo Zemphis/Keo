@@ -1,0 +1,74 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--statusbar-height);
+  padding: 0 var(--space-2);
+  border-top: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: default;
+}
+
+.item:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.streak {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.due {
+  color: var(--accent-2-text);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.syncDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+
+[data-sync='syncing'] .syncDot {
+  background: var(--warning);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+[data-sync='offline'] .syncDot {
+  background: var(--text-faint);
+}
+
+.themeButton {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 480px) {
+  .syncText {
+    display: none;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}

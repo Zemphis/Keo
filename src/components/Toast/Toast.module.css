@@ -1,0 +1,88 @@
+.viewport {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--statusbar-height) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  z-index: var(--z-toast);
+  outline: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.toast[data-state='open'] {
+  animation: slideIn var(--duration) var(--ease);
+}
+
+.toast[data-state='closed'] {
+  animation: fadeOut var(--duration) var(--ease) forwards;
+}
+
+.toast[data-swipe='move'] {
+  transform: translateX(var(--radix-toast-swipe-move-x));
+}
+
+.toast[data-swipe='end'] {
+  animation: fadeOut var(--duration) var(--ease) forwards;
+}
+
+.info {
+  --tone: var(--info);
+}
+
+.success {
+  --tone: var(--accent-2);
+}
+
+.warning {
+  --tone: var(--warning);
+}
+
+.danger {
+  --tone: var(--danger);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.description {
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* A minimum duration keeps onAnimationEnd firing (and the toast removed) under reduced motion. */
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}

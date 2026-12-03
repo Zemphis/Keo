@@ -1,0 +1,11 @@
+.content {
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: var(--text-xs);
+  z-index: var(--z-tooltip);
+  max-width: 260px;
+}

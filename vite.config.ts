@@ -19,6 +19,7 @@ export default defineConfig({
     target: 'es2023',
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    // Component tests opt into jsdom with a `// @vitest-environment jsdom` comment.
   },
 });

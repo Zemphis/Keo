@@ -115,16 +115,26 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
    - Keep the database schema as SQL migrations in `supabase/migrations/`.
    - Keep keys in `.env.local`. Only the public anon key goes in the frontend.
 
-### Phase 1 — App shell & Obsidian-style design system
+### Phase 1 — App shell & Obsidian-style design system ✅ (done 2026-12-03)
+
+**Findings:**
+
+- Styling is CSS Modules plus CSS-variable tokens (`src/styles/tokens.css`). Radix UI primitives (Dialog, Toast, Tooltip, Tabs, Collapsible) supply accessibility, and we style them ourselves.
+- The theme is dark by default with a manual toggle; the OS setting is ignored. The choice is saved in `localStorage` and applied before first paint.
+- The main pane shows **one view per route** (`/`, `/lesson/:id`, `/review`, `/settings`). Obsidian-style multi-tab is moved to the backlog.
+- The sidebar tree and status bar run on a typed mock fixture (`src/data/curriculum.mock.ts`) and a mock `useStatus()` hook. Phases 3, 5 and 7 replace their internals.
+- The Markdown stack (react-markdown, GFM, KaTeX, callouts) loads lazily with the first note (~131 KB gzipped). Shiki uses the JavaScript regex engine and loads each language on demand (C++ grammar ~65 KB gzipped). The app's entry chunk is ~131 KB gzipped.
+- The Phase 0 checks moved to `/dev`. The component gallery is at `/dev/ui`. Both are lazy-loaded and kept in production builds for the e2e tests; their sidebar links show only in dev.
 
 5. Design tokens as CSS variables:
    - Dark and light themes; near-black backgrounds (`#1e1e1e` / `#262626`), muted borders.
    - **Orange** as the main accent (actions, streak flame); **teal** as the second (success, "due", mastery).
-   - Inter for UI text, JetBrains Mono for code.
+   - Inter for UI text, JetBrains Mono for code, both self-hosted via `@fontsource`.
 6. Layout:
    - Collapsible left sidebar with a file-tree-style curriculum (Track › Unit › Lesson) and due counts.
-   - Tabbed main pane and an optional right panel (hints, notes).
+   - One view per route in the main pane, and an optional right panel (hints, notes, outline) that a route fills with `<RightPanel>`.
    - Status bar showing the streak, cards due today, daily goal progress and sync status.
+   - On mobile (<768px) the sidebar and right panel become overlay drawers. `Ctrl+\` toggles the sidebar.
 7. Core components: buttons, tabs, a Markdown note renderer styled like Obsidian's reading view, a callout box (`> [!tip]`), a progress ring, toasts and modals.
 
 ### Phase 2 — Accounts & auth
@@ -214,6 +224,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 
 - User-created notes and decks, saved to the user's account.
 - Community content packs: PRs to the content repo, or shared decks.
+- Obsidian-style multi-tab main pane (open several lessons side by side, tabs saved across visits).
 - Obsidian extras: `[[wikilinks]]` and backlinks between concepts, a graph view colored by mastery, a Ctrl+P command palette.
 - Optional live AI hints through a Supabase Edge Function, now that there is a backend and logins.
 - Leaderboards and following friends, built on the existing accounts.

@@ -1,0 +1,94 @@
+.callout {
+  --tone: var(--info);
+  --tone-bg: var(--info-muted);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--tone);
+  background: var(--tone-bg);
+}
+
+.note {
+  --tone: var(--info);
+  --tone-bg: var(--info-muted);
+}
+
+.tip {
+  --tone: var(--accent);
+  --tone-bg: var(--accent-muted);
+}
+
+.success {
+  --tone: var(--accent-2);
+  --tone-bg: var(--accent-2-muted);
+}
+
+.question {
+  --tone: var(--warning);
+  --tone-bg: var(--warning-muted);
+}
+
+.warning {
+  --tone: var(--warning);
+  --tone-bg: var(--warning-muted);
+}
+
+.danger {
+  --tone: var(--danger);
+  --tone-bg: var(--danger-muted);
+}
+
+.example {
+  --tone: #a882ff;
+  --tone-bg: rgba(168, 130, 255, 0.14);
+}
+
+.quote {
+  --tone: var(--text-faint);
+  --tone-bg: var(--bg-hover);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--tone);
+  font-weight: 600;
+}
+
+summary.heading {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.heading::-webkit-details-marker {
+  display: none;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.title {
+  flex: 1;
+}
+
+.chevron {
+  transition: transform var(--duration) var(--ease);
+}
+
+details[open] .chevron {
+  transform: rotate(90deg);
+}
+
+.body {
+  margin-top: var(--space-2);
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+.body > :last-child {
+  margin-bottom: 0;
+}
