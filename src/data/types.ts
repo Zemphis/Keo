@@ -1,5 +1,4 @@
-// Placeholder content types for the app shell. Phase 3 replaces these with zod schemas
-// generated from the content build.
+// The curriculum as the shell shows it: content (src/content/schema.ts) merged with the user's progress.
 
 export type LessonStatus = 'locked' | 'available' | 'in_progress' | 'done';
 
@@ -21,11 +20,4 @@ export interface Track {
   id: string;
   title: string;
   units: Unit[];
-}
-
-export interface LessonContent {
-  id: string;
-  title: string;
-  /** Concept note in Markdown (GFM + math + Obsidian callouts). */
-  notes: string;
 }

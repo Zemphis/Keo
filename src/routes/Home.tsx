@@ -2,12 +2,13 @@ import { Link } from 'react-router';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
 import { ProgressRing } from '../components/ProgressRing/ProgressRing';
-import { MOCK_CURRICULUM } from '../data/curriculum.mock';
+import { useCurriculum } from '../content/client';
+import type { Track } from '../data/types';
 import { useStatus } from '../hooks/useStatus';
 import styles from './Page.module.css';
 
-function nextLesson() {
-  for (const t of MOCK_CURRICULUM)
+function nextLesson(tracks: Track[]) {
+  for (const t of tracks)
     for (const u of t.units)
       for (const l of u.lessons) if (l.status === 'in_progress' || l.status === 'available') return l;
   return null;
@@ -16,7 +17,7 @@ function nextLesson() {
 /** Placeholder "Today" panel; Phase 7 builds the real dashboard. */
 export default function Home() {
   const { streak, dueToday, goal } = useStatus();
-  const next = nextLesson();
+  const next = nextLesson(useCurriculum());
   return (
     <div className={`${styles.page} ${styles.wide}`}>
       <h1 className={styles.title}>Today</h1>

@@ -1,0 +1,15 @@
+# Fixture curriculum for the Playwright tests (KEO_CONTENT_DIR=e2e/fixtures/content).
+tracks:
+  - id: dsa
+    title: DSA Fundamentals
+    units:
+      - id: dsa-complexity
+        title: Complexity
+        lessons:
+          - { id: big-o, title: Big-O notation, kind: concept, brief: Fixture. }
+          - { id: space-complexity, title: Space complexity, kind: concept, brief: Fixture. }
+      - id: dsa-arrays
+        title: Arrays & Hashing
+        lessons:
+          - { id: arrays-basics, title: Arrays and strings, kind: concept, brief: Fixture. }
+          - { id: hash-maps, title: Hash maps, kind: concept, brief: Fixture. }

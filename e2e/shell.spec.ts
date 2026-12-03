@@ -93,3 +93,8 @@ test('unknown routes show not found', async ({ page }) => {
   await page.goto('/nope');
   await expect(page.getByText('Page not found')).toBeVisible();
 });
+
+test('unknown lessons show not found', async ({ page }) => {
+  await page.goto('/lesson/no-such-lesson');
+  await expect(page.getByText('Page not found')).toBeVisible();
+});

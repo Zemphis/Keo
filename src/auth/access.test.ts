@@ -28,9 +28,4 @@ describe('isGuestLesson', () => {
     expect(isGuestLesson('b', tracks)).toBe(false);
     expect(isGuestLesson('nope', tracks)).toBe(false);
   });
-
-  it('opens Big-O in the real (mock) curriculum', () => {
-    expect(isGuestLesson('big-o')).toBe(true);
-    expect(isGuestLesson('hash-maps')).toBe(false);
-  });
 });

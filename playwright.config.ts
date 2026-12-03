@@ -17,6 +17,8 @@ export default defineConfig({
   webServer: {
     // Test the production build, served the way it will be deployed.
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    // Build a fixed fixture curriculum so the tests don't depend on real lesson wording.
+    env: { KEO_CONTENT_DIR: 'e2e/fixtures/content' },
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

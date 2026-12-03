@@ -37,8 +37,10 @@ export interface ContentPaths {
   drafts: string;
 }
 
-export function contentPaths(root: string): ContentPaths {
-  return { root, content: join(root, 'content'), drafts: join(root, 'content', '_drafts') };
+/** `contentDir` defaults to KEO_CONTENT_DIR or `content` (the e2e tests point it at a fixture). */
+export function contentPaths(root: string, contentDir = process.env.KEO_CONTENT_DIR || 'content'): ContentPaths {
+  const content = join(root, contentDir);
+  return { root, content, drafts: join(content, '_drafts') };
 }
 
 export interface LessonPlace {

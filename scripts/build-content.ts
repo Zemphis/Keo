@@ -3,8 +3,8 @@
 //   npm run build:content -- --check validate only; fail if ids.lock.json is out of date (CI)
 // Reference solutions are run by `npm run check:content`, not here, so builds stay fast.
 import { join } from 'node:path';
-import { buildContent, formatIssues, writeLock, writeOutput } from './content/build.ts';
-import { contentPaths } from './content/load.ts';
+import { buildContent, formatIssues, lockPath, writeLock, writeOutput } from './content/build.ts';
+import { contentPaths, relPath } from './content/load.ts';
 
 const check = process.argv.includes('--check');
 const paths = contentPaths(process.cwd());
@@ -21,7 +21,7 @@ if (result.lockChanged) {
     process.exit(1);
   }
   writeLock(paths, result.lock);
-  console.log('build-content: updated content/ids.lock.json (commit it)');
+  console.log(`build-content: updated ${relPath(paths, lockPath(paths))} (commit it)`);
 }
 if (!check) writeOutput(join(paths.root, 'public', 'content'), result);
 const cards = result.lessons.reduce((n, l) => n + l.cards.length, 0);

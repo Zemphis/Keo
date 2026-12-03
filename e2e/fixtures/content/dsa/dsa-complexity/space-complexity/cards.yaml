@@ -1,0 +1,4 @@
+- id: space-complexity:basic
+  type: basic
+  front: What does Big-O describe?
+  back: How cost grows with input size.

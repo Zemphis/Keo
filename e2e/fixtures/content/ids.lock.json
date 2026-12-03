@@ -1,0 +1,6 @@
+{
+  "lessons": ["arrays-basics", "big-o", "hash-maps", "space-complexity"],
+  "problems": [],
+  "cards": ["arrays-basics:basic", "big-o:basic", "hash-maps:basic", "space-complexity:basic"],
+  "retired": []
+}

@@ -11,7 +11,7 @@ let paths: ContentPaths;
 beforeEach(() => {
   const root = mkdtempSync(join(tmpdir(), 'keo-content-'));
   cpSync(FIXTURE, root, { recursive: true });
-  paths = contentPaths(root);
+  paths = contentPaths(root, 'content');
 });
 afterEach(() => rmSync(paths.root, { recursive: true, force: true }));
 

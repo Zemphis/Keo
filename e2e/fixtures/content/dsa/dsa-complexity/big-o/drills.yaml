@@ -1,0 +1,6 @@
+- id: big-o:check
+  type: mcq
+  prompt: Which is constant time?
+  choices: [O(1), O(n)]
+  answer: 0
+  explanation: O(1) does not grow with n.

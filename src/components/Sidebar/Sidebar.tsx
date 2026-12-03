@@ -1,5 +1,6 @@
 import { NavLink, useParams } from 'react-router';
-import { MOCK_CURRICULUM } from '../../data/curriculum.mock';
+import { useCurriculum } from '../../content/client';
+import { ContentBoundary } from '../../content/ContentBoundary';
 import { useStatus } from '../../hooks/useStatus';
 import { Icon, type IconName } from '../Icon/Icon';
 import { CurriculumTree } from './CurriculumTree';
@@ -15,6 +16,10 @@ function NavItem({ to, icon, label, badge }: { to: string; icon: IconName; label
   );
 }
 
+function Curriculum({ activeLessonId }: { activeLessonId?: string }) {
+  return <CurriculumTree tracks={useCurriculum()} activeLessonId={activeLessonId} />;
+}
+
 export function Sidebar() {
   const { lessonId } = useParams();
   const { dueToday } = useStatus();
@@ -27,7 +32,9 @@ export function Sidebar() {
       </nav>
       <div className={styles.sectionTitle}>Curriculum</div>
       <div className={styles.tree}>
-        <CurriculumTree tracks={MOCK_CURRICULUM} activeLessonId={lessonId} />
+        <ContentBoundary compact fallback={null}>
+          <Curriculum activeLessonId={lessonId} />
+        </ContentBoundary>
       </div>
       {import.meta.env.DEV && (
         <nav aria-label="Developer" className={styles.devNav}>

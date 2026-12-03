@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { AccountButton } from '../auth/AccountButton';
 import { IconButton } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { StatusBar } from '../components/StatusBar/StatusBar';
+import { ContentBoundary } from '../content/ContentBoundary';
 import { useLayout } from './layout';
 import { LayoutProvider } from './LayoutProvider';
 import styles from './AppLayout.module.css';
 
 function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) => void }) {
   const { isMobile, sidebarOpen, rightOpen, toggleSidebar, toggleRight, closeDrawers, rightPanelCount } = useLayout();
+  const { pathname } = useLocation();
   const hasRight = rightPanelCount > 0;
   const showRight = hasRight && rightOpen;
   const drawerOpen = isMobile && (sidebarOpen || showRight);
@@ -63,7 +65,9 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
       </aside>
 
       <main className={styles.main} id="main">
-        <Outlet />
+        <ContentBoundary resetKey={pathname}>
+          <Outlet />
+        </ContentBoundary>
       </main>
 
       <aside
