@@ -66,4 +66,4 @@ e2e/            Playwright tests
 
 ## License
 
-Code: [MIT](LICENSE). Lesson content (from Phase 3) will be CC BY-SA 4.0.
+Code: [GNU GPL v3.0 or later](LICENSE). Lesson content (from Phase 3) will be CC BY-SA 4.0.

@@ -100,7 +100,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - ts-fsrs lets Easy go up to 2 days past the maximum interval; the wrapper (`src/srs/scheduler.ts`) clamps it.
 - Docker isn't installed, so the local Supabase stack (`supabase start`) can't run yet; use a hosted dev project or install Docker Desktop.
 
-1. Scaffold Vite + React + TS. Set up oxlint, Prettier, Vitest, Playwright and GitHub Actions CI. Pick a license (MIT for code, CC BY-SA for content).
+1. Scaffold Vite + React + TS. Set up oxlint, Prettier, Vitest, Playwright and GitHub Actions CI. Pick a license (GPL v3 for code, CC BY-SA for content).
 2. **C++ WASM spike (biggest risk).** In a Web Worker:
    - Compile a `#include <vector>/<unordered_map>/<algorithm>` program with `@yowasp/clang`.
    - Run it through the WASI shim with stdin/stdout.
