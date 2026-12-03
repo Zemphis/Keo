@@ -24,10 +24,16 @@ The schema lives in `supabase/migrations/`. Push it with the Supabase CLI (insta
 ```sh
 npx supabase login                               # opens the browser once
 npx supabase link --project-ref <project-ref>    # asks for the database password
-npx supabase db push                             # applies every migration not yet on the project
+npx supabase db push --remote --dry-run          # lists the migrations it would apply
+npx supabase db push --remote                    # applies every migration not yet on the project
 ```
 
-Run `npx supabase db push` again whenever a new migration file lands.
+`--remote` is required: without it the CLI pushes to a **local** Supabase stack on `127.0.0.1:54322`, which may belong
+to a different project (for example one running in Docker under WSL). If a push without `--remote` complains about
+"remote migration versions not found", that's the cause; don't run the `migration repair` it suggests, which would
+rewrite that other database's history. On Windows PowerShell, use `npx.cmd` if `npx` is blocked by the script policy.
+
+Run `npx supabase db push --remote` again whenever a new migration file lands.
 
 ## 3. URL configuration
 
