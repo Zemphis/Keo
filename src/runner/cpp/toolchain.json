@@ -1,0 +1,29 @@
+{
+  "comment": "Shared by scripts/build-pch.mjs and the compiler worker. Changing flags or headers requires rebuilding the precompiled header (npm run build:pch).",
+  "compileFlags": ["-std=c++20", "-O1", "-fno-exceptions"],
+  "headers": [
+    "algorithm",
+    "array",
+    "bitset",
+    "climits",
+    "cmath",
+    "cstdint",
+    "cstring",
+    "deque",
+    "functional",
+    "iostream",
+    "list",
+    "map",
+    "numeric",
+    "queue",
+    "set",
+    "sstream",
+    "stack",
+    "string",
+    "tuple",
+    "unordered_map",
+    "unordered_set",
+    "utility",
+    "vector"
+  ]
+}

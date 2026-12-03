@@ -1,0 +1,247 @@
+# Keo — Development Roadmap
+
+## Context
+
+Keo is a web app for software-engineering interview prep and skill growth. It combines three things:
+
+- **Anki**: spaced repetition.
+- **Duolingo**: short step-by-step lessons, streaks and daily goals.
+- **LeetCode**: coding problems checked against tests.
+
+The look follows Obsidian's layout (dark-first, sidebar, tabs, minimal) with **orange + teal** accents in place of purple. The repo (`C:\Users\drmah\OneDrive\Desktop\Keo`) is empty, so this roadmap starts from scratch. The steps are numbered in order and have no dates.
+
+## Locked decisions
+
+| Area           | Decision                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Platform       | Static web app (SPA) + Supabase as the backend                                                                              |
+| Stack          | React + TypeScript + Vite                                                                                                   |
+| Code execution | In-browser, in a Web Worker                                                                                                 |
+| Languages      | **C++ first**, then Python                                                                                                  |
+| Accounts       | Supabase Auth: Google sign-in (plus email magic link as a fallback)                                                         |
+| Storage        | Supabase Postgres holds progress; IndexedDB is a local cache for offline use and fast reviews; JSON export kept as a backup |
+| Content        | AI-generated offline, reviewed by a human, shipped as static files. User-created content comes after launch.                |
+| Live AI        | None at launch (hints are pre-written in tiers)                                                                             |
+| Curriculum     | DSA fundamentals, interview patterns, system design / CS theory                                                             |
+| Lesson flow    | Learn → Drill → Code; each lesson feeds cards into the review queue                                                         |
+| Motivation     | Streaks + daily goals                                                                                                       |
+| Look           | Obsidian-like visual theme, orange/teal accents                                                                             |
+| Business       | Free / open source, solo dev aiming at a public launch                                                                      |
+
+## Architecture
+
+```
+content/ (Markdown + YAML, in git)  ──build──▶  public/content/*.json (static)
+                                                     │
+React SPA ── lesson player / review queue / problem workspace
+   │                 │                         │
+ Dexie (IndexedDB)  ts-fsrs scheduler   Web Worker runners
+ local cache +                           ├─ C++: WASM clang → .wasm → WASI shim
+ outbox of changes                       └─ Python: Pyodide (later)
+   │  sync (push outbox / pull changes since last sync)
+   ▼
+ Supabase: Auth (Google) + Postgres (row-level security per user)
+```
+
+Lesson content stays as static files, not in the database. Only user data lives in Supabase, so the free tier goes a long way.
+
+**Key libraries**
+
+- Routing: `react-router`
+- Backend: `@supabase/supabase-js`, plus the Supabase CLI for migrations and local dev (`supabase start`)
+- Local cache: `dexie`
+- Server state: `@tanstack/react-query`
+- Scheduling: `ts-fsrs` (FSRS algorithm, a better successor to Anki's SM-2)
+- Code editor: `@uiw/react-codemirror` with `@codemirror/lang-cpp` and later `lang-python`
+- Markdown: `react-markdown` + `remark-gfm` + `rehype-katex` + `shiki`
+- C++ compiler: `@yowasp/clang` (fallback: binji's wasm-clang)
+- Running compiled C++: `@bjorn3/browser_wasi_shim`
+- Python: `pyodide`
+- Offline support: `vite-plugin-pwa`
+- Tests: `vitest` + `playwright`
+
+## Data model (summary)
+
+**Content (static):**
+
+- `Track`, a top-level area (e.g. "DSA Fundamentals"), contains `Unit` → `Lesson`.
+- A `Lesson` has:
+  - `notes` (Markdown)
+  - `drills[]`: MCQ, fill-in-the-blank, order-the-lines, predict-output, complexity-pick
+  - `problem?`: statement, a starter snippet per language, visible and hidden tests, 3 hint tiers, reference solution and editorial
+  - `cards[]`: front/back, cloze, and code-recall cards
+- Every item has a stable `id` and a `version` so user progress survives content updates.
+
+**User state (Supabase Postgres tables, mirrored in IndexedDB):**
+
+- `profiles`: display name, avatar, timezone, daily goal, settings (linked to `auth.users`)
+- `card_states`: FSRS fields per (user, card id)
+- `lesson_progress`
+- `submissions`: latest code per problem and language
+- `review_log`: append-only
+- `daily_stats`: XP, reviews and minutes per day; streaks are computed from this
+
+Every table has `user_id`, `updated_at`, and **row-level security** so a user can only read and write their own rows. If two devices change the same row, the newer `updated_at` wins. `review_log` only appends, so it never conflicts.
+
+**Export file (backup):** `keo-progress-YYYY-MM-DD.json` with `{schemaVersion, exportedAt, appVersion, data}`. Imports are checked with `zod` and uploaded to the account.
+
+---
+
+## Roadmap
+
+### Phase 0 — Foundations & risk spikes ✅ (done 2026-12-03, except the hosted Supabase project)
+
+**Findings:**
+
+- C++ compiles and runs in the browser with `@yowasp/clang` + a precompiled STL header: ~2–2.8 s per compile once warm, ~0.5–1 s for small programs. Timeouts, compile errors, runtime errors and output limits all verified in Playwright.
+- Without the precompiled header a compile takes ~4.5 s, so the header is required.
+- `-fno-exceptions` is required: the WASM C++ library has no exception support, so `throw` / `.at()` out of range abort the program (reported as a runtime error). Lessons must not rely on exceptions.
+- Download: ~39 MB compressed (compiler 22.6 MB + libraries 4.3 MB + header 11.8 MB), cached after the first visit. Largest single file is 74 MB uncompressed, so **Cloudflare Pages (25 MiB per-file limit) can't host it directly**; see step 42.
+- ts-fsrs lets Easy go up to 2 days past the maximum interval; the wrapper (`src/srs/scheduler.ts`) clamps it.
+- Docker isn't installed, so the local Supabase stack (`supabase start`) can't run yet; use a hosted dev project or install Docker Desktop.
+
+1. Scaffold Vite + React + TS. Set up oxlint, Prettier, Vitest, Playwright and GitHub Actions CI. Pick a license (MIT for code, CC BY-SA for content).
+2. **C++ WASM spike (biggest risk).** In a Web Worker:
+   - Compile a `#include <vector>/<unordered_map>/<algorithm>` program with `@yowasp/clang`.
+   - Run it through the WASI shim with stdin/stdout.
+   - Measure the download size, cold-start time and warm compile time.
+   - Prove a compile/run timeout works by killing the worker.
+   - Done when a cached warm compile+run takes under ~3 s.
+   - Fallback: wasm-clang, or as a last resort a C++ interpreter (JSCPP) for simple drills.
+3. FSRS spike: wire `ts-fsrs` to a dummy deck and check that the intervals look right for each rating (Again, Hard, Good, Easy).
+4. Supabase setup:
+   - Create dev and prod projects and install the Supabase CLI.
+   - Run a local stack with `supabase start`.
+   - Keep the database schema as SQL migrations in `supabase/migrations/`.
+   - Keep keys in `.env.local`. Only the public anon key goes in the frontend.
+
+### Phase 1 — App shell & Obsidian-style design system
+
+5. Design tokens as CSS variables:
+   - Dark and light themes; near-black backgrounds (`#1e1e1e` / `#262626`), muted borders.
+   - **Orange** as the main accent (actions, streak flame); **teal** as the second (success, "due", mastery).
+   - Inter for UI text, JetBrains Mono for code.
+6. Layout:
+   - Collapsible left sidebar with a file-tree-style curriculum (Track › Unit › Lesson) and due counts.
+   - Tabbed main pane and an optional right panel (hints, notes).
+   - Status bar showing the streak, cards due today, daily goal progress and sync status.
+7. Core components: buttons, tabs, a Markdown note renderer styled like Obsidian's reading view, a callout box (`> [!tip]`), a progress ring, toasts and modals.
+
+### Phase 2 — Accounts & auth
+
+8. Google sign-in:
+   - Create a Google Cloud OAuth client and add the Supabase callback URL.
+   - Enable the Google provider in Supabase.
+   - Add email magic link as a fallback.
+9. Sign-in page, session handling, a protected app layout and sign-out. A database trigger creates the user's `profiles` row on first sign-in.
+10. Create the progress tables with row-level security policies, plus a test that proves one user cannot read another's rows.
+11. Guest mode: people can try the first lessons without an account, with progress kept only in IndexedDB. When they sign up, that progress is uploaded to the new account.
+
+### Phase 3 — Content schema & AI generation pipeline
+
+12. Define the content schema in `zod`, and write the build script `scripts/build-content.ts`. It turns Markdown + YAML frontmatter into validated JSON and fails the build on bad IDs, missing tests or broken links.
+13. Generator `tools/generate/`. It is a Node script that calls the Claude API using a fixed prompt template for each lesson type, and writes draft files to `content/_drafts/`.
+14. Review tooling, run before anything moves from `_drafts/` to `content/`:
+    - A local "review mode" page to preview, edit and approve drafts.
+    - An automatic check that compiles every reference solution and runs it against all tests.
+    - Rule: **problems are original**, never copied from LeetCode.
+
+### Phase 4 — Lesson player (Learn → Drill)
+
+15. Learn step: render the concept note.
+16. Drill engine with one component per drill type. It grades instantly, explains the right answer, and lets the user retry missed drills at the end, Duolingo-style.
+17. When a lesson is completed, its cards enter the review queue as _new_ cards, XP is awarded and the next lesson unlocks. Units unlock in order, with an option to skip ahead after a placement quiz.
+
+### Phase 5 — Spaced-repetition review
+
+18. Review screen in Anki style: show the card, reveal the answer, rate it Again/Hard/Good/Easy using FSRS. Rating keys 1–4, space to reveal.
+19. Queue rules: a daily new-card limit and a review cap in settings. Due cards are mixed across tracks.
+20. Card types: basic, cloze, **code-recall** (write a key snippet such as BFS from memory and compare it with the reference), and complexity-recall.
+21. Write review logs and show per-card history, plus a simple stats page (reviews per day, retention).
+
+### Phase 6 — C++ problem workspace (LeetCode-style)
+
+22. Split view: problem statement and examples on the left, CodeMirror editor on the right, test console at the bottom.
+23. Runner worker:
+    - Wrap the user's function with a generated test harness `main()`.
+    - Compile, run the visible tests ("Run"), then the hidden tests ("Submit").
+    - Report pass/fail, the diff, stdout/stderr, compile errors mapped to line numbers, and time.
+    - Enforce timeouts and output limits.
+24. Show the hint tiers one at a time. After a solve or after giving up, show the editorial and reference solution.
+25. Solving a problem schedules its linked cards. Failing an earlier-solved problem flags it for re-practice; the problem itself becomes a review item.
+26. Lazy-load the toolchain: download it only on the first visit to a coding step, show a progress bar, and cache it with the Cache Storage API / service worker.
+
+### Phase 7 — Motivation, sync & account
+
+27. Daily goal (e.g. 20 XP or N reviews) and a streak with a streak-freeze rule. Both are computed from `daily_stats` using the timezone saved in the user's profile, so they match across devices.
+28. Home dashboard: a "Today" panel (due reviews, next lesson, goal progress), the streak, and a mastery overview per track.
+29. Sync engine:
+    - Every change is written to IndexedDB first and added to an outbox, so reviews feel instant and work offline.
+    - The outbox is pushed to Supabase in batches.
+    - Changes since the last sync are pulled on sign-in, when the app regains focus and on reconnect.
+30. Account page: profile, daily goal setting, export progress as JSON, import a backup, and delete account (removes all the user's rows).
+
+### Phase 8 — Curriculum production
+
+31. **DSA fundamentals.** Big-O, arrays and strings, hashing, two pointers, sliding window, stack/queue, linked lists, binary search, trees and BSTs, heaps, graphs (BFS/DFS/topological sort/union-find), recursion and backtracking, dynamic programming, greedy, intervals, tries.
+32. **Interview patterns.** Pattern-recognition units with original problems, each tagged by pattern and difficulty.
+33. **System design / CS theory.** Mostly cards and drills, no coding: complexity, OS, networking, databases, caching, scaling building blocks, and system design walkthroughs.
+34. Content QA pass: every lesson approved, every problem's tests verified, and an editing pass on difficulty and wording.
+
+### Phase 9 — Python runtime
+
+35. Add a Pyodide worker that uses the same runner interface as C++. Add Python starter code, harnesses and reference solutions to existing problems; generate them with the pipeline and review them. Add a language setting to the profile.
+
+### Phase 10 — Polish & hardening
+
+36. Offline PWA support, so the app works without a connection after the first load and syncs when back online.
+37. Keyboard-first navigation throughout.
+38. Accessibility pass (WCAG AA contrast with the orange/teal palette).
+39. Mobile-friendly review and drill screens. The coding workspace stays desktop-first.
+40. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
+41. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
+
+### Phase 11 — Launch
+
+42. Deploy as a static site with a custom domain, pointed at the prod Supabase project. The C++ toolchain files are up to 74 MB each: either use a host without a small per-file cap, or serve the toolchain from object storage / a CDN (e.g. Cloudflare R2) and the app from Pages. Apply database migrations to prod from CI.
+43. Google sign-in go-live: publish the OAuth consent screen, add the privacy policy and terms pages Google requires, and set the production redirect URLs.
+44. Supabase hardening: review row-level security on every table, set auth rate limits, and turn on backups if the plan allows. Watch free-tier usage.
+45. Add privacy-friendly analytics, or none.
+46. Open-source repo with a README, CONTRIBUTING guide and a content style guide.
+47. Landing page, demo GIFs, and launch posts on Show HN, r/cscareerquestions and dev communities.
+
+### After launch (backlog)
+
+- User-created notes and decks, saved to the user's account.
+- Community content packs: PRs to the content repo, or shared decks.
+- Obsidian extras: `[[wikilinks]]` and backlinks between concepts, a graph view colored by mastery, a Ctrl+P command palette.
+- Optional live AI hints through a Supabase Edge Function, now that there is a backend and logins.
+- Leaderboards and following friends, built on the existing accounts.
+- A desktop build with Tauri.
+
+---
+
+## Top risks
+
+- **C++ in WASM size and speed.** De-risked in step 2. If it is too slow, swap the order to ship Python first; the shared runner interface makes this a low-cost change.
+- **Quality of AI-generated content.** Mitigated by the review gate and by automatically checking that every reference solution passes its tests.
+- **Sync bugs and data leaks.** Mitigated by row-level security tests, simple newest-change-wins rules, and an append-only review log that can rebuild card states.
+- **Supabase free-tier limits.** Content is static, so only small user rows hit the database. Free projects pause after a week with no activity, which stops being an issue once there is steady traffic; otherwise upgrade to Pro.
+- **Copyright.** All problems are original. LeetCode is used only as inspiration for topic coverage.
+
+## Verification
+
+Each phase ends with:
+
+- Vitest unit tests on pure logic: scheduling, streak calculation, sync merging, drill grading.
+- Row-level security tests against the local Supabase stack.
+- A content build that validates the schema and runs every reference solution.
+- A Playwright end-to-end run of the core loop.
+- A manual check in the browser (`npm run dev`).
+
+Launch readiness means:
+
+- Signing in with Google works on the production domain.
+- Progress made on one device appears on another after signing in there.
+- A review done offline syncs correctly once back online.
+- All CI checks pass.
