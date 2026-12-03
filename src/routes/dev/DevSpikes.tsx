@@ -1,5 +1,6 @@
 import { CppSpike } from '../../spikes/CppSpike';
 import { FsrsSpike } from '../../spikes/FsrsSpike';
+import { LocalDataPanel } from '../../spikes/LocalDataPanel';
 import { SupabaseStatus } from '../../spikes/SupabaseStatus';
 import '../../spikes/spikes.css';
 
@@ -13,6 +14,7 @@ export default function DevSpikes() {
       <CppSpike />
       <FsrsSpike />
       <SupabaseStatus />
+      <LocalDataPanel />
     </div>
   );
 }

@@ -1,0 +1,34 @@
+import Dexie, { type Table } from 'dexie';
+import type { LocalRow } from './types';
+
+/**
+ * The on-device copy of the user's progress (IndexedDB via Dexie). Every row carries an `owner`:
+ * the signed-in user's id, or 'guest'. Guests only ever have this copy; signed-in users get it as a
+ * fast local cache that Phase 7's sync engine keeps in step with Supabase.
+ */
+export class KeoDb extends Dexie {
+  card_states!: Table<LocalRow<'card_states'>, [string, string]>;
+  lesson_progress!: Table<LocalRow<'lesson_progress'>, [string, string]>;
+  submissions!: Table<LocalRow<'submissions'>, [string, string, string]>;
+  review_log!: Table<LocalRow<'review_log'>, string>;
+  daily_stats!: Table<LocalRow<'daily_stats'>, [string, string]>;
+
+  constructor(name = 'keo') {
+    super(name);
+    this.version(1).stores({
+      card_states: '[owner+card_id], owner, [owner+due]',
+      lesson_progress: '[owner+lesson_id], owner',
+      submissions: '[owner+problem_id+language], owner',
+      review_log: 'id, owner, [owner+card_id]',
+      daily_stats: '[owner+day], owner',
+    });
+  }
+}
+
+let shared: KeoDb | null = null;
+
+/** The app's database, opened on first use. */
+export function localDb(): KeoDb {
+  shared ??= new KeoDb();
+  return shared;
+}
