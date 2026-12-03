@@ -9,7 +9,7 @@ import { KEY, MUTABLE, PROGRESS_TABLES, sampleRows, type ProgressTable } from '.
 const url = process.env.VITE_SUPABASE_URL;
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const configured = Boolean(url && anonKey && serviceKey);
+const configured = Boolean(url && anonKey && serviceKey) && !url!.includes('your-project-ref');
 
 if (!configured)
   console.warn(
