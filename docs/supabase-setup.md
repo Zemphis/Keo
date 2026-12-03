@@ -1,0 +1,122 @@
+# Supabase and Google sign-in setup
+
+Keo develops against a **hosted Supabase dev project** (Docker isn't needed). This guide sets up that project, Google
+sign-in, the email magic link and the row-level security tests. You do every step that involves a secret yourself; the
+only values that go in the repo's frontend are the project URL and the public anon key.
+
+Do the sections in order. Dashboard menus move around between Supabase and Google releases, so if a label differs,
+look for the nearest match.
+
+## 1. Create the dev project
+
+1. Sign in at [supabase.com/dashboard](https://supabase.com/dashboard) and create a project, for example `keo-dev`.
+   Pick the region closest to you and save the database password in your password manager.
+2. When it's ready, open **Project Settings → API** (or **Data API**) and copy:
+   - the **Project URL** (`https://<project-ref>.supabase.co`)
+   - the **anon / publishable** key
+3. In the repo, copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+4. Restart `npm run dev`. The Supabase section at `/dev` should say "Connected to the auth server".
+
+## 2. Apply the database migrations
+
+The schema lives in `supabase/migrations/`. Push it with the Supabase CLI (installed as a dev dependency):
+
+```sh
+npx supabase login                               # opens the browser once
+npx supabase link --project-ref <project-ref>    # asks for the database password
+npx supabase db push                             # applies every migration not yet on the project
+```
+
+Run `npx supabase db push` again whenever a new migration file lands.
+
+## 3. URL configuration
+
+**Authentication → URL Configuration**:
+
+- **Site URL**: `http://localhost:5173`
+- **Redirect URLs**: add each of these
+  - `http://localhost:5173/**`
+  - `http://127.0.0.1:5173/**`
+  - `http://localhost:4173/**` (the production preview used by the e2e tests)
+
+The app sends people back to `/auth/callback`; Supabase refuses any redirect that isn't on this list. Phase 11 adds
+the production domain.
+
+## 4. Email magic link (with a code)
+
+The email provider is on by default. Two changes make it work well:
+
+1. **Authentication → Emails → Templates → Magic Link**: add the one-time code so people can sign in on a different
+   device or browser from the one they asked on (the link itself only works in the same browser, because of PKCE).
+   For example:
+
+   ```html
+   <h2>Sign in to Keo</h2>
+   <p><a href="{{ .ConfirmationURL }}">Sign in</a></p>
+   <p>Or enter this code in Keo: <strong>{{ .Token }}</strong></p>
+   <p>If you didn't ask for this, ignore this email.</p>
+   ```
+
+   Put the same code line in the **Confirm signup** template, which is what a brand-new email address receives.
+
+2. **Sending limits**: without a custom SMTP server, Supabase only sends auth emails to members of your Supabase
+   organization, and only a few per hour. That's fine for development with your own address. Before letting anyone
+   else in, set up custom SMTP under **Project Settings → Authentication → SMTP** (Resend, Postmark, SES, …). That's
+   tracked in Phase 11.
+
+## 5. Google sign-in
+
+### 5a. Google Cloud OAuth client
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com/) and create a project (e.g. `Keo`).
+2. Open **Google Auth Platform** (formerly "OAuth consent screen"):
+   - **Branding**: app name `Keo`, your support email, developer contact email.
+   - **Audience**: user type **External**. Leave the publishing status as **Testing** for now, and add your own
+     Google account under **Test users** (only test users can sign in until the app is published in Phase 11).
+   - **Data access**: the default `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile` scopes are all
+     Keo needs. Don't add sensitive scopes.
+3. **Clients → Create client**:
+   - Application type: **Web application**, name `Keo dev`.
+   - **Authorized JavaScript origins**: `http://localhost:5173`
+   - **Authorized redirect URIs**: `https://<project-ref>.supabase.co/auth/v1/callback`
+     (Supabase shows this exact URL on its Google provider page, step 5b.)
+4. Create it and copy the **Client ID** and **Client secret**. Keep the secret in your password manager; it never goes
+   in the repo.
+
+### 5b. Turn on the provider in Supabase
+
+**Authentication → Sign In / Providers → Google**: enable it, paste the Client ID and Client secret, and save.
+
+Now **Continue with Google** on `/signin` should take you to Google's consent screen and back to Keo, signed in.
+
+## 6. Row-level security tests
+
+`npm run test:rls` signs in as two throwaway users and proves neither can read or change the other's rows. It needs
+the **service_role** key to create and delete those users.
+
+1. **Project Settings → API**: copy the **service_role / secret** key.
+2. Create `.env.test.local` in the repo root (git-ignored) containing:
+
+   ```sh
+   SUPABASE_SERVICE_ROLE_KEY=...
+   ```
+
+   It's read only by the RLS test runner under Node. Never put it in `.env.local` or anything with a `VITE_` prefix:
+   this key bypasses row-level security.
+
+3. Run `npm run test:rls`. Without the key (or without `.env.local`), the suite is skipped, which is what happens in CI
+   for now.
+
+The test users have random `@example.test` addresses and are deleted at the end of the run, which also deletes their
+rows.
+
+## Troubleshooting
+
+| Symptom                                                      | Likely cause                                                                                  |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Back on Keo with "redirect_to is not allowed" or on Home     | The redirect URL isn't in **Authentication → URL Configuration**.                             |
+| Google says `redirect_uri_mismatch`                          | The Google client's redirect URI must be the Supabase callback URL, not a localhost URL.      |
+| Google says "access blocked: app not verified" / not tester  | Add your account under **Audience → Test users**.                                             |
+| Magic link opens Keo but says the link expired or is invalid | Opened in a different browser than the one that asked for it. Use the 6-digit code instead.   |
+| No email arrives                                             | Built-in email only sends to your Supabase org's members, a few per hour. Check spam or wait. |
+| `npm run test:rls` says "skipped"                            | `.env.local` or `.env.test.local` is missing a value.                                         |

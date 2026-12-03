@@ -190,7 +190,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:5173", "http://127.0.0.1:5173"],
+    "additional_redirect_urls": ["http://localhost:5173/**", "http://127.0.0.1:5173/**", "http://localhost:4173/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -394,7 +394,9 @@
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
         "email_optional": false,
       },
-      // Keo: Google sign-in. Turned on in Phase 2 once a Google Cloud OAuth client exists.
+      // Keo: Google sign-in for the local stack. Keo develops against a hosted project (see
+      // docs/supabase-setup.md); set enabled to true here only if you run `supabase start` with the
+      // client ID and secret in your environment.
       "google": {
         "enabled": false,
         "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",

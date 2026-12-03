@@ -10,5 +10,13 @@ export const supabaseConfigured = Boolean(url && anonKey);
  * The app's single Supabase client, or null until the project is configured.
  * Only the public anon key belongs in the frontend; row-level security
  * policies are what keep each user's data private.
+ *
+ * PKCE flow: OAuth and magic-link redirects come back with a one-time `?code=`
+ * that the client swaps for a session on load (`detectSessionInUrl`), so tokens
+ * never appear in the URL.
  */
-export const supabase: SupabaseClient | null = supabaseConfigured ? createClient(url!, anonKey!) : null;
+export const supabase: SupabaseClient | null = supabaseConfigured
+  ? createClient(url!, anonKey!, {
+      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    })
+  : null;
