@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/auth';
 import { useStatus, type SyncState } from '../../hooks/useStatus';
 import { useTheme } from '../../theme/theme';
 import { IconButton } from '../Button/Button';
@@ -15,6 +16,8 @@ const SYNC_LABEL: Record<SyncState, string> = {
 export function StatusBar() {
   const { streak, dueToday, goal, sync } = useStatus();
   const { theme, toggleTheme } = useTheme();
+  const { state } = useAuth();
+  const guest = state.status === 'guest';
 
   return (
     <footer className={styles.bar} aria-label="Status">
@@ -37,14 +40,23 @@ export function StatusBar() {
         </span>
       </Tooltip>
       <span className={styles.spacer} />
-      <Tooltip content={SYNC_LABEL[sync]}>
-        <span className={styles.item} tabIndex={0} data-sync={sync}>
-          <span className={styles.syncDot} aria-hidden="true" />
-          <span className={styles.syncText}>
-            {sync === 'synced' ? 'Synced' : sync === 'syncing' ? 'Syncing' : 'Offline'}
+      {guest ? (
+        <Tooltip content="Guest: progress is saved on this device only. Sign in to keep it.">
+          <span className={styles.item} tabIndex={0} data-sync="guest" data-testid="status-sync">
+            <Icon name="user" size={14} />
+            <span className={styles.syncText}>Guest</span>
           </span>
-        </span>
-      </Tooltip>
+        </Tooltip>
+      ) : (
+        <Tooltip content={SYNC_LABEL[sync]}>
+          <span className={styles.item} tabIndex={0} data-sync={sync} data-testid="status-sync">
+            <span className={styles.syncDot} aria-hidden="true" />
+            <span className={styles.syncText}>
+              {sync === 'synced' ? 'Synced' : sync === 'syncing' ? 'Syncing' : 'Offline'}
+            </span>
+          </span>
+        </Tooltip>
+      )}
       <IconButton
         label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         onClick={toggleTheme}

@@ -1,5 +1,8 @@
 import { useParams } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
+import { isGuestLesson } from '../auth/access';
+import { useAuth } from '../auth/auth';
+import { SignInGate } from '../auth/SignInGate';
 import { MarkdownNote } from '../components/Markdown';
 import { findLesson, getLessonContent } from '../data/curriculum.mock';
 import NotFound from './NotFound';
@@ -12,9 +15,16 @@ function outline(notes: string): string[] {
 
 export default function Lesson() {
   const { lessonId = '' } = useParams();
+  const { state } = useAuth();
   const found = findLesson(lessonId);
   const content = getLessonContent(lessonId);
   if (!found || !content) return <NotFound />;
+  if (state.status === 'guest' && !isGuestLesson(lessonId))
+    return (
+      <article className={`${styles.page} ${styles.reading}`}>
+        <SignInGate title={found.lesson.title} />
+      </article>
+    );
 
   const headings = outline(content.notes);
   return (

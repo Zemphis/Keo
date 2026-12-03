@@ -1,9 +1,14 @@
+import { Link } from 'react-router';
+import { useAuth } from '../auth/auth';
 import { Button } from '../components/Button/Button';
+import { buttonClass } from '../components/Button/buttonClass';
 import { useTheme } from '../theme/theme';
 import styles from './Page.module.css';
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
+  const { state } = useAuth();
+  const signedIn = state.status === 'signed_in';
   return (
     <div className={`${styles.page} ${styles.reading}`}>
       <h1 className={styles.title}>Settings</h1>
@@ -31,9 +36,19 @@ export default function Settings() {
       </div>
       <div className={styles.settingRow}>
         <div className={styles.settingText}>
-          <strong>Daily goal, account, export</strong>
-          <span className={styles.settingHint}>Arrive with accounts (Phase 2) and sync (Phase 7).</span>
+          <strong>Account</strong>
+          <span className={styles.settingHint}>
+            {signedIn
+              ? 'Your profile, time zone and sign-out. Daily goal and export arrive with sync (Phase 7).'
+              : 'You are a guest: progress is saved on this device only.'}
+          </span>
         </div>
+        <Link
+          to={signedIn ? '/account' : '/signin?next=%2Fsettings'}
+          className={buttonClass(signedIn ? 'secondary' : 'primary')}
+        >
+          {signedIn ? 'Manage account' : 'Sign in'}
+        </Link>
       </div>
     </div>
   );

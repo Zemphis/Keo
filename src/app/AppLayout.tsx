@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router';
+import { AccountButton } from '../auth/AccountButton';
 import { IconButton } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
 import { Sidebar } from '../components/Sidebar/Sidebar';
@@ -37,6 +38,7 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
           Keo
         </span>
         <span className={styles.spacer} />
+        <AccountButton />
         {hasRight && (
           <IconButton
             label={rightOpen ? 'Hide side panel' : 'Show side panel'}

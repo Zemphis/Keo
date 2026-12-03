@@ -1,9 +1,13 @@
 import { createBrowserRouter } from 'react-router';
+import { RequireAccount } from '../auth/RequireAccount';
+import Account from '../routes/Account';
+import AuthCallback from '../routes/AuthCallback';
 import Home from '../routes/Home';
 import Lesson from '../routes/Lesson';
 import NotFound from '../routes/NotFound';
 import Review from '../routes/Review';
 import Settings from '../routes/Settings';
+import SignIn from '../routes/SignIn';
 import { AppLayout } from './AppLayout';
 
 export const router = createBrowserRouter([
@@ -14,6 +18,9 @@ export const router = createBrowserRouter([
       { path: 'lesson/:lessonId', element: <Lesson /> },
       { path: 'review', element: <Review /> },
       { path: 'settings', element: <Settings /> },
+      { path: 'signin', element: <SignIn /> },
+      { path: 'auth/callback', element: <AuthCallback /> },
+      { element: <RequireAccount />, children: [{ path: 'account', element: <Account /> }] },
       // Developer pages: loaded on demand, kept in production builds for the e2e tests.
       { path: 'dev', lazy: async () => ({ Component: (await import('../routes/dev/DevSpikes')).default }) },
       { path: 'dev/ui', lazy: async () => ({ Component: (await import('../routes/dev/UiGallery')).default }) },
