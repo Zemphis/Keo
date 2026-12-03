@@ -19,7 +19,9 @@ export default defineConfig({
     target: 'es2023',
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    // supabase/tests/*.pglite.test.ts check the migrations and RLS in an in-process Postgres.
+    // The hosted-project suite has its own config (vitest.rls.config.ts, `npm run test:rls`).
+    include: ['src/**/*.test.{ts,tsx}', 'supabase/tests/**/*.pglite.test.ts'],
     // Component tests opt into jsdom with a `// @vitest-environment jsdom` comment.
   },
 });

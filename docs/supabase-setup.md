@@ -91,6 +91,13 @@ Now **Continue with Google** on `/signin` should take you to Google's consent sc
 
 ## 6. Row-level security tests
 
+There are two suites with the same checks:
+
+- `supabase/tests/rls.pglite.test.ts` runs every migration in an in-process Postgres (PGlite) with a stub of
+  Supabase's `auth` schema. It's part of `npm test` and CI, and needs no project.
+- `supabase/tests/rls.hosted.test.ts` runs against your hosted project through the real API, which also covers
+  Supabase's own grants and PostgREST. Set it up as follows.
+
 `npm run test:rls` signs in as two throwaway users and proves neither can read or change the other's rows. It needs
 the **service_role** key to create and delete those users.
 
