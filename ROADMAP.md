@@ -165,7 +165,30 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 10. Create the progress tables with row-level security policies, plus a test that proves one user cannot read another's rows.
 11. Guest mode: people can try the first lessons without an account, with progress kept only in IndexedDB. When they sign up, that progress is uploaded to the new account.
 
-### Phase 3 — Content schema & AI generation pipeline
+### Phase 3 — Content schema & AI generation pipeline (code done 2026-12-04; seed lessons not yet generated)
+
+**Findings:**
+
+- A lesson is a folder (`content/<track>/<unit>/<lesson>/`: `notes.md`, `drills.yaml`, `cards.yaml`, `problem/`).
+  `content/syllabus.yaml` is the hand-written outline: order, titles, kind (concept / coding / theory) and the brief
+  the generator writes from. Lessons show in the app only once approved; empty units and tracks are hidden.
+- Guest access is "first unit of each track" in the _built_ curriculum, so until a track's first syllabus unit has
+  approved lessons, its first non-empty unit is the free one.
+- Problems are typed function signatures (`int`, `long long`, `double`, `bool`, `char`, `string`, nested `vector`);
+  tests are YAML args + expected value. The C++ harness that wraps the user's function is generated from the
+  signature (`src/runner/harness/cppHarness.ts`) and is what Phase 6 runs in the browser.
+- `npm run check:content` compiles and runs every reference solution, starter and predict-output drill under Node
+  with the same toolchain, flags and precompiled header as the browser (~6 s cold start, then ~1 s per problem;
+  passes cached by hash). CI runs it.
+- `content/ids.lock.json` records every shipped lesson, problem and card id; the build fails if one disappears
+  unless it is moved to `retired`.
+- The generator returns `<file path>` blocks instead of structured JSON (test values are arbitrary JSON, which a
+  strict output schema handles poorly); validation and the code checks decide, and failures go back to the model
+  for up to two repair rounds. Uses Opus 5.5 with adaptive thinking and the server-side refusal fallback.
+- Review mode is a dev-only route backed by a Vite middleware. Windows/OneDrive refuse to rename a watched folder
+  (`EPERM`), so moves fall back to copy + delete.
+- Playwright builds a fixture curriculum (`e2e/fixtures/content/`) so browser tests don't depend on lesson wording.
+- Hidden tests ship in the lesson JSON (code runs in the browser), so a determined user can read them.
 
 12. Define the content schema in `zod`, and write the build script `scripts/build-content.ts`. It turns Markdown + YAML frontmatter into validated JSON and fails the build on bad IDs, missing tests or broken links.
 13. Generator `tools/generate/`. It is a Node script that calls the Claude API using a fixed prompt template for each lesson type, and writes draft files to `content/_drafts/`.

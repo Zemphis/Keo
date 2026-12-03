@@ -5,8 +5,10 @@ coding problems you solve in C++ (Python later), all in the browser.
 
 See [ROADMAP.md](ROADMAP.md) for the plan. Phases 1 and 2 are done: the app shell and Obsidian-style design system,
 plus accounts (Google sign-in and email magic link via Supabase), the progress tables with row-level security, and guest
-mode (progress kept in IndexedDB and moved to the account at sign-in). The curriculum is still mock data until Phase 3.
-The Phase 0 checks and a local-data panel are at `/dev`, and the component gallery is at `/dev/ui`.
+mode (progress kept in IndexedDB and moved to the account at sign-in). Phase 3 adds the content pipeline: lessons are
+files in `content/`, drafted with Claude, reviewed at `/dev/review`, and built into static JSON — see
+[docs/content.md](docs/content.md). The Phase 0 checks and a local-data panel are at `/dev`, and the component gallery
+is at `/dev/ui`.
 
 ## Getting started
 
@@ -23,18 +25,21 @@ the migrations and set up Google sign-in.
 
 ## Scripts
 
-| Script                   | What it does                                                        |
-| ------------------------ | ------------------------------------------------------------------- |
-| `npm run dev`            | Dev server                                                          |
-| `npm run build`          | Production build into `dist/`                                       |
-| `npm test`               | Unit tests (Vitest), including RLS checks in an in-process Postgres |
-| `npm run test:rls`       | RLS checks against the hosted Supabase project (needs a key)        |
-| `npm run test:e2e`       | Browser tests (Playwright) against the production build             |
-| `npm run lint`           | Lint (oxlint)                                                       |
-| `npm run typecheck`      | TypeScript                                                          |
-| `npm run format`         | Format with Prettier                                                |
-| `npm run build:pch`      | Rebuild the precompiled STL header (automatic in `dev` and `build`) |
-| `npm run spike:cpp-node` | Time the C++ compiler under Node                                    |
+| Script                   | What it does                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `npm run dev`            | Dev server                                                                       |
+| `npm run build`          | Production build into `dist/`                                                    |
+| `npm test`               | Unit tests (Vitest), including RLS checks in an in-process Postgres              |
+| `npm run test:rls`       | RLS checks against the hosted Supabase project (needs a key)                     |
+| `npm run test:e2e`       | Browser tests (Playwright) against the production build                          |
+| `npm run lint`           | Lint (oxlint)                                                                    |
+| `npm run typecheck`      | TypeScript                                                                       |
+| `npm run format`         | Format with Prettier                                                             |
+| `npm run build:pch`      | Rebuild the precompiled STL header (automatic in `dev` and `build`)              |
+| `npm run build:content`  | Validate `content/` and build `public/content/` (automatic in `dev` and `build`) |
+| `npm run check:content`  | Also compile and run every reference solution and code drill                     |
+| `npm run generate`       | Draft lessons with Claude (see docs/content.md)                                  |
+| `npm run spike:cpp-node` | Time the C++ compiler under Node                                                 |
 
 ## How C++ runs in the browser
 
@@ -57,15 +62,18 @@ src/components/ design-system components (Button, Tabs, Modal, Toast, Callout, M
 src/styles/     design tokens and global styles
 src/theme/      dark/light theme provider
 src/routes/     pages; routes/dev/ has the Phase 0 checks and the UI gallery
-src/data/       content types and the mock curriculum (until Phase 3)
+src/content/    content schema (zod), content loading, review API types
+src/data/       curriculum types for the shell
 src/hooks/      shared hooks (mock status until Phases 5 and 7)
-src/runner/     code runners (C++ now, Python later)
+src/runner/     code runners (C++ now, Python later) and the generated test harness
 src/srs/        spaced-repetition scheduler (FSRS via ts-fsrs)
 src/auth/       session state, sign-in helpers, route guard, guest lesson access
 src/db/         IndexedDB (Dexie) progress store and the guest → account upload
 src/lib/        shared clients (Supabase)
 src/spikes/     Phase 0 check components (shown at /dev)
-scripts/        build-time scripts
+scripts/        build-time scripts; scripts/content/ builds, checks and serves content
+tools/generate/ the lesson generator and its prompts
+content/        syllabus.yaml and approved lessons (CC BY-SA 4.0)
 supabase/       Supabase config, SQL migrations and RLS tests
 docs/           setup guides
 e2e/            Playwright tests
@@ -73,4 +81,4 @@ e2e/            Playwright tests
 
 ## License
 
-Code: [GNU GPL v3.0 or later](LICENSE). Lesson content (from Phase 3) will be CC BY-SA 4.0.
+Code: [GNU GPL v3.0 or later](LICENSE). Lesson content in `content/` is CC BY-SA 4.0.
