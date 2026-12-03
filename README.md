@@ -3,9 +3,10 @@
 Learn coding concepts for technical interviews step by step: short lessons and drills, spaced-repetition review, and
 coding problems you solve in C++ (Python later), all in the browser.
 
-See [ROADMAP.md](ROADMAP.md) for the plan. Phase 1 is done: the app shell (sidebar, routes,
-status bar), the Obsidian-style design system and the Markdown note renderer, all running on mock data. The Phase 0
-checks are at `/dev`, and the component gallery is at `/dev/ui`.
+See [ROADMAP.md](ROADMAP.md) for the plan. Phases 1 and 2 are done: the app shell and Obsidian-style design system,
+plus accounts (Google sign-in and email magic link via Supabase), the progress tables with row-level security, and guest
+mode (progress kept in IndexedDB and moved to the account at sign-in). The curriculum is still mock data until Phase 3.
+The Phase 0 checks and a local-data panel are at `/dev`, and the component gallery is at `/dev/ui`.
 
 ## Getting started
 
@@ -16,7 +17,9 @@ npm install
 npm run dev        # builds the precompiled C++ header on first run (~30 s), then starts Vite on :5173
 ```
 
-To connect Supabase, copy `.env.example` to `.env.local` and fill in the project URL and anon key.
+The app runs without a backend (everyone is a guest). To turn on accounts, follow
+[docs/supabase-setup.md](docs/supabase-setup.md): create a Supabase project, copy `.env.example` to `.env.local`, push
+the migrations and set up Google sign-in.
 
 ## Scripts
 
@@ -24,7 +27,8 @@ To connect Supabase, copy `.env.example` to `.env.local` and fill in the project
 | ------------------------ | ------------------------------------------------------------------- |
 | `npm run dev`            | Dev server                                                          |
 | `npm run build`          | Production build into `dist/`                                       |
-| `npm test`               | Unit tests (Vitest)                                                 |
+| `npm test`               | Unit tests (Vitest), including RLS checks in an in-process Postgres |
+| `npm run test:rls`       | RLS checks against the hosted Supabase project (needs a key)        |
 | `npm run test:e2e`       | Browser tests (Playwright) against the production build             |
 | `npm run lint`           | Lint (oxlint)                                                       |
 | `npm run typecheck`      | TypeScript                                                          |
@@ -57,10 +61,13 @@ src/data/       content types and the mock curriculum (until Phase 3)
 src/hooks/      shared hooks (mock status until Phases 5 and 7)
 src/runner/     code runners (C++ now, Python later)
 src/srs/        spaced-repetition scheduler (FSRS via ts-fsrs)
+src/auth/       session state, sign-in helpers, route guard, guest lesson access
+src/db/         IndexedDB (Dexie) progress store and the guest → account upload
 src/lib/        shared clients (Supabase)
 src/spikes/     Phase 0 check components (shown at /dev)
 scripts/        build-time scripts
-supabase/       Supabase config and SQL migrations
+supabase/       Supabase config, SQL migrations and RLS tests
+docs/           setup guides
 e2e/            Playwright tests
 ```
 

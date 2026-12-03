@@ -137,7 +137,25 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
    - On mobile (<768px) the sidebar and right panel become overlay drawers. `Ctrl+\` toggles the sidebar.
 7. Core components: buttons, tabs, a Markdown note renderer styled like Obsidian's reading view, a callout box (`> [!tip]`), a progress ring, toasts and modals.
 
-### Phase 2 — Accounts & auth
+### Phase 2 — Accounts & auth ✅ (code done 2026-12-04; hosted project and Google client set up by hand, see `docs/supabase-setup.md`)
+
+**Findings:**
+
+- Development uses a hosted Supabase dev project (no Docker). The RLS rules are tested twice: in an in-process Postgres
+  (PGlite with a stub of Supabase's `auth` schema, part of `npm test` and CI) and against the hosted project
+  (`npm run test:rls`, using a service-role key from the git-ignored `.env.test.local`).
+- Auth uses the PKCE flow. A magic link only works in the browser that requested it, so the email also carries a 6-digit
+  code (the Magic Link and Confirm signup templates need `{{ .Token }}`).
+- Supabase's built-in email only reaches members of your Supabase org, a few per hour; custom SMTP is needed before
+  launch (step 44).
+- Signed-out visitors land in the app as guests. Guests can open the first unit of every track; `/account` and later
+  units ask them to sign in.
+- `profiles.timezone` starts empty (the sign-up trigger can't see the browser) and the app fills it in on first sign-in.
+- Every local row has an `owner` (`guest` or the user id). Guest rows are uploaded at sign-in chunk by chunk and re-owned
+  locally as each chunk lands, so retries never double-count daily stats. Newer `updated_at` wins; daily counters add
+  up; the review log skips ids it already has.
+- `daily_stats` counters can't simply use newest-wins between two devices on the same day; the Phase 7 sync engine needs
+  to merge them (e.g. per-device rows, or sync deltas).
 
 8. Google sign-in:
    - Create a Google Cloud OAuth client and add the Supabase callback URL.
