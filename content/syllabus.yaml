@@ -53,7 +53,7 @@ tracks:
             brief: >
               std::unordered_map / unordered_set: average O(1) operations, how hashing and buckets work,
               worst case, counting frequencies, "have I seen this before" lookups, and when std::map
-              (ordered, O(log n)) is the better choice. Problem: a lookup-based pair/complement search (easy).
+              (ordered, O(log n)) is the better choice. Problem: an original problem solved with a hash-map lookup in one pass (easy).
           - id: prefix-sums
             title: Prefix sums
             kind: coding
