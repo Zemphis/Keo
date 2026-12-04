@@ -1,5 +1,5 @@
 import 'katex/dist/katex.min.css';
-import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { isValidElement, useMemo, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
@@ -8,6 +8,8 @@ import { Link } from 'react-router';
 import { Callout } from '../Callout/Callout';
 import { CodeBlock } from './CodeBlock';
 import { remarkCallouts } from './remarkCallouts';
+import { remarkCloze } from './remarkCloze';
+import type { MarkdownNoteProps } from './index';
 import styles from './Note.module.css';
 
 type AsideProps = ComponentProps<'aside'> & {
@@ -48,14 +50,14 @@ const components: Components = {
 };
 
 /** Renders a lesson note like Obsidian's reading view: GFM, math, callouts and highlighted code. */
-export default function MarkdownNote({ source, className }: { source: string; className?: string }) {
+export default function MarkdownNote({ source, className, cloze }: MarkdownNoteProps) {
+  const remarkPlugins = useMemo(
+    () => [remarkGfm, remarkMath, remarkCallouts, ...(cloze ? [remarkCloze(cloze)] : [])],
+    [cloze],
+  );
   return (
     <div className={className ? `${styles.note} ${className}` : styles.note}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, remarkCallouts]}
-        rehypePlugins={[rehypeKatex]}
-        components={components}
-      >
+      <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={[rehypeKatex]} components={components}>
         {source}
       </ReactMarkdown>
     </div>

@@ -152,3 +152,21 @@
 :global([data-theme='light']) .codeBlock :global(.shiki) span {
   color: var(--shiki-light);
 }
+
+/* Cloze deletions (review cards) */
+.note [data-cloze] {
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.note [data-cloze='hidden'] {
+  background: var(--bg-active);
+  color: var(--text-muted);
+}
+
+.note [data-cloze='shown'] {
+  background: var(--accent-muted);
+  color: var(--accent-text);
+}

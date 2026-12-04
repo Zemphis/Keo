@@ -21,3 +21,8 @@ export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
 }
+
+/** The key that shows the answer for this card type (answer fields take Space as typing). */
+export function revealKey(card: Card): string {
+  return card.type === 'code-recall' ? 'Ctrl+Enter' : card.type === 'complexity-recall' ? 'Enter' : 'Space';
+}

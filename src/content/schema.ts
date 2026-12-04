@@ -114,7 +114,16 @@ export const Card = z.discriminatedUnion('type', [
     ...CardBase,
     type: z.literal('cloze'),
     /** Markdown with one or more `{{hidden text}}` deletions, all revealed together. */
-    text: z.string().regex(/\{\{.+?\}\}/, 'needs at least one {{deletion}}'),
+    text: z
+      .string()
+      .regex(/\{\{.+?\}\}/, 'needs at least one {{deletion}}')
+      .refine(
+        (t) =>
+          [...t.matchAll(/\{\{(.+?)\}\}/g)].every(
+            (m) => !m[1].includes('`') && (t.slice(0, m.index).match(/`/g) ?? []).length % 2 === 0,
+          ),
+        'a {{deletion}} cannot contain or sit inside `code`',
+      ),
     extra: z.string().optional(),
   }),
   z.strictObject({

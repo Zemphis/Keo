@@ -18,7 +18,7 @@ import { recordReview } from '../srs/review';
 import { createScheduler, formatInterval, GRADES, Rating, type Grade } from '../srs/scheduler';
 import { useReviewSettings } from '../srs/useReviewSettings';
 import { CardFace } from './CardFace';
-import { CARD_TYPE_LABEL, isTyping } from './cards';
+import { CARD_TYPE_LABEL, isTyping, revealKey } from './cards';
 import styles from './Review.module.css';
 
 const GRADE_LABEL: Record<Grade, string> = {
@@ -315,11 +315,11 @@ function ReviewCard({ row, card, lesson, scheduler, onRate }: CardLoaderProps & 
           {lesson.title}
         </Link>
       </div>
-      <CardFace card={card} revealed={revealed} />
+      <CardFace card={card} revealed={revealed} onReveal={reveal} />
       <div className={styles.cardFooter}>
         {!revealed ? (
           <Button variant="primary" onClick={reveal} data-testid="show-answer">
-            Show answer <kbd>Space</kbd>
+            Show answer <kbd>{revealKey(card)}</kbd>
           </Button>
         ) : (
           <div

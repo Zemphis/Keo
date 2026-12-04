@@ -1,0 +1,14 @@
+.editor,
+.loading {
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
+
+.editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+/* Tab moves focus out of the editor (indentWithTab is off), so it never traps keyboard users. */
