@@ -1,0 +1,18 @@
+id: longest-steady-run
+title: Longest steady run
+difficulty: easy
+tags: [arrays, single-pass]
+signature:
+  function: longestSteadyRun
+  returns: int
+  params:
+    - { name: readings, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Whether a run continues only depends on the current reading and the one just before it.
+  - Walk the array once, keeping the length of the run that ends at the current index and the best length seen so far.
+  - At each index i ≥ 1, if |readings[i] - readings[i-1]| ≤ k extend the current run by one, otherwise start a new
+    run of length 1. Update the best after every step, and handle an empty input separately.

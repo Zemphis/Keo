@@ -1,0 +1,26 @@
+{
+  "lessons": ["arrays-basics", "big-o", "hash-maps"],
+  "problems": ["first-echo", "longest-steady-run"],
+  "cards": [
+    "arrays-basics:concat",
+    "arrays-basics:invalidation",
+    "arrays-basics:neighbours",
+    "arrays-basics:push-back-cost",
+    "arrays-basics:size-unsigned",
+    "arrays-basics:vector-costs",
+    "big-o:class-order",
+    "big-o:definition",
+    "big-o:different-inputs",
+    "big-o:halving",
+    "big-o:log-base",
+    "big-o:pair-loop-cost",
+    "big-o:steps-per-second",
+    "hash-maps:brackets-insert",
+    "hash-maps:collision",
+    "hash-maps:costs",
+    "hash-maps:count-freq",
+    "hash-maps:ordered",
+    "hash-maps:seen-before"
+  ],
+  "retired": []
+}

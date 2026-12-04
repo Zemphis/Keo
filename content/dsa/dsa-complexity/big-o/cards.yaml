@@ -1,0 +1,29 @@
+- id: big-o:definition
+  type: basic
+  front: What does the Big-O of an algorithm describe?
+  back: How its running time (or memory) grows as the input size grows, ignoring constant factors and lower-order
+    terms. It is an upper bound on growth.
+- id: big-o:class-order
+  type: cloze
+  text: 'From slowest- to fastest-growing: O(1) < {{O(log n)}} < O(n) < {{O(n log n)}} < O(n^2) < O(2^n).'
+- id: big-o:halving
+  type: basic
+  front: Why is a loop that halves n on every iteration O(log n)?
+  back: You can only halve n about log₂ n times before it reaches 1, so the loop body runs about log₂ n times.
+- id: big-o:different-inputs
+  type: cloze
+  text: Two nested loops over vectors of sizes n and m are {{O(n · m)}}, not O(n²).
+- id: big-o:steps-per-second
+  type: basic
+  front: Roughly how many simple steps per second should you assume when judging whether a complexity will pass?
+  back: About 10^8. So for n = 10^5, O(n log n) is fine and O(n^2) is too slow.
+- id: big-o:pair-loop-cost
+  type: complexity-recall
+  front: Check every pair (i, j) with i < j in a vector of size n.
+  time: O(n^2)
+  space: O(1)
+  explanation: The inner body runs n(n-1)/2 times; the constant 1/2 is dropped.
+- id: big-o:log-base
+  type: basic
+  front: Why does Big-O not specify the base of a logarithm?
+  back: Changing the base multiplies by a constant (log_a n = log_b n / log_b a), and Big-O ignores constant factors.

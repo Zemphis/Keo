@@ -1,0 +1,56 @@
+- name: example 1
+  args: [['stop', 'go', 'pots', 'og']]
+  expected: 2
+  hidden: false
+- name: example 2
+  args: [['level', 'noon', 'level']]
+  expected: 2
+  hidden: false
+- name: example 3
+  args: [['abc', 'def']]
+  expected: -1
+  hidden: false
+- name: no messages
+  args: [[]]
+  expected: -1
+  hidden: true
+- name: single palindrome
+  args: [['a']]
+  expected: -1
+  hidden: true
+- name: repeated palindrome
+  args: [['a', 'a']]
+  expected: 1
+  hidden: true
+- name: immediate echo
+  args: [['ab', 'ba', 'ab']]
+  expected: 1
+  hidden: true
+- name: case matters
+  args: [['Ab', 'ba']]
+  expected: -1
+  hidden: true
+- name: mixed case echo
+  args: [['Ab', 'bA']]
+  expected: 1
+  hidden: true
+- name: longer words
+  args: [['drawer', 'reward', 'x']]
+  expected: 1
+  hidden: true
+- name: echo of a middle word
+  args: [['one', 'two', 'three', 'owt']]
+  expected: 3
+  hidden: true
+- name: later palindrome repeat loses to earlier echo
+  args: [['xy', 'zz', 'yx', 'zz']]
+  expected: 2
+  hidden: true
+- name: echo at the end
+  args: [['ab', 'cd', 'ef', 'gh', 'hg']]
+  expected: 4
+  hidden: true
+- name: plain repeat of a non-palindrome is not an echo
+  args: [['ab', 'cd', 'ab', 'dc']]
+  expected: 3
+  hidden: true

@@ -1,0 +1,27 @@
+- id: arrays-basics:vector-costs
+  type: basic
+  front: In a std::vector, which operations are O(1) and which are O(n)?
+  back: O(1) (amortized for push_back) — indexing, push_back, pop_back. O(n) — insert or erase near the front, and
+    searching for a value.
+- id: arrays-basics:push-back-cost
+  type: cloze
+  text: push_back is {{amortized O(1)}} because the vector roughly doubles its capacity when it runs out of room.
+  extra: Call reserve(n) when you know the final size to skip the regrowing.
+- id: arrays-basics:size-unsigned
+  type: basic
+  front: Why is `i < v.size() - 1` dangerous when v can be empty?
+  back: size() is unsigned, so 0 - 1 wraps to a huge number and the loop reads out of bounds.
+- id: arrays-basics:concat
+  type: cloze
+  text: In a loop, build strings with {{s += part}}, not s = s + part, which copies the whole string each time.
+- id: arrays-basics:invalidation
+  type: basic
+  front: What happens to pointers and iterators into a vector after a push_back that reallocates?
+  back: They become invalid, because the elements moved to a new block of memory.
+- id: arrays-basics:neighbours
+  type: code-recall
+  front: Loop over a vector `v` comparing each element with the one before it.
+  back: |
+    for (size_t i = 1; i < v.size(); ++i) {
+        if (v[i] > v[i - 1]) { /* ... */ }
+    }

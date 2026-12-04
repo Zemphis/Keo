@@ -1,0 +1,97 @@
+- id: hash-maps:average-cost
+  type: mcq
+  prompt: What is the average time complexity of `find` in a `std::unordered_map` with $n$ keys?
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    Hashing sends the lookup straight to one bucket, which holds only a few keys on average. $O(\log n)$ is the cost
+    for `std::map`, a balanced tree.
+- id: hash-maps:worst-case
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If every key collides into the same bucket, a lookup in a hash map degrades to ___ time.
+  blanks: [[O(n), linear]]
+  explanation: >-
+    All $n$ keys sit in one bucket, so the lookup compares against each of them. Good hash functions make this
+    rare, which is why the average case is $O(1)$.
+- id: hash-maps:operator-brackets
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <unordered_map>
+
+    int main() {
+        std::unordered_map<std::string, int> count;
+        for (std::string w : {"a", "b", "a", "c", "a"}) count[w]++;
+        std::cout << count["a"] << ' ' << count["z"] << ' ' << count.size() << "\n";
+    }
+  answer: '3 0 4'
+  explanation: >-
+    "a" appears three times, so `count["a"]` is 3. Reading `count["z"]` inserts "z" with value 0, so by the time
+    `size()` is evaluated (left to right since C++17) the map holds a, b, c and z: 4 keys.
+- id: hash-maps:set-or-map
+  type: mcq
+  prompt: You need to know, for each word in a text, how many times it occurs. Which container fits best?
+  choices:
+    - std::unordered_set<std::string>
+    - std::unordered_map<std::string, int>
+    - std::vector<std::string>
+    - std::map<int, std::string>
+  answer: 1
+  explanation: >-
+    Each word (key) carries a count (value), so you need a map from string to int. A set can only say whether a word
+    was seen, and searching a vector is $O(n)$ per word.
+- id: hash-maps:ordered-choice
+  type: mcq
+  prompt: Which task is a reason to choose `std::map` over `std::unordered_map`?
+  choices:
+    - Counting how often each value appears
+    - Checking whether a value was seen before
+    - Finding the smallest key greater than x
+    - Getting the fastest possible average lookup
+  answer: 2
+  explanation: >-
+    `std::map` keeps keys sorted, so `upper_bound(x)` finds the smallest key greater than x in $O(\log n)$. A hash map
+    has no order and would need a full scan.
+- id: hash-maps:dup-loop
+  type: order-lines
+  prompt: Put the lines in order to detect whether `nums` contains a duplicate in one pass.
+  language: cpp
+  lines:
+    - std::unordered_set<int> seen;
+    - 'for (int x : nums) {'
+    - '    if (seen.count(x)) return true;'
+    - '    seen.insert(x);'
+    - '}'
+    - return false;
+  explanation: >-
+    Look each element up before inserting it, so an element can only match an earlier one. If the loop finishes,
+    there were no duplicates.
+- id: hash-maps:speedup
+  type: complexity-pick
+  prompt: What is the average time complexity of this function for $n$ = `nums.size()`?
+  measure: time
+  code: |
+    int distinctCount(const std::vector<int>& nums) {
+        std::unordered_set<int> s(nums.begin(), nums.end());
+        return (int)s.size();
+    }
+  choices: [O(1), O(n), O(n log n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Building the set inserts $n$ elements at $O(1)$ average each, and `size()` is $O(1)$. Sorting and counting would
+    be $O(n \log n)$.
+- id: hash-maps:pair-key
+  type: mcq
+  prompt: You want a container keyed by grid coordinates `std::pair<int, int>`. What happens with each option?
+  choices:
+    - Both std::map and std::unordered_map work out of the box
+    - std::map works; std::unordered_map needs a custom hash for the pair
+    - std::unordered_map works; std::map needs a custom comparison
+    - Neither works with pairs as keys
+  answer: 1
+  explanation: >-
+    `std::pair` has `operator<`, which `std::map` uses. The standard library provides no `std::hash` for pairs, so
+    `std::unordered_map<std::pair<int, int>, ...>` doesn't compile until you supply a hash.

@@ -1,0 +1,98 @@
+- id: arrays-basics:index-cost
+  type: mcq
+  prompt: What is the time complexity of reading `v[i]` from a `std::vector` of size $n$?
+  choices: [O(1), O(log n), O(i), O(n)]
+  answer: 0
+  explanation: >-
+    The address of `v[i]` is computed directly as start + i × element size, so it doesn't depend on $i$ or $n$.
+    Linked lists, not vectors, need $O(i)$ to reach position $i$.
+- id: arrays-basics:front-insert
+  type: complexity-pick
+  prompt: What is the time complexity of this function for an input of size $n$?
+  measure: time
+  code: |
+    std::vector<int> reversed(const std::vector<int>& v) {
+        std::vector<int> out;
+        for (int x : v) out.insert(out.begin(), x);
+        return out;
+    }
+  choices: [O(n), O(n log n), O(n^2)]
+  answer: 2
+  explanation: >-
+    Each insert at the front shifts every element already in `out`: 0 + 1 + 2 + ... + (n - 1) moves, which is
+    $O(n^2)$. Pushing to the back and reversing once is $O(n)$.
+- id: arrays-basics:erase-insert
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> v = {1, 2, 3, 4, 5};
+        v.erase(v.begin() + 1);
+        v.insert(v.begin(), 9);
+        for (int x : v) std::cout << x << ' ';
+        std::cout << v.size() << "\n";
+    }
+  answer: '9 1 3 4 5 5'
+  explanation: >-
+    `erase(v.begin() + 1)` removes the element at index 1 (the value 2), leaving `1 3 4 5`. Inserting 9 at the
+    front gives `9 1 3 4 5`, and the size is 5.
+- id: arrays-basics:size-minus-one
+  type: mcq
+  prompt: >-
+    `v` is an empty `std::vector<int>`. What happens in
+    `for (size_t i = 0; i < v.size() - 1; ++i) std::cout << v[i];`?
+  choices:
+    - The loop body never runs
+    - The loop runs once
+    - v.size() - 1 wraps to a huge number and the loop reads out of bounds
+    - It does not compile
+  answer: 2
+  explanation: >-
+    `size()` returns an unsigned type, so `0 - 1` wraps around to the largest `size_t` value. The condition is true
+    and `v[0]` is read from an empty vector: undefined behavior.
+- id: arrays-basics:amortized
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A single push_back occasionally copies the whole vector, but on average each push_back costs ___ time.
+  blanks: [[O(1), constant, amortized O(1), O(1) amortized]]
+  explanation: >-
+    Regrowing doubles the capacity, so the copies happen rarely enough that their total cost spread across all
+    pushes is constant per push. That is amortized $O(1)$.
+- id: arrays-basics:string-concat
+  type: mcq
+  prompt: Inside a loop that runs $n$ times, which way of appending one character keeps the whole loop $O(n)$?
+  choices:
+    - 's = s + c;'
+    - 's += c;'
+    - 's.insert(0, 1, c);'
+    - 's = std::string(1, c) + s;'
+  answer: 1
+  explanation: >-
+    `s += c` appends in place, amortized $O(1)$. `s = s + c` builds a new string each time, and the two front
+    insertions shift every character, so all three alternatives make the loop $O(n^2)$.
+- id: arrays-basics:neighbours-loop
+  type: order-lines
+  prompt: Put the lines in order to count how many times an element is larger than the one before it.
+  language: cpp
+  lines:
+    - int increases = 0;
+    - for (size_t i = 1; i < v.size(); ++i)
+    - '    if (v[i] > v[i - 1]) ++increases;'
+    - return increases;
+  explanation: >-
+    Start the counter, loop from index 1 so `v[i - 1]` always exists, compare neighbours, and return the count.
+- id: arrays-basics:stale-pointer
+  type: mcq
+  prompt: You store `int* p = &v[0];` and then call `v.push_back(7);` several times. What is true about `p`?
+  choices:
+    - It still points to v[0]
+    - It may now dangle, because push_back can move the elements
+    - It now points to the last element
+    - push_back fails while a pointer is held
+  answer: 1
+  explanation: >-
+    When the vector runs out of capacity it allocates a new block and moves the elements there, so old pointers,
+    references and iterators may point at freed memory. Re-take them after inserting, or `reserve` first.

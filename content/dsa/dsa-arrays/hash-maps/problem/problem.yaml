@@ -1,0 +1,17 @@
+id: first-echo
+title: First echo
+difficulty: easy
+tags: [hash-set, strings]
+signature:
+  function: firstEcho
+  returns: int
+  params:
+    - { name: words, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - For each word you only care about words that came before it. What would you need to remember about them?
+  - Keep the earlier words in a hash set. The question for word i becomes a single lookup of its reverse.
+  - For each index i, reverse words[i] and check whether the set contains it; if so return i. Only then insert
+    words[i] into the set, so a word can't match itself. Return -1 if no word matches.
