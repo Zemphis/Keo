@@ -3,9 +3,10 @@
 // sync engine pushes signed-in users' rows to Supabase.
 import type { Card } from '../content/schema';
 import type { KeoDb } from '../db/localDb';
-import type { DailyStatsRow, LocalRow, Owner } from '../db/types';
+import type { LocalRow, Owner } from '../db/types';
 import { cardToRow } from '../srs/cardRow';
 import { newCard } from '../srs/scheduler';
+import { addToDailyStats } from './dailyStats';
 import { localDay } from './day';
 
 type ProgressRow = LocalRow<'lesson_progress'>;
@@ -104,26 +105,8 @@ export async function completeLessons(
       xpTotal += xp;
       completed++;
     }
-    if (completed > 0) await addToDay(db, owner, localDay(now, timeZone), { xp: xpTotal, lessons: completed }, iso);
+    if (completed > 0)
+      await addToDailyStats(db, owner, localDay(now, timeZone), { xp: xpTotal, lessons_completed: completed }, iso);
     return results;
-  });
-}
-
-async function addToDay(db: KeoDb, owner: Owner, day: string, add: { xp: number; lessons: number }, iso: string) {
-  const row: DailyStatsRow = (await db.daily_stats.get([owner, day])) ?? {
-    day,
-    xp: 0,
-    reviews: 0,
-    new_cards: 0,
-    lessons_completed: 0,
-    seconds: 0,
-    updated_at: iso,
-  };
-  await db.daily_stats.put({
-    ...row,
-    owner,
-    xp: row.xp + add.xp,
-    lessons_completed: row.lessons_completed + add.lessons,
-    updated_at: iso,
   });
 }

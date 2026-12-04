@@ -22,6 +22,10 @@ export class KeoDb extends Dexie {
       review_log: 'id, owner, [owner+card_id]',
       daily_stats: '[owner+day], owner',
     });
+    // Phase 5: review history by time, for today's review counts and the stats page.
+    this.version(2).stores({
+      review_log: 'id, owner, [owner+card_id], [owner+review]',
+    });
   }
 }
 

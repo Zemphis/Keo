@@ -5,6 +5,7 @@ import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import type { LessonProgressRow } from '../db/types';
 import type { Track } from '../data/types';
+import { useDueSummary } from '../srs/hooks';
 import { localDay } from './day';
 import { useLiveQuery } from './useLiveQuery';
 
@@ -25,13 +26,14 @@ export function useLessonProgressMap(): ProgressMap | null {
 }
 
 /**
- * The curriculum with each lesson's status from local progress (every lesson shows as available until progress
+ * The curriculum with each lesson's status from local progress and its cards due today (every lesson shows as available until progress
  * has loaded). Suspends until the curriculum has loaded.
  */
 export function useTracks(): Track[] {
   const index = use(loadCurriculum());
   const progress = useLessonProgressMap() ?? EMPTY;
-  return useMemo(() => toTracks(index, progress), [index, progress]);
+  const { byLesson } = useDueSummary();
+  return useMemo(() => toTracks(index, progress, byLesson), [index, progress, byLesson]);
 }
 
 /** Time zone for calendar days: the profile's, else the browser's. */

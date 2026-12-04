@@ -1,0 +1,296 @@
+/* Review screen: queue counts, the card, rating buttons and the done screen. */
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.session kbd,
+.panelList kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Counts: new · learning · review ------------------------------------------------------------------------ */
+.counts {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.counts span[data-current='true'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.countNew {
+  color: var(--accent-2-text);
+}
+
+.countLearning {
+  color: var(--accent-text);
+}
+
+.countReview {
+  color: var(--text);
+}
+
+/* Card ---------------------------------------------------------------------------------------------------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+}
+
+.cardLoading {
+  min-height: 240px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.cardType {
+  color: var(--text-faint);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cardLesson {
+  margin-left: auto;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.cardLesson:hover {
+  color: var(--accent-text);
+}
+
+.cardTools {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.front {
+  font-size: var(--text-lg);
+}
+
+.back {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.front p:last-child,
+.back p:last-child {
+  margin-bottom: 0;
+}
+
+.clozeGap {
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-muted);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-2);
+}
+
+.cardFooter button > kbd {
+  margin-left: var(--space-2);
+  border-color: currentColor;
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* Ratings ------------------------------------------------------------------------------------------------- */
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* Focused only so the number keys reach the page; the buttons show their own focus. */
+.ratings:focus,
+.ratings:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.rating:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.rating:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.rating[data-grade='again'] {
+  color: var(--danger);
+}
+
+.rating[data-grade='good'] {
+  color: var(--accent-2-text);
+}
+
+.rating[data-grade='easy'] {
+  color: var(--info);
+}
+
+.ratingInterval {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty, waiting and done ---------------------------------------------------------------------------------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty svg {
+  color: var(--text-faint);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.done h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.doneIcon {
+  box-sizing: content-box;
+  padding: var(--space-3);
+  border-radius: 50%;
+  background: var(--accent-2-muted);
+  color: var(--accent-2-text);
+}
+
+.doneStats,
+.doneNotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.doneStats li:first-child {
+  color: var(--accent-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+
+.doneNotes {
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Right panel --------------------------------------------------------------------------------------------- */
+.panelSection {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.panelSection + .panelSection {
+  border-top: 1px solid var(--border);
+}
+
+.panelTitle {
+  margin-bottom: var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.panelList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.panelList span {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--space-4);
+  }
+
+  .rating kbd {
+    display: none;
+  }
+}

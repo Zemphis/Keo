@@ -1,5 +1,6 @@
 import { useAuth } from '../auth/auth';
 import { useTodayXp } from '../progress/hooks';
+import { useDueSummary } from '../srs/hooks';
 
 /** Daily XP goal for guests and new profiles (matches profiles.daily_goal's default). */
 export const DEFAULT_DAILY_GOAL = 20;
@@ -14,15 +15,16 @@ export interface AppStatus {
   sync: SyncState;
 }
 
-/** Status for the shell. Today's XP is real (lessons award it); the streak and sync state are still mocks until
- * Phase 7, and nothing is due until the review queue exists (Phase 5). */
+/** Status for the shell. Today's XP and due cards are real; the streak and sync state are still mocks until
+ * Phase 7. */
 export function useStatus(): AppStatus {
   const { state } = useAuth();
   const done = useTodayXp();
+  const { dueToday } = useDueSummary();
   const target = (state.status === 'signed_in' ? state.profile?.daily_goal : null) ?? DEFAULT_DAILY_GOAL;
   return {
     streak: 4,
-    dueToday: 0,
+    dueToday,
     goal: { done, target, unit: 'XP' },
     sync: 'synced',
   };

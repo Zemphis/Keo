@@ -33,11 +33,12 @@ export function clearContentCache() {
 
 /**
  * The curriculum as the shell shows it, with each lesson's status from the learner's progress. Every lesson is
- * open (no locks): the order is a recommendation. Due counts arrive with the review queue (Phase 5).
+ * open (no locks): the order is a recommendation. `due` gives each lesson's cards due today.
  */
 export function toTracks(
   index: CurriculumIndex,
   progress: ReadonlyMap<string, Pick<LessonProgressRow, 'status'>> = new Map(),
+  due: ReadonlyMap<string, number> = new Map(),
 ): Track[] {
   const statusOf = (id: string): LessonStatus => {
     const s = progress.get(id)?.status;
@@ -49,7 +50,12 @@ export function toTracks(
     units: t.units.map((u) => ({
       id: u.id,
       title: u.title,
-      lessons: u.lessons.map((l) => ({ id: l.id, title: l.title, status: statusOf(l.id), dueCount: 0 })),
+      lessons: u.lessons.map((l) => ({
+        id: l.id,
+        title: l.title,
+        status: statusOf(l.id),
+        dueCount: due.get(l.id) ?? 0,
+      })),
     })),
   }));
 }
