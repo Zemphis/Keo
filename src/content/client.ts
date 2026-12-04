@@ -105,3 +105,25 @@ export function useLessons(ids: string[]): BuiltLesson[] {
       remember(key, Promise.all(ids.map((id) => loadLesson(id)))),
   );
 }
+
+export interface LessonPlace {
+  lessonTitle: string;
+  trackId: string;
+  trackTitle: string;
+}
+
+const placesCache = new WeakMap<CurriculumIndex, Map<string, LessonPlace>>();
+
+/** Where each lesson sits in the curriculum, by lesson id. Suspends until the curriculum has loaded. */
+export function useLessonPlaces(): ReadonlyMap<string, LessonPlace> {
+  const index = use(loadCurriculum());
+  let places = placesCache.get(index);
+  if (!places) {
+    places = new Map();
+    for (const t of index.tracks)
+      for (const u of t.units)
+        for (const l of u.lessons) places.set(l.id, { lessonTitle: l.title, trackId: t.id, trackTitle: t.title });
+    placesCache.set(index, places);
+  }
+  return places;
+}

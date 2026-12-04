@@ -24,6 +24,8 @@ const PATHS = {
   flask: 'M9 3h6M10 3v6L4 20h16L14 9V3',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
 } as const;
 
 export type IconName = keyof typeof PATHS;

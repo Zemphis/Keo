@@ -11,7 +11,8 @@ export const CARD_TYPE_LABEL: Record<Card['type'], string> = {
 export function cardPrompt(card: Card): string {
   const text = card.type === 'cloze' ? card.text.replace(/\{\{(.+?)\}\}/g, '[…]') : card.front;
   return text
-    .replace(/[`*_#>]/g, '')
+    .replace(/`|\*\*|__/g, '')
+    .replace(/^\s*(#+|>)\s*/gm, '')
     .replace(/\s+/g, ' ')
     .trim();
 }

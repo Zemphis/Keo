@@ -1,9 +1,10 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
-import { Button } from '../components/Button/Button';
+import { Button, IconButton } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
+import { Modal } from '../components/Modal/Modal';
 import { useLesson } from '../content/client';
 import type { BuiltLesson, Card } from '../content/schema';
 import { localDb } from '../db/localDb';
@@ -18,6 +19,7 @@ import { recordReview } from '../srs/review';
 import { createScheduler, formatInterval, GRADES, Rating, type Grade } from '../srs/scheduler';
 import { useReviewSettings } from '../srs/useReviewSettings';
 import { CardFace } from './CardFace';
+import { CardHistory } from './CardHistory';
 import { CARD_TYPE_LABEL, isTyping, revealKey } from './cards';
 import styles from './Review.module.css';
 
@@ -257,6 +259,7 @@ function CardLoader(props: CardLoaderProps) {
 function ReviewCard({ row, card, lesson, scheduler, onRate }: CardLoaderProps & { card: Card; lesson: BuiltLesson }) {
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [shownAt] = useState(() => performance.now());
   const ratings = useRef<HTMLDivElement>(null);
 
@@ -314,7 +317,23 @@ function ReviewCard({ row, card, lesson, scheduler, onRate }: CardLoaderProps & 
         <Link to={`/lesson/${lesson.id}`} className={styles.cardLesson}>
           {lesson.title}
         </Link>
+        {revealed && (
+          <IconButton label="Card history" onClick={() => setHistoryOpen(true)} data-testid="card-history-button">
+            <Icon name="info" />
+          </IconButton>
+        )}
       </div>
+      <Modal
+        open={historyOpen}
+        onOpenChange={(open) => {
+          setHistoryOpen(open);
+          // Give the number keys back to the rating buttons once the dialog has returned focus.
+          if (!open) setTimeout(() => ratings.current?.focus(), 0);
+        }}
+        title="Card history"
+      >
+        {historyOpen && <CardHistory cardId={card.id} />}
+      </Modal>
       <CardFace card={card} revealed={revealed} onReveal={reveal} />
       <div className={styles.cardFooter}>
         {!revealed ? (

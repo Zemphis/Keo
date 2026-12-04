@@ -19,6 +19,9 @@ export const router = createBrowserRouter([
       { path: 'lesson/:lessonId', element: <Lesson /> },
       { path: 'unit/:unitId/test-out', element: <TestOut /> },
       { path: 'review', element: <Review /> },
+      // Loaded on demand: they pull in the chart and table code.
+      { path: 'cards', lazy: async () => ({ Component: (await import('../routes/Cards')).default }) },
+      { path: 'stats', lazy: async () => ({ Component: (await import('../routes/Stats')).default }) },
       { path: 'settings', element: <Settings /> },
       { path: 'signin', element: <SignIn /> },
       { path: 'auth/callback', element: <AuthCallback /> },

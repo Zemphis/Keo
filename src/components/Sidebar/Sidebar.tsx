@@ -28,6 +28,8 @@ export function Sidebar() {
       <nav aria-label="Main" className={styles.nav}>
         <NavItem to="/" icon="home" label="Home" />
         <NavItem to="/review" icon="cards" label="Review" badge={dueToday} />
+        <NavItem to="/cards" icon="list" label="Cards" />
+        <NavItem to="/stats" icon="chart" label="Stats" />
         <NavItem to="/settings" icon="settings" label="Settings" />
       </nav>
       <div className={styles.sectionTitle}>Curriculum</div>

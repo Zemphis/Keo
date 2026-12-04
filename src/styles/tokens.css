@@ -34,6 +34,11 @@
   --warning-muted: rgba(224, 179, 65, 0.16);
   --info: #5a9ee6;
   --info-muted: rgba(90, 158, 230, 0.16);
+  /* Data viz: review ratings (validated with the dataviz palette checker against --bg-alt). */
+  --viz-again: #d9475a;
+  --viz-hard: #d28e05;
+  --viz-good: #2bb3a3;
+  --viz-easy: #338ced;
 
   --code-bg: #262626;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
@@ -72,6 +77,11 @@
   --warning-muted: rgba(168, 122, 0, 0.12);
   --info: #2f6fbf;
   --info-muted: rgba(47, 111, 191, 0.1);
+  /* Data viz: review ratings (light amber is under 3:1, so charts carry a legend, tooltips and a table). */
+  --viz-again: #ec4647;
+  --viz-hard: #f2a600;
+  --viz-good: #009e80;
+  --viz-easy: #257de0;
 
   --code-bg: #f3f3f3;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);

@@ -14,10 +14,30 @@ export interface CardFaceProps {
   revealed: boolean;
   /** Called by answer fields (Enter, Ctrl+Enter) to show the answer. */
   onReveal: () => void;
+  /** Show the card and its answer without answer fields (card browser). */
+  preview?: boolean;
 }
 
 /** The question and, once revealed, the answer. Code and complexity cards take a typed answer first. */
-export function CardFace({ card, revealed, onReveal }: CardFaceProps) {
+export function CardFace({ card, revealed, onReveal, preview }: CardFaceProps) {
+  if (preview && card.type === 'code-recall')
+    return (
+      <>
+        <MarkdownNote source={card.front} className={styles.front} />
+        <CodeBlock code={card.back.replace(/\s+$/, '')} lang={card.language} />
+      </>
+    );
+  if (preview && card.type === 'complexity-recall')
+    return (
+      <>
+        <MarkdownNote source={card.front} className={styles.front} />
+        {card.code && <CodeBlock code={card.code.replace(/\s+$/, '')} lang="cpp" />}
+        <MarkdownNote
+          source={[`Time: ${card.time}`, `Space: ${card.space}`, card.explanation ?? ''].join('\n\n')}
+          className={styles.back}
+        />
+      </>
+    );
   switch (card.type) {
     case 'basic':
       return (
