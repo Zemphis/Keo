@@ -15,6 +15,7 @@ import { approvedLessonIds } from '../../scripts/content/build.ts';
 import { checkLesson } from '../../scripts/content/checkLesson.ts';
 import { loadDraft } from '../../scripts/content/drafts.ts';
 import { contentPaths, draftDirFor, loadSyllabus } from '../../scripts/content/load.ts';
+import { formatDir } from '../../scripts/content/format.ts';
 import { parseFileBlocks, writeFiles } from './files.ts';
 import { lessonPrompt, repairPrompt, systemPrompt } from './prompt.ts';
 
@@ -137,6 +138,7 @@ async function generate(id: string): Promise<boolean> {
     if (rejected.length) console.log(`  ignored unexpected files: ${rejected.join(', ')}`);
     if (!files.size && round === 0) throw new Error('the reply contained no <file> blocks');
     writeFiles(dir, files);
+    await formatDir(dir); // so the reviewer sees the files as they will ship
 
     const draft = loadDraft(paths, id);
     const failures = draft.lesson ? (await checkLesson(draft.lesson, { root: paths.root })).filter((r) => !r.ok) : [];

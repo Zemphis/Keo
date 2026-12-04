@@ -17,7 +17,8 @@ content/syllabus.yaml ──npm run generate──▶ content/_drafts/<id>/ ─�
 2. **Generate** a draft: `npm run generate -- <lesson-id>` (or `--next 3`). The script validates the draft, compiles
    and runs its code, and sends any problems back to the model for up to two repair rounds.
 3. **Review** at `http://localhost:5173/dev/review` (`npm run dev`): read the preview, fix files in the editor, run
-   the code checks, tick the checklist, and approve. Approval moves the folder into `content/`.
+   the code checks, tick the checklist, and approve. Approval formats the Markdown and YAML with Prettier
+   (the generator also formats each draft it writes) and moves the folder into `content/`.
 4. **Commit** the new lesson folder and `content/ids.lock.json`.
 
 You can also write or edit lesson folders by hand; the same rules apply.

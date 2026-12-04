@@ -3,3 +3,5 @@ dist
 public/toolchain
 package-lock.json
 supabase/.temp
+# Written by scripts/content/build.ts in its own JSON layout.
+content/ids.lock.json

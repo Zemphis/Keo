@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSyn
 import { dirname, join } from 'node:path';
 import type { BuiltLesson } from '../../src/content/schema.ts';
 import { approvedLessonIds, buildContent } from './build.ts';
+import { formatDir } from './format.ts';
 import {
   approvedDirFor,
   draftDirFor,
@@ -72,17 +73,24 @@ export function loadDrafts(paths: ContentPaths): LoadedDraft[] {
 }
 
 /**
- * Moves a valid draft into content/. Refuses if the draft has issues or if the whole content tree would then
- * fail to build (e.g. it drops a shipped card id). An existing approved version is moved to
+ * Formats a valid draft with Prettier and moves it into content/. Refuses if the draft has issues or if the whole
+ * content tree would then fail to build (e.g. it drops a shipped card id). An existing approved version is moved to
  * content/_drafts/_replaced/<id>-<timestamp>/ rather than deleted.
  */
-export function approveDraft(
+export async function approveDraft(
   paths: ContentPaths,
   id: string,
-): { ok: true; dir: string } | { ok: false; issues: Issue[] } {
-  const draft = loadDraft(paths, id);
+): Promise<{ ok: true; dir: string } | { ok: false; issues: Issue[] }> {
+  let draft = loadDraft(paths, id);
   if (!draft.lesson || !draft.place || draft.issues.length)
     return { ok: false, issues: draft.issues.length ? draft.issues : [{ file: id, message: 'draft did not load' }] };
+
+  // Formatting only changes layout, but load it again so what ships is exactly what was validated.
+  if ((await formatDir(draft.dir)).length) {
+    draft = loadDraft(paths, id);
+    if (!draft.lesson || !draft.place || draft.issues.length)
+      return { ok: false, issues: draft.issues.length ? draft.issues : [{ file: id, message: 'draft did not load' }] };
+  }
 
   const target = approvedDirFor(paths, draft.place);
   let backup: string | null = null;

@@ -103,7 +103,7 @@ export function reviewPlugin(): Plugin {
             const failing = (await checkLesson(d.lesson, { root: paths.root })).filter((r) => !r.ok);
             if (failing.length)
               return send(res, 400, { error: `code checks fail: ${failing.map((f) => f.item).join(', ')}` });
-            const result = approveDraft(paths, id);
+            const result = await approveDraft(paths, id);
             if (!result.ok)
               return send(res, 400, { error: result.issues.map((i) => `${i.file}: ${i.message}`).join('\n') });
             return send(res, 200, { ok: true });
