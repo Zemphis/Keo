@@ -2,6 +2,7 @@ import { NavLink, useParams } from 'react-router';
 import { useTracks } from '../../progress/hooks';
 import { ContentBoundary } from '../../content/ContentBoundary';
 import { useStatus } from '../../hooks/useStatus';
+import { SPONSOR_URL } from '../../lib/sponsor';
 import { Icon, type IconName } from '../Icon/Icon';
 import { CurriculumTree } from './CurriculumTree';
 import styles from './Sidebar.module.css';
@@ -45,6 +46,20 @@ export function Sidebar() {
           <NavItem to="/dev/review" icon="file" label="Content review" />
         </nav>
       )}
+      <div className={styles.footerNav}>
+        <a
+          href={SPONSOR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${styles.navItem} ${styles.sponsor}`}
+          data-testid="sidebar-sponsor"
+        >
+          <Icon name="heart" />
+          <span className={styles.navLabel}>Support Keo</span>
+          <Icon name="externalLink" size={12} />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
     </div>
   );
 }

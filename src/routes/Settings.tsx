@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/auth';
 import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
+import { Icon } from '../components/Icon/Icon';
+import { SPONSOR_URL } from '../lib/sponsor';
 import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
 import { useTheme } from '../theme/theme';
 import styles from './Page.module.css';
@@ -54,6 +56,27 @@ export default function Settings() {
         >
           {signedIn ? 'Manage account' : 'Sign in'}
         </Link>
+      </div>
+      <h2 className={styles.sectionTitle}>Support Keo</h2>
+      <div className={styles.settingRow}>
+        <div className={styles.settingText}>
+          <strong>Keo is free and open source</strong>
+          <span className={styles.settingHint}>
+            If it helps you prepare, you can support its development on GitHub Sponsors. Entirely optional: every
+            feature stays free.
+          </span>
+        </div>
+        <a
+          href={SPONSOR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClass('secondary')}
+          data-testid="settings-sponsor"
+        >
+          <Icon name="heart" />
+          Sponsor
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </div>
     </div>
   );
