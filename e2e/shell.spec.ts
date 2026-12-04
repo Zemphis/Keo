@@ -91,6 +91,20 @@ test('UI gallery loads without console errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('logo matches the theme', async ({ page }) => {
+  await page.goto('/');
+  const logo = page.getByRole('banner').getByTestId('logo');
+  await expect(logo.locator('img[src$="logo-dark.png"]')).toBeVisible();
+  await expect(logo.locator('img[src$="logo-light.png"]')).toBeHidden();
+  await page.getByTestId('theme-toggle').click();
+  await expect(logo.locator('img[src$="logo-light.png"]')).toBeVisible();
+  await expect(logo.locator('img[src$="logo-dark.png"]')).toBeHidden();
+  // The images actually load.
+  for (const img of await logo.locator('img').all()) {
+    expect(await img.evaluate((el) => (el as { complete: boolean; naturalWidth: number }).naturalWidth > 0)).toBe(true);
+  }
+});
+
 test('sponsor links point to GitHub Sponsors and open in a new tab', async ({ page }) => {
   await page.goto('/');
   const link = page.getByTestId('sidebar-sponsor');

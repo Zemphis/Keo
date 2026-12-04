@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router';
 import { safeNext, sendMagicLink, signInWithGoogle, verifyEmailCode } from '../auth/authApi';
 import { useAuth } from '../auth/auth';
 import { Button } from '../components/Button/Button';
+import { Logo } from '../components/Logo/Logo';
 import styles from './Auth.module.css';
 
 function GoogleMark() {
@@ -85,6 +86,7 @@ export default function SignIn() {
     <div className={styles.wrap}>
       <div className={styles.panel} data-testid="signin">
         <div>
+          <Logo height={40} className={styles.logo} />
           <h1 className={styles.heading}>Sign in to Keo</h1>
           <p className={styles.sub}>Save your progress and pick up where you left off on any device.</p>
         </div>

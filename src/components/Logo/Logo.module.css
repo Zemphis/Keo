@@ -1,0 +1,23 @@
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+/* Dark is the default theme: show the white-whisker logo unless light mode is on. */
+.light {
+  display: none !important;
+}
+
+:root[data-theme='light'] .dark {
+  display: none !important;
+}
+
+:root[data-theme='light'] .light {
+  display: block !important;
+}

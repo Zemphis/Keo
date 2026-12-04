@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.png" />
+    <img src="public/brand/logo-light.png" alt="Keo logo: a cat's nose and whiskers" width="240" />
+  </picture>
+</p>
+
 # Keo
 
 Learn coding concepts for technical interviews step by step: short lessons and drills, spaced-repetition review, and

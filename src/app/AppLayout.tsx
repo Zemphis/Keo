@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 import { AccountButton } from '../auth/AccountButton';
 import { IconButton } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
+import { Logo } from '../components/Logo/Logo';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { StatusBar } from '../components/StatusBar/StatusBar';
 import { ContentBoundary } from '../content/ContentBoundary';
@@ -36,7 +37,7 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
           <Icon name={isMobile ? 'menu' : 'sidebar'} />
         </IconButton>
         <span className={styles.brand}>
-          <span className={styles.logo} aria-hidden="true" />
+          <Logo height={18} />
           Keo
         </span>
         <span className={styles.spacer} />
