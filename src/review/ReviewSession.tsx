@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
 import { Button, IconButton } from '../components/Button/Button';
@@ -6,6 +6,7 @@ import { buttonClass } from '../components/Button/buttonClass';
 import { SleepingCat } from '../components/Cat/Cat';
 import { Icon } from '../components/Icon/Icon';
 import { Modal } from '../components/Modal/Modal';
+import { ContentBoundary } from '../content/ContentBoundary';
 import { useLesson } from '../content/client';
 import type { BuiltLesson, Card } from '../content/schema';
 import { localDb } from '../db/localDb';
@@ -162,7 +163,8 @@ export function ReviewSession() {
       ) : current ? (
         <>
           <QueueCounts counts={counts} current={currentKind} />
-          <Suspense fallback={<div className={styles.cardLoading} aria-busy="true" />}>
+          {/* Its own boundary: if the card's lesson can't be downloaded, the counts and panel stay and Retry works. */}
+          <ContentBoundary fallback={<div className={styles.cardLoading} aria-busy="true" />}>
             <CardLoader
               key={`${current.card_id}:${turn}`}
               row={current}
@@ -170,7 +172,7 @@ export function ReviewSession() {
               onRate={onRate}
               onMissing={onMissing}
             />
-          </Suspense>
+          </ContentBoundary>
         </>
       ) : plan.waitUntil ? (
         <div className={styles.empty} data-testid="review-wait">

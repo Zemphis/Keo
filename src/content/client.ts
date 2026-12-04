@@ -1,11 +1,28 @@
 // Loads the built content (public/content/*.json) on demand. Components read it with React's use(), so they
-// suspend while it downloads. Requests are cached per file; a failed one is forgotten so a retry refetches.
+// suspend while it downloads. Requests are cached per file. A failed request stays cached until retryFailedContent()
+// (ContentBoundary's Retry, or navigating): React must re-read the same rejected promise to see the error. Dropping
+// it at once made every re-render start a new request, so a failure looked like loading forever.
 import { use } from 'react';
 import type { LessonStatus, Track } from '../data/types';
 import type { LessonProgressRow } from '../db/types';
 import type { BuiltLesson, CurriculumIndex } from './schema';
 
 const cache = new Map<string, Promise<unknown>>();
+const failed = new Set<string>();
+
+function track<T>(key: string, p: Promise<T>): Promise<T> {
+  cache.set(key, p);
+  p.catch(() => {
+    if (cache.get(key) === p) failed.add(key);
+  });
+  return p;
+}
+
+/** Forgets failed requests so the next read tries again. */
+export function retryFailedContent() {
+  for (const key of failed) cache.delete(key);
+  failed.clear();
+}
 
 export class ContentNotFound extends Error {}
 
@@ -17,8 +34,7 @@ function load<T>(path: string): Promise<T> {
       if (!r.ok) throw new Error(`content/${path}: HTTP ${r.status}`);
       return r.json() as Promise<T>;
     });
-    p.catch(() => cache.delete(path));
-    cache.set(path, p);
+    track(path, p);
   }
   return p;
 }
@@ -29,6 +45,7 @@ export const loadLesson = (id: string) => load<BuiltLesson>(`lessons/${encodeURI
 /** Forget everything (e.g. after the dev server rebuilt content). */
 export function clearContentCache() {
   cache.clear();
+  failed.clear();
 }
 
 /**
@@ -84,11 +101,7 @@ export function useLesson(id: string): BuiltLesson | null {
   );
 }
 
-function remember<T>(key: string, p: Promise<T>): Promise<T> {
-  cache.set(key, p);
-  p.catch(() => cache.delete(key));
-  return p;
-}
+const remember = track;
 
 export function findInTracks(tracks: Track[], lessonId: string) {
   for (const track of tracks)

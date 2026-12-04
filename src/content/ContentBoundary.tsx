@@ -1,5 +1,6 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { Button } from '../components/Button/Button';
+import { retryFailedContent } from './client';
 import styles from './ContentBoundary.module.css';
 
 interface Props {
@@ -27,7 +28,9 @@ export class ContentBoundary extends Component<Props, State> {
   }
 
   static getDerivedStateFromProps(props: Props, state: State): Partial<State> | null {
-    return props.resetKey === state.resetKey ? null : { error: null, resetKey: props.resetKey };
+    if (props.resetKey === state.resetKey) return null;
+    if (state.error) retryFailedContent(); // Navigating away from an error tries again.
+    return { error: null, resetKey: props.resetKey };
   }
 
   render() {
@@ -37,7 +40,13 @@ export class ContentBoundary extends Component<Props, State> {
       return (
         <div className={compact ? styles.compact : styles.error} role="alert">
           <span>Couldn&apos;t load content. Check your connection.</span>
-          <Button size="sm" onClick={() => this.setState({ error: null, attempt: attempt + 1 })}>
+          <Button
+            size="sm"
+            onClick={() => {
+              retryFailedContent();
+              this.setState({ error: null, attempt: attempt + 1 });
+            }}
+          >
             Retry
           </Button>
         </div>
