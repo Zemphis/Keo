@@ -1,0 +1,58 @@
+.sleepingCat {
+  color: var(--text-muted);
+}
+
+.ground {
+  stroke: var(--border-strong);
+}
+
+/* The Zzz drift up and fade, slowly. Off for reduced motion. */
+.zzz {
+  stroke: var(--text-faint);
+  animation: drift 3.2s var(--ease) infinite;
+}
+
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -4px);
+  }
+}
+
+/* A paw "stamp": lands once with a small press, then stays put. */
+.stamp {
+  animation: stamp 420ms var(--ease) both;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-18deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-10deg);
+  }
+  100% {
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zzz {
+    animation: none;
+  }
+
+  .stamp {
+    animation: none;
+    transform: rotate(-12deg);
+  }
+}

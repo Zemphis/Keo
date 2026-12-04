@@ -78,7 +78,8 @@ test('reviewing every card type, then the history, browser and stats', async ({ 
 
   // Progress survives a reload: nothing is due any more.
   await page.reload();
-  await expect(page.getByTestId('review-done')).toContainText('Nothing due right now');
+  await expect(page.getByTestId('review-done')).toContainText('All caught up');
+  await expect(page.getByTestId('sleeping-cat')).toBeVisible();
 
   await page.goto('/cards');
   await expect(page.getByTestId('card-table').locator('tbody tr')).toHaveCount(4);

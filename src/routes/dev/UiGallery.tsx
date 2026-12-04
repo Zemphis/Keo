@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, IconButton } from '../../components/Button/Button';
 import { Callout } from '../../components/Callout/Callout';
+import { PawPrint, SleepingCat } from '../../components/Cat/Cat';
 import { Icon } from '../../components/Icon/Icon';
 import { MarkdownNote } from '../../components/Markdown';
 import { Modal, ModalClose } from '../../components/Modal/Modal';
@@ -144,6 +145,14 @@ export default function UiGallery() {
             onChange={(e) => setRing(Number(e.target.value))}
             aria-label="Progress value"
           />
+        </div>
+      </Section>
+
+      <Section title="Cat touches">
+        <div className={styles.row}>
+          <SleepingCat />
+          <PawPrint size={48} />
+          <PawPrint size={24} />
         </div>
       </Section>
 

@@ -437,6 +437,7 @@
 }
 
 .doneIcon {
+  display: inline-flex;
   padding: var(--space-3);
   border-radius: 50%;
   background: var(--accent-2-muted);

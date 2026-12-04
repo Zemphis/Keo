@@ -22,6 +22,7 @@ test('completing a lesson: missed drills come back, XP and cards are awarded, pr
 
   await expect(page.getByTestId('xp-earned')).toHaveText('+10 XP'); // no bonus: one drill was missed
   await expect(page.getByTestId('lesson-done')).toContainText('1 card added to your reviews');
+  await expect(page.getByTestId('lesson-done').getByTestId('paw-print')).toBeVisible();
   await expect(lessonLink(page, /Big-O notation/)).toHaveAttribute('data-status', 'done');
   await expect(page.getByTestId('status-goal')).toContainText('10/20 XP');
   await expect(page.getByTestId('next-lesson')).toHaveText('Next: Space complexity');

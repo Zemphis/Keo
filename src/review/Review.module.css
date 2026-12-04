@@ -299,12 +299,9 @@
   font-size: var(--text-xl);
 }
 
-.doneIcon {
-  box-sizing: content-box;
-  padding: var(--space-3);
-  border-radius: 50%;
-  background: var(--accent-2-muted);
-  color: var(--accent-2-text);
+.doneLead {
+  margin: 0;
+  color: var(--text-muted);
 }
 
 .doneStats,

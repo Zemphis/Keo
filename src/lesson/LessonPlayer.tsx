@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
 import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
+import { PawPrint } from '../components/Cat/Cat';
 import { Icon } from '../components/Icon/Icon';
 import { MarkdownNote } from '../components/Markdown';
 import type { BuiltLesson } from '../content/schema';
@@ -252,7 +253,9 @@ function Player({ lesson, tracks, unit, progress }: Props & { progress: LessonPr
 
       {view === 'done' && result && (
         <div className={styles.done} data-testid="lesson-done">
-          <Icon name="check" size={32} className={styles.doneIcon} />
+          <span className={styles.doneIcon}>
+            <PawPrint size={32} stamped />
+          </span>
           <h2>{practice ? 'Practice complete' : 'Lesson complete'}</h2>
           {result.firstTime ? (
             <ul className={styles.doneStats}>

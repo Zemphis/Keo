@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
 import { Button, IconButton } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
+import { SleepingCat } from '../components/Cat/Cat';
 import { Icon } from '../components/Icon/Icon';
 import { Modal } from '../components/Modal/Modal';
 import { useLesson } from '../content/client';
@@ -398,8 +399,9 @@ function DoneForToday({
   }
   return (
     <div className={styles.done} data-testid="review-done">
-      <Icon name="check" size={32} className={styles.doneIcon} />
-      <h2>{totals.reviewed ? 'Done for today' : 'Nothing due right now'}</h2>
+      <SleepingCat />
+      <h2>{totals.reviewed ? 'Done for today' : 'All caught up'}</h2>
+      {!totals.reviewed && <p className={styles.doneLead}>Nothing is due right now.</p>}
       {totals.reviewed > 0 && (
         <ul className={styles.doneStats}>
           <li data-testid="session-reviewed">

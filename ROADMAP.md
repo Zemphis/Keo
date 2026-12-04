@@ -25,7 +25,7 @@ The look follows Obsidian's layout (dark-first, sidebar, tabs, minimal) with **o
 | Curriculum     | DSA fundamentals, interview patterns, system design / CS theory                                                             |
 | Lesson flow    | Learn → Drill → Code; each lesson feeds cards into the review queue                                                         |
 | Motivation     | Streaks + daily goals                                                                                                       |
-| Look           | Obsidian-like visual theme, orange/teal accents                                                                             |
+| Look           | Obsidian-like visual theme, orange/teal accents, subtle cat touches                                                         |
 | Business       | Free / open source, solo dev aiming at a public launch                                                                      |
 
 ## Architecture
@@ -96,7 +96,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - C++ compiles and runs in the browser with `@yowasp/clang` + a precompiled STL header: ~2–2.8 s per compile once warm, ~0.5–1 s for small programs. Timeouts, compile errors, runtime errors and output limits all verified in Playwright.
 - Without the precompiled header a compile takes ~4.5 s, so the header is required.
 - `-fno-exceptions` is required: the WASM C++ library has no exception support, so `throw` / `.at()` out of range abort the program (reported as a runtime error). Lessons must not rely on exceptions.
-- Download: ~39 MB compressed (compiler 22.6 MB + libraries 4.3 MB + header 11.8 MB), cached after the first visit. Largest single file is 74 MB uncompressed, so **Cloudflare Pages (25 MiB per-file limit) can't host it directly**; see step 42.
+- Download: ~39 MB compressed (compiler 22.6 MB + libraries 4.3 MB + header 11.8 MB), cached after the first visit. Largest single file is 74 MB uncompressed, so **Cloudflare Pages (25 MiB per-file limit) can't host it directly**; see step 43.
 - ts-fsrs lets Easy go up to 2 days past the maximum interval; the wrapper (`src/srs/scheduler.ts`) clamps it.
 - Docker isn't installed, so the local Supabase stack (`supabase start`) can't run yet; use a hosted dev project or install Docker Desktop.
 
@@ -147,7 +147,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - Auth uses the PKCE flow. A magic link only works in the browser that requested it, so the email also carries a one-time
   code (the Magic Link and Confirm signup templates need `{{ .Token }}`).
 - Supabase's built-in email only reaches members of your Supabase org, a few per hour; custom SMTP is needed before
-  launch (step 44).
+  launch (step 45).
 - Signed-out visitors land in the app as guests. Guests can open the first unit of every track; `/account` and later
   units ask them to sign in.
 - `profiles.timezone` starts empty (the sign-up trigger can't see the browser) and the app fills it in on first sign-in.
@@ -314,18 +314,26 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 36. Offline PWA support, so the app works without a connection after the first load and syncs when back online.
 37. Keyboard-first navigation throughout.
 38. Accessibility pass (WCAG AA contrast with the orange/teal palette).
-39. Mobile-friendly review and drill screens. The coding workspace stays desktop-first.
-40. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
-41. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
+39. **Subtle cat theme.** The logo is a cat's nose and whiskers; carry that through the app with small touches that reward a second look, never get in the way, and stay true to the calm Obsidian-like feel. Rules: no mascot pop-ups, no sounds, at most one cat touch per screen, never in error messages or while answering a question, and all motion respects `prefers-reduced-motion`. Candidate touches:
+    - Empty states: a curled-up sleeping cat when no reviews are due ("All caught up").
+    - Lesson complete: a small paw-print stamp next to the XP.
+    - Streak calendar: paw prints for practiced days.
+    - Loading: whiskers that twitch while the C++ toolchain downloads.
+    - Not found page: a cat that has knocked something off the table.
+    - Copy: a rare, gentle pun in success toasts only (e.g. "Purr-fect run"), with a Settings toggle to turn playful copy off.
+    - Icons in the logo's line style (paw, whisker dividers) where a generic icon would otherwise go.
+40. Mobile-friendly review and drill screens. The coding workspace stays desktop-first.
+41. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
+42. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
 
 ### Phase 11 — Launch
 
-42. Deploy as a static site with a custom domain, pointed at the prod Supabase project. The C++ toolchain files are up to 74 MB each: either use a host without a small per-file cap, or serve the toolchain from object storage / a CDN (e.g. Cloudflare R2) and the app from Pages. Apply database migrations to prod from CI.
-43. Google sign-in go-live: publish the OAuth consent screen, add the privacy policy and terms pages Google requires, and set the production redirect URLs.
-44. Supabase hardening: review row-level security on every table, set auth rate limits, and turn on backups if the plan allows. Watch free-tier usage.
-45. Add privacy-friendly analytics, or none.
-46. Open-source repo with a README, CONTRIBUTING guide and a content style guide.
-47. Landing page, demo GIFs, and launch posts on Show HN, r/cscareerquestions and dev communities.
+43. Deploy as a static site with a custom domain, pointed at the prod Supabase project. The C++ toolchain files are up to 74 MB each: either use a host without a small per-file cap, or serve the toolchain from object storage / a CDN (e.g. Cloudflare R2) and the app from Pages. Apply database migrations to prod from CI.
+44. Google sign-in go-live: publish the OAuth consent screen, add the privacy policy and terms pages Google requires, and set the production redirect URLs.
+45. Supabase hardening: review row-level security on every table, set auth rate limits, and turn on backups if the plan allows. Watch free-tier usage.
+46. Add privacy-friendly analytics, or none.
+47. Open-source repo with a README, CONTRIBUTING guide and a content style guide.
+48. Landing page, demo GIFs, and launch posts on Show HN, r/cscareerquestions and dev communities.
 
 ### After launch (backlog)
 
