@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/auth';
 import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
+import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
 import { useTheme } from '../theme/theme';
 import styles from './Page.module.css';
 
@@ -12,6 +13,7 @@ export default function Settings() {
   return (
     <div className={`${styles.page} ${styles.reading}`}>
       <h1 className={styles.title}>Settings</h1>
+      <h2 className={styles.sectionTitle}>Appearance</h2>
       <div className={styles.settingRow}>
         <div className={styles.settingText}>
           <strong>Theme</strong>
@@ -34,6 +36,9 @@ export default function Settings() {
           </Button>
         </div>
       </div>
+      <h2 className={styles.sectionTitle}>Reviews</h2>
+      <ReviewSettingsForm />
+      <h2 className={styles.sectionTitle}>Account</h2>
       <div className={styles.settingRow}>
         <div className={styles.settingText}>
           <strong>Account</strong>

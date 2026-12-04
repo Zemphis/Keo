@@ -93,5 +93,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 type AuthContextValueUpdate = (
-  changes: Partial<Pick<Profile, 'display_name' | 'timezone' | 'daily_goal'>>,
+  changes: Partial<Pick<Profile, 'display_name' | 'timezone' | 'daily_goal' | 'settings'>>,
 ) => Promise<void>;

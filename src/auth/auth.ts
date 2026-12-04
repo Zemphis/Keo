@@ -24,7 +24,9 @@ export interface AuthContextValue {
   state: AuthState;
   /** False when this build has no Supabase project: everyone is a guest and sign-in is unavailable. */
   configured: boolean;
-  updateProfile: (changes: Partial<Pick<Profile, 'display_name' | 'timezone' | 'daily_goal'>>) => Promise<void>;
+  updateProfile: (
+    changes: Partial<Pick<Profile, 'display_name' | 'timezone' | 'daily_goal' | 'settings'>>,
+  ) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
