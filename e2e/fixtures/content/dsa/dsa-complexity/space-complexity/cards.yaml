@@ -2,3 +2,18 @@
   type: basic
   front: What does Big-O describe?
   back: How cost grows with input size.
+- id: space-complexity:cloze
+  type: cloze
+  text: An extra array of size n uses {{O(n)}} space.
+  extra: Count only memory the algorithm allocates.
+- id: space-complexity:code
+  type: code-recall
+  front: Sum the ints in a vector `v`.
+  back: |
+    long long s = 0;
+    for (int x : v) s += x;
+- id: space-complexity:complexity
+  type: complexity-recall
+  front: Reverse a vector in place with two pointers.
+  time: O(n)
+  space: O(1)

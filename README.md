@@ -9,7 +9,8 @@ mode (progress kept in IndexedDB and moved to the account at sign-in). Phase 3 a
 files in `content/`, drafted with Claude, reviewed at `/dev/review`, and built into static JSON — see
 [docs/content.md](docs/content.md). Phase 4 adds the lesson player: read the note, then work through drills (missed
 ones come back at the end), earn XP, and the lesson's cards join the review queue; each unit has an optional test-out
-quiz. The Phase 0 checks and a local-data panel are at `/dev`, and the component gallery
+quiz. Phase 5 adds spaced-repetition review: an Anki-style queue (FSRS) with basic, cloze, code-recall and
+complexity cards, daily limits in Settings, a card browser at `/cards` and review stats at `/stats`. The Phase 0 checks and a local-data panel are at `/dev`, and the component gallery
 is at `/dev/ui`.
 
 ## Getting started
@@ -66,10 +67,11 @@ src/theme/      dark/light theme provider
 src/routes/     pages; routes/dev/ has the Phase 0 checks and the UI gallery
 src/content/    content schema (zod), content loading, review API types
 src/data/       curriculum types for the shell
-src/hooks/      shared hooks (status bar: real XP; streak and sync mocked until Phase 7)
+src/hooks/      shared hooks (status bar: real XP and due cards; streak and sync mocked until Phase 7)
 src/lesson/     lesson player: drill grading, the drill queue, drill components, unit test-out
 src/runner/     code runners (C++ now, Python later) and the generated test harness
-src/srs/        spaced-repetition scheduler (FSRS via ts-fsrs)
+src/srs/        spaced repetition: FSRS scheduler (ts-fsrs), the daily queue, recording reviews, stats
+src/review/     review screen, card faces per type, card history
 src/auth/       session state, sign-in helpers, route guard, guest lesson access
 src/db/         IndexedDB (Dexie) progress store and the guest → account upload
 src/progress/   lesson progress, completion (cards + XP) and live progress hooks

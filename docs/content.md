@@ -57,6 +57,20 @@ The full schema is `src/content/schema.ts`; `tools/generate/prompts/system.md` d
 examples. The folder must sit at `content/<track-id>/<unit-id>/<lesson-id>/` as placed in the syllabus. Lessons
 appear in the app only once their folder exists; units and tracks with no lessons yet are hidden.
 
+### Cards
+
+Completing a lesson adds its cards to the learner's review queue (`/review`). Four types:
+
+- `basic`: Markdown front and back.
+- `cloze`: Markdown `text` where every `{{deletion}}` is hidden as […] and revealed together; optional `extra`
+  shows after. A deletion can't contain or sit inside inline `code` (the build rejects it).
+- `code-recall`: the learner writes the snippet in an editor, then compares it with `back`. Keep `back` short.
+- `complexity-recall`: the learner types `time` and `space`; the app checks them leniently (`n^2` = `O(n²)`,
+  `n log n` = `n*log(n)`, sums and products in any order) as a hint, and the learner still rates the card.
+
+A card's id must never change once shipped: it keys the learner's schedule and review history. Bump `version` for
+wording changes; the schedule is kept.
+
 ### Problems
 
 The user writes one free function. The harness (`src/runner/harness/cppHarness.ts`) generates `main()`, reads the

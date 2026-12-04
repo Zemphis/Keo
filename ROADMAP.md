@@ -232,7 +232,44 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 16. Drill engine with one component per drill type. It grades instantly, explains the right answer, and lets the user retry missed drills at the end, Duolingo-style.
 17. When a lesson is completed, its cards enter the review queue as _new_ cards and XP is awarded. All lessons stay open; an optional test-out quiz per unit marks its lessons done for learners who already know the material.
 
-### Phase 5 — Spaced-repetition review
+### Phase 5 — Spaced-repetition review ✅ (done 2026-12-04)
+
+**Findings:**
+
+- **Queue rules (Anki-style).** Review cards are due on the calendar day of their due date in the profile's time
+  zone (so a morning session also takes cards due that afternoon), most overdue first, at most `reviewsPerDay` a
+  day. New cards are introduced at most `newPerDay` a day, oldest lesson first. Learning/relearning cards are never
+  capped: one due now is shown before anything else; when only later ones are left, one due within 20 minutes is
+  shown early, otherwise the screen counts down and resumes on its own. Limits count against today's review log
+  (distinct first reviews; reviews of Review-state cards).
+- **Mixing.** Reviews are shuffled in a fixed order per day (hash of day + card id) and new cards are spread evenly
+  between them. The spread uses today's done counts, so recomputing the plan after every card keeps the mix instead
+  of pushing new cards to the end (a bug caught by the queue tests).
+- The review screen picks the next card only when the session moves on (load, a rating, a wake-up), never on a
+  re-render, so a card can't change under the learner. It works on a snapshot of the owner's rows that its own
+  reviews update; the status bar and sidebar use live queries.
+- **Limits** default to 20 new / 200 reviews, saved in `profiles.settings.review` for an account and in
+  localStorage for a guest. Unknown or out-of-range values fall back field by field.
+- **A review** writes the card state, an append-only `review_log` row (client-generated uuid) and today's
+  `daily_stats` in one IndexedDB transaction: `reviews` +1, `new_cards` +1 on a card's first review, `seconds` capped
+  at 60 per card, and **1 XP unless the rating is Again**. Dexie schema v2 adds a `[owner+review]` index on the log.
+- **Card types.** Cloze deletions are handled by a remark plugin, so cloze text keeps full Markdown; a deletion
+  can't contain or sit inside inline code (the schema rejects it). Code recall is typed in CodeMirror
+  (`@uiw/react-codemirror` + `@codemirror/lang-cpp`, pulled forward from Phase 6 and lazy-loaded) and compared with
+  the reference side by side. Complexity recall is typed and checked leniently (notation, `log` bases, sums and
+  products in any order) as a hint only: the learner always rates themselves.
+- Rating keys: Space/Enter shows the answer, 1–4 rate, Space/Enter after the answer is Good. Inside an answer field
+  the keys type; Ctrl+Enter (code) or Enter (complexity) shows the answer, and focus then moves to the ratings.
+- **History and stats.** Card history (schedule, chance of recall now, every review) opens from the review screen
+  after the answer and from the card browser at `/cards`. `/stats` shows reviews per day by rating, true retention
+  (share of Review-state reviews not rated Again; mature = interval ≥ 21 days), a 30-day due forecast and card
+  counts per track. Charts are a small hand-rolled SVG bar chart with tooltips, a legend and a table view; rating
+  colors are `--viz-*` tokens checked with a palette validator (the light-theme amber is under 3:1 contrast, which
+  is why the legend and table are always there).
+- Cards whose content disappeared (lesson unpublished, card removed) are skipped for the session and left out of
+  the browser; their schedule is kept in case they come back.
+- Not done: undo of the last rating (the review log is append-only on the server, so undo needs the Phase 7 outbox)
+  and a per-user desired-retention setting (FSRS defaults to 90%).
 
 18. Review screen in Anki style: show the card, reveal the answer, rate it Again/Hard/Good/Easy using FSRS. Rating keys 1–4, space to reveal.
 19. Queue rules: a daily new-card limit and a review cap in settings. Due cards are mixed across tracks.

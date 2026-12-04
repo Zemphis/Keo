@@ -124,6 +124,15 @@ A YAML list of 4-10 spaced-repetition cards covering what is worth remembering f
 
 One fact per card. Fronts must be answerable without seeing the lesson.
 
+How each type is reviewed, so you can write them well:
+
+- `cloze`: every `{{deletion}}` is hidden as […] at once. Keep a deletion out of `code` spans (no backticks inside
+  or around it; the build rejects that).
+- `code-recall`: the learner types the snippet from memory and compares it with `back`, so keep `back` short
+  (2-6 lines) and idiomatic: it is the version they will learn.
+- `complexity-recall`: the learner types time and space; answers are matched leniently (`n^2`, `O(n²)`, `n log n`),
+  so write `time`/`space` as plain Big-O, optionally followed by a word like "average".
+
 # Coding problems (coding lessons only)
 
 - **Originality is mandatory.** Invent a new problem with its own story, constraints and examples. Never copy or
