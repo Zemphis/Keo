@@ -8,6 +8,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none; /* links styled as buttons */
   transition:
     background var(--duration) var(--ease),
     border-color var(--duration) var(--ease),

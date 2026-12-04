@@ -8,6 +8,7 @@ import NotFound from '../routes/NotFound';
 import Review from '../routes/Review';
 import Settings from '../routes/Settings';
 import SignIn from '../routes/SignIn';
+import TestOut from '../routes/TestOut';
 import { AppLayout } from './AppLayout';
 
 export const router = createBrowserRouter([
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'lesson/:lessonId', element: <Lesson /> },
+      { path: 'unit/:unitId/test-out', element: <TestOut /> },
       { path: 'review', element: <Review /> },
       { path: 'settings', element: <Settings /> },
       { path: 'signin', element: <SignIn /> },

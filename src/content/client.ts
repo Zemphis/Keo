@@ -2,6 +2,7 @@
 // suspend while it downloads. Requests are cached per file; a failed one is forgotten so a retry refetches.
 import { use } from 'react';
 import type { LessonStatus, Track } from '../data/types';
+import type { LessonProgressRow } from '../db/types';
 import type { BuiltLesson, CurriculumIndex } from './schema';
 
 const cache = new Map<string, Promise<unknown>>();
@@ -31,18 +32,24 @@ export function clearContentCache() {
 }
 
 /**
- * The curriculum as the shell shows it. Progress (status, due counts) is not tracked yet: every lesson is
- * available and nothing is due. Phases 4 and 5 fill these in from the local progress store.
+ * The curriculum as the shell shows it, with each lesson's status from the learner's progress. Every lesson is
+ * open (no locks): the order is a recommendation. Due counts arrive with the review queue (Phase 5).
  */
-export function toTracks(index: CurriculumIndex): Track[] {
-  const status: LessonStatus = 'available';
+export function toTracks(
+  index: CurriculumIndex,
+  progress: ReadonlyMap<string, Pick<LessonProgressRow, 'status'>> = new Map(),
+): Track[] {
+  const statusOf = (id: string): LessonStatus => {
+    const s = progress.get(id)?.status;
+    return s === 'completed' ? 'done' : s === 'in_progress' ? 'in_progress' : 'available';
+  };
   return index.tracks.map((t) => ({
     id: t.id,
     title: t.title,
     units: t.units.map((u) => ({
       id: u.id,
       title: u.title,
-      lessons: u.lessons.map((l) => ({ id: l.id, title: l.title, status, dueCount: 0 })),
+      lessons: u.lessons.map((l) => ({ id: l.id, title: l.title, status: statusOf(l.id), dueCount: 0 })),
     })),
   }));
 }
@@ -82,4 +89,13 @@ export function findInTracks(tracks: Track[], lessonId: string) {
     for (const unit of track.units)
       for (const lesson of unit.lessons) if (lesson.id === lessonId) return { track, unit, lesson };
   return null;
+}
+
+/** Suspends until every listed lesson has loaded (e.g. a whole unit, for its test-out quiz). */
+export function useLessons(ids: string[]): BuiltLesson[] {
+  const key = `lessons:${ids.join(',')}`;
+  return use(
+    (cache.get(key) as Promise<BuiltLesson[]> | undefined) ??
+      remember(key, Promise.all(ids.map((id) => loadLesson(id)))),
+  );
 }

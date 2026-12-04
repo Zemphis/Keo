@@ -197,11 +197,40 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
     - An automatic check that compiles every reference solution and runs it against all tests.
     - Rule: **problems are original**, never copied from LeetCode.
 
-### Phase 4 — Lesson player (Learn → Drill)
+### Phase 4 — Lesson player (Learn → Drill) ✅ (done 2026-12-04)
+
+**Findings:**
+
+- **Nothing is locked.** Every lesson can be opened; the curriculum order is a recommendation (Home's "Next lesson"
+  and the finish screen suggest the first unfinished one). Guests are still limited to the first unit of each track.
+  The placement quiz became an optional per-unit **test-out** at `/unit/:unitId/test-out`.
+- A lesson page has a step bar: Learn → Drill (→ Code, shown as "soon" on coding lessons until Phase 6). Coding
+  lessons complete after their drills; Phase 6 adds the Code step with its own XP.
+- Drills come one at a time and are graded on Check, with the explanation. A missed drill goes to the back of the
+  queue and returns until answered right once; no hearts. Enter checks and continues, 1–9 pick a choice,
+  Ctrl+Enter checks predict-output. Order-lines can be dragged (mouse anywhere on a row, touch on the handle),
+  moved with ↑/↓ buttons, or with Alt+↑/↓.
+- Grading: fill-in blanks ignore case, surrounding spaces and repeated spaces; predict-output ignores trailing spaces
+  on each line and trailing newlines; order-lines compares line text, so identical lines (two `}`) are
+  interchangeable. Choices are never shuffled (answers are indices, and "all of the above" must stay last).
+- XP: 10 for finishing a lesson, +5 if every drill was right first try; 5 per lesson passed in a test-out
+  (80% right first try, up to 2 random drills per unfinished lesson; it stops as soon as passing is out of reach,
+  and a retry draws new questions). Redoing a completed lesson is "practice": no XP, cards untouched.
+- Completion writes, in one IndexedDB transaction: `lesson_progress` (completed), a `card_states` row per card in
+  FSRS state New, due immediately (cards already scheduled keep their state), and today's `daily_stats` (xp,
+  lessons_completed). The day uses the profile's time zone, else the browser's. `new_cards` is left for Phase 5 to
+  count first reviews.
+- The position inside a lesson is saved in `lesson_progress.step` (`learn`, or `drill:<n>:<queue>:<missed>` with
+  base-36 drill indices; fits the 100-character column for up to 36 drills), so reopening resumes the drill queue.
+  If the lesson's drill count changes, the drills restart.
+- Signed-in users' progress is also only on the device for now; the Phase 7 sync engine uploads it. The status bar's
+  daily goal shows real XP; the streak is still a mock.
+- Fixed a Phase 1 layout bug: on phones with both drawers closed, the desktop grid columns won over the mobile one
+  and the main view was 0 px wide.
 
 15. Learn step: render the concept note.
 16. Drill engine with one component per drill type. It grades instantly, explains the right answer, and lets the user retry missed drills at the end, Duolingo-style.
-17. When a lesson is completed, its cards enter the review queue as _new_ cards, XP is awarded and the next lesson unlocks. Units unlock in order, with an option to skip ahead after a placement quiz.
+17. When a lesson is completed, its cards enter the review queue as _new_ cards and XP is awarded. All lessons stay open; an optional test-out quiz per unit marks its lessons done for learners who already know the material.
 
 ### Phase 5 — Spaced-repetition review
 

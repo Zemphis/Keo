@@ -34,7 +34,7 @@ export function StatusBar() {
         </span>
       </Tooltip>
       <Tooltip content={`Daily goal: ${goal.done}/${goal.target} ${goal.unit}`}>
-        <span className={styles.item} tabIndex={0}>
+        <span className={styles.item} tabIndex={0} data-testid="status-goal">
           <ProgressRing value={goal.done / goal.target} size={14} stroke={2.5} label="Daily goal" />
           {goal.done}/{goal.target} {goal.unit}
         </span>

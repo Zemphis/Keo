@@ -12,15 +12,16 @@
   transition: grid-template-columns var(--duration) var(--ease);
 }
 
-.app[data-sidebar='closed'] {
+/* Desktop only: on mobile the panels are drawers and the grid has one column (see below). */
+.app:not([data-mobile='true'])[data-sidebar='closed'] {
   grid-template-columns: 0 minmax(0, 1fr) var(--right-panel-width);
 }
 
-.app[data-right='closed'] {
+.app:not([data-mobile='true'])[data-right='closed'] {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
 }
 
-.app[data-sidebar='closed'][data-right='closed'] {
+.app:not([data-mobile='true'])[data-sidebar='closed'][data-right='closed'] {
   grid-template-columns: 0 minmax(0, 1fr) 0;
 }
 

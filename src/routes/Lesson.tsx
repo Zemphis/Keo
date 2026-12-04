@@ -1,48 +1,25 @@
 import { useParams } from 'react-router';
-import { RightPanel } from '../app/RightPanel';
 import { isGuestLesson } from '../auth/access';
 import { useAuth } from '../auth/auth';
 import { SignInGate } from '../auth/SignInGate';
-import { MarkdownNote } from '../components/Markdown';
-import { findInTracks, useCurriculum, useLesson } from '../content/client';
+import { findInTracks, useLesson } from '../content/client';
+import type { Track, Unit } from '../data/types';
+import { LessonPlayer } from '../lesson/LessonPlayer';
+import { useTracks } from '../progress/hooks';
 import NotFound from './NotFound';
 import styles from './Page.module.css';
 
-/** Headings of a Markdown note, for the outline panel. */
-function outline(notes: string): string[] {
-  return [...notes.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
-}
-
-function LessonBody({ lessonId }: { lessonId: string }) {
+function LessonBody({ lessonId, tracks, unit }: { lessonId: string; tracks: Track[]; unit: Unit }) {
   const lesson = useLesson(lessonId);
   if (!lesson) return <NotFound />;
-  const headings = outline(lesson.notes);
-  return (
-    <>
-      <MarkdownNote source={lesson.notes} />
-      <RightPanel>
-        <div className={styles.outline}>
-          <div className={styles.outlineTitle}>Outline</div>
-          {headings.length ? (
-            <ul>
-              {headings.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.settingHint}>No sections.</p>
-          )}
-        </div>
-      </RightPanel>
-    </>
-  );
+  return <LessonPlayer lesson={lesson} tracks={tracks} unit={unit} />;
 }
 
-/** Learn step: the lesson's concept note. Drills and the problem arrive with the lesson player (Phase 4). */
+/** A lesson: Learn (the concept note) → Drill, then Code for coding lessons once the workspace exists (Phase 6). */
 export default function Lesson() {
   const { lessonId = '' } = useParams();
   const { state } = useAuth();
-  const tracks = useCurriculum();
+  const tracks = useTracks();
   const found = findInTracks(tracks, lessonId);
   if (!found) return <NotFound />;
   if (state.status === 'guest' && !isGuestLesson(lessonId, tracks))
@@ -57,8 +34,8 @@ export default function Lesson() {
       <div className={styles.breadcrumb}>
         <span>{found.track.title}</span>›<span>{found.unit.title}</span>
       </div>
-      {/* Notes start with their own # title; key resets the body when moving between lessons. */}
-      <LessonBody key={lessonId} lessonId={lessonId} />
+      {/* Notes start with their own # title; key resets the player when moving between lessons. */}
+      <LessonBody key={lessonId} lessonId={lessonId} tracks={tracks} unit={found.unit} />
     </article>
   );
 }

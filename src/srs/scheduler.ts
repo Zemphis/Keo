@@ -64,6 +64,11 @@ export function createScheduler(opts: SchedulerOptions = {}) {
 
 export type Scheduler = ReturnType<typeof createScheduler>;
 
+/** A card that has never been reviewed, due now. */
+export function newCard(now: Date = new Date()): Card {
+  return createEmptyCard(now);
+}
+
 /** Short human label for the gap between now and a due date, e.g. "1m", "10m", "3d", "2mo". */
 export function formatInterval(from: Date, to: Date): string {
   const minutes = Math.max(0, Math.round((to.getTime() - from.getTime()) / 60_000));

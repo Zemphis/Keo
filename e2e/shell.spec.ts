@@ -61,6 +61,8 @@ test.describe('mobile', () => {
     const shell = page.getByTestId('app-shell');
     await expect(shell).toHaveAttribute('data-mobile', 'true');
     await expect(shell).toHaveAttribute('data-sidebar', 'closed');
+    // The main view fills the screen (desktop's closed-panel columns must not apply).
+    expect((await page.locator('main').boundingBox())?.width).toBe(375);
 
     await page.getByTestId('toggle-sidebar').click();
     await expect(shell).toHaveAttribute('data-sidebar', 'open');

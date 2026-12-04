@@ -48,9 +48,9 @@ const components: Components = {
 };
 
 /** Renders a lesson note like Obsidian's reading view: GFM, math, callouts and highlighted code. */
-export default function MarkdownNote({ source }: { source: string }) {
+export default function MarkdownNote({ source, className }: { source: string; className?: string }) {
   return (
-    <div className={styles.note}>
+    <div className={className ? `${styles.note} ${className}` : styles.note}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, remarkCallouts]}
         rehypePlugins={[rehypeKatex]}

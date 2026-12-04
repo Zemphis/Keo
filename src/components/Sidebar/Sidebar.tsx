@@ -1,5 +1,5 @@
 import { NavLink, useParams } from 'react-router';
-import { useCurriculum } from '../../content/client';
+import { useTracks } from '../../progress/hooks';
 import { ContentBoundary } from '../../content/ContentBoundary';
 import { useStatus } from '../../hooks/useStatus';
 import { Icon, type IconName } from '../Icon/Icon';
@@ -17,7 +17,7 @@ function NavItem({ to, icon, label, badge }: { to: string; icon: IconName; label
 }
 
 function Curriculum({ activeLessonId }: { activeLessonId?: string }) {
-  return <CurriculumTree tracks={useCurriculum()} activeLessonId={activeLessonId} />;
+  return <CurriculumTree tracks={useTracks()} activeLessonId={activeLessonId} />;
 }
 
 export function Sidebar() {

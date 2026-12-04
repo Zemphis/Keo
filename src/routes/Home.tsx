@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
 import { ProgressRing } from '../components/ProgressRing/ProgressRing';
-import { useCurriculum } from '../content/client';
+import { useTracks } from '../progress/hooks';
 import type { Track } from '../data/types';
 import { useStatus } from '../hooks/useStatus';
 import styles from './Page.module.css';
@@ -17,7 +17,7 @@ function nextLesson(tracks: Track[]) {
 /** Placeholder "Today" panel; Phase 7 builds the real dashboard. */
 export default function Home() {
   const { streak, dueToday, goal } = useStatus();
-  const next = nextLesson(useCurriculum());
+  const next = nextLesson(useTracks());
   return (
     <div className={`${styles.page} ${styles.wide}`}>
       <h1 className={styles.title}>Today</h1>
@@ -43,7 +43,7 @@ export default function Home() {
         <div className={styles.card}>
           <span className={styles.cardLabel}>Daily goal</span>
           <ProgressRing value={goal.done / goal.target} size={56} stroke={5} label="Daily goal">
-            {Math.round((goal.done / goal.target) * 100)}%
+            {Math.min(100, Math.round((goal.done / goal.target) * 100))}%
           </ProgressRing>
           <span className={styles.cardLabel}>
             {goal.done}/{goal.target} {goal.unit} · {streak}-day streak

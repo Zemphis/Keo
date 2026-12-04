@@ -1,0 +1,524 @@
+/* Lesson player: step bar, drills and the finish screen. */
+.player {
+  scroll-margin-top: var(--space-6);
+}
+
+/* Step bar ------------------------------------------------------------------------------------------------ */
+.stepBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.step:disabled {
+  cursor: default;
+}
+
+.stepNum {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.step[data-state='current'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.step[data-state='current'] .stepNum {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.step[data-state='done'] .stepNum {
+  border-color: var(--accent-2);
+  background: var(--accent-2);
+  color: var(--text-on-accent);
+}
+
+.step[data-state='soon'] {
+  color: var(--text-faint);
+}
+
+.soon {
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-alt);
+  font-size: var(--text-xs);
+}
+
+/* Learn ------------------------------------------------------------------------------------------------- */
+.learnFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.completedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--accent-2-text);
+  font-size: var(--text-sm);
+}
+
+/* Drill header ------------------------------------------------------------------------------------------ */
+.drillHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.progressBar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--bg-alt);
+}
+
+.progressBar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 250ms var(--ease);
+}
+
+.progressText {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.practiceTag {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-2-muted);
+  color: var(--accent-2-text);
+  font-size: var(--text-xs);
+}
+
+/* Drill card -------------------------------------------------------------------------------------------- */
+.drill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.drillType {
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.prompt {
+  font-size: var(--text-lg);
+}
+
+.prompt p:last-child,
+.explanation p:last-child,
+.inlineMd p:last-child {
+  margin-bottom: 0;
+}
+
+.inlineMd {
+  font-size: var(--text-base);
+  line-height: var(--leading);
+}
+
+.inlineMd p {
+  margin: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+/* Choices */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice[data-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+}
+
+.choiceKey {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+[data-mark='right'] {
+  border-color: var(--accent-2) !important;
+  background: var(--accent-2-muted) !important;
+}
+
+[data-mark='wrong'] {
+  border-color: var(--danger) !important;
+  background: var(--danger-muted) !important;
+}
+
+/* Fill in the blank */
+.fillText {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 2.2;
+}
+
+.fillText code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.blank {
+  margin: 0 var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.blank:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Order lines */
+.orderList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  cursor: grab;
+  user-select: none;
+}
+
+.orderRow:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.orderRow[data-active='true'] {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  cursor: grabbing;
+}
+
+.orderList[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.handle {
+  padding: var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  letter-spacing: -2px;
+  touch-action: none;
+}
+
+.orderCode {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.orderButtons {
+  display: flex;
+  gap: 2px;
+}
+
+.orderButton {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.orderButton:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.orderButton:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+/* Predict output */
+.outputLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.output {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+
+.output:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Feedback */
+.feedback {
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
+  background: var(--danger-muted);
+}
+
+.feedback[data-correct='true'] {
+  border-color: var(--accent-2);
+  background: var(--accent-2-muted);
+}
+
+.feedbackTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.feedback[data-correct='true'] .feedbackTitle {
+  color: var(--accent-2-text);
+}
+
+.answerLine {
+  margin: 0 0 var(--space-2);
+}
+
+.answerBlock {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.answerBlock pre {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  overflow-x: auto;
+}
+
+.explanation {
+  font-size: var(--text-base);
+  line-height: var(--leading);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Finish screen ----------------------------------------------------------------------------------------- */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.done h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.doneIcon {
+  padding: var(--space-3);
+  border-radius: 50%;
+  background: var(--accent-2-muted);
+  color: var(--accent-2-text);
+  box-sizing: content-box;
+}
+
+.doneStats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.doneStats li:first-child {
+  color: var(--accent-text);
+  font-size: var(--text-lg);
+  font-weight: 650;
+}
+
+.soonNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.done .actions {
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+
+/* Right panel ------------------------------------------------------------------------------------------- */
+.panelSection {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.panelSection + .panelSection {
+  border-top: 1px solid var(--border);
+}
+
+.panelTitle {
+  margin-bottom: var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.panelText {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.outline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outline li {
+  padding: 3px 0;
+  color: var(--text-muted);
+}
+
+/* Test-out quiz ------------------------------------------------------------------------------------------ */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.intro ul {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+}

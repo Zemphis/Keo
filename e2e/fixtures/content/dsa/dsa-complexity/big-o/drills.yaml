@@ -1,6 +1,42 @@
+# One drill of each type, so the lesson player tests cover every input. e2e/lesson.spec.ts knows the answers.
 - id: big-o:check
   type: mcq
   prompt: Which is constant time?
   choices: [O(1), O(n)]
   answer: 0
   explanation: O(1) does not grow with n.
+- id: big-o:blank
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A single loop over `n` items takes ___ time.
+  blanks: [[O(n), linear]]
+  explanation: Each item is visited once.
+- id: big-o:order
+  type: order-lines
+  prompt: Order from slowest-growing to fastest-growing.
+  language: text
+  lines: [O(1), O(n), O(n^2)]
+  explanation: Constant, then linear, then quadratic.
+- id: big-o:output
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int count = 0;
+        for (int i = 1; i < 8; i *= 2) count++;
+        std::cout << count << "\n";
+    }
+  answer: '3'
+  explanation: i takes the values 1, 2 and 4.
+- id: big-o:pick
+  type: complexity-pick
+  prompt: What is the time complexity?
+  measure: time
+  code: |
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) sum++;
+  choices: [O(n), O(n^2)]
+  answer: 1
+  explanation: Two nested loops over n.
