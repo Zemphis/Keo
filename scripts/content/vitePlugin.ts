@@ -9,7 +9,8 @@ import { contentPaths } from './load.ts';
 export function contentPlugin(): Plugin {
   return {
     name: 'keo-content',
-    apply: 'serve',
+    // Vitest also starts Vite in serve mode; building there would overwrite public/content under a running dev server.
+    apply: (_config, { command }) => command === 'serve' && !process.env.VITEST,
     configureServer(server: ViteDevServer) {
       const paths = contentPaths(server.config.root);
       const outDir = join(server.config.root, 'public', 'content');
