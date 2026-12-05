@@ -80,13 +80,13 @@ test('progress exported on one device can be imported on another', async ({ page
   await fresh.goto('/settings');
   await expect(fresh.getByTestId('status-due')).toContainText('0 due');
   await fresh.getByTestId('import-file').setInputFiles(path);
-  await expect(fresh.getByText('Backup imported')).toBeVisible();
+  await expect(fresh.getByText('Backup imported').first()).toBeVisible();
   await expect(fresh.getByTestId('status-due')).toContainText('4 due');
   await expect(fresh.getByTestId('status-goal')).toContainText('15/20 XP');
 
   // Importing it again adds nothing.
   await fresh.getByTestId('import-file').setInputFiles(path);
-  await expect(fresh.getByText('Merged nothing new.')).toBeVisible();
+  await expect(fresh.getByText('Merged nothing new.').first()).toBeVisible();
   await expect(fresh.getByTestId('status-goal')).toContainText('15/20 XP');
 
   // And a file that isn't a backup is refused with a reason.
@@ -95,6 +95,6 @@ test('progress exported on one device can be imported on another', async ({ page
     mimeType: 'application/json',
     buffer: Buffer.from('{"hello": 1}'),
   });
-  await expect(fresh.getByText("This isn't a valid Keo backup")).toBeVisible();
+  await expect(fresh.getByText("This isn't a valid Keo backup").first()).toBeVisible();
   await other.close();
 });

@@ -38,6 +38,9 @@ export async function answer(page: Page, correct = true): Promise<string> {
   await page.getByTestId('drill-check').click();
   await expect(card.getByRole('status')).toContainText(correct ? 'Correct' : 'Not quite');
   await page.getByTestId('drill-continue').click();
+  // Wait for the answered card to go (the next drill remounts without feedback, or a finish screen replaces it).
+  // Otherwise, on a slow machine, the next answer() can read the old card's id and click its disabled choices.
+  await expect(page.locator('[data-drill-id] [role="status"]')).toHaveCount(0);
   return id;
 }
 
