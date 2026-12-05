@@ -1,9 +1,10 @@
 {
-  "lessons": ["arrays-basics", "big-o", "hash-maps", "space-complexity"],
-  "problems": [],
+  "lessons": ["arrays-basics", "big-o", "count-above", "hash-maps", "space-complexity"],
+  "problems": ["count-above-limit"],
   "cards": [
     "arrays-basics:basic",
     "big-o:basic",
+    "count-above:basic",
     "hash-maps:basic",
     "space-complexity:basic",
     "space-complexity:cloze",

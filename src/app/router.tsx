@@ -17,6 +17,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'lesson/:lessonId', element: <Lesson /> },
+      // The coding workspace: loaded on demand with the editor and the C++ runner.
+      { path: 'lesson/:lessonId/code', lazy: async () => ({ Component: (await import('../routes/Problem')).default }) },
       { path: 'unit/:unitId/test-out', element: <TestOut /> },
       { path: 'review', element: <Review /> },
       // Loaded on demand: they pull in the chart and table code.

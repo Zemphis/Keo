@@ -1,0 +1,4 @@
+- id: count-above:basic
+  type: basic
+  front: How long does counting matches in a list of n items take?
+  back: O(n)

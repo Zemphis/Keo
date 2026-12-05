@@ -1,0 +1,7 @@
+# One drill so the lesson completes; e2e/problem.spec.ts knows the answer.
+- id: count-above:check
+  type: mcq
+  prompt: How many passes over the list does counting need?
+  choices: [One, Two]
+  answer: 0
+  explanation: One pass visits every item once.

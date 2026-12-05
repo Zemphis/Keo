@@ -1,0 +1,493 @@
+/* The coding workspace fills the main pane: statement | editor over console. */
+.workspace {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.problemHead {
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.backIcon {
+  transform: rotate(180deg);
+}
+
+.problemTitle {
+  margin: var(--space-2) 0;
+  font-size: var(--text-xl);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.difficulty,
+.tag,
+.solved {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+}
+
+.difficulty {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.difficulty[data-difficulty='easy'] {
+  color: var(--accent-2-text);
+  background: var(--accent-2-muted);
+}
+
+.difficulty[data-difficulty='medium'] {
+  color: var(--accent-text);
+  background: var(--accent-muted);
+}
+
+.difficulty[data-difficulty='hard'] {
+  color: var(--danger);
+  background: var(--danger-muted);
+}
+
+.solved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-2-text);
+  background: var(--accent-2-muted);
+}
+
+.leftTabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.leftBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+}
+
+.right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+
+.split {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.lang {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tcStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.tcStatus[data-state='error'] {
+  color: var(--danger);
+}
+
+.editorWrap {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-2);
+}
+
+.editor {
+  height: 100%;
+}
+
+/* Drag handles between panes. */
+.handleX,
+.handleY {
+  position: relative;
+  background: var(--border);
+  touch-action: none;
+}
+
+.handleX {
+  cursor: col-resize;
+}
+
+.handleY {
+  flex: 0 0 6px;
+  cursor: row-resize;
+}
+
+.handleX:hover,
+.handleY:hover,
+.handleX:focus-visible,
+.handleY:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
+/* Console */
+.console {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.consoleTabs,
+.mobileTabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.consoleTab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.consoleTab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.consoleTab:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.dot[data-ok='true'] {
+  background: var(--accent-2);
+}
+
+.consoleBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.consoleMessage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.running {
+  color: var(--text-muted);
+}
+
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.toolchain {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 520px;
+}
+
+.toolchainText {
+  color: var(--text);
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--duration) var(--ease);
+}
+
+.bar span[data-indeterminate='true'] {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .bar span[data-indeterminate='true'] {
+    animation: none;
+  }
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.good {
+  color: var(--accent-2-text);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.reportHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.reportHead strong {
+  font-size: var(--text-lg);
+}
+
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.case {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.case[aria-pressed='true'] {
+  border-color: var(--border-strong);
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.case[data-verdict='passed'] svg {
+  color: var(--accent-2);
+}
+
+.case[data-verdict='failed'] svg,
+.case[data-verdict='runtime_error'] svg,
+.case[data-verdict='timeout'] svg,
+.case[data-verdict='output_limit'] svg {
+  color: var(--danger);
+}
+
+.io {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.io dt {
+  color: var(--text-muted);
+}
+
+.io dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+}
+
+.io code,
+.arg {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+}
+
+.pre {
+  margin: 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+}
+
+.block {
+  margin-top: var(--space-3);
+}
+
+.blockTitle {
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.details {
+  margin-top: var(--space-3);
+}
+
+.details summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.details[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.diagnostics {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diagnostics li {
+  display: flex;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.lineLink {
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+span.lineLink {
+  cursor: default;
+  text-decoration: none;
+}
+
+.diagnostics li[data-severity='warning'] .lineLink {
+  color: var(--warning);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--info-muted);
+}
+
+/* Phones: one pane at a time. */
+.mobile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.mobile > .left,
+.mobile > .right {
+  flex: 1;
+}

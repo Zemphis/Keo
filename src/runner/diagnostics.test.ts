@@ -58,6 +58,43 @@ describe('parseDiagnostics', () => {
     expect(d.text).toMatch(/^In file included from main\.cpp:1:/);
   });
 
+  it("reports a '{' that is never closed instead of the harness errors it causes", () => {
+    const out = `harness.cpp:1:17: error: namespaces can only be defined in global or namespace scope
+    1 | namespace keo_h {
+      |                 ^
+harness.cpp:114:12: error: function definition is not allowed here
+  114 | int main() {
+      |            ^
+harness.cpp:131:2: error: expected '}'
+  131 | }
+      |  ^
+solution.cpp:1:54: note: to match this '{'
+    1 | int f(int x) { return 2;
+      |              ^
+3 errors generated.
+`;
+    const d = parseDiagnostics(out);
+    expect(d).toHaveLength(1);
+    expect(d[0]).toMatchObject({
+      inHarness: false,
+      line: 1,
+      column: 54,
+      message: expect.stringContaining('never closed'),
+    });
+  });
+
+  it('points harness errors at a note in the learner code when there is one', () => {
+    const out = `harness.cpp:120:22: error: no matching function for call to 'f'
+  120 |     int keo_result = f(keo_a_x);
+      |                      ^
+solution.cpp:1:5: note: candidate function not viable: requires 2 arguments, but 1 was provided
+    1 | int f(int x, int y) { return 0; }
+      |     ^
+1 error generated.
+`;
+    expect(parseDiagnostics(out)[0]).toMatchObject({ inHarness: true, line: 1, column: 5 });
+  });
+
   it('returns nothing for empty output', () => {
     expect(parseDiagnostics('')).toEqual([]);
   });

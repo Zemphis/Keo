@@ -1,0 +1,17 @@
+id: count-above-limit
+title: Count above
+difficulty: easy
+tags: [arrays]
+signature:
+  function: countAbove
+  returns: int
+  params:
+    - { name: values, type: vector<int> }
+    - { name: limit, type: int }
+compare:
+  mode: exact
+timeLimitMs: 1000
+hints:
+  - Look at each value once.
+  - Keep a counter and add one for every value greater than `limit`.
+  - '`int n = 0; for (int v : values) if (v > limit) ++n; return n;`'

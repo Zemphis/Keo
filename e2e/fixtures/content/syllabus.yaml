@@ -13,3 +13,11 @@ tracks:
         lessons:
           - { id: arrays-basics, title: Arrays and strings, kind: concept, brief: Fixture. }
           - { id: hash-maps, title: Hash maps, kind: concept, brief: Fixture. }
+  # A second track whose first unit (open to guests) has a coding lesson, for the problem workspace tests.
+  - id: practice
+    title: Practice
+    units:
+      - id: practice-basics
+        title: Basics
+        lessons:
+          - { id: count-above, title: Count above, kind: coding, brief: Fixture. }

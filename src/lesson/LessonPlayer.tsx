@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
 import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
@@ -13,6 +13,7 @@ import { useDataOwner } from '../db/owner';
 import { useTimeZone } from '../progress/hooks';
 import { completeLessons, getLessonProgress, saveLessonStep, type CompletionResult } from '../progress/lessonProgress';
 import { useLiveQuery } from '../progress/useLiveQuery';
+import { getSubmission } from '../problem/submission';
 import type { LessonProgressRow } from '../db/types';
 import { hashString } from './grading';
 import { nextLessonAfter } from './next';
@@ -41,41 +42,50 @@ function outline(notes: string): string[] {
 function StepBar({
   view,
   hasProblem,
+  solved,
   onLearn,
   onDrill,
+  onCode,
 }: {
   view: View;
   hasProblem: boolean;
+  /** The lesson's problem has been solved. */
+  solved: boolean;
   onLearn: () => void;
   onDrill: () => void;
+  onCode: () => void;
 }) {
   const steps = [
     { id: 'learn', label: 'Learn', onClick: onLearn },
     { id: 'drill', label: 'Drill', onClick: onDrill },
-    ...(hasProblem ? [{ id: 'code', label: 'Code', onClick: undefined, soon: true }] : []),
-  ] as { id: string; label: string; onClick?: () => void; soon?: boolean }[];
+    ...(hasProblem ? [{ id: 'code', label: 'Code', onClick: onCode }] : []),
+  ];
   const order = ['learn', 'drill', 'done'];
   return (
     <nav className={styles.stepBar} aria-label="Lesson steps">
       {steps.map((s, i) => {
         const state =
-          view === 'done' || order.indexOf(s.id) < order.indexOf(view) ? 'done' : s.id === view ? 'current' : 'todo';
+          s.id === 'code'
+            ? solved
+              ? 'done'
+              : 'todo'
+            : view === 'done' || order.indexOf(s.id) < order.indexOf(view)
+              ? 'done'
+              : s.id === view
+                ? 'current'
+                : 'todo';
         return (
           <button
             key={s.id}
             type="button"
             className={styles.step}
-            data-state={s.soon ? 'soon' : state}
+            data-state={state}
+            data-testid={`step-${s.id}`}
             aria-current={state === 'current' ? 'step' : undefined}
-            disabled={!s.onClick}
-            title={s.soon ? 'The coding workspace arrives in a later update' : undefined}
             onClick={s.onClick}
           >
-            <span className={styles.stepNum}>
-              {state === 'done' && !s.soon ? <Icon name="check" size={12} /> : i + 1}
-            </span>
+            <span className={styles.stepNum}>{state === 'done' ? <Icon name="check" size={12} /> : i + 1}</span>
             {s.label}
-            {s.soon && <span className={styles.soon}>soon</span>}
           </button>
         );
       })}
@@ -104,7 +114,7 @@ const LOADING = Symbol('loading');
 
 type Props = { lesson: BuiltLesson; tracks: Track[]; unit: Unit };
 
-/** Learn → Drill for one lesson. Coding lessons get their Code step in Phase 6. */
+/** Learn → Drill for one lesson, then Code (the problem workspace, its own route) for coding lessons. */
 export function LessonPlayer(props: Props) {
   const owner = useDataOwner();
   const progress = useLiveQuery(
@@ -120,8 +130,16 @@ export function LessonPlayer(props: Props) {
 function Player({ lesson, tracks, unit, progress }: Props & { progress: LessonProgressRow | null }) {
   const owner = useDataOwner();
   const timeZone = useTimeZone();
+  const navigate = useNavigate();
   const db = localDb();
   const completed = progress?.status === 'completed';
+  const problemId = lesson.problem?.id;
+  const solved = useLiveQuery(
+    async () => (problemId ? !!(await getSubmission(db, owner, problemId))?.solved_at : false),
+    [db, owner, problemId],
+    false,
+  );
+  const codePath = `/lesson/${lesson.id}/code`;
 
   // Resume saved drills unless the lesson is already done.
   const [resumed] = useState(() => {
@@ -197,7 +215,14 @@ function Player({ lesson, tracks, unit, progress }: Props & { progress: LessonPr
 
   return (
     <div ref={top} className={styles.player} data-testid="lesson-player" data-view={view}>
-      <StepBar view={view} hasProblem={!!lesson.problem} onLearn={showLearn} onDrill={showDrill} />
+      <StepBar
+        view={view}
+        hasProblem={!!lesson.problem}
+        solved={solved}
+        onLearn={showLearn}
+        onDrill={showDrill}
+        onCode={() => navigate(codePath)}
+      />
 
       {view === 'learn' && (
         <>
@@ -270,18 +295,23 @@ function Player({ lesson, tracks, unit, progress }: Props & { progress: LessonPr
           ) : (
             <p className={styles.panelText}>Practice runs don't award XP or change your reviews.</p>
           )}
-          {lesson.problem && (
-            <p className={styles.soonNote}>
-              <Icon name="code" size={14} /> Coding practice for “{lesson.problem.title}” arrives with the problem
-              workspace.
+          {lesson.problem && !solved && (
+            <p className={styles.codeNote}>
+              <Icon name="code" size={14} /> One more step: solve “{lesson.problem.title}” in C++.
             </p>
           )}
           <div className={styles.actions}>
             <Button onClick={() => setView('learn')}>Back to notes</Button>
-            {next && (
-              <Link to={`/lesson/${next.id}`} className={buttonClass('primary')} data-testid="next-lesson">
-                Next: {next.title}
+            {lesson.problem && !solved ? (
+              <Link to={codePath} className={buttonClass('primary')} data-testid="start-code">
+                Next: Code
               </Link>
+            ) : (
+              next && (
+                <Link to={`/lesson/${next.id}`} className={buttonClass('primary')} data-testid="next-lesson">
+                  Next: {next.title}
+                </Link>
+              )
             )}
           </div>
         </div>

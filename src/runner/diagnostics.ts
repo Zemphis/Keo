@@ -63,7 +63,31 @@ export function parseDiagnostics(output: string): Diagnostic[] {
     }
   }
 
-  const out: Diagnostic[] = blocks.map((b) => {
+  const userNote = (b: Block, re: RegExp) =>
+    b.lines.map((l) => HEAD.exec(l)).find((m) => m && m[1] === USER_FILE && m[4] === 'note' && re.test(m[5]));
+
+  // A '{' in the learner's code that is never closed swallows the harness that follows it, which then reports a
+  // cascade of confusing errors. Report the unclosed brace instead.
+  for (const b of blocks) {
+    const open = b.message === "expected '}'" ? userNote(b, /to match this '\{'/) : undefined;
+    if (!open) continue;
+    const own = blocks.filter((x) => x.file === USER_FILE && x.severity !== 'warning');
+    const unclosed: Diagnostic = {
+      severity: 'error',
+      message: "this '{' is never closed: add the missing '}'",
+      line: Number(open[2]),
+      column: Number(open[3]),
+      inHarness: false,
+      viaLibrary: false,
+      text: b.lines.join('\n').trimEnd(),
+    };
+    return [...own.map((x) => toDiagnostic(x)), unclosed];
+  }
+
+  const out: Diagnostic[] = blocks.map((b) => toDiagnostic(b));
+  return [...out.filter((d) => d.severity === 'error'), ...out.filter((d) => d.severity === 'warning')];
+
+  function toDiagnostic(b: Block): Diagnostic {
     const severity: Severity = b.severity === 'warning' ? 'warning' : 'error';
     const text = b.lines.join('\n').trimEnd();
     if (b.file === USER_FILE)
@@ -76,12 +100,21 @@ export function parseDiagnostics(output: string): Diagnostic[] {
         viaLibrary: false,
         text,
       };
-    if (b.file === HARNESS_FILE)
-      return { severity, message: b.message, line: null, column: null, inHarness: true, viaLibrary: false, text };
+    if (b.file === HARNESS_FILE) {
+      // A note may point into the learner's code (e.g. "candidate function not viable" at their definition).
+      const note = userNote(b, /./);
+      return {
+        severity,
+        message: b.message,
+        line: note ? Number(note[2]) : null,
+        column: note ? Number(note[3]) : null,
+        inHarness: true,
+        viaLibrary: false,
+        text,
+      };
+    }
     // Inside a library header: find the learner's line that instantiated the template.
-    const note = b.lines
-      .map((l) => HEAD.exec(l))
-      .find((m) => m && m[1] === USER_FILE && m[4] === 'note' && /requested here|required from/.test(m[5]));
+    const note = userNote(b, /requested here|required from/);
     return {
       severity,
       message: b.message,
@@ -91,6 +124,5 @@ export function parseDiagnostics(output: string): Diagnostic[] {
       viaLibrary: true,
       text,
     };
-  });
-  return [...out.filter((d) => d.severity === 'error'), ...out.filter((d) => d.severity === 'warning')];
+  }
 }
