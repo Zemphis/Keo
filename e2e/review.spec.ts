@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { answerUntil } from './helpers.ts';
 
 // The review queue, as a guest. Finishing the fixture lesson "Space complexity" schedules its four cards: one of
@@ -10,6 +10,17 @@ async function completeSpaceComplexity(page: Page) {
   await answerUntil(page, 'lesson-done');
   await expect(page.getByTestId('lesson-done')).toContainText('4 cards added to your reviews');
   await expect(page.getByTestId('status-due')).toContainText('4 due');
+}
+
+/**
+ * Presses Space to show the answer. The card's key handler is attached just after it first renders, so a press that
+ * lands before that is retried.
+ */
+async function pressUntilRevealed(page: Page, card: Locator) {
+  await expect(async () => {
+    if ((await card.getAttribute('data-revealed')) !== 'true') await page.keyboard.press('Space');
+    await expect(card).toHaveAttribute('data-revealed', 'true', { timeout: 1000 });
+  }).toPass();
 }
 
 /** Answers the card on screen through its own input, shows the answer and checks the type-specific feedback. */
@@ -34,11 +45,11 @@ async function revealCard(page: Page): Promise<string> {
     }
     case 'space-complexity:cloze':
       await expect(card.locator('[data-cloze="hidden"]')).toHaveText('[…]');
-      await page.keyboard.press('Space');
+      await pressUntilRevealed(page, card);
       await expect(card.locator('[data-cloze="shown"]')).toHaveText('O(n)');
       break;
     default:
-      await page.keyboard.press('Space');
+      await pressUntilRevealed(page, card);
   }
   await expect(card).toHaveAttribute('data-revealed', 'true');
   return id;
