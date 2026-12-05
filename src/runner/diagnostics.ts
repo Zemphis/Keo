@@ -1,0 +1,96 @@
+// Turns clang's text diagnostics into structured ones that point at the learner's own code.
+//
+// The harness compiles the learner's code as "solution.cpp" (see buildCppHarness's #line), the generated main() as
+// "harness.cpp", and the STL lives in library headers. An error inside a library template is moved to the
+// learner's line that instantiated it (clang's "in instantiation of ... requested here" note), so the editor can
+// underline the line the learner wrote.
+
+export type Severity = 'error' | 'warning';
+
+export interface Diagnostic {
+  severity: Severity;
+  message: string;
+  /** Where in the learner's code (1-based), or null when it can't be tied to a line of theirs. */
+  line: number | null;
+  column: number | null;
+  /** The error is in the generated test harness: usually a changed function name or parameter list. */
+  inHarness: boolean;
+  /** The error was reported inside a library header; `line` is the learner's line that led to it. */
+  viaLibrary: boolean;
+  /** The diagnostic's full text as clang printed it (with notes and source excerpts). */
+  text: string;
+}
+
+const HEAD = /^(.+?):(\d+):(\d+): (fatal error|error|warning|note): (.*)$/;
+const USER_FILE = 'solution.cpp';
+const HARNESS_FILE = 'harness.cpp';
+
+interface Block {
+  file: string;
+  line: number;
+  column: number;
+  severity: string;
+  message: string;
+  lines: string[];
+}
+
+/** Parses clang output into diagnostics, errors before warnings, each in the order clang printed it. */
+export function parseDiagnostics(output: string): Diagnostic[] {
+  const blocks: Block[] = [];
+  let current: Block | null = null;
+  // "In file included from ..." lines come before the diagnostic they belong to.
+  let preamble: string[] = [];
+  for (const raw of output.split('\n')) {
+    const line = raw.replace(/\r$/, '');
+    const m = HEAD.exec(line);
+    if (m && m[4] !== 'note') {
+      current = {
+        file: m[1],
+        line: Number(m[2]),
+        column: Number(m[3]),
+        severity: m[4],
+        message: m[5],
+        lines: [...preamble, line],
+      };
+      preamble = [];
+      blocks.push(current);
+    } else if (/^In file included from /.test(line)) {
+      preamble.push(line);
+    } else if (/^\d+ (errors?|warnings?)( and \d+ (errors?|warnings?))? generated\.$/.test(line)) {
+      current = null;
+    } else if (current) {
+      current.lines.push(line);
+    }
+  }
+
+  const out: Diagnostic[] = blocks.map((b) => {
+    const severity: Severity = b.severity === 'warning' ? 'warning' : 'error';
+    const text = b.lines.join('\n').trimEnd();
+    if (b.file === USER_FILE)
+      return {
+        severity,
+        message: b.message,
+        line: b.line,
+        column: b.column,
+        inHarness: false,
+        viaLibrary: false,
+        text,
+      };
+    if (b.file === HARNESS_FILE)
+      return { severity, message: b.message, line: null, column: null, inHarness: true, viaLibrary: false, text };
+    // Inside a library header: find the learner's line that instantiated the template.
+    const note = b.lines
+      .map((l) => HEAD.exec(l))
+      .find((m) => m && m[1] === USER_FILE && m[4] === 'note' && /requested here|required from/.test(m[5]));
+    return {
+      severity,
+      message: b.message,
+      line: note ? Number(note[2]) : null,
+      column: note ? Number(note[3]) : null,
+      inHarness: false,
+      viaLibrary: true,
+      text,
+    };
+  });
+  return [...out.filter((d) => d.severity === 'error'), ...out.filter((d) => d.severity === 'warning')];
+}

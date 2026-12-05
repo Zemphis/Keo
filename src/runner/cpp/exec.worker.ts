@@ -1,6 +1,10 @@
 /// <reference lib="webworker" />
 // Runs one compiled WASI program. This worker is cheap and disposable:
 // the main thread terminates it when the program exceeds its time limit.
+//
+// Output is streamed to the main thread as it is written (the program runs synchronously, so this is the only way
+// to see it), which means a program that is killed for running too long still shows what it printed, e.g. which
+// test the problem harness was on.
 import { ConsoleStdout, File, OpenFile, WASI, WASIProcExit } from '@bjorn3/browser_wasi_shim';
 
 export interface ExecRequest {
@@ -9,28 +13,30 @@ export interface ExecRequest {
   outputLimitBytes: number;
 }
 
-export interface ExecResponse {
-  status: 'ok' | 'runtime_error' | 'output_limit';
-  exitCode: number | null;
-  stdout: string;
-  stderr: string;
-  runMs: number;
-}
+export type ExecMessage =
+  | { type: 'output'; stream: 'stdout' | 'stderr'; text: string }
+  | {
+      type: 'exit';
+      status: 'ok' | 'runtime_error' | 'output_limit';
+      exitCode: number | null;
+      /** Extra text for stderr, e.g. the WebAssembly trap message. */
+      trap: string;
+      runMs: number;
+    };
 
 class OutputLimitExceeded extends Error {}
 
+const post = (msg: ExecMessage) => self.postMessage(msg);
+
 self.onmessage = async (event: MessageEvent<ExecRequest>) => {
   const { wasm, stdin, outputLimitBytes } = event.data;
-  const decoder = { out: new TextDecoder(), err: new TextDecoder() };
-  let stdout = '';
-  let stderr = '';
+  const decoder = { stdout: new TextDecoder(), stderr: new TextDecoder() };
   let written = 0;
-  const sink = (which: 'out' | 'err') => (bytes: Uint8Array) => {
+  const sink = (stream: 'stdout' | 'stderr') => (bytes: Uint8Array) => {
     written += bytes.length;
     if (written > outputLimitBytes) throw new OutputLimitExceeded();
-    const text = decoder[which].decode(bytes, { stream: true });
-    if (which === 'out') stdout += text;
-    else stderr += text;
+    const text = decoder[stream].decode(bytes, { stream: true });
+    if (text) post({ type: 'output', stream, text });
   };
 
   const wasi = new WASI(
@@ -38,29 +44,31 @@ self.onmessage = async (event: MessageEvent<ExecRequest>) => {
     [],
     [
       new OpenFile(new File(new TextEncoder().encode(stdin))),
-      new ConsoleStdout(sink('out')),
-      new ConsoleStdout(sink('err')),
+      new ConsoleStdout(sink('stdout')),
+      new ConsoleStdout(sink('stderr')),
     ],
   );
 
   const t0 = performance.now();
-  let result: Omit<ExecResponse, 'stdout' | 'stderr' | 'runMs'>;
+  let status: 'ok' | 'runtime_error' | 'output_limit';
+  let exitCode: number | null = null;
+  let trap = '';
   try {
     const module = await WebAssembly.compile(wasm as Uint8Array<ArrayBuffer>);
     const instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport });
-    const code = wasi.start(instance as Parameters<WASI['start']>[0]);
-    result = { status: code === 0 ? 'ok' : 'runtime_error', exitCode: code };
+    exitCode = wasi.start(instance as Parameters<WASI['start']>[0]);
+    status = exitCode === 0 ? 'ok' : 'runtime_error';
   } catch (e) {
     if (e instanceof OutputLimitExceeded) {
-      result = { status: 'output_limit', exitCode: null };
+      status = 'output_limit';
     } else if (e instanceof WASIProcExit) {
-      result = { status: e.code === 0 ? 'ok' : 'runtime_error', exitCode: e.code };
+      exitCode = e.code;
+      status = e.code === 0 ? 'ok' : 'runtime_error';
     } else {
       // A WebAssembly trap: out-of-bounds access, unreachable (abort), stack overflow...
-      stderr += `\n${e instanceof Error ? e.message : String(e)}`;
-      result = { status: 'runtime_error', exitCode: null };
+      trap = `\n${e instanceof Error ? e.message : String(e)}`;
+      status = 'runtime_error';
     }
   }
-  const response: ExecResponse = { ...result, stdout, stderr, runMs: performance.now() - t0 };
-  self.postMessage(response);
+  post({ type: 'exit', status, exitCode, trap, runMs: performance.now() - t0 });
 };

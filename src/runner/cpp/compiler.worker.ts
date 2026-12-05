@@ -20,29 +20,73 @@ const post = (msg: CompilerResponse, transfer: Transferable[] = []) => self.post
 let loading: Promise<number> | null = null;
 let pch: { header: string; pch: Uint8Array } | null = null;
 
+/** Downloads a file, reporting bytes as they arrive. `total` is 0 when the server doesn't say. */
+async function download(url: string, onBytes: (done: number, total: number) => void): Promise<Uint8Array> {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`${url}: HTTP ${res.status} (run npm run build:pch)`);
+  const total = Number(res.headers.get('content-length') ?? 0);
+  const chunks: Uint8Array[] = [];
+  let done = 0;
+  const reader = res.body.getReader();
+  for (;;) {
+    const { done: end, value } = await reader.read();
+    if (end) break;
+    chunks.push(value);
+    done += value.length;
+    onBytes(done, Math.max(total, done));
+  }
+  const out = new Uint8Array(done);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
 /** Loads the toolchain and the precompiled STL header once. Resolves to the load time in ms. */
 function ensureLoaded(id: number): Promise<number> {
   loading ??= (async () => {
     const t0 = performance.now();
     const base = import.meta.env.BASE_URL;
+    // Progress covers both downloads: the compiler (reported by @yowasp/clang) and the precompiled header.
+    const parts = { clang: [0, 0], pch: [0, 0] };
+    const report = () =>
+      post({
+        type: 'progress',
+        id,
+        doneBytes: parts.clang[0] + parts.pch[0],
+        totalBytes: parts.clang[1] + parts.pch[1],
+      });
+    // The header files keep their names across builds, so ask for them by the build's stamp: the service worker
+    // (public/sw.js) caches by URL, and a new stamp means a new URL.
+    const stamp = await fetch(`${base}toolchain/stamp.json`, { cache: 'no-cache' }).then((r) =>
+      r.ok
+        ? (r.json() as Promise<{ key: string }>)
+        : Promise.reject(new Error('stamp.json missing: run npm run build:pch')),
+    );
+    const v = `?v=${stamp.key.slice(0, 16)}`;
     const [, header, pchBytes] = await Promise.all([
       // No args = just download and initialise the toolchain.
       clangxx(
         undefined,
         {},
         {
-          fetchProgress: ({ doneLength, totalLength }) =>
-            post({ type: 'progress', id, doneBytes: doneLength, totalBytes: totalLength }),
+          fetchProgress: ({ doneLength, totalLength }) => {
+            parts.clang = [doneLength, totalLength];
+            report();
+          },
         },
       ),
-      fetch(`${base}toolchain/stl.h`).then((r) =>
+      fetch(`${base}toolchain/stl.h${v}`).then((r) =>
         r.ok ? r.text() : Promise.reject(new Error('stl.h missing: run npm run build:pch')),
       ),
-      fetch(`${base}toolchain/stl.h.pch`).then((r) =>
-        r.ok ? r.arrayBuffer() : Promise.reject(new Error('stl.h.pch missing: run npm run build:pch')),
-      ),
+      download(`${base}toolchain/stl.h.pch${v}`, (done, total) => {
+        parts.pch = [done, total];
+        report();
+      }),
     ]);
-    const loaded = { header, pch: new Uint8Array(pchBytes) };
+    const loaded = { header, pch: pchBytes };
     pch = loaded;
     // The first compile is ~2x slower while the browser optimises the compiler's
     // code. Pay that cost here, during loading, instead of on the user's first run.

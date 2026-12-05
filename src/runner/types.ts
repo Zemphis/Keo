@@ -26,6 +26,12 @@ export interface RunRequest {
   stdin?: string;
   /** Wall-clock limit for running the compiled program (not compiling). */
   timeoutMs?: number;
+  /**
+   * A per-step limit for programs that run several steps (the problem harness runs one test per step): the
+   * program is stopped if `stepTimeoutMs` passes without `stepMarker` appearing in its stdout. The first step also
+   * gets `firstStepGraceMs` for starting the program.
+   */
+  step?: { marker: string; timeoutMs: number; firstStepGraceMs?: number };
 }
 
 export interface ToolchainProgress {

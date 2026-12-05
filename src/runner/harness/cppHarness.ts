@@ -12,6 +12,8 @@ import type { Signature } from '../../content/schema.ts';
 export const HARNESS_VERSION = 1;
 
 const MARK = '\x1eKEO:';
+/** Printed as the harness starts each test: the runner restarts its per-test clock when it sees one. */
+export const TEST_START_MARKER = `${MARK}BEGIN `;
 
 const PRELUDE = String.raw`#include <cctype>
 #include <cmath>
