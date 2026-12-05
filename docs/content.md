@@ -79,12 +79,17 @@ I/O. Supported types: `int`, `long long`, `double`, `bool`, `char`, `string` and
 `returns: void` with `compare.output: <param>` checks a parameter after the call (in-place problems), and
 `compare.mode: unordered` accepts the top-level list in any order. Doubles compare within 1e-6.
 
+In the app, **Run** checks the visible tests (write them as the statement's examples) and **Submit** checks all of
+them; each test gets `timeLimitMs` on its own. The three hints are shown one at a time: a nudge, the key idea, then
+nearly the solution. `editorial.md` and `solution.cpp` are shown once the learner solves the problem or gives up.
+
 Problems must be **original**: never copied or lightly reworded from LeetCode or anywhere else. The review
 checklist asks you to confirm this for every coding lesson.
 
 ## Ids and versions
 
 - Track, unit, lesson and problem ids are global kebab-case slugs. Card and drill ids are `<lesson-id>:<slug>`.
+  The card slug `problem` is reserved: the app schedules a lesson's problem for review as `<lesson-id>:problem`.
 - User progress is keyed by these ids, so **never rename a shipped id**. `content/ids.lock.json` records every
   lesson, problem and card id that has shipped; the build fails if one disappears. To remove one on purpose, move
   it to `retired` in the lock file (its progress is then dropped) — retired ids can't be reused.

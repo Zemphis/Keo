@@ -276,7 +276,48 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 20. Card types: basic, cloze, **code-recall** (write a key snippet such as BFS from memory and compare it with the reference), and complexity-recall.
 21. Write review logs and show per-card history, plus a simple stats page (reviews per day, retention).
 
-### Phase 6 — C++ problem workspace (LeetCode-style)
+### Phase 6 — C++ problem workspace (LeetCode-style) ✅ (done 2026-12-06)
+
+**Findings:**
+
+- The workspace is its own route, `/lesson/:lessonId/code`, lazy-loaded with CodeMirror and the runner and opened
+  from the lesson's Code step: statement | editor over console, with draggable dividers remembered per browser. On
+  phones the panes become Problem / Code / Result tabs. Coding lessons still complete after their drills; solving
+  the problem is a separate reward.
+- **Runner.** The exec worker streams output to the main thread, so the runner restarts a per-test clock each time
+  the harness starts a test: every test gets `timeLimitMs` (the first gets 2 s more for starting the program), and a
+  stopped program still shows which test it was on. Output the program buffered (`cout` without a flush) is lost
+  when it is stopped. Run uses the visible tests, Submit all of them; each test shows its input, output, expected
+  value and printed text, and failing hidden tests show their input too.
+- **Diagnostics.** clang's output is parsed and tied to the learner's lines: errors inside STL templates follow the
+  "requested here" notes back to the learner's line, harness errors get a "keep the starter's signature" hint, and
+  an unclosed `{` (which swallows the generated `main()` and causes a cascade of errors) is reported as such.
+  Errors are underlined in the editor (`@codemirror/lint`) and link to their line.
+- **Hints and giving up.** Three tiers revealed one at a time, kept in `submissions.hints_used`. Giving up (offered
+  after a Submit or all three hints, with a confirmation) sets `submissions.gave_up_at` and unlocks the editorial
+  and reference solution, as solving does. New migration `20261206000100_submission_attempts.sql` adds both
+  columns: push it (`npx supabase db push --remote`) before a guest with a saved solution signs in, or the guest
+  upload is rejected for the unknown columns. Dexie v3 fills the fields in for existing local rows.
+- **XP.** 15 for the first accepted Submit, 10 if a hint was shown, none after giving up; 5 for re-solving a due
+  problem.
+- **Problems as review items.** Step 25's "linked cards": the lesson's cards still join the queue when its drills
+  are finished; the problem itself becomes the review item `<lesson-id>:problem` on its first solve or give-up (the
+  card slug `problem` is reserved). It is scheduled by FSRS with the short-term learning steps off, so its shortest
+  interval is a day: a first solve (Good) comes back in about 3 days, 2 with hints (Hard), a give-up (Again) the next
+  day. When due, the review queue shows a Re-solve card. Re-solve mode (`?resolve=1`) resets the code to the
+  starter and the hints to 0 and hides the solution; accepted is Good (Hard with hints), giving up is Again. Submits
+  outside a due re-solve never change the schedule, so resubmitting saved code can't game it. Re-solving replaces
+  the saved code. Problem items count against the daily review limit; the card browser doesn't list them.
+- **Toolchain loading.** Nothing downloads until a coding step opens; progress (compiler plus precompiled header)
+  shows in the toolbar and the console. A small hand-written service worker (`public/sw.js`, production builds only)
+  caches the toolchain cache-first by versioned URL (Vite hashes the compiler files' names; the header files are
+  fetched with `?v=<stamp>`) and deletes older versions; Phase 10's offline PWA replaces it. A first visit waits up
+  to 3 s for the worker to take control, so the first download is cached too.
+- Fixed: Vitest runs Vite in serve mode, which started the content dev plugin and rebuilt `public/content` under a
+  running dev server.
+- The e2e fixture curriculum has a second track (Practice) whose guest-open first unit has a coding lesson.
+- Not done: custom test input (edit an example and run it), per-test run times, and a setting to clear the cached
+  compiler.
 
 22. Split view: problem statement and examples on the left, CodeMirror editor on the right, test console at the bottom.
 23. Runner worker:

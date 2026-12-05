@@ -30,7 +30,7 @@ test('completing a lesson: missed drills come back, XP and cards are awarded, pr
   // Completed lessons offer practice, which awards nothing.
   await page.reload();
   await page.getByTestId('start-drills').click();
-  await expect(page.getByText('Practice', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('lesson-player').getByText('Practice', { exact: true })).toBeVisible();
   await answerUntil(page, 'lesson-done');
   await expect(page.getByTestId('lesson-done')).toContainText('Practice complete');
   await expect(page.getByTestId('status-goal')).toContainText('10/20 XP');

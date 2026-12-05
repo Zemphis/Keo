@@ -17,8 +17,12 @@ files in `content/`, drafted with Claude, reviewed at `/dev/review`, and built i
 [docs/content.md](docs/content.md). Phase 4 adds the lesson player: read the note, then work through drills (missed
 ones come back at the end), earn XP, and the lesson's cards join the review queue; each unit has an optional test-out
 quiz. Phase 5 adds spaced-repetition review: an Anki-style queue (FSRS) with basic, cloze, code-recall and
-complexity cards, daily limits in Settings, a card browser at `/cards` and review stats at `/stats`. The Phase 0 checks and a local-data panel are at `/dev`, and the component gallery
-is at `/dev/ui`.
+complexity cards, daily limits in Settings, a card browser at `/cards` and review stats at `/stats`. Phase 6 adds the
+C++ problem workspace at `/lesson/<id>/code`: write the function in the browser, run the examples or submit against
+hidden tests (compiled to WebAssembly in a worker; the ~39 MB toolchain downloads on the first coding step and is
+cached by a service worker), with hint tiers, an editorial after solving or giving up, and solved problems coming
+back in the review queue to re-solve from scratch. The Phase 0 checks and a local-data panel are at `/dev`, and the
+component gallery is at `/dev/ui`.
 
 ## Getting started
 
@@ -76,7 +80,8 @@ src/content/    content schema (zod), content loading, review API types
 src/data/       curriculum types for the shell
 src/hooks/      shared hooks (status bar: real XP and due cards; streak and sync mocked until Phase 7)
 src/lesson/     lesson player: drill grading, the drill queue, drill components, unit test-out
-src/runner/     code runners (C++ now, Python later) and the generated test harness
+src/runner/     code runners (C++ now, Python later), the generated test harness, grading and compiler diagnostics
+src/problem/    the problem workspace: editor, test console, hints and solution, XP and re-solve scheduling
 src/srs/        spaced repetition: FSRS scheduler (ts-fsrs), the daily queue, recording reviews, stats
 src/review/     review screen, card faces per type, card history
 src/auth/       session state, sign-in helpers, route guard, guest lesson access

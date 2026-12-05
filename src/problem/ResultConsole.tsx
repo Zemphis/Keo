@@ -7,7 +7,7 @@ import type { BuiltProblem } from '../content/schema';
 import type { Diagnostic } from '../runner/diagnostics';
 import type { ProblemOutcome, ProblemReport, RunMode, TestReport, TestVerdict } from '../runner/problemRun';
 import { formatArgs, formatMs, formatSignature, formatValue } from './format';
-import { formatMb, useToolchain } from './toolchain';
+import { formatMb, loadToolchain, useToolchain } from './toolchain';
 import styles from './Workspace.module.css';
 
 export type ConsoleTab = 'tests' | 'result';
@@ -54,6 +54,7 @@ interface Props {
 }
 
 export function ResultConsole({ problem, tab, onTab, running, report, error, onGoTo, onRetry, reward }: Props) {
+  const tc = useToolchain();
   return (
     <section className={styles.console} aria-label="Test console" data-testid="console">
       <div className={styles.consoleTabs} role="tablist" aria-label="Console">
@@ -86,6 +87,15 @@ export function ResultConsole({ problem, tab, onTab, running, report, error, onG
         id={`console-panel-${tab}`}
         aria-labelledby={`console-tab-${tab}`}
       >
+        {!running && tc.status === 'loading' && <ToolchainBar progress={tc.progress} />}
+        {!running && tc.status === 'error' && (
+          <div className={styles.consoleMessage} data-testid="toolchain-error">
+            <Icon name="alert" /> <span>The C++ compiler didn't load: {tc.message}</span>
+            <Button size="sm" onClick={loadToolchain}>
+              Try again
+            </Button>
+          </div>
+        )}
         {tab === 'tests' ? (
           <TestCases problem={problem} />
         ) : running ? (

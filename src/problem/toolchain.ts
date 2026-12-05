@@ -18,15 +18,36 @@ function set(next: ToolchainState) {
   for (const l of listeners) l();
 }
 
+/** How long a first visit waits for the service worker to take over, so the download gets cached. */
+const SW_WAIT_MS = 3000;
+
+/**
+ * On a first visit the service worker (public/sw.js, registered on page load) may not control the page yet; a
+ * download started before it does isn't cached. Wait for it briefly. Later visits are controlled from the start.
+ */
+async function serviceWorkerInControl(): Promise<void> {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || navigator.serviceWorker.controller) return;
+  await new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(done, SW_WAIT_MS);
+    navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+  });
+}
+
 /** Starts loading the toolchain if it isn't loaded or loading already. */
 export function loadToolchain(): void {
   if (state.status === 'loading' || state.status === 'ready') return;
   const startedAt = performance.now();
   set({ status: 'loading', progress: null, startedAt });
-  sharedCppRunner()
-    .warmup((progress) => {
-      if (state.status === 'loading') set({ ...state, progress });
-    })
+  serviceWorkerInControl()
+    .then(() =>
+      sharedCppRunner().warmup((progress) => {
+        if (state.status === 'loading') set({ ...state, progress });
+      }),
+    )
     .then(
       (loadMs) => set({ status: 'ready', loadMs }),
       (e: unknown) => set({ status: 'error', message: e instanceof Error ? e.message : String(e) }),
