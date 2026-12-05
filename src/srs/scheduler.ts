@@ -13,6 +13,11 @@ export interface SchedulerOptions {
   maximumIntervalDays?: number;
   /** Random spread on intervals so cards learned together don't all come due together. Off in tests. */
   fuzz?: boolean;
+  /**
+   * Minute-scale learning steps after a new card or a lapse (on by default). Problems turn them off: re-solving a
+   * problem ten minutes later proves nothing, so their shortest interval is a day.
+   */
+  shortTerm?: boolean;
 }
 
 export function createScheduler(opts: SchedulerOptions = {}) {
@@ -22,6 +27,7 @@ export function createScheduler(opts: SchedulerOptions = {}) {
       request_retention: opts.desiredRetention ?? 0.9,
       maximum_interval: maxDays,
       enable_fuzz: opts.fuzz ?? true,
+      enable_short_term: opts.shortTerm ?? true,
     }),
   );
 

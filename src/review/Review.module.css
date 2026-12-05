@@ -437,3 +437,17 @@
 .historyTable td[data-grade='easy'] {
   color: var(--info);
 }
+
+.problemItem {
+  padding: var(--space-4) 0;
+}
+
+.problemItem h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.problemItem p {
+  margin: 0;
+  color: var(--text-muted);
+}

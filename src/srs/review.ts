@@ -23,6 +23,8 @@ export interface ReviewInput {
   scheduler: Scheduler;
   /** Review log id; random by default (tests pass a fixed one). */
   id?: string;
+  /** XP to award instead of the usual REVIEW_XP (Again still earns nothing). */
+  xp?: number;
 }
 
 export interface ReviewResult {
@@ -62,7 +64,7 @@ export async function recordReview(db: KeoDb, owner: Owner, input: ReviewInput):
     };
     await db.review_log.add({ ...logRow, owner });
 
-    const xp = grade === Rating.Again ? 0 : REVIEW_XP;
+    const xp = grade === Rating.Again ? 0 : (input.xp ?? REVIEW_XP);
     await addToDailyStats(
       db,
       owner,

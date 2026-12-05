@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { buttonClass } from '../components/Button/buttonClass';
 import { Button } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
 import type { BuiltProblem } from '../content/schema';
@@ -9,6 +11,16 @@ import { formatMb, useToolchain } from './toolchain';
 import styles from './Workspace.module.css';
 
 export type ConsoleTab = 'tests' | 'result';
+
+/** What the last accepted Submit or give-up earned. */
+export interface Reward {
+  xp: number;
+  firstSolve: boolean;
+  /** "3d": when the problem comes back for review, if this changed its schedule. */
+  nextReview: string | null;
+  /** The attempt was a re-solve from the review queue. */
+  fromReview: boolean;
+}
 
 const OUTCOME_LABEL: Record<ProblemOutcome, string> = {
   accepted: 'Accepted',
@@ -38,9 +50,10 @@ interface Props {
   error: string | null;
   onGoTo: (line: number, column: number | null) => void;
   onRetry: () => void;
+  reward: Reward | null;
 }
 
-export function ResultConsole({ problem, tab, onTab, running, report, error, onGoTo, onRetry }: Props) {
+export function ResultConsole({ problem, tab, onTab, running, report, error, onGoTo, onRetry, reward }: Props) {
   return (
     <section className={styles.console} aria-label="Test console" data-testid="console">
       <div className={styles.consoleTabs} role="tablist" aria-label="Console">
@@ -85,7 +98,10 @@ export function ResultConsole({ problem, tab, onTab, running, report, error, onG
             </Button>
           </div>
         ) : report ? (
-          <Report problem={problem} report={report} onGoTo={onGoTo} />
+          <>
+            {reward && <RewardLine reward={reward} />}
+            <Report problem={problem} report={report} onGoTo={onGoTo} />
+          </>
         ) : (
           <p className={styles.consoleMessage}>
             Run your code to see results here. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the examples, <kbd>Ctrl</kbd>+
@@ -94,6 +110,24 @@ export function ResultConsole({ problem, tab, onTab, running, report, error, onG
         )}
       </div>
     </section>
+  );
+}
+
+function RewardLine({ reward }: { reward: Reward }) {
+  return (
+    <div className={styles.reward} data-testid="reward">
+      {reward.xp > 0 && (
+        <span className={styles.xp} data-testid="reward-xp">
+          +{reward.xp} XP
+        </span>
+      )}
+      {reward.nextReview && <span className={styles.muted}>Comes back for review in {reward.nextReview}.</span>}
+      {reward.fromReview && (
+        <Link to="/review" className={buttonClass('secondary', 'sm')} data-testid="back-to-reviews">
+          Back to reviews
+        </Link>
+      )}
+    </div>
   );
 }
 

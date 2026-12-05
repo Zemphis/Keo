@@ -266,6 +266,12 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
   }
   for (const c of cards) {
     checkChildId(c.id, r('cards.yaml'));
+    // The app schedules a lesson's problem as the review item `<lesson-id>:problem`.
+    if (c.id === `${id}:problem`)
+      issues.push({
+        file: r('cards.yaml'),
+        message: `${c.id}: the slug "problem" is reserved for the lesson's problem`,
+      });
     for (const t of cardText(c)) checkLinks(t, r('cards.yaml'), knownLessons, issues);
   }
 

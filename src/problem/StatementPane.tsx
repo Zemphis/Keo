@@ -22,16 +22,16 @@ interface Props {
   onGiveUp: () => void;
   /** Shown above the statement, e.g. the re-solve banner. */
   banner?: React.ReactNode;
-  /** Hide the solution even if it was unlocked before (a re-solve from the review queue). */
-  hideSolution?: boolean;
-  /** XP for solving with no hints / with hints; null once solved (no XP left to earn). */
-  xp: { clean: number; hinted: number } | null;
+  /** A re-solve from the review queue: the solution stays hidden until the attempt ends. */
+  resolving: boolean;
+  /** What solving is worth now, shown above the hints; null when nothing is left to earn. */
+  xpNote: string | null;
 }
 
-export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp, banner, hideSolution, xp }: Props) {
+export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp, banner, resolving, xpNote }: Props) {
   const problem = lesson.problem;
   const hints = Math.min(row?.hints_used ?? 0, HINT_TIERS);
-  const unlocked = solutionUnlocked(row) && !hideSolution;
+  const unlocked = solutionUnlocked(row) && !resolving;
   const [confirm, setConfirm] = useState(false);
 
   const tabs: [LeftTab, React.ReactNode][] = [
@@ -91,11 +91,7 @@ export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp,
 
         {tab === 'hints' && (
           <div className={styles.hints} data-testid="hints">
-            {xp && hints < HINT_TIERS && (
-              <p className={styles.muted}>
-                Solving it without hints earns {xp.clean} XP; with hints, {xp.hinted} XP.
-              </p>
-            )}
+            {xpNote && hints < HINT_TIERS && <p className={styles.muted}>{xpNote}</p>}
             <ol className={styles.hintList}>
               {problem.hints.slice(0, hints).map((h, i) => (
                 <li key={i} className={styles.hint} data-testid={`hint-${i + 1}`}>
@@ -128,7 +124,7 @@ export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp,
             <div className={styles.locked} data-testid="solution-locked">
               <Icon name="lock" size={28} />
               <p>The explanation and a reference solution unlock when you solve the problem, or if you give up.</p>
-              {canGiveUp(row) ? (
+              {canGiveUp(row, resolving) ? (
                 <Button variant="ghost" onClick={() => setConfirm(true)} data-testid="give-up">
                   Give up and show the solution
                 </Button>

@@ -43,6 +43,13 @@ describe('buildContent', () => {
     );
   });
 
+  it('reserves the card slug "problem" for the lesson problem review item', () => {
+    edit('t/u1/beta/cards.yaml', (s) => s.replace('beta:front', 'beta:problem'));
+    expect(messages()).toEqual(
+      expect.arrayContaining([expect.stringContaining('beta:problem: the slug "problem" is reserved')]),
+    );
+  });
+
   it('reports schema errors with the file and item', () => {
     edit('t/u1/alpha/drills.yaml', (s) => s.replace('answer: 1', 'answer: 5'));
     edit('t/u1/alpha/cards.yaml', (s) => s.replace('{{O(1)}}', 'O(1)'));

@@ -1,19 +1,38 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
 import { useLayout } from '../app/layout';
 import { Button } from '../components/Button/Button';
 import { CodeEditor, type CodeEditorHandle, type EditorDiagnostic } from '../components/CodeEditor';
 import { Icon } from '../components/Icon/Icon';
 import { Modal, ModalClose } from '../components/Modal/Modal';
+import { useToast } from '../components/Toast/toast';
 import type { BuiltLesson, BuiltProblem } from '../content/schema';
 import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import type { LocalRow } from '../db/types';
+import { useTimeZone } from '../progress/hooks';
 import { useLiveQuery } from '../progress/useLiveQuery';
 import { sharedCppRunner } from '../runner/cpp/cppRunner';
 import { runProblem, type ProblemReport, type RunMode } from '../runner/problemRun';
-import { ResultConsole, type ConsoleTab } from './ResultConsole';
+import { useNow } from '../srs/hooks';
+import { formatInterval } from '../srs/scheduler';
+import { ResultConsole, type ConsoleTab, type Reward } from './ResultConsole';
 import { StatementPane, type LeftTab } from './StatementPane';
-import { getSubmission, giveUp, recordSubmit, revealHints, saveCode, SOLVE_XP, SOLVE_XP_HINTED } from './submission';
+import {
+  createProblemScheduler,
+  getProblemItem,
+  getSubmission,
+  giveUp,
+  isDueToday,
+  recordSubmit,
+  RESOLVE_XP,
+  revealHints,
+  saveCode,
+  SOLVE_XP,
+  SOLVE_XP_HINTED,
+  startResolve,
+  type AttemptResult,
+} from './submission';
 import { loadToolchain, useToolchain } from './toolchain';
 import { useSplit } from './useSplit';
 import styles from './Workspace.module.css';
@@ -50,6 +69,25 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   const db = localDb();
   const { isMobile } = useLayout();
   const toolchain = useToolchain();
+  const timeZone = useTimeZone();
+  const toast = useToast();
+  const scheduler = useMemo(() => createProblemScheduler(), []);
+  const ref = useMemo(
+    () => ({ id: problem.id, lessonId: lesson.id, version: problem.version }),
+    [problem.id, problem.version, lesson.id],
+  );
+
+  // Re-solve mode (?resolve=1, from the review queue): start from scratch; the result reviews the problem.
+  const [params, setParams] = useSearchParams();
+  const [resolving, setResolving] = useState(() => params.get('resolve') === '1');
+  const resolvingRef = useRef(resolving);
+  useEffect(() => {
+    resolvingRef.current = resolving;
+  }, [resolving]);
+  const item = useLiveQuery(() => getProblemItem(db, owner, lesson.id), [db, owner, lesson.id], null);
+  const now = useNow();
+  const due = !!item && isDueToday(item, now, timeZone);
+  const [reward, setReward] = useState<Reward | null>(null);
 
   const [code, setCode] = useState(initialCode);
   const codeRef = useRef(code);
@@ -86,6 +124,40 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
     [db, owner, problem.id],
   );
 
+  const context = () => ({ now: new Date(), timeZone, scheduler, resolving: resolvingRef.current });
+
+  /** After an accepted Submit or a give-up: show what it earned, and end a re-solve. */
+  const finishAttempt = (r: AttemptResult) => {
+    const fromReview = resolvingRef.current;
+    const next = r.review ? formatInterval(new Date(), new Date(r.review.due)) : null;
+    if (r.xp || r.review) setReward({ xp: r.xp, firstSolve: r.firstSolve, nextReview: next, fromReview });
+    if (r.xp)
+      toast({
+        title: `+${r.xp} XP`,
+        description: r.firstSolve ? `Solved ${problem.title}` : `Re-solved ${problem.title}`,
+        tone: 'success',
+      });
+    if (fromReview) {
+      resolvingRef.current = false;
+      setResolving(false);
+      setParams({}, { replace: true });
+    }
+  };
+
+  const beginResolve = async () => {
+    const starter = problem.starter.cpp;
+    await startResolve(db, owner, problem.id, starter);
+    lastSaved.current = starter;
+    setCode(starter);
+    setReport(null);
+    setReward(null);
+    setTab('tests');
+    setLeftTab('description');
+    resolvingRef.current = true;
+    setResolving(true);
+    setParams({ resolve: '1' }, { replace: true });
+  };
+
   const busy = useRef(false);
   const run = useCallback(
     async (mode: RunMode) => {
@@ -99,7 +171,11 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
       loadToolchain();
       try {
         const r = await runProblem(sharedCppRunner(), problem, source, mode);
-        if (mode === 'submit') await recordSubmit(db, owner, problem.id, source, r.outcome);
+        setReward(null);
+        if (mode === 'submit') {
+          const attempt = await recordSubmit(db, owner, ref, source, r.outcome, context());
+          if (r.outcome === 'accepted') finishAttempt(attempt);
+        }
         lastSaved.current = source;
         setReport(r);
       } catch (e) {
@@ -109,7 +185,9 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
         setRunning(null);
       }
     },
-    [db, owner, problem, isMobile],
+    // context and finishAttempt only read refs and stable values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [db, owner, problem, ref, isMobile],
   );
 
   // Ctrl+Enter runs, Ctrl+Shift+Enter submits, from anywhere on the page (the editor handles its own).
@@ -162,11 +240,42 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
       onTab={setLeftTab}
       onRevealHint={(n) => void revealHints(db, owner, problem.id, codeRef.current, n)}
       onGiveUp={() =>
-        void giveUp(db, owner, problem.id).then((r) => {
-          if (r) setLeftTab('solution');
+        void giveUp(db, owner, ref, context()).then((r) => {
+          if (!r) return;
+          finishAttempt(r);
+          setLeftTab('solution');
         })
       }
-      xp={row?.solved_at || row?.gave_up_at ? null : { clean: SOLVE_XP, hinted: SOLVE_XP_HINTED }}
+      resolving={resolving}
+      xpNote={
+        resolving
+          ? due
+            ? `Re-solving it earns ${RESOLVE_XP} XP. Hints are fine, but they count as a harder recall.`
+            : null
+          : row?.solved_at || row?.gave_up_at
+            ? null
+            : `Solving it without hints earns ${SOLVE_XP} XP; with hints, ${SOLVE_XP_HINTED} XP.`
+      }
+      banner={
+        resolving ? (
+          <div className={styles.banner} data-testid="resolve-banner">
+            <Icon name="cards" size={16} />
+            <span>
+              {due
+                ? 'Review: solve it again from scratch. Your earlier solution stays hidden until you finish.'
+                : "Practice from scratch. This problem isn't due, so this attempt won't change its schedule."}
+            </span>
+          </div>
+        ) : due && (row?.solved_at || row?.gave_up_at) ? (
+          <div className={styles.banner} data-testid="due-banner">
+            <Icon name="cards" size={16} />
+            <span>This problem is due for review. Solve it again from scratch for {RESOLVE_XP} XP.</span>
+            <Button size="sm" variant="primary" onClick={() => void beginResolve()} data-testid="begin-resolve">
+              Re-solve
+            </Button>
+          </div>
+        ) : null
+      }
     />
   );
 
@@ -226,6 +335,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
       error={error}
       onGoTo={goTo}
       onRetry={() => void run(report?.mode ?? 'run')}
+      reward={reward}
     />
   );
 

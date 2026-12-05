@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
 import { Button, IconButton } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
@@ -12,6 +12,7 @@ import type { BuiltLesson, Card } from '../content/schema';
 import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import type { CardStateRow, ReviewLogRow } from '../db/types';
+import { isProblemItem, startResolve } from '../problem/submission';
 import { useTimeZone } from '../progress/hooks';
 import { localDay } from '../progress/day';
 import { rowToCard } from '../srs/cardRow';
@@ -249,14 +250,68 @@ interface CardLoaderProps {
 /** Loads the card's lesson (suspends), then shows the card. Cards whose content is gone are skipped. */
 function CardLoader(props: CardLoaderProps) {
   const lesson = useLesson(lessonIdOf(props.row.card_id));
-  const card = lesson?.cards.find((c) => c.id === props.row.card_id);
+  const problem = isProblemItem(props.row.card_id);
+  const card = problem ? undefined : lesson?.cards.find((c) => c.id === props.row.card_id);
   const { onMissing } = props;
-  const gone = !card;
+  const gone = problem ? !lesson?.problem : !card;
   useEffect(() => {
     if (gone) onMissing(props.row.card_id);
   }, [gone, onMissing, props.row.card_id]);
-  if (!lesson || !card) return null;
-  return <ReviewCard {...props} card={card} lesson={lesson} />;
+  if (!lesson || gone) return null;
+  if (problem) return <ProblemItemCard lesson={lesson} onSkip={() => onMissing(props.row.card_id)} />;
+  return <ReviewCard {...props} card={card!} lesson={lesson} />;
+}
+
+/** A problem that came due: re-solve it from scratch in the workspace, which records the review. */
+function ProblemItemCard({ lesson, onSkip }: { lesson: BuiltLesson; onSkip: () => void }) {
+  const problem = lesson.problem!;
+  const owner = useDataOwner();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const start = useCallback(() => {
+    if (busy) return;
+    setBusy(true);
+    void startResolve(localDb(), owner, problem.id, problem.starter.cpp).then(() =>
+      navigate(`/lesson/${lesson.id}/code?resolve=1`),
+    );
+  }, [busy, owner, problem, lesson.id, navigate]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        start();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [start]);
+
+  return (
+    <article className={styles.card} data-card-id={`${lesson.id}:problem`} data-testid="problem-item">
+      <div className={styles.cardMeta}>
+        <span className={styles.cardType}>Problem</span>
+        <Link to={`/lesson/${lesson.id}`} className={styles.cardLesson}>
+          {lesson.title}
+        </Link>
+      </div>
+      <div className={styles.problemItem}>
+        <h2>{problem.title}</h2>
+        <p>
+          Solve it again from scratch. The editor starts from the starter code; your result sets when it comes back.
+        </p>
+      </div>
+      <div className={styles.cardFooter}>
+        <Button variant="primary" onClick={start} disabled={busy} data-testid="resolve">
+          Re-solve <kbd>Enter</kbd>
+        </Button>
+        <Button variant="ghost" onClick={onSkip} data-testid="skip-problem">
+          Skip for now
+        </Button>
+      </div>
+    </article>
+  );
 }
 
 function ReviewCard({ row, card, lesson, scheduler, onRate }: CardLoaderProps & { card: Card; lesson: BuiltLesson }) {
