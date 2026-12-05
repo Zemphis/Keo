@@ -61,11 +61,16 @@ describe('computeStreak', () => {
   it('reports the last days, oldest first, ending today', () => {
     const { history } = computeStreak(met(1, 2), TODAY, 4);
     expect(history).toEqual([
-      { day: addDays(TODAY, -3), status: 'missed' },
+      { day: addDays(TODAY, -3), status: 'none' },
       { day: addDays(TODAY, -2), status: 'met' },
       { day: addDays(TODAY, -1), status: 'met' },
       { day: TODAY, status: 'today' },
     ]);
+  });
+
+  it('reports misses only after the first goal day', () => {
+    const { history } = computeStreak(met(3), TODAY, 5);
+    expect(history.map((d) => d.status)).toEqual(['none', 'met', 'missed', 'missed', 'today']);
   });
 
   it('ignores days after today (another device ahead of this time zone)', () => {

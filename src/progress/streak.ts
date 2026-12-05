@@ -11,7 +11,8 @@
 export const MAX_FREEZES = 2;
 export const DAYS_PER_FREEZE = 7;
 
-export type DayStatus = 'met' | 'frozen' | 'missed' | 'today';
+/** `none`: before the first goal day, so not a miss. */
+export type DayStatus = 'met' | 'frozen' | 'missed' | 'today' | 'none';
 
 export interface StreakDay {
   day: string;
@@ -77,7 +78,7 @@ export function computeStreak(
   const history: StreakDay[] = [];
   for (let i = historyDays - 1; i >= 0; i--) {
     const day = addDays(today, -i);
-    history.push({ day, status: status.get(day) ?? 'missed' });
+    history.push({ day, status: status.get(day) ?? (first && day > first ? 'missed' : 'none') });
   }
   return { current, freezes, todayMet, best, history };
 }

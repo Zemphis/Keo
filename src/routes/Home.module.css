@@ -1,0 +1,170 @@
+.section {
+  margin-top: var(--space-6);
+}
+
+.section > h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.goalText {
+  display: flex;
+  flex-direction: column;
+}
+
+.subtleLink {
+  align-self: flex-start;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.streak {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+}
+
+.streakCount {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--text-lg);
+}
+
+.streakCount strong {
+  font-size: var(--text-2xl);
+}
+
+.streakCount[data-met='false'] svg {
+  color: var(--text-faint);
+}
+
+.streakMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.freezes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.freezes svg {
+  color: var(--text-faint);
+  opacity: 0.5;
+}
+
+.freezes svg[data-on='true'] {
+  color: var(--info);
+  opacity: 1;
+}
+
+.days {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days li {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.days li[data-status='met'] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.days li[data-status='missed'] {
+  background: var(--danger-muted);
+  border-color: transparent;
+}
+
+.days li[data-status='frozen'] {
+  background: var(--info-muted);
+  border-color: var(--info);
+}
+
+.days li[data-status='today'] {
+  border: 1px dashed var(--accent);
+}
+
+.streak > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 7.5em 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.barLabel {
+  color: var(--text-muted);
+}
+
+.barValue {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.bar[data-tone='teal'] > span {
+  background: var(--accent-2);
+}
