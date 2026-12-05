@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { DEFAULT_DAILY_GOAL } from '../progress/goal';
 import type { LocalRow } from './types';
 
 /**
@@ -36,6 +37,17 @@ export class KeoDb extends Dexie {
           .modify((row: { hints_used?: number; gave_up_at?: string | null }) => {
             row.hints_used ??= 0;
             row.gave_up_at ??= null;
+          }),
+      );
+    // Phase 7: days remember whether the goal was met (judged against the default goal for days before this).
+    this.version(4)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('daily_stats')
+          .toCollection()
+          .modify((row: { xp: number; goal_met?: boolean }) => {
+            row.goal_met ??= row.xp >= DEFAULT_DAILY_GOAL;
           }),
       );
   }

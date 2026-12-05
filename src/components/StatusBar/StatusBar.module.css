@@ -32,6 +32,11 @@
   font-weight: 600;
 }
 
+/* Until today's goal is met the flame is dimmed: the streak is safe but not extended yet. */
+.streak[data-met='false'] {
+  color: var(--text-muted);
+}
+
 .due {
   color: var(--accent-2-text);
 }

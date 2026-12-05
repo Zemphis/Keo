@@ -14,15 +14,24 @@ const SYNC_LABEL: Record<SyncState, string> = {
 };
 
 export function StatusBar() {
-  const { streak, dueToday, goal, sync } = useStatus();
+  const { streak, freezes, todayMet, dueToday, goal, sync } = useStatus();
+  const streakTip =
+    `${streak}-day streak` +
+    (todayMet ? ', goal met today' : streak > 0 ? ": meet today's goal to extend it" : '') +
+    (freezes ? ` · ${freezes} streak ${freezes === 1 ? 'freeze' : 'freezes'} saved` : '');
   const { theme, toggleTheme } = useTheme();
   const { state } = useAuth();
   const guest = state.status === 'guest';
 
   return (
     <footer className={styles.bar} aria-label="Status">
-      <Tooltip content={`${streak}-day streak`}>
-        <span className={`${styles.item} ${styles.streak}`} tabIndex={0} data-testid="status-streak">
+      <Tooltip content={streakTip}>
+        <span
+          className={`${styles.item} ${styles.streak}`}
+          tabIndex={0}
+          data-testid="status-streak"
+          data-met={todayMet}
+        >
           <Icon name="flame" size={14} />
           {streak}
         </span>

@@ -1,29 +1,31 @@
-import { useAuth } from '../auth/auth';
 import { useTodayXp } from '../progress/hooks';
+import { useDailyGoal } from '../progress/useDailyGoal';
+import { useStreak } from '../progress/useStreak';
 import { useDueSummary } from '../srs/hooks';
-
-/** Daily XP goal for guests and new profiles (matches profiles.daily_goal's default). */
-export const DEFAULT_DAILY_GOAL = 20;
 
 export type SyncState = 'synced' | 'syncing' | 'offline';
 
 export interface AppStatus {
-  /** Days in a row with the daily goal met. */
+  /** Days in a row with the daily goal met (freezes cover missed days). */
   streak: number;
+  /** Streak freezes banked. */
+  freezes: number;
+  todayMet: boolean;
   dueToday: number;
   goal: { done: number; target: number; unit: 'XP' };
   sync: SyncState;
 }
 
-/** Status for the shell. Today's XP and due cards are real; the streak and sync state are still mocks until
- * Phase 7. */
+/** Status for the shell. The sync state is still a mock until the sync engine lands. */
 export function useStatus(): AppStatus {
-  const { state } = useAuth();
   const done = useTodayXp();
+  const [target] = useDailyGoal();
   const { dueToday } = useDueSummary();
-  const target = (state.status === 'signed_in' ? state.profile?.daily_goal : null) ?? DEFAULT_DAILY_GOAL;
+  const { current, freezes, todayMet } = useStreak();
   return {
-    streak: 4,
+    streak: current,
+    freezes,
+    todayMet,
     dueToday,
     goal: { done, target, unit: 'XP' },
     sync: 'synced',

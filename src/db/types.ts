@@ -64,6 +64,8 @@ export interface DailyStatsRow {
   new_cards: number;
   lessons_completed: number;
   seconds: number;
+  /** The daily goal was reached this day (only ever turns on; streaks count these days). */
+  goal_met: boolean;
   updated_at: string;
 }
 

@@ -63,5 +63,6 @@ export const day = (d: string, xp: number, reviews: number, updated_at: string):
   new_cards: 0,
   lessons_completed: 0,
   seconds: 60,
+  goal_met: false,
   updated_at,
 });

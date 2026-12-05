@@ -4,6 +4,7 @@ import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
 import { SPONSOR_URL } from '../lib/sponsor';
+import { DailyGoalForm } from '../progress/DailyGoalForm';
 import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
 import { useTheme } from '../theme/theme';
 import styles from './Page.module.css';
@@ -38,6 +39,8 @@ export default function Settings() {
           </Button>
         </div>
       </div>
+      <h2 className={styles.sectionTitle}>Daily goal</h2>
+      <DailyGoalForm signedIn={signedIn} />
       <h2 className={styles.sectionTitle}>Reviews</h2>
       <ReviewSettingsForm />
       <h2 className={styles.sectionTitle}>Account</h2>

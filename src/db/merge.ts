@@ -18,6 +18,7 @@ const COUNTERS = ['xp', 'reviews', 'new_cards', 'lessons_completed', 'seconds'] 
 export function sumDailyStats(a: DailyStatsRow, b: DailyStatsRow): DailyStatsRow {
   const out = { ...a, updated_at: time(a.updated_at) >= time(b.updated_at) ? a.updated_at : b.updated_at };
   for (const c of COUNTERS) out[c] = a[c] + b[c];
+  out.goal_met = !!a.goal_met || !!b.goal_met;
   return out;
 }
 
