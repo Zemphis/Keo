@@ -3,17 +3,26 @@ import { useNavigate } from 'react-router';
 import { signOut } from '../auth/authApi';
 import { browserTimeZone, displayName, useAuth } from '../auth/auth';
 import { Button } from '../components/Button/Button';
+import { Modal } from '../components/Modal/Modal';
 import { useToast } from '../components/Toast/toast';
+import { DataSection } from '../account/DataSection';
+import { DeleteAccount } from '../account/DeleteAccount';
+import { localDb } from '../db/localDb';
+import { DailyGoalForm } from '../progress/DailyGoalForm';
+import { pendingCount } from '../sync/outbox';
+import { useSync } from '../sync/sync';
 import authStyles from './Auth.module.css';
 import styles from './Page.module.css';
 
-/** Account basics. Phase 7 adds daily goal, export/import and account deletion. */
+/** Profile, daily goal, progress export/import, sign-out and account deletion. */
 export default function Account() {
   const { state, updateProfile } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [name, setName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [unsent, setUnsent] = useState(0);
+  const { syncNow } = useSync();
 
   if (state.status !== 'signed_in') return null; // RequireAccount handles guests
   const { user, profile } = state;
@@ -44,7 +53,8 @@ export default function Account() {
     }
   };
 
-  const doSignOut = async () => {
+  const finishSignOut = async () => {
+    setUnsent(0);
     try {
       await signOut();
       navigate('/', { replace: true });
@@ -54,9 +64,21 @@ export default function Account() {
     }
   };
 
+  // Try to send any unsent changes first; if that fails, say so before signing out. Either way they stay on this
+  // device and are sent the next time this account signs in here.
+  const doSignOut = async () => {
+    if ((await pendingCount(localDb(), user.id)) > 0) {
+      await syncNow();
+      const left = await pendingCount(localDb(), user.id);
+      if (left > 0) return setUnsent(left);
+    }
+    await finishSignOut();
+  };
+
   return (
     <div className={`${styles.page} ${styles.reading}`} data-testid="account">
       <h1 className={styles.title}>Account</h1>
+      <h2 className={styles.sectionTitle}>Profile</h2>
 
       <form className={styles.settingRow} onSubmit={saveName}>
         <div className={styles.settingText}>
@@ -100,15 +122,41 @@ export default function Account() {
         )}
       </div>
 
+      <h2 className={styles.sectionTitle}>Daily goal</h2>
+      <DailyGoalForm signedIn />
+
+      <h2 className={styles.sectionTitle}>Your data</h2>
+      <DataSection />
+
+      <h2 className={styles.sectionTitle}>Session</h2>
       <div className={styles.settingRow}>
         <div className={styles.settingText}>
           <strong>Sign out</strong>
           <span className={styles.settingHint}>Signs out on this device only.</span>
         </div>
-        <Button variant="danger" onClick={doSignOut} data-testid="signout">
+        <Button onClick={() => void doSignOut()} data-testid="signout">
           Sign out
         </Button>
       </div>
+      <Modal
+        open={unsent > 0}
+        onOpenChange={(o) => !o && setUnsent(0)}
+        title="Some changes haven't synced"
+        description={`${unsent} ${unsent === 1 ? 'change' : 'changes'} from this device couldn't be sent to your account yet (are you offline?). They stay on this device and are sent the next time you sign in here.`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setUnsent(0)}>
+              Stay signed in
+            </Button>
+            <Button variant="danger" onClick={() => void finishSignOut()} data-testid="signout-anyway">
+              Sign out anyway
+            </Button>
+          </>
+        }
+      />
+
+      <h2 className={styles.sectionTitle}>Danger zone</h2>
+      <DeleteAccount userId={user.id} />
     </div>
   );
 }

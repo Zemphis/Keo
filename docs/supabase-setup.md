@@ -35,6 +35,11 @@ rewrite that other database's history. On Windows PowerShell, use `npx.cmd` if `
 
 Run `npx supabase db push --remote` again whenever a new migration file lands.
 
+Phase 7's migrations (`*_daily_goal_met.sql`, `*_sync.sql`, `*_delete_account.sql`) add the streak flag, the sync
+columns, triggers and RPCs (`apply_daily_deltas`, `delete_my_account`). Push them **before** opening the Phase 7 app
+signed in: until they're on the project, every sync attempt fails (the app keeps the changes in its outbox and retries,
+and the status bar shows "Sync failed").
+
 ## 3. URL configuration
 
 **Authentication → URL Configuration**:
@@ -100,7 +105,8 @@ Now **Continue with Google** on `/signin` should take you to Google's consent sc
 There are two suites with the same checks:
 
 - `supabase/tests/rls.pglite.test.ts` runs every migration in an in-process Postgres (PGlite) with a stub of
-  Supabase's `auth` schema. It's part of `npm test` and CI, and needs no project.
+  Supabase's `auth` schema. It's part of `npm test` and CI, and needs no project. `sync.pglite.test.ts` does the
+  same for the sync engine's server side (synced_at stamps, newest-wins updates, daily increments, account deletion).
 - `supabase/tests/rls.hosted.test.ts` runs against your hosted project through the real API, which also covers
   Supabase's own grants and PostgREST. Set it up as follows.
 

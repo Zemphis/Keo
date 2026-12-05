@@ -1,12 +1,17 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { reviewPlugin } from './scripts/content/reviewPlugin.ts';
 import { contentPlugin } from './scripts/content/vitePlugin.ts';
 
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), contentPlugin(), reviewPlugin()],
+  // Written into progress backups.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // The clang toolchain loads its .wasm/.tar files via new URL(..., import.meta.url);
   // pre-bundling would break those paths, so leave it as-is.
   optimizeDeps: {

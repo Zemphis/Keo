@@ -329,7 +329,50 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 25. Solving a problem schedules its linked cards. Failing an earlier-solved problem flags it for re-practice; the problem itself becomes a review item.
 26. Lazy-load the toolchain: download it only on the first visit to a coding step, show a progress bar, and cache it with the Cache Storage API / service worker.
 
-### Phase 7 — Motivation, sync & account
+### Phase 7 — Motivation, sync & account ✅ (code done 2026-12-06; migrations to push by hand, see `docs/supabase-setup.md`)
+
+**Findings:**
+
+- **Daily goal** is XP only (`profiles.daily_goal`, 1–1000, presets 10/20/30/50) in Settings and on the Account page;
+  a guest's goal is kept in localStorage. Each owner's goal is mirrored to localStorage so code recording XP inside an
+  IndexedDB transaction can read it. Lowering the goal re-checks today at once.
+- **Streaks count days the goal was met.** `daily_stats.goal_met` turns on once the day's XP reaches the goal in
+  effect at the time and never turns off, so raising the goal can't break a past streak. Today never counts as a
+  miss: until its goal is met the streak shows through yesterday (the status bar flame is dimmed).
+- **Streak freezes are computed, not stored.** Walking the days: every 7th day of a streak earns one (at most 2
+  banked), and a missed day during a streak spends one (the streak survives but doesn't grow). Nothing extra to sync,
+  and every device with the same rows shows the same streak.
+- **Today dashboard:** due reviews, next lesson (with track › unit), goal ring, streak (best, freezes, last 14 days:
+  met / frozen / missed / no streak yet) and per-track bars for lessons done and cards mastered (FSRS Review state with
+  an interval of 21+ days, problems excluded). Guests get the same dashboard.
+- **Sync engine (`src/sync`).** Every progress write puts the row and an outbox entry (Dexie v5) in one transaction,
+  for signed-in owners only. Row entries are deduplicated per row and re-added with a new seq on each change, so a
+  push in flight can't drop a newer edit. Pushes go 1.5 s after a change; syncs (push, then pull) run on sign-in,
+  focus (at most every 15 s, which also reloads the profile), reconnect and from the status bar, retrying with
+  back-off (5 s → 5 min). A Web Lock per owner keeps tabs from syncing at once.
+- **Pull cursor is server time.** A trigger stamps `synced_at = clock_timestamp()` on every write; devices pull rows
+  after their cursor minus a minute (late-committing transactions), in pages of 1000. Merging is idempotent, so the
+  overlap is harmless. Client `updated_at` still decides who wins, never what to pull.
+- **Conflicts.** The server enforces newest-wins on card_states, lesson_progress and submissions (a BEFORE UPDATE
+  trigger skips older rows), and a completed lesson never goes back to in progress while a completion always lands.
+  The client merges with the same rule (`incomingWins`); a pulled row that wins drops the local outbox entry.
+- **Daily counters merge as increments** (Phase 2's open question). The outbox records each `+XP/+reviews…` with a
+  client uuid and `apply_daily_deltas()` applies each id once (ids pruned after 90 days). A pulled day becomes the
+  server's counters plus this device's unsent increments. Days recorded before sync existed, and imported days, go up
+  as `max` increments so activity already uploaded by the guest upload isn't counted twice.
+- **Undo the last rating** (Z, Ctrl+Z or the button) while it is still in the outbox, under the sync lock: the card
+  state is restored with a new `updated_at`, the log row and its increment are dropped. Once pushed, undo is refused
+  (the server's review_log is append-only). Guests can always undo.
+- The guest → account upload now runs inside the sync provider, before the first sync.
+- **Account page:** profile, daily goal, export (`keo-progress-YYYY-MM-DD.json`, synced first so it is complete),
+  import (zod-checked; merges: newer rows win, known reviews skipped, each day keeps the larger counters; importing
+  twice changes nothing), sign-out (tries to sync first; warns if changes are still unsent, which stay in the outbox
+  for the next sign-in on this device) and **delete account** (`delete_my_account()` deletes the auth user, which
+  cascades; the device's rows for the account are removed too). Guests get export/import in Settings.
+- Profile changes (name, goal, review limits) still go straight to Supabase and need a connection; only progress goes
+  through the outbox.
+- Not done: syncing signed-in users in e2e (needs a Supabase project in CI; the engine is tested against an in-memory
+  server and the RPCs in PGlite and the hosted suite), multi-level undo.
 
 27. Daily goal (e.g. 20 XP or N reviews) and a streak with a streak-freeze rule. Both are computed from `daily_stats` using the timezone saved in the user's profile, so they match across devices.
 28. Home dashboard: a "Today" panel (due reviews, next lesson, goal progress), the streak, and a mastery overview per track.

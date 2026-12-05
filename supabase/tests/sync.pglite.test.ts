@@ -140,3 +140,26 @@ describe.each([{ autoExpose: true }, { autoExpose: false }])('sync (auto_expose:
     });
   });
 });
+
+describe('delete_my_account', () => {
+  it("deletes the caller's account and every row they own, and nobody else's", async () => {
+    const t = await createTestDb({ autoExpose: false });
+    const carol = await t.createUser('carol@example.test');
+    const dave = await t.createUser('dave@example.test');
+    for (const user of [carol, dave])
+      await t.as(user, async (db) => {
+        await db.query(`insert into public.card_states (card_id, due) values ('c', now())`);
+        await deltas(db, [{ id: crypto.randomUUID(), day: '2026-12-06', xp: 3, goal: 20 }]);
+      });
+    await t.as(carol, (db) => db.query('select public.delete_my_account()'));
+    const users = await t.db.query<{ id: string }>('select id from auth.users');
+    expect(users.rows.map((r) => r.id)).toEqual([dave]);
+    for (const table of ['profiles', 'card_states', 'daily_stats', 'daily_stats_deltas']) {
+      const { rows } = await t.db.query<{ user_id: string }>(`select user_id from public.${table}`);
+      expect(rows.map((r) => r.user_id)).toEqual([dave]);
+    }
+    await t.as(null, async (db) => {
+      await expect(db.query('select public.delete_my_account()')).rejects.toThrow(/permission denied/);
+    });
+  }, 60_000);
+});

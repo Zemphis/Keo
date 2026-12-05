@@ -21,7 +21,10 @@ complexity cards, daily limits in Settings, a card browser at `/cards` and revie
 C++ problem workspace at `/lesson/<id>/code`: write the function in the browser, run the examples or submit against
 hidden tests (compiled to WebAssembly in a worker; the ~39 MB toolchain downloads on the first coding step and is
 cached by a service worker), with hint tiers, an editorial after solving or giving up, and solved problems coming
-back in the review queue to re-solve from scratch. The Phase 0 checks and a local-data panel are at `/dev`, and the
+back in the review queue to re-solve from scratch. Phase 7 adds the daily goal and streak (with earned streak
+freezes), the Today dashboard with per-track mastery, sync between devices (an IndexedDB outbox pushed to Supabase
+and changes pulled on sign-in, focus and reconnect), undo of the last review rating, and an Account page with progress
+export/import and account deletion. The Phase 0 checks and a local-data panel are at `/dev`, and the
 component gallery is at `/dev/ui`.
 
 ## Getting started
@@ -78,15 +81,17 @@ src/theme/      dark/light theme provider
 src/routes/     pages; routes/dev/ has the Phase 0 checks and the UI gallery
 src/content/    content schema (zod), content loading, review API types
 src/data/       curriculum types for the shell
-src/hooks/      shared hooks (status bar: real XP and due cards; streak and sync mocked until Phase 7)
+src/hooks/      shared hooks (the status bar's streak, goal, due cards and sync state)
 src/lesson/     lesson player: drill grading, the drill queue, drill components, unit test-out
 src/runner/     code runners (C++ now, Python later), the generated test harness, grading and compiler diagnostics
 src/problem/    the problem workspace: editor, test console, hints and solution, XP and re-solve scheduling
 src/srs/        spaced repetition: FSRS scheduler (ts-fsrs), the daily queue, recording reviews, stats
 src/review/     review screen, card faces per type, card history
 src/auth/       session state, sign-in helpers, route guard, guest lesson access
-src/db/         IndexedDB (Dexie) progress store and the guest → account upload
-src/progress/   lesson progress, completion (cards + XP) and live progress hooks
+src/db/         IndexedDB (Dexie) progress store, merge rules and the guest → account upload
+src/progress/   lesson progress, completion (cards + XP), daily goal, streaks and mastery, live progress hooks
+src/sync/       sync engine (outbox, push/pull, Supabase remote, provider) and progress backups
+src/account/    Account page sections (export/import, account deletion)
 src/lib/        shared clients (Supabase)
 src/spikes/     Phase 0 check components (shown at /dev)
 scripts/        build-time scripts; scripts/content/ builds, checks and serves content

@@ -4,6 +4,7 @@ import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
 import { SPONSOR_URL } from '../lib/sponsor';
+import { DataSection } from '../account/DataSection';
 import { DailyGoalForm } from '../progress/DailyGoalForm';
 import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
 import { useTheme } from '../theme/theme';
@@ -49,8 +50,8 @@ export default function Settings() {
           <strong>Account</strong>
           <span className={styles.settingHint}>
             {signedIn
-              ? 'Your profile, time zone and sign-out. Daily goal and export arrive with sync (Phase 7).'
-              : 'You are a guest: progress is saved on this device only.'}
+              ? 'Your profile, time zone, progress export and import, sign-out and account deletion.'
+              : 'You are a guest: progress is saved on this device only. Sign in to sync it across devices.'}
           </span>
         </div>
         <Link
@@ -60,6 +61,12 @@ export default function Settings() {
           {signedIn ? 'Manage account' : 'Sign in'}
         </Link>
       </div>
+      {!signedIn && (
+        <>
+          <h2 className={styles.sectionTitle}>Your data</h2>
+          <DataSection />
+        </>
+      )}
       <h2 className={styles.sectionTitle}>Support Keo</h2>
       <div className={styles.settingRow}>
         <div className={styles.settingText}>

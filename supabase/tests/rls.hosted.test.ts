@@ -114,6 +114,30 @@ describe.skipIf(!configured)('row-level security on the hosted project', () => {
     });
   });
 
+  // Phase 7: the sync engine's RPCs, through PostgREST as the app calls them.
+  it('applies daily increments once each, to the caller only', async () => {
+    const id = crypto.randomUUID();
+    const deltas = [{ id, day: '2026-12-01', xp: 7, reviews: 2, goal: 5, mode: 'add' }];
+    expect((await bob.client.rpc('apply_daily_deltas', { deltas })).error).toBeNull();
+    expect((await bob.client.rpc('apply_daily_deltas', { deltas })).error).toBeNull(); // a retry
+    const { data } = await bob.client.from('daily_stats').select('xp, reviews, goal_met').eq('day', '2026-12-01');
+    expect(data).toEqual([{ xp: 7, reviews: 2, goal_met: true }]);
+    const theirs = await admin.from('daily_stats').select('xp').eq('user_id', alice.id).eq('day', '2026-12-01');
+    expect(theirs.data).toEqual([]);
+    expect((await anon.rpc('apply_daily_deltas', { deltas: [] })).error).not.toBeNull();
+  });
+
+  it('lets a user delete their own account and its rows', async () => {
+    const carol = await makeUser('carol');
+    await carol.client.from('card_states').insert(sampleRows('carol').card_states);
+    expect((await carol.client.rpc('delete_my_account')).error).toBeNull();
+    const { data } = await admin.auth.admin.getUserById(carol.id);
+    expect(data.user).toBeNull();
+    const rows = await admin.from('card_states').select('card_id').eq('user_id', carol.id);
+    expect(rows.data).toEqual([]);
+    users.splice(users.indexOf(carol), 1); // already gone
+  });
+
   it('keeps review_log append-only for its owner', async () => {
     const upd = await alice.client.from('review_log').update({ rating: 1 }).eq('id', aliceRows.review_log.id).select();
     expect(upd.error).not.toBeNull();

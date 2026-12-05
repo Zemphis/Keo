@@ -119,6 +119,13 @@ export const progressScope = (db: KeoDb) => [
   db.outbox,
 ];
 
+/** Removes everything this device holds for `owner`: progress, unsent changes and sync cursors. */
+export async function deleteOwnerData(db: KeoDb, owner: string) {
+  await db.transaction('rw', [...progressScope(db), db.sync_state], async () => {
+    for (const t of [...progressScope(db), db.sync_state]) await t.where('owner').equals(owner).delete();
+  });
+}
+
 let shared: KeoDb | null = null;
 
 /** The app's database, opened on first use. */
