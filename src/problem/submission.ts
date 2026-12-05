@@ -6,7 +6,7 @@
 // `<lesson-id>:problem`, scheduled by FSRS without minute-scale learning steps (so its shortest interval is a day).
 // When it comes due, the review queue offers to re-solve it from scratch ("re-solve mode"): accepted without hints
 // is Good, accepted with hints Hard, giving up Again. Outside re-solve mode, Submits never touch the schedule.
-import type { KeoDb } from '../db/localDb';
+import { progressScope, type KeoDb } from '../db/localDb';
 import type { CardStateRow, LocalRow, Owner, SubmissionRow } from '../db/types';
 import { addToDailyStats } from '../progress/dailyStats';
 import { localDay } from '../progress/day';
@@ -14,6 +14,7 @@ import type { ProblemOutcome } from '../runner/problemRun';
 import { cardToRow } from '../srs/cardRow';
 import { recordReview } from '../srs/review';
 import { createScheduler, newCard, Rating, type Grade, type Scheduler } from '../srs/scheduler';
+import { markChanged } from '../sync/outbox';
 
 export type SubmissionStatus = NonNullable<SubmissionRow['status']>;
 type Row = LocalRow<'submissions'>;
@@ -83,14 +84,21 @@ function blank(owner: Owner, problemId: string, code: string, iso: string): Row 
 
 const clip = (code: string) => code.slice(0, MAX_CODE_LENGTH);
 
+/** Writes the row and queues it for sync. Call inside a transaction over progressScope(db). */
+async function putSubmission(db: KeoDb, row: Row) {
+  await db.submissions.put(row);
+  const { owner, ...plain } = row;
+  await markChanged(db, owner, 'submissions', [plain]);
+}
+
 /** Saves the editor's code. Leaves the last result alone. */
 export async function saveCode(db: KeoDb, owner: Owner, problemId: string, code: string, now = new Date()) {
   const iso = now.toISOString();
   const clipped = clip(code);
-  await db.transaction('rw', db.submissions, async () => {
+  await db.transaction('rw', progressScope(db), async () => {
     const row = await getSubmission(db, owner, problemId);
     if (row?.code === clipped) return;
-    await db.submissions.put({ ...(row ?? blank(owner, problemId, clipped, iso)), code: clipped, updated_at: iso });
+    await putSubmission(db, { ...(row ?? blank(owner, problemId, clipped, iso)), code: clipped, updated_at: iso });
   });
 }
 
@@ -109,10 +117,10 @@ export async function revealHints(
   now = new Date(),
 ): Promise<number> {
   const iso = now.toISOString();
-  return db.transaction('rw', db.submissions, async () => {
+  return db.transaction('rw', progressScope(db), async () => {
     const row = (await getSubmission(db, owner, problemId)) ?? blank(owner, problemId, clip(code), iso);
     const shown = Math.min(HINT_TIERS, Math.max(row.hints_used ?? 0, count));
-    if (shown !== row.hints_used) await db.submissions.put({ ...row, hints_used: shown, updated_at: iso });
+    if (shown !== row.hints_used) await putSubmission(db, { ...row, hints_used: shown, updated_at: iso });
     return shown;
   });
 }
@@ -158,7 +166,9 @@ async function schedule(
     xp = RESOLVE_XP;
   } else {
     const iso = ctx.now.toISOString();
-    await db.card_states.put({ ...cardToRow(id, problem.version, newCard(ctx.now), iso), owner });
+    const created = cardToRow(id, problem.version, newCard(ctx.now), iso);
+    await db.card_states.put({ ...created, owner });
+    await markChanged(db, owner, 'card_states', [created]);
   }
   const r = await recordReview(db, owner, {
     cardId: id,
@@ -171,8 +181,6 @@ async function schedule(
   });
   return { grade, due: r.row.due, xp: r.xp };
 }
-
-const tables = (db: KeoDb) => [db.submissions, db.card_states, db.review_log, db.daily_stats];
 
 /**
  * Records a Submit: the submitted code and its result. An accepted Submit also sets solved_at the first time
@@ -187,7 +195,7 @@ export async function recordSubmit(
   ctx: AttemptContext,
 ): Promise<AttemptResult> {
   const iso = ctx.now.toISOString();
-  return db.transaction('rw', tables(db), async () => {
+  return db.transaction('rw', progressScope(db), async () => {
     const row = (await getSubmission(db, owner, problem.id)) ?? blank(owner, problem.id, clip(code), iso);
     const accepted = outcome === 'accepted';
     const firstSolve = accepted && !row.solved_at;
@@ -198,7 +206,7 @@ export async function recordSubmit(
       solved_at: row.solved_at ?? (accepted ? iso : null),
       updated_at: iso,
     };
-    await db.submissions.put(next);
+    await putSubmission(db, next);
     if (!accepted) return { row: next, xp: 0, firstSolve, review: null };
 
     const hinted = (row.hints_used ?? 0) > 0;
@@ -222,11 +230,11 @@ export async function giveUp(
   ctx: AttemptContext,
 ): Promise<AttemptResult | null> {
   const iso = ctx.now.toISOString();
-  return db.transaction('rw', tables(db), async () => {
+  return db.transaction('rw', progressScope(db), async () => {
     const row = await getSubmission(db, owner, problem.id);
     if (!row || !canGiveUp(row, ctx.resolving)) return null;
     const next = { ...row, gave_up_at: iso, updated_at: iso };
-    await db.submissions.put(next);
+    await putSubmission(db, next);
     const review = await schedule(db, owner, problem, Rating.Again, ctx);
     return { row: next, xp: 0, firstSolve: false, review: review && { grade: review.grade, due: review.due } };
   });
@@ -238,9 +246,9 @@ export async function giveUp(
  */
 export async function startResolve(db: KeoDb, owner: Owner, problemId: string, starter: string, now = new Date()) {
   const iso = now.toISOString();
-  await db.transaction('rw', db.submissions, async () => {
+  await db.transaction('rw', progressScope(db), async () => {
     const row = (await getSubmission(db, owner, problemId)) ?? blank(owner, problemId, starter, iso);
-    await db.submissions.put({ ...row, code: starter, status: null, hints_used: 0, gave_up_at: null, updated_at: iso });
+    await putSubmission(db, { ...row, code: starter, status: null, hints_used: 0, gave_up_at: null, updated_at: iso });
   });
 }
 

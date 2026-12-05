@@ -1,11 +1,21 @@
 import Dexie, { type Table } from 'dexie';
 import { DEFAULT_DAILY_GOAL } from '../progress/goal';
-import type { LocalRow } from './types';
+import { rowKey } from './merge';
+import {
+  DAILY_COUNTERS,
+  GUEST,
+  ROW_KEY,
+  ROW_TABLES,
+  type DailyStatsRow,
+  type LocalRow,
+  type OutboxEntry,
+  type SyncCursor,
+} from './types';
 
 /**
  * The on-device copy of the user's progress (IndexedDB via Dexie). Every row carries an `owner`:
- * the signed-in user's id, or 'guest'. Guests only ever have this copy; signed-in users get it as a
- * fast local cache that Phase 7's sync engine keeps in step with Supabase.
+ * the signed-in user's id, or 'guest'. Guests only ever have this copy; for signed-in users it is the
+ * working copy, and the sync engine (src/sync) pushes its outbox to Supabase and pulls other devices' changes.
  */
 export class KeoDb extends Dexie {
   card_states!: Table<LocalRow<'card_states'>, [string, string]>;
@@ -13,6 +23,8 @@ export class KeoDb extends Dexie {
   submissions!: Table<LocalRow<'submissions'>, [string, string, string]>;
   review_log!: Table<LocalRow<'review_log'>, string>;
   daily_stats!: Table<LocalRow<'daily_stats'>, [string, string]>;
+  outbox!: Table<OutboxEntry, number>;
+  sync_state!: Table<SyncCursor, [string, string]>;
 
   constructor(name = 'keo') {
     super(name);
@@ -50,8 +62,62 @@ export class KeoDb extends Dexie {
             row.goal_met ??= row.xp >= DEFAULT_DAILY_GOAL;
           }),
       );
+    // Phase 7: the sync outbox and pull cursors. Signed-in users' progress from before sync existed was never
+    // uploaded, so all of it goes into the outbox: rows as they are, days as 'max' increments (some of a day may
+    // already be on the server from the guest upload, so adding would count it twice).
+    this.version(5)
+      .stores({
+        outbox: '++seq, owner, [owner+table+key]',
+        sync_state: '[owner+table]',
+      })
+      .upgrade(async (tx) => {
+        const entries: OutboxEntry[] = [];
+        for (const table of ROW_TABLES) {
+          const rows = (await tx.table(table).toArray()) as LocalRow<typeof table>[];
+          for (const row of rows)
+            if (row.owner !== GUEST)
+              entries.push({
+                owner: row.owner,
+                kind: 'row',
+                table,
+                key: rowKey(table, row),
+                pk: ROW_KEY[table].map((k) => String((row as unknown as Record<string, unknown>)[k])),
+              });
+        }
+        const days = (await tx.table('daily_stats').toArray()) as LocalRow<'daily_stats'>[];
+        for (const d of days) if (d.owner !== GUEST) entries.push(wholeDay(d.owner, d, 'max'));
+        await tx.table('outbox').bulkAdd(entries);
+      });
   }
 }
+
+/** An increment that carries a whole day's counters. */
+export function wholeDay(owner: string, d: DailyStatsRow, mode: 'add' | 'max'): OutboxEntry {
+  return {
+    owner,
+    kind: 'delta',
+    table: 'daily_stats',
+    key: d.day,
+    id: crypto.randomUUID(),
+    mode,
+    counters: Object.fromEntries(DAILY_COUNTERS.map((c) => [c, d[c]])) as Record<
+      (typeof DAILY_COUNTERS)[number],
+      number
+    >,
+    goal: null,
+    goal_met: !!d.goal_met,
+  };
+}
+
+/** Every progress table plus the outbox: the scope for any transaction that changes progress. */
+export const progressScope = (db: KeoDb) => [
+  db.card_states,
+  db.lesson_progress,
+  db.submissions,
+  db.review_log,
+  db.daily_stats,
+  db.outbox,
+];
 
 let shared: KeoDb | null = null;
 

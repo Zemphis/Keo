@@ -100,3 +100,58 @@ export type Owner = string;
 export const GUEST: Owner = 'guest';
 
 export type LocalRow<T extends TableName> = TableRows[T] & { owner: Owner };
+
+/** Tables whose rows are pushed whole (newest wins; review_log only ever appends). */
+export type RowTable = Exclude<TableName, 'daily_stats'>;
+export const ROW_TABLES: readonly RowTable[] = ['card_states', 'lesson_progress', 'submissions', 'review_log'];
+
+export type DailyCounterName = 'xp' | 'reviews' | 'new_cards' | 'lessons_completed' | 'seconds';
+export const DAILY_COUNTERS: readonly DailyCounterName[] = [
+  'xp',
+  'reviews',
+  'new_cards',
+  'lessons_completed',
+  'seconds',
+];
+
+/**
+ * A change waiting to be pushed (src/sync). Signed-in owners only: a guest's progress stays on the device until
+ * sign-in uploads it.
+ *  - `row`: the row with this key changed; the push sends whatever the row holds by then.
+ *  - `delta`: an increment to a day's counters, applied once on the server by its id.
+ */
+export type OutboxEntry =
+  | {
+      seq?: number;
+      owner: Owner;
+      kind: 'row';
+      table: RowTable;
+      /** rowKey(table, row), e.g. "two-sum|cpp". */
+      key: string;
+      /** The row's key column values, for reading it back. */
+      pk: string[];
+    }
+  | {
+      seq?: number;
+      owner: Owner;
+      kind: 'delta';
+      table: 'daily_stats';
+      /** The day. */
+      key: string;
+      id: string;
+      /** 'add' the counters, or keep the larger of each ('max': uploads of whole days, imports). */
+      mode: 'add' | 'max';
+      counters: Record<DailyCounterName, number>;
+      /** The daily goal when the increment was made; null when not known (whole-day uploads rely on goal_met). */
+      goal: number | null;
+      /** The day was met on this device after the increment. */
+      goal_met: boolean;
+    };
+
+/** Where the last pull of a table got to, per owner. */
+export interface SyncCursor {
+  owner: Owner;
+  table: TableName;
+  /** The newest server synced_at seen. */
+  cursor: string;
+}

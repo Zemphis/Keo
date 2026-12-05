@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../auth/auth';
-import { localDb } from '../db/localDb';
+import { localDb, progressScope } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import { GUEST } from '../db/types';
 import { addToDailyStats } from './dailyStats';
@@ -34,7 +34,7 @@ export function useDailyGoal(): [number, (goal: number) => Promise<void>] {
       const db = localDb();
       const now = new Date();
       const today = localDay(now, timeZone);
-      await db.transaction('rw', db.daily_stats, async () => {
+      await db.transaction('rw', progressScope(db), async () => {
         const row = await db.daily_stats.get([owner, today]);
         if (row && !row.goal_met && row.xp >= clean) await addToDailyStats(db, owner, today, {}, now.toISOString());
       });

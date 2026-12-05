@@ -23,10 +23,25 @@ export function sumDailyStats(a: DailyStatsRow, b: DailyStatsRow): DailyStatsRow
 }
 
 /**
+ * Whether an incoming version of a mutable row should replace the current one: the newer `updated_at` wins (a tie
+ * keeps the current row), except that a completed lesson is never replaced by an unfinished one and a completion
+ * always lands. The server applies the same rule (sync_row() in the sync migration).
+ */
+export function incomingWins<T extends TableName>(table: T, incoming: TableRows[T], current: TableRows[T]): boolean {
+  if (table === 'lesson_progress') {
+    const a = (incoming as TableRows['lesson_progress']).status;
+    const b = (current as TableRows['lesson_progress']).status;
+    if (b === 'completed' && a !== 'completed') return false;
+    if (a === 'completed' && b !== 'completed') return true;
+  }
+  return time((incoming as { updated_at: string }).updated_at) > time((current as { updated_at: string }).updated_at);
+}
+
+/**
  * Combines `incoming` rows with what `existing` already holds, by row key:
  *  - daily_stats: counters are summed;
  *  - review_log: append-only, so a row already present is skipped;
- *  - everything else: the newer `updated_at` wins (ties keep the existing row).
+ *  - everything else: see incomingWins.
  * Returns only the rows that need writing.
  */
 export function mergeIncoming<T extends TableName>(
@@ -42,8 +57,7 @@ export function mergeIncoming<T extends TableName>(
     else if (table === 'daily_stats')
       out.push(sumDailyStats(current as DailyStatsRow, row as DailyStatsRow) as TableRows[T]);
     else if (table === 'review_log') continue;
-    else if (time((row as { updated_at: string }).updated_at) > time((current as { updated_at: string }).updated_at))
-      out.push(row);
+    else if (incomingWins(table, row, current)) out.push(row);
   }
   return out;
 }

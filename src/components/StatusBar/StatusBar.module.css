@@ -57,8 +57,32 @@
   animation: pulse 1s ease-in-out infinite alternate;
 }
 
+[data-sync='pending'] .syncDot {
+  background: var(--warning);
+}
+
 [data-sync='offline'] .syncDot {
   background: var(--text-faint);
+}
+
+[data-sync='error'] .syncDot {
+  background: var(--danger);
+}
+
+.syncButton {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.syncButton:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.syncButton:disabled {
+  cursor: default;
 }
 
 .themeButton {

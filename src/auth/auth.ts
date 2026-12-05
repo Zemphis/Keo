@@ -27,6 +27,8 @@ export interface AuthContextValue {
   updateProfile: (
     changes: Partial<Pick<Profile, 'display_name' | 'timezone' | 'daily_goal' | 'settings'>>,
   ) => Promise<void>;
+  /** Reloads the profile (another device may have changed the goal or settings). */
+  refreshProfile: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

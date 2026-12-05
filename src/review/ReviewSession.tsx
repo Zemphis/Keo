@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { RightPanel } from '../app/RightPanel';
 import { Button, IconButton } from '../components/Button/Button';
@@ -18,7 +18,9 @@ import { localDay } from '../progress/day';
 import { rowToCard } from '../srs/cardRow';
 import { allCardStates, recentLogs } from '../srs/hooks';
 import { countToday, kindOf, lessonIdOf, planReviews, type QueueKind } from '../srs/queue';
-import { recordReview } from '../srs/review';
+import { recordReview, undoReview, type ReviewUndo } from '../srs/review';
+import { withSyncLock } from '../sync/engine';
+import { useToast } from '../components/Toast/toast';
 import { createScheduler, formatInterval, GRADES, Rating, type Grade } from '../srs/scheduler';
 import { useReviewSettings } from '../srs/useReviewSettings';
 import { CardFace } from './CardFace';
@@ -63,6 +65,10 @@ export function ReviewSession() {
   const [s, setS] = useState<SessionState | null>(null);
   const [turn, setTurn] = useState(0);
   const [totals, setTotals] = useState<SessionTotals>({ reviewed: 0, again: 0, xp: 0 });
+  // The last rating, while it can still be taken back.
+  const [last, setLast] = useState<{ undo: ReviewUndo; grade: Grade; xp: number } | null>(null);
+  const undoing = useRef(false);
+  const toast = useToast();
 
   const planFor = useCallback(
     (st: Omit<SessionState, 'currentId'>) =>
@@ -132,9 +138,65 @@ export function ReviewSession() {
         again: t.again + (grade === Rating.Again ? 1 : 0),
         xp: t.xp + r.xp,
       }));
+      setLast({ undo: r.undo, grade, xp: r.xp });
       setTurn((t) => t + 1);
     },
     [db, owner, timeZone, scheduler, advance],
+  );
+
+  const onUndo = useCallback(async () => {
+    if (!last || undoing.current) return;
+    undoing.current = true;
+    try {
+      const { undo, grade, xp } = last;
+      const ok = await withSyncLock(owner, () => undoReview(db, owner, undo));
+      setLast(null);
+      if (!ok) {
+        toast({ title: "Can't undo that rating", description: 'It has already been synced to your account.' });
+        return;
+      }
+      // Back to the card that was undone, as it was before the rating.
+      setS(
+        (prev) =>
+          prev && {
+            ...prev,
+            rows: new Map(prev.rows).set(undo.before.card_id, undo.before),
+            logs: prev.logs.filter((l) => l.id !== undo.logId),
+            now: new Date(),
+            currentId: undo.before.card_id,
+          },
+      );
+      setTotals((t) => ({
+        reviewed: t.reviewed - 1,
+        again: t.again - (grade === Rating.Again ? 1 : 0),
+        xp: t.xp - xp,
+      }));
+      setTurn((t) => t + 1);
+    } catch (e) {
+      console.error('undo failed', e);
+    } finally {
+      undoing.current = false;
+    }
+  }, [last, owner, db, toast]);
+
+  // Z or Ctrl/Cmd+Z undoes the last rating.
+  useEffect(() => {
+    if (!last) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || isTyping(e.target) || document.querySelector('[role="dialog"]')) return;
+      if (e.key.toLowerCase() !== 'z' || e.shiftKey) return;
+      e.preventDefault();
+      void onUndo();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [last, onUndo]);
+
+  const undoButton = last && (
+    <Button variant="ghost" size="sm" onClick={() => void onUndo()} data-testid="undo-rating">
+      <Icon name="undo" size={14} />
+      Undo {GRADE_LABEL[last.grade]} <kbd>Z</kbd>
+    </Button>
   );
 
   const onMissing = useCallback(
@@ -163,7 +225,10 @@ export function ReviewSession() {
         </div>
       ) : current ? (
         <>
-          <QueueCounts counts={counts} current={currentKind} />
+          <div className={styles.sessionTop}>
+            <QueueCounts counts={counts} current={currentKind} />
+            {undoButton}
+          </div>
           {/* Its own boundary: if the card's lesson can't be downloaded, the counts and panel stay and Retry works. */}
           <ContentBoundary fallback={<div className={styles.cardLoading} aria-busy="true" />}>
             <CardLoader
@@ -177,6 +242,7 @@ export function ReviewSession() {
         </>
       ) : plan.waitUntil ? (
         <div className={styles.empty} data-testid="review-wait">
+          {undoButton}
           <Icon name="cards" size={32} />
           <strong>Next card in {formatInterval(now, plan.waitUntil)}</strong>
           <span>
@@ -185,7 +251,7 @@ export function ReviewSession() {
           </span>
         </div>
       ) : (
-        <DoneForToday rows={s.rows} totals={totals} limits={limits} timeZone={timeZone} now={now} />
+        <DoneForToday rows={s.rows} totals={totals} limits={limits} timeZone={timeZone} now={now} undo={undoButton} />
       )}
 
       <RightPanel>
@@ -215,6 +281,9 @@ export function ReviewSession() {
             </li>
             <li>
               <kbd>Space</kbd> after the answer: Good
+            </li>
+            <li>
+              <kbd>Z</kbd> undo the last rating
             </li>
           </ul>
         </div>
@@ -434,7 +503,9 @@ function DoneForToday({
   limits,
   timeZone,
   now,
+  undo,
 }: {
+  undo: ReactNode;
   rows: ReadonlyMap<string, CardStateRow>;
   totals: SessionTotals;
   limits: { newPerDay: number; reviewsPerDay: number };
@@ -487,6 +558,7 @@ function DoneForToday({
         <Link to="/" className={buttonClass('primary')}>
           Back to Today
         </Link>
+        {undo}
       </div>
     </div>
   );

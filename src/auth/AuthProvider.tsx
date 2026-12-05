@@ -88,7 +88,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [state],
   );
 
-  const value = useMemo(() => ({ state, configured: supabaseConfigured, updateProfile }), [state, updateProfile]);
+  const userId = state.status === 'signed_in' ? state.user.id : null;
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return;
+    const profile = await loadProfile(userId);
+    if (!profile) return;
+    setState((prev) =>
+      prev.status === 'signed_in' && prev.user.id === userId && prev.profile?.updated_at !== profile.updated_at
+        ? { ...prev, profile }
+        : prev,
+    );
+  }, [userId]);
+
+  const value = useMemo(
+    () => ({ state, configured: supabaseConfigured, updateProfile, refreshProfile }),
+    [state, updateProfile, refreshProfile],
+  );
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

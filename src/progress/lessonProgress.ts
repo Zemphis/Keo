@@ -2,10 +2,11 @@
 // as new cards, XP goes into today's daily_stats). Writes go to IndexedDB under the current owner; the Phase 7
 // sync engine pushes signed-in users' rows to Supabase.
 import type { Card } from '../content/schema';
-import type { KeoDb } from '../db/localDb';
+import { progressScope, type KeoDb } from '../db/localDb';
 import type { LocalRow, Owner } from '../db/types';
 import { cardToRow } from '../srs/cardRow';
 import { newCard } from '../srs/scheduler';
+import { markChanged } from '../sync/outbox';
 import { addToDailyStats } from './dailyStats';
 import { localDay } from './day';
 
@@ -36,11 +37,11 @@ export async function saveLessonStep(
   step: string,
   now = new Date(),
 ): Promise<void> {
-  await db.transaction('rw', db.lesson_progress, async () => {
+  await db.transaction('rw', progressScope(db), async () => {
     const row = await db.lesson_progress.get([owner, lesson.id]);
     if (row?.status === 'completed') return;
     if (row?.step === step) return;
-    await db.lesson_progress.put({
+    const next: ProgressRow = {
       owner,
       lesson_id: lesson.id,
       lesson_version: lesson.version,
@@ -49,7 +50,9 @@ export async function saveLessonStep(
       xp: row?.xp ?? 0,
       completed_at: null,
       updated_at: now.toISOString(),
-    });
+    };
+    await db.lesson_progress.put(next);
+    await markChanged(db, owner, 'lesson_progress', [next]);
   });
 }
 
@@ -72,7 +75,7 @@ export async function completeLessons(
   { now, timeZone }: Clock,
 ): Promise<CompletionResult[]> {
   const iso = now.toISOString();
-  return db.transaction('rw', [db.lesson_progress, db.card_states, db.daily_stats], async () => {
+  return db.transaction('rw', progressScope(db), async () => {
     const results: CompletionResult[] = [];
     let xpTotal = 0;
     let completed = 0;
@@ -93,6 +96,7 @@ export async function completeLessons(
         updated_at: iso,
       };
       await db.lesson_progress.put(row);
+      await markChanged(db, owner, 'lesson_progress', [row]);
 
       const keys = lesson.cards.map((c) => [owner, c.id] as [string, string]);
       const have = await db.card_states.bulkGet(keys);
@@ -100,6 +104,7 @@ export async function completeLessons(
         .filter((_, i) => !have[i])
         .map((c) => ({ ...cardToRow(c.id, c.version, newCard(now), iso), owner }));
       await db.card_states.bulkPut(fresh);
+      await markChanged(db, owner, 'card_states', fresh);
 
       results.push({ firstTime: true, xp, newCards: fresh.length });
       xpTotal += xp;
