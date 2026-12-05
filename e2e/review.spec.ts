@@ -25,8 +25,12 @@ async function pressUntilRevealed(page: Page, card: Locator) {
 
 /** Answers the card on screen through its own input, shows the answer and checks the type-specific feedback. */
 async function revealCard(page: Page): Promise<string> {
+  // Right after a rating the rated card can still be on screen (revealed) while the review saves: wait for the next
+  // one, or a slow runner reads the old card's id and waits for parts it doesn't show any more.
+  const next = page.locator('[data-card-id][data-revealed="false"]');
+  await expect(next).toHaveCount(1);
+  const id = (await next.getAttribute('data-card-id')) ?? '';
   const card = page.locator('[data-card-id]');
-  const id = (await card.getAttribute('data-card-id')) ?? '';
   switch (id) {
     case 'space-complexity:code':
       await page.getByRole('textbox', { name: 'Your code' }).click();
