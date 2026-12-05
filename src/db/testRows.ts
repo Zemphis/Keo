@@ -35,6 +35,8 @@ export const submission = (problem_id: string, updated_at: string, code = '// gu
   code,
   status: null,
   solved_at: null,
+  hints_used: 0,
+  gave_up_at: null,
   updated_at,
 });
 

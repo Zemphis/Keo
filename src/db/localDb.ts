@@ -26,6 +26,18 @@ export class KeoDb extends Dexie {
     this.version(2).stores({
       review_log: 'id, owner, [owner+card_id], [owner+review]',
     });
+    // Phase 6: submissions carry the current attempt's hints and give-up (no new indexes).
+    this.version(3)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('submissions')
+          .toCollection()
+          .modify((row: { hints_used?: number; gave_up_at?: string | null }) => {
+            row.hints_used ??= 0;
+            row.gave_up_at ??= null;
+          }),
+      );
   }
 }
 

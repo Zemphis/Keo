@@ -155,6 +155,9 @@ describe.each([{ autoExpose: true }, { autoExpose: false }])(
             /check constraint/,
           );
           await expect(insert(db, 'daily_stats', { day: '2026-12-04', xp: -1 })).rejects.toThrow(/check constraint/);
+          await expect(
+            insert(db, 'submissions', { problem_id: 'p', language: 'cpp', code: '', hints_used: 4 }),
+          ).rejects.toThrow(/check constraint/);
         });
       });
     });

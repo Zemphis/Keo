@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import { useLayout } from '../app/layout';
 import { Button } from '../components/Button/Button';
 import { CodeEditor, type CodeEditorHandle, type EditorDiagnostic } from '../components/CodeEditor';
 import { Icon } from '../components/Icon/Icon';
-import { MarkdownNote } from '../components/Markdown';
 import { Modal, ModalClose } from '../components/Modal/Modal';
 import type { BuiltLesson, BuiltProblem } from '../content/schema';
 import { localDb } from '../db/localDb';
@@ -14,7 +12,8 @@ import { useLiveQuery } from '../progress/useLiveQuery';
 import { sharedCppRunner } from '../runner/cpp/cppRunner';
 import { runProblem, type ProblemReport, type RunMode } from '../runner/problemRun';
 import { ResultConsole, type ConsoleTab } from './ResultConsole';
-import { getSubmission, recordSubmit, saveCode } from './submission';
+import { StatementPane, type LeftTab } from './StatementPane';
+import { getSubmission, giveUp, recordSubmit, revealHints, saveCode, SOLVE_XP, SOLVE_XP_HINTED } from './submission';
 import { loadToolchain, useToolchain } from './toolchain';
 import { useSplit } from './useSplit';
 import styles from './Workspace.module.css';
@@ -62,6 +61,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<ConsoleTab>('tests');
   const [mobile, setMobile] = useState<Mobile>('problem');
+  const [leftTab, setLeftTab] = useState<LeftTab>('description');
   const [resetOpen, setResetOpen] = useState(false);
   const editor = useRef<CodeEditorHandle | null>(null);
   const setHandle = useCallback((h: CodeEditorHandle | null) => (editor.current = h), []);
@@ -154,35 +154,20 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   const cols = useSplit('keo.workspace.cols', root, { axis: 'x', initial: 0.42, min: 0.25, max: 0.7 });
   const rows = useSplit('keo.workspace.rows', right, { axis: 'y', initial: 0.62, min: 0.25, max: 0.85 });
 
-  const solved = !!row?.solved_at;
-
   const statement = (
-    <section className={styles.left} aria-label="Problem">
-      <header className={styles.problemHead}>
-        <Link to={`/lesson/${lesson.id}`} className={styles.back}>
-          <Icon name="chevronRight" size={14} className={styles.backIcon} /> {lesson.title}
-        </Link>
-        <h1 className={styles.problemTitle}>{problem.title}</h1>
-        <div className={styles.meta}>
-          <span className={styles.difficulty} data-difficulty={problem.difficulty}>
-            {problem.difficulty}
-          </span>
-          {problem.tags.map((t) => (
-            <span key={t} className={styles.tag}>
-              {t}
-            </span>
-          ))}
-          {solved && (
-            <span className={styles.solved} data-testid="solved-badge">
-              <Icon name="check" size={12} /> Solved
-            </span>
-          )}
-        </div>
-      </header>
-      <div className={styles.leftBody}>
-        <MarkdownNote source={problem.statement} />
-      </div>
-    </section>
+    <StatementPane
+      lesson={lesson}
+      row={row}
+      tab={leftTab}
+      onTab={setLeftTab}
+      onRevealHint={(n) => void revealHints(db, owner, problem.id, codeRef.current, n)}
+      onGiveUp={() =>
+        void giveUp(db, owner, problem.id).then((r) => {
+          if (r) setLeftTab('solution');
+        })
+      }
+      xp={row?.solved_at || row?.gave_up_at ? null : { clean: SOLVE_XP, hinted: SOLVE_XP_HINTED }}
+    />
   );
 
   const toolbar = (

@@ -34,6 +34,10 @@ export interface SubmissionRow {
   code: string;
   status: 'accepted' | 'wrong_answer' | 'compile_error' | 'runtime_error' | 'timeout' | null;
   solved_at: string | null;
+  /** Hint tiers revealed in the current attempt (0–3). */
+  hints_used: number;
+  /** When the learner last gave up and showed the solution; null otherwise. */
+  gave_up_at: string | null;
   updated_at: string;
 }
 
