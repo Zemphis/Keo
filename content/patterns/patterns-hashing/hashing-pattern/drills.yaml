@@ -1,0 +1,76 @@
+- id: hashing-pattern:shape
+  type: mcq
+  prompt: '"Find the first character that appears only once in a string." Which hash map shape is this?'
+  choices: [Complement lookup, Counting frequencies, Prefix states, Grouping]
+  answer: 1
+  explanation: >-
+    Count every character, then scan again for the first with count 1.
+- id: hashing-pattern:key-anagram
+  type: mcq
+  prompt: Which key groups words that are anagrams of each other (same letters, same counts)?
+  choices:
+    - The word's length
+    - The word with its letters sorted
+    - The first letter
+    - A bitmask of its letters
+  answer: 1
+  explanation: >-
+    Sorted letters are identical exactly for anagrams. A bitmask ignores counts, so "aab" and "ab" would collide.
+- id: hashing-pattern:key-set
+  type: mcq
+  prompt: Which key groups words that use the same **set** of letters, regardless of counts ("loop" with "pool" and "polo")?
+  choices: [Sorted letters, A 26-bit mask of the letters present, The word itself, The sum of letter codes]
+  answer: 1
+  explanation: >-
+    The mask records only presence, so repeated letters don't matter. Sums of codes can collide for different sets.
+- id: hashing-pattern:prefix
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If the same prefix sum appears at two positions, the elements between them sum to ___.
+  blanks: [['0', zero]]
+  explanation: >-
+    prefix[j] − prefix[i] = 0 means the stretch from i to j − 1 sums to zero.
+- id: hashing-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <unordered_map>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {2, 5, 2, 3, 5, 2};
+        std::unordered_map<int, int> seen;
+        long long pairs = 0;
+        for (int x : a) {
+            pairs += seen[7 - x];
+            seen[x]++;
+        }
+        std::cout << pairs << "\n";
+    }
+  answer: "6\n"
+  explanation: >-
+    Pairs summing to 7 are a 2 with a 5. The first 5 matches one earlier 2, the second 2 matches one earlier 5, the
+    second 5 matches two earlier 2s, and the last 2 matches two earlier 5s: 1 + 1 + 2 + 2 = 6 (three 2s times two 5s).
+- id: hashing-pattern:array
+  type: mcq
+  prompt: You count occurrences of lowercase letters in a long string. What is the fastest container?
+  choices:
+    - 'unordered_map<char, int>'
+    - 'map<char, int>'
+    - An array of 26 ints
+    - A set of chars
+  answer: 2
+  explanation: >-
+    Small integer keys index an array directly, with no hashing at all.
+- id: hashing-pattern:pair-key
+  type: mcq
+  prompt: You need an unordered_set of (row, col) pairs. What's a simple approach?
+  choices:
+    - unordered_set<pair<int,int>> works directly
+    - Encode each pair into one long long, such as ((long long)row << 32) | (unsigned)col
+    - Store row * col
+    - Store row + col
+  answer: 1
+  explanation: >-
+    There's no standard hash for pair. Packing into 64 bits is unique; product and sum both collide.

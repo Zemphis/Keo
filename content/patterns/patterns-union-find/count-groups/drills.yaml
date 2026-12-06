@@ -1,0 +1,60 @@
+- id: count-groups:formula
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The number of groups after processing all links equals n minus the number of ___ unions.
+  blanks: [[successful]]
+  explanation: >-
+    Only unions of two different groups reduce the count.
+- id: count-groups:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <numeric>
+    #include <vector>
+
+    int main() {
+        int n = 6;
+        std::vector<int> parent(n);
+        std::iota(parent.begin(), parent.end(), 0);
+        auto find = [&](int x) { while (parent[x] != x) x = parent[x]; return x; };
+        int links[4][2] = {{0, 1}, {2, 3}, {1, 0}, {4, 4}};
+        int groups = n;
+        for (auto& l : links) {
+            int a = find(l[0]), b = find(l[1]);
+            if (a != b) { parent[a] = b; groups--; }
+        }
+        std::cout << groups << "\n";
+    }
+  answer: "4\n"
+  explanation: >-
+    Only 0-1 and 2-3 merge anything: 6 − 2 = 4 groups.
+- id: count-groups:self-link
+  type: mcq
+  prompt: A link connects a person to themselves. What should happen?
+  choices:
+    - Decrease the group count
+    - Nothing - find gives the same root, so no merge
+    - Increase the group count
+    - Treat it as an error
+  answer: 1
+  explanation: >-
+    Both endpoints already share a root; the general rule handles it.
+- id: count-groups:roots
+  type: mcq
+  prompt: After all unions, which count also equals the number of groups?
+  choices:
+    - The number of elements with parent[i] == i (each group has one root)
+    - The number of links
+    - The size of the largest group
+    - n divided by the average group size, rounded
+  answer: 0
+  explanation: >-
+    Exactly one element per group is its own parent.
+- id: count-groups:size
+  type: mcq
+  prompt: With union by size, how do you get the size of x's group?
+  choices: ['sz[x]', 'sz[find(x)]', 'parent[x]', 'find(x)']
+  answer: 1
+  explanation: >-
+    Sizes are only kept up to date at roots.

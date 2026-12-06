@@ -1,0 +1,50 @@
+- id: load-balancing:l7
+  type: mcq
+  prompt: Requests to /video should go to one server pool and /api to another. Which balancer can do this?
+  choices: [Layer 4, Layer 7, Either, Neither]
+  answer: 1
+  explanation: >-
+    Only a layer 7 balancer reads the HTTP path.
+- id: load-balancing:least-conn
+  type: mcq
+  prompt: Request durations vary from milliseconds to many seconds. Which algorithm fits best?
+  choices: [Round robin, Least connections, Hash by client IP, Alphabetical]
+  answer: 1
+  explanation: >-
+    It accounts for work in progress, so slow servers get fewer new requests.
+- id: load-balancing:hash
+  type: mcq
+  prompt: Each app server keeps a warm in-memory cache per user. Which algorithm helps the hit rate?
+  choices: [Random, Round robin, Hashing on user id, Least response time]
+  answer: 2
+  explanation: >-
+    The same user goes to the same server, so their data stays cached there.
+- id: load-balancing:flap
+  type: mcq
+  prompt: Why require several consecutive failed health checks before removing a server?
+  choices:
+    - To save bandwidth
+    - So a single slow or lost check doesn't bounce a healthy server in and out
+    - Health checks are always wrong
+    - To make deploys slower
+  answer: 1
+  explanation: >-
+    Thresholds smooth over transient blips.
+- id: load-balancing:spof
+  type: mcq
+  prompt: How do you stop the load balancer from being a single point of failure?
+  choices:
+    - Use a bigger machine
+    - Run redundant balancers (active-passive with a floating IP, or active-active)
+    - Remove health checks
+    - Use layer 4 only
+  answer: 1
+  explanation: >-
+    A standby or peer takes over when one balancer fails.
+- id: load-balancing:dns
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: DNS-based load balancing is coarse because resolvers cache answers for the record's ___.
+  blanks: [[TTL, ttl]]
+  explanation: >-
+    Clients keep using a cached address until it expires.

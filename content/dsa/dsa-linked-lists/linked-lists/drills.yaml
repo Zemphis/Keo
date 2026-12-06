@@ -1,0 +1,88 @@
+- id: linked-lists:access-cost
+  type: complexity-pick
+  prompt: What does it cost to reach the k-th node of a singly linked list from its head?
+  measure: time
+  choices: [O(1), O(log k), O(k), O(k^2)]
+  answer: 2
+  explanation: >-
+    There is no indexing: you follow `next` k times. Arrays give $O(1)$ access because elements are contiguous.
+- id: linked-lists:insert-order
+  type: order-lines
+  prompt: Put the lines in order to insert value x after node p.
+  language: cpp
+  lines:
+    - 'ListNode* node = new ListNode(x);'
+    - 'node->next = p->next;'
+    - 'p->next = node;'
+  explanation: >-
+    Link the new node to the rest of the list first. Redirecting `p->next` first would lose the pointer to the rest.
+- id: linked-lists:reverse-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct ListNode {
+        int val;
+        ListNode* next;
+        ListNode(int v) : val(v), next(nullptr) {}
+    };
+
+    ListNode* reverse(ListNode* head) {
+        ListNode* prev = nullptr;
+        while (head) {
+            ListNode* next = head->next;
+            head->next = prev;
+            prev = head;
+            head = next;
+        }
+        return prev;
+    }
+
+    int main() {
+        ListNode a(1), b(2), c(3);
+        a.next = &b;
+        b.next = &c;
+        for (ListNode* p = reverse(&a); p; p = p->next) std::cout << p->val << ' ';
+        std::cout << "\n";
+    }
+  answer: "3 2 1 \n"
+  explanation: >-
+    Each node's `next` is turned to point at the previous node, and the old tail (3) becomes the head.
+- id: linked-lists:dummy
+  type: mcq
+  prompt: What problem does a dummy head node solve?
+  choices:
+    - It makes traversal faster
+    - It removes special cases for inserting or deleting at the front of the list
+    - It detects cycles
+    - It stores the list's length
+  answer: 1
+  explanation: >-
+    With a dummy before the head, every real node has a previous node, so the same code handles the first node.
+- id: linked-lists:middle
+  type: mcq
+  prompt: '`slow` moves one step and `fast` two steps per iteration, starting at the head. Where is `slow` when `fast` reaches the end?'
+  choices: [At the head, In the middle, At the tail, Two nodes from the end]
+  answer: 1
+  explanation: >-
+    `fast` covers twice the distance, so when it has walked the whole list, `slow` has walked half of it.
+- id: linked-lists:cycle
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In Floyd's cycle detection, if the list has a cycle the fast and slow pointers eventually ___.
+  blanks: [[meet, collide, point to the same node]]
+  explanation: >-
+    Inside the cycle, the gap between them shrinks by one each step, so it reaches zero. Without a cycle, `fast`
+    reaches `nullptr`.
+- id: linked-lists:cache
+  type: mcq
+  prompt: Why is iterating a `std::vector` usually faster than iterating a `std::list` of the same size?
+  choices:
+    - Vectors use less precise integers
+    - Vector elements are contiguous, which suits the CPU cache; list nodes are scattered
+    - Lists must be sorted first
+    - Lists are always singly linked
+  answer: 1
+  explanation: >-
+    Both are $O(n)$, but each list node can be a cache miss, while a vector streams through memory.

@@ -1,0 +1,24 @@
+- id: level-order:bfs-rounds
+  type: code-recall
+  front: BFS over a tree (vals/left/right arrays) processing one level per round.
+  back: |
+    queue<int> q; if (!vals.empty()) q.push(0);
+    while (!q.empty()) {
+        int width = q.size();
+        for (int i = 0; i < width; i++) {
+            int u = q.front(); q.pop();
+            if (left[u] != -1) q.push(left[u]);
+            if (right[u] != -1) q.push(right[u]);
+        }
+    }
+- id: level-order:cousin-count
+  type: cloze
+  text: Cousin pairs on a level with c nodes = {{C(c, 2) minus the sibling pairs}}.
+- id: level-order:parents
+  type: basic
+  front: Two ways to know each node's parent during BFS?
+  back: Queue (node, parent) pairs, or count from the parent's side as it pushes its children.
+- id: level-order:dfs-alt
+  type: basic
+  front: How can DFS produce per-level results?
+  back: Pass the depth as a parameter and update result[depth], growing the vector when a new depth appears.

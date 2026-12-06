@@ -1,0 +1,19 @@
+- id: two-heaps:structure
+  type: basic
+  front: How do two heaps maintain a median?
+  back: A max-heap holds the lower half and a min-heap the upper half; sizes are kept equal or the max-heap one larger;
+    the median is at the top(s).
+- id: two-heaps:insert-code
+  type: code-recall
+  front: Insert x into the two-heap median structure (low = max-heap, high = min-heap) and rebalance.
+  back: |
+    if (low.empty() || x <= low.top()) low.push(x); else high.push(x);
+    if (low.size() > high.size() + 1) { high.push(low.top()); low.pop(); }
+    else if (high.size() > low.size()) { low.push(high.top()); high.pop(); }
+- id: two-heaps:lazy-card
+  type: basic
+  front: How does lazy deletion work with priority_queue?
+  back: Count values pending deletion in a hash map, track logical sizes, and pop a value only when it reaches a heap's top.
+- id: two-heaps:even
+  type: cloze
+  text: For an even count, the median is {{((double)low.top() + high.top()) / 2}}.

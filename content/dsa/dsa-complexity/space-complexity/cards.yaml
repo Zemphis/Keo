@@ -1,0 +1,29 @@
+- id: space-complexity:aux-vs-total
+  type: basic
+  front: What is the difference between auxiliary space and total space?
+  back: Auxiliary space is the extra memory an algorithm allocates; total space also counts the input. "Space
+    complexity" in interviews usually means auxiliary.
+- id: space-complexity:stack
+  type: cloze
+  text: A recursion that goes d levels deep uses {{O(d)}} stack space, even if it allocates nothing.
+  extra: Count the frames alive at the deepest point, not the total number of calls.
+- id: space-complexity:in-place-meaning
+  type: basic
+  front: What does an "in-place" algorithm allow you to use?
+  back: O(1) extra space, meaning a fixed number of variables, plus overwriting the input.
+- id: space-complexity:hidden-copies
+  type: basic
+  front: Name two hidden sources of O(n) extra memory in C++ code.
+  back: Passing a container by value (a full copy) and creating substrings with substr (a new string each call).
+- id: space-complexity:sumto
+  type: complexity-recall
+  front: Recursive sum of 1..n, sumTo(n) = n + sumTo(n - 1).
+  time: O(n)
+  space: O(n)
+  explanation: n stack frames are alive at the deepest point.
+- id: space-complexity:dup-hash
+  type: complexity-recall
+  front: Detect a duplicate in n ints by inserting into an unordered_set.
+  time: O(n) average
+  space: O(n)
+  explanation: Sorting in place instead costs O(n log n) time but no extra container.

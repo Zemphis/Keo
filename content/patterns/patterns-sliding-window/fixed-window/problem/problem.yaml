@@ -1,0 +1,19 @@
+id: quietest-stretch
+title: Quietest stretch
+difficulty: easy
+tags: [sliding-window]
+signature:
+  function: quietestStart
+  returns: int
+  params:
+    - { name: noise, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Two neighbouring k-minute windows share k - 1 minutes. What changes when you move one minute later?
+  - Keep the total noise of the current window. Moving right adds one new minute and removes the minute that falls
+    out of the window.
+  - Scan r from 0 to n - 1, add noise[r], subtract noise[r - k] once r >= k, and once r >= k - 1 compare the total
+    with the best so far using a strict less-than, recording the start r - k + 1.

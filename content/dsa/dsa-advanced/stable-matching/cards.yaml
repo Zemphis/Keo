@@ -1,0 +1,22 @@
+- id: stable-matching:stable-def
+  type: basic
+  front: When is a matching stable?
+  back: When no proposer and receiver who aren't matched together both prefer each other to their current partners.
+- id: stable-matching:algorithm
+  type: basic
+  front: Outline the propose-and-reject (Gale-Shapley) algorithm.
+  back: While a proposer is free, they propose to their best untried receiver; the receiver keeps the better of the new
+    and current offer, freeing the other.
+- id: stable-matching:cost
+  type: complexity-recall
+  front: Gale-Shapley with n proposers and n receivers, using a rank table.
+  time: O(n^2)
+  space: O(n^2)
+- id: stable-matching:proposer-optimal
+  type: cloze
+  text: The proposing side gets its {{best}} possible stable partner; the receiving side gets its {{worst}}.
+- id: stable-matching:why-stable
+  type: basic
+  front: Why can't (p, r) be unstable in the final matching if p prefers r?
+  back: p proposed to r earlier and lost to someone r liked more; receivers only trade up, so r ends with someone better
+    than p.

@@ -1,0 +1,20 @@
+id: exact-change
+title: Exact change
+difficulty: medium
+tags: [backtracking]
+signature:
+  function: exactChange
+  returns: vector<vector<int>>
+  params:
+    - { name: coins, type: vector<int> }
+    - { name: amount, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Each coin can be used at most once, and coins with the same value are interchangeable for the answer. How do you avoid
+    listing the same set twice?
+  - Sort the coins and search combinations from a start index. At each depth, skip a coin equal to the previous one tried
+    at that same depth.
+  - Recurse with start = i + 1 and remaining - coins[i]; record when remaining is 0; break when coins[i] > remaining.
+    Sorted input and increasing choices give the required order.

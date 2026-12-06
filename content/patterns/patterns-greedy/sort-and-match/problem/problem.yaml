@@ -1,0 +1,18 @@
+id: repair-crew
+title: Repair crew
+difficulty: easy
+tags: [greedy, sorting]
+signature:
+  function: maxRepairs
+  returns: int
+  params:
+    - { name: torque, type: vector<int> }
+    - { name: wrenches, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Which bolt is hardest to satisfy? Which is easiest? Sorting makes this question simple.
+  - Give the loosest bolt the weakest wrench that can still turn it.
+  - Sort both lists. Walk the wrenches from weakest to strongest with a pointer to the loosest unrepaired bolt; when the
+    wrench is strong enough, count a repair and move the pointer.

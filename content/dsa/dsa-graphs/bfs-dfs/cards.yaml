@@ -1,0 +1,27 @@
+- id: bfs-dfs:bfs-code
+  type: code-recall
+  front: BFS distances (in edges) from `start` over adjacency lists.
+  back: |
+    vector<int> dist(n, -1); queue<int> q;
+    dist[start] = 0; q.push(start);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : adj[u])
+            if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }
+    }
+- id: bfs-dfs:why-shortest
+  type: basic
+  front: Why does BFS find shortest paths in unweighted graphs?
+  back: It dequeues vertices in order of distance, so the first time a vertex is discovered is through a shortest path.
+- id: bfs-dfs:when-dfs
+  type: basic
+  front: What is DFS especially good for?
+  back: Cycle detection, topological order and anything needing post-order work; also reachability and components.
+- id: bfs-dfs:cost-card
+  type: complexity-recall
+  front: BFS or DFS over a graph with V vertices and E edges (adjacency lists).
+  time: O(V + E)
+  space: O(V)
+- id: bfs-dfs:mark-push
+  type: cloze
+  text: Mark a vertex visited when it is {{pushed}}, so it enters the queue or stack only once.

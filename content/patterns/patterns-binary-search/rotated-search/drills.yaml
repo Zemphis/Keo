@@ -1,0 +1,59 @@
+- id: rotated-search:point
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The rotation point of [30, 40, 50, 10, 20] is index ___.
+  blanks: [['3']]
+  explanation: >-
+    10 is the smallest value and the first element not greater than the last element, 20.
+- id: rotated-search:predicate
+  type: mcq
+  prompt: Which predicate is false...false true...true on a rotated sorted array of distinct values?
+  choices: ['a[i] <= a.back()', 'a[i] >= a[0]', 'a[i] == min', 'i >= n / 2']
+  answer: 0
+  explanation: >-
+    The first run is all greater than the last element; the second run is all at most it.
+- id: rotated-search:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {40, 50, 10, 20, 30};
+        int lo = 0, hi = (int)a.size() - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] <= a.back()) hi = mid; else lo = mid + 1;
+        }
+        int p = lo, x = 45;
+        int below = (std::lower_bound(a.begin() + p, a.end(), x) - (a.begin() + p))
+                  + (std::lower_bound(a.begin(), a.begin() + p, x) - a.begin());
+        std::cout << p << ' ' << below << "\n";
+    }
+  answer: "2 4\n"
+  explanation: >-
+    The rotation point is index 2. In the run [10, 20, 30] all 3 values are below 45, and in [40, 50] one is: 4 in total.
+- id: rotated-search:sorted-half
+  type: mcq
+  prompt: In the one-pass search, how do you know the left half [lo, mid] is sorted?
+  choices: ['a[lo] <= a[mid]', 'a[mid] <= a[hi]', 'a[lo] > a[hi]', 'mid is even']
+  answer: 0
+  explanation: >-
+    With distinct values, the left half contains the rotation point only if a[lo] > a[mid].
+- id: rotated-search:not-rotated
+  type: mcq
+  prompt: What does the rotation-point search return for an array that isn't rotated, like [1, 2, 3]?
+  choices: ['0', '1', '2', '-1']
+  answer: 0
+  explanation: >-
+    Every element is at most the last one, so the first true index is 0 and the first run is empty.
+- id: rotated-search:cost
+  type: complexity-pick
+  prompt: What does finding the rotation point and then binary searching both runs cost?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 1
+  explanation: >-
+    Three binary searches, each $O(\log n)$.

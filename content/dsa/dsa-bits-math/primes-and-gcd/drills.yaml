@@ -1,0 +1,71 @@
+- id: primes-and-gcd:sqrt
+  type: mcq
+  prompt: Why does a primality test only need to try divisors up to $\sqrt{n}$?
+  choices:
+    - Larger numbers can't divide n
+    - If n = a · b with a <= b, then a <= sqrt(n), so a smaller factor would already have been found
+    - Primes are always below sqrt(n)
+    - It is an approximation
+  answer: 1
+  explanation: >-
+    Every factorisation has a factor at most $\sqrt{n}$, so if none divides n, n is prime.
+- id: primes-and-gcd:gcd-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    long long gcd(long long a, long long b) { return b == 0 ? a : gcd(b, a % b); }
+
+    int main() {
+        long long a = 84, b = 36;
+        long long g = gcd(a, b);
+        std::cout << g << ' ' << a / g * b << ' ' << gcd(17, 5) << "\n";
+    }
+  answer: "12 252 1\n"
+  explanation: >-
+    gcd(84, 36) = 12, so lcm = 84 / 12 × 36 = 252. 17 and 5 share no factor, so their gcd is 1.
+- id: primes-and-gcd:sieve-start
+  type: mcq
+  prompt: In the sieve, why can crossing out multiples of p start at p · p?
+  choices:
+    - To save memory
+    - Smaller multiples k · p with k < p were already crossed out by the prime factors of k
+    - p · p is the first prime after p
+    - It's an optimisation that sometimes gives wrong answers
+  answer: 1
+  explanation: >-
+    Any multiple k · p with k < p has a prime factor smaller than p, which already marked it.
+- id: primes-and-gcd:sieve-cost
+  type: complexity-pick
+  prompt: What is the time of the Sieve of Eratosthenes up to n?
+  measure: time
+  choices: [O(n), O(n log log n), O(n sqrt n), O(n log n)]
+  answer: 1
+  explanation: >-
+    Crossing out costs $n/2 + n/3 + n/5 + \dots$ over primes, which sums to $O(n \log \log n)$.
+- id: primes-and-gcd:mod-sub
+  type: mcq
+  prompt: a and b are already reduced modulo M. Which expression gives (a − b) mod M as a non-negative value in C++?
+  choices: ['(a - b) % M', '((a - b) % M + M) % M', '(a % M) - (b % M)', 'abs(a - b) % M']
+  answer: 1
+  explanation: >-
+    In C++, % of a negative number is negative. Adding M and reducing again fixes that.
+- id: primes-and-gcd:no-divide
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Modulo a prime M, divide by b by multiplying by its modular inverse, b raised to the power ___ (mod M).
+  blanks: [['M - 2', 'M-2', 'm-2', 'm - 2']]
+  explanation: >-
+    By Fermat's little theorem, $b^{M-1} \equiv 1$, so $b^{M-2}$ is the inverse of b.
+- id: primes-and-gcd:lcm-overflow
+  type: mcq
+  prompt: Why compute lcm as `a / gcd(a, b) * b` rather than `a * b / gcd(a, b)`?
+  choices:
+    - It is faster
+    - a * b can overflow even when the LCM itself fits
+    - Division must come last
+    - They give different results mathematically
+  answer: 1
+  explanation: >-
+    For two values near $10^{12}$, the product is around $10^{24}$, far beyond `long long`, while the LCM may fit.

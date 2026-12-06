@@ -1,0 +1,21 @@
+- id: np-complete-problems:classics
+  type: basic
+  front: Name six classic NP-complete problems.
+  back: SAT/3-SAT, independent set (clique), vertex cover, set cover, Hamiltonian path / TSP, graph colouring (k ≥ 3),
+    subset sum / partition / knapsack.
+- id: np-complete-problems:twins
+  type: basic
+  front: Easy vs hard twins - path problems and colouring?
+  back: Shortest path is easy, longest simple path hard; Eulerian path easy, Hamiltonian hard; 2-colouring easy,
+    3-colouring hard.
+- id: np-complete-problems:signs
+  type: basic
+  front: What are the warning signs that a problem is NP-hard?
+  back: Choosing the best subset under interacting constraints, the best ordering of all items, or the fewest sets
+    covering everything - especially with small n.
+- id: np-complete-problems:structure
+  type: cloze
+  text: Many NP-hard graph problems become solvable in linear time on {{trees}}.
+- id: np-complete-problems:is-vc
+  type: cloze
+  text: A set of vertices is independent exactly when the remaining vertices form a {{vertex cover}}.

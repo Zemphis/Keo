@@ -13,7 +13,8 @@ content/syllabus.yaml ──npm run generate──▶ content/_drafts/<id>/ ─�
                                                                                   public/content/*.json
 ```
 
-1. **Outline** the lesson in `content/syllabus.yaml` (id, title, kind, brief, prerequisites).
+1. **Outline** the lesson in `content/syllabus.yaml` (id, title, kind, brief, prerequisites; coding lessons may
+   also set `difficulty` and `tags`, which the problem must match).
 2. **Generate** a draft: `npm run generate -- <lesson-id>` (or `--next 3`). The script validates the draft, compiles
    and runs its code, and sends any problems back to the model for up to two repair rounds.
 3. **Review** at `http://localhost:5173/dev/review` (`npm run dev`): read the preview, fix files in the editor, run

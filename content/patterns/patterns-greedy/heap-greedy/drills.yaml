@@ -1,0 +1,47 @@
+- id: heap-greedy:which-drop
+  type: mcq
+  prompt: Scheduling tasks by deadline, the running time overshoots. Which task do you drop?
+  choices: ['The newest one', 'The shortest so far', 'The longest so far', 'The one with the earliest deadline']
+  answer: 2
+  explanation: >-
+    Dropping any single task restores feasibility; the longest frees the most time for later tasks.
+- id: heap-greedy:heap-type
+  type: mcq
+  prompt: For "fewest refuelling stops", which heap holds the stations passed?
+  choices: ['Min-heap by fuel', 'Max-heap by fuel', 'Min-heap by position', 'No heap is needed']
+  answer: 1
+  explanation: >-
+    When forced to refuel, you want the largest amount among the stations already passed.
+- id: heap-greedy:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <queue>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<std::pair<int, int>> t = {{3, 2}, {4, 3}, {5, 1}, {6, 2}};   // {deadline, duration}
+        std::sort(t.begin(), t.end());
+        std::priority_queue<int> taken;
+        long long time = 0;
+        for (auto [deadline, dur] : t) {
+            time += dur;
+            taken.push(dur);
+            if (time > deadline) { time -= taken.top(); taken.pop(); }
+        }
+        std::cout << taken.size() << " " << time << "\n";
+    }
+  answer: "3 5\n"
+  explanation: >-
+    After (3, 2) and (4, 3) the time is 5 > 4, so 3 is dropped (time 2). Then (5, 1) gives 3 and (6, 2) gives 5: three tasks.
+- id: heap-greedy:cost
+  type: complexity-pick
+  prompt: What is the time of the deadline-scheduling greedy with a heap, for n tasks?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 1
+  explanation: >-
+    Sorting plus one heap push (and at most one pop) per task.

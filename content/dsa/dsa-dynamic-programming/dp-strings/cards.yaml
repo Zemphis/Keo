@@ -1,0 +1,25 @@
+- id: dp-strings:recurrence
+  type: basic
+  front: Edit distance recurrence for dp[i][j]?
+  back: min(dp[i−1][j] + del, dp[i][j−1] + ins, dp[i−1][j−1] + (0 if a[i−1] == b[j−1] else sub)).
+- id: dp-strings:bases
+  type: cloze
+  text: In edit distance, dp[i][0] = {{i · del}} and dp[0][j] = {{j · ins}}.
+- id: dp-strings:code
+  type: code-recall
+  front: Inner loop of unit-cost edit distance.
+  back: |
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            dp[i][j] = min({dp[i-1][j] + 1, dp[i][j-1] + 1,
+                            dp[i-1][j-1] + (a[i-1] != b[j-1])});
+- id: dp-strings:substring-vs-subseq
+  type: basic
+  front: Longest common substring vs subsequence DP - what differs?
+  back: Substring resets dp to 0 on a mismatch and the answer is the maximum cell; subsequence takes max of up/left on a
+    mismatch and the answer is dp[n][m].
+- id: dp-strings:complexity
+  type: complexity-recall
+  front: Edit distance between strings of lengths n and m (full table).
+  time: O(n m)
+  space: O(n m)

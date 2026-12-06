@@ -1,0 +1,19 @@
+- id: interval-cover:greedy-card
+  type: basic
+  front: Greedy for the fewest intervals covering [0, T]?
+  back:
+    Sort by start; repeatedly take, among intervals starting at or before the covered end, the one reaching farthest;
+    fail if the reach doesn't move.
+- id: interval-cover:stays-ahead
+  type: cloze
+  text: The covering greedy is optimal because after k choices its covered prefix is {{at least as long}} as any other
+    solution's after k.
+- id: interval-cover:jump-link
+  type: basic
+  front: How is "minimum jumps to the end of an array" related to interval covering?
+  back: Each position i is an interval [i, i + jump[i]]; covering [0, n − 1] with the fewest intervals is the same greedy.
+- id: interval-cover:cost-card
+  type: complexity-recall
+  front: Greedy interval covering of [0, T] with n intervals.
+  time: O(n log n)
+  space: O(1)

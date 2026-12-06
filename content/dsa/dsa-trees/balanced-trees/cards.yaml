@@ -1,0 +1,19 @@
+- id: balanced-trees:rotation
+  type: basic
+  front: What is a tree rotation, and what does it cost?
+  back: A local relink of a node, its child and one subtree that changes heights but keeps BST order; O(1).
+- id: balanced-trees:avl-vs-rb
+  type: basic
+  front: AVL vs red-black trees - height bound and update cost?
+  back: AVL - about 1.44 log n, more rotations. Red-black - about 2 log n, fewer rotations (used by std::map/std::set).
+- id: balanced-trees:rb-rules
+  type: cloze
+  text: In a red-black tree, a red node never has a {{red child}}, and every downward path has the same number of
+    {{black nodes}}.
+- id: balanced-trees:set-ops
+  type: basic
+  front: What do std::set lower_bound and upper_bound return?
+  back: lower_bound(x) - first element >= x; upper_bound(x) - first element > x. Both O(log n).
+- id: balanced-trees:multiset-erase
+  type: cloze
+  text: To remove one copy of x from a multiset, call {{ms.erase(ms.find(x))}}; ms.erase(x) removes every copy.

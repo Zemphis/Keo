@@ -1,0 +1,58 @@
+- id: replication:async-loss
+  type: mcq
+  prompt: What risk does asynchronous replication add at failover?
+  choices:
+    - Reads become slower
+    - Writes acknowledged by the old leader but not yet copied are lost
+    - The new leader rejects all writes
+    - Nothing
+  answer: 1
+  explanation: >-
+    The leader acknowledged before any follower had the data.
+- id: replication:ryw
+  type: mcq
+  prompt: A user updates their bio, reloads, and sees the old one. Reads go to an async follower. What fixes it?
+  choices:
+    - Add more followers
+    - Read the user's own recent changes from the leader (or wait for the follower to catch up)
+    - Turn off caching in the browser
+    - Use UDP
+  answer: 1
+  explanation: >-
+    That restores read-your-writes for the user who wrote.
+- id: replication:quorum
+  type: mcq
+  prompt: With N = 5 replicas, which setting guarantees reads overlap the latest write?
+  choices: ['W = 2, R = 2', 'W = 3, R = 3', 'W = 1, R = 1', 'W = 2, R = 3']
+  answer: 1
+  explanation: >-
+    R + W = 6 > 5. The others sum to 5 or less, so a read set can miss every replica that took the write.
+- id: replication:split
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Two nodes both acting as leader and accepting writes after a failover is called split ___.
+  blanks: [[brain]]
+  explanation: >-
+    Fencing and consensus-based elections prevent it.
+- id: replication:multi
+  type: mcq
+  prompt: What is the main extra problem of multi-leader replication?
+  choices:
+    - Reads are slower
+    - Concurrent writes to the same item in different leaders conflict and must be resolved
+    - It can't span regions
+    - Writes must go to one leader
+  answer: 1
+  explanation: >-
+    Each leader accepts writes independently, so the same record can change in two places.
+- id: replication:sync-cost
+  type: mcq
+  prompt: What does fully synchronous replication cost?
+  choices:
+    - Possible data loss on failover
+    - Higher write latency, and writes stall if a required follower is down
+    - Lower read capacity
+    - Nothing
+  answer: 1
+  explanation: >-
+    The leader waits for followers before acknowledging.

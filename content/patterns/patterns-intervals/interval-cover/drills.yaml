@@ -1,0 +1,73 @@
+- id: interval-cover:rule
+  type: mcq
+  prompt: Which interval does the covering greedy choose next?
+  choices:
+    - The shortest interval
+    - Among intervals starting at or before the covered end, the one reaching farthest
+    - The interval starting latest
+    - Any interval that overlaps
+  answer: 1
+  explanation: >-
+    It must connect to what's covered, and reaching farthest leaves the least left to cover.
+- id: interval-cover:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> iv = {{3, 10}, {0, 4}, {5, 9}, {2, 6}};
+        long long T = 10, covered = 0;
+        std::sort(iv.begin(), iv.end());
+        int chosen = 0, i = 0, n = iv.size();
+        while (covered < T) {
+            long long far = covered;
+            while (i < n && iv[i][0] <= covered) { far = std::max(far, (long long)iv[i][1]); i++; }
+            if (far == covered) { chosen = -1; break; }
+            covered = far;
+            chosen++;
+        }
+        std::cout << chosen << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    First [0, 4] (the only interval starting at 0). Then [2, 6] and [3, 10] connect, and [3, 10] reaches the end.
+- id: interval-cover:gap
+  type: mcq
+  prompt: When does the greedy report that covering is impossible?
+  choices:
+    - When two intervals overlap
+    - When no connecting interval reaches beyond the currently covered end
+    - When the intervals are unsorted
+    - When T is odd
+  answer: 1
+  explanation: >-
+    Nothing can bridge past the covered end, so some point just after it can never be covered.
+- id: interval-cover:start-zero
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If no interval starts at or before ___, the range can't be covered at all.
+  blanks: [['0', zero, the start]]
+  explanation: >-
+    The very first point of the range must be inside some interval.
+- id: interval-cover:jumps
+  type: mcq
+  prompt: '"Minimum jumps to reach the end of an array, where position i can jump up to a[i] ahead" is which problem in disguise?'
+  choices:
+    - Merging intervals
+    - Covering [0, n − 1] with intervals [i, i + a[i]]
+    - Sweep line
+    - Topological sort
+  answer: 1
+  explanation: >-
+    Each jump extends the reachable prefix; the greedy picks the farthest-reaching option each time.
+- id: interval-cover:cost
+  type: complexity-pick
+  prompt: What is the time of the covering greedy on $n$ intervals?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n T)]
+  answer: 1
+  explanation: >-
+    Sorting dominates; the pointer passes over each interval once.

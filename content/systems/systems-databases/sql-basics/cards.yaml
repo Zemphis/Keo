@@ -1,0 +1,23 @@
+- id: sql-basics:keys
+  type: basic
+  front: Primary key vs foreign key?
+  back: A primary key uniquely identifies a row in its table; a foreign key stores another table's primary key to link rows.
+- id: sql-basics:joins
+  type: basic
+  front: Inner join vs left join?
+  back: Inner keeps only matching pairs; left keeps every row of the left table, with NULLs where nothing matches.
+- id: sql-basics:where-vs-having
+  type: cloze
+  text: WHERE filters {{rows before grouping}}; HAVING filters {{groups after aggregation}}.
+- id: sql-basics:anti-join
+  type: code-recall
+  front: Find customers with no orders.
+  back: |
+    SELECT c.name
+    FROM customers c
+    LEFT JOIN orders o ON o.customer_id = c.id
+    WHERE o.id IS NULL;
+- id: sql-basics:null-card
+  type: basic
+  front: How do you test for NULL in SQL, and why?
+  back: With IS NULL; any comparison with NULL using = yields unknown, which never passes a filter.

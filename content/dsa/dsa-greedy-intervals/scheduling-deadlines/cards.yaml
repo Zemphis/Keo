@@ -1,0 +1,22 @@
+- id: scheduling-deadlines:edf
+  type: cloze
+  text: To minimise the maximum lateness on one machine, schedule by {{earliest deadline first}}.
+- id: scheduling-deadlines:spt
+  type: cloze
+  text: To minimise the total (or average) completion time, schedule by {{shortest job first}}.
+- id: scheduling-deadlines:exchange-card
+  type: basic
+  front: Exchange argument for earliest-deadline-first?
+  back: Swapping adjacent jobs that are out of deadline order leaves other jobs unchanged, lets the earlier-deadline job
+    finish earlier, and gives the other job lateness at most the old maximum.
+- id: scheduling-deadlines:lateness-def
+  type: basic
+  front: How is a job's lateness defined?
+  back: max(0, finish time − deadline).
+- id: scheduling-deadlines:code
+  type: code-recall
+  front: Minimum maximum lateness for jobs {duration, deadline} on one machine.
+  back: |
+    sort(jobs.begin(), jobs.end(), [](auto& a, auto& b) { return a.second < b.second; });
+    long long t = 0, worst = 0;
+    for (auto& [d, dl] : jobs) { t += d; worst = max(worst, t - dl); }

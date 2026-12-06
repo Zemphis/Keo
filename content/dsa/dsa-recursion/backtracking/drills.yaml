@@ -1,0 +1,93 @@
+- id: backtracking:undo
+  type: mcq
+  prompt: In a backtracking function that shares one `cur` vector across calls, why must you `pop_back()` after exploring a choice?
+  choices:
+    - To save memory
+    - So the next choice starts from the same partial state, without the previous choice leaking in
+    - Because recursion requires it
+    - To sort the output
+  answer: 1
+  explanation: >-
+    Sibling branches must see the same partial solution. Without the undo, every later branch would include earlier
+    choices.
+- id: backtracking:subset-count
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The include/skip recursion over n elements produces ___ subsets.
+  blanks: [['2^n', '2**n', 2 to the n]]
+  explanation: >-
+    Each element is independently in or out, giving $2^n$ leaves.
+- id: backtracking:combo-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    void combos(int n, int k, int start, std::vector<int>& cur) {
+        if ((int)cur.size() == k) {
+            for (int x : cur) std::cout << x;
+            std::cout << ' ';
+            return;
+        }
+        for (int i = start; i < n; i++) {
+            cur.push_back(i);
+            combos(n, k, i + 1, cur);
+            cur.pop_back();
+        }
+    }
+
+    int main() {
+        std::vector<int> cur;
+        combos(4, 2, 0, cur);
+        std::cout << "\n";
+    }
+  answer: "01 02 03 12 13 23 \n"
+  explanation: >-
+    Starting each loop after the last chosen index generates every pair once, in increasing order.
+- id: backtracking:prune
+  type: mcq
+  prompt: >-
+    You are choosing non-negative numbers to reach an exact target sum. Which check prunes the most work?
+  choices:
+    - Check the sum only when a full candidate is built
+    - Stop exploring as soon as the partial sum exceeds the target
+    - Sort the output at the end
+    - Use a set to remove duplicates at the end
+  answer: 1
+  explanation: >-
+    With non-negative values the sum can only grow, so an over-target partial choice can never recover. Stopping there
+    skips its entire subtree.
+- id: backtracking:perm-cost
+  type: complexity-pick
+  prompt: What is the time to generate (and copy) all permutations of $n$ distinct elements?
+  measure: time
+  choices: [O(2^n), O(n^2), O(n! * n), O(n^n)]
+  answer: 2
+  explanation: >-
+    There are $n!$ permutations and each takes $O(n)$ to copy into the output.
+- id: backtracking:not-enough
+  type: mcq
+  prompt: >-
+    Building a combination of size k, you are at index i with `cur.size()` elements chosen and n elements in total.
+    When can you stop early?
+  choices:
+    - When cur.size() > i
+    - When n - i < k - cur.size()
+    - When i is even
+    - Never
+  answer: 1
+  explanation: >-
+    If fewer elements remain than are still needed, no completion exists.
+- id: backtracking:order
+  type: order-lines
+  prompt: Put the body of the subset recursion in order (skip first, then take).
+  language: cpp
+  lines:
+    - 'if (i == n) { out.push_back(cur); return; }'
+    - 'subsets(i + 1);'
+    - 'cur.push_back(a[i]);'
+    - 'subsets(i + 1);'
+    - 'cur.pop_back();'
+  explanation: >-
+    Base case first; then explore without a[i], add it, explore with it, and undo.

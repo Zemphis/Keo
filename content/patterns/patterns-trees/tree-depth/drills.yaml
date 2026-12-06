@@ -1,0 +1,73 @@
+- id: tree-depth:empty
+  type: mcq
+  prompt: In a bottom-up subtree-size function, what should the empty tree return?
+  choices: ['-1', '0', '1', 'INT_MIN']
+  answer: 1
+  explanation: >-
+    An empty subtree has no nodes, so size(u) = 1 + size(left) + size(right) works out naturally.
+- id: tree-depth:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <climits>
+    #include <iostream>
+    #include <vector>
+
+    std::vector<int> vals = {1, -5, 4, 2, 3};
+    std::vector<int> left = {1, 3, -1, -1, -1};
+    std::vector<int> right = {2, 4, -1, -1, -1};
+    long long best = LLONG_MIN;
+
+    long long sum(int u) {
+        if (u == -1) return 0;
+        long long s = vals[u] + sum(left[u]) + sum(right[u]);
+        best = std::max(best, s);
+        return s;
+    }
+
+    int main() {
+        long long total = sum(0);
+        std::cout << total << ' ' << best << "\n";
+    }
+  answer: "5 5\n"
+  explanation: >-
+    Subtree sums: the leaves 2 and 3, node −5 gives 0, node 4 gives 4, and the root 1 + 0 + 4 = 5, which is also the
+    largest.
+- id: tree-depth:init
+  type: mcq
+  prompt: Why initialise the running maximum to LLONG_MIN rather than 0?
+  choices:
+    - It is faster
+    - If every subtree sum is negative, starting at 0 would report 0, which isn't any subtree's sum
+    - LLONG_MIN avoids overflow
+    - The compiler requires it
+  answer: 1
+  explanation: >-
+    The answer must be an actual subtree sum; with all-negative values it is negative.
+- id: tree-depth:order
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Bottom-up tree recursion processes each node after both of its children, which is a ___-order traversal.
+  blanks: [[post]]
+  explanation: >-
+    The node combines its children's results, so it must come after them.
+- id: tree-depth:sentinel
+  type: mcq
+  prompt: A "balanced" check returns the subtree height, or −1 if the subtree is unbalanced. What does a parent do on seeing −1?
+  choices:
+    - Treat it as height 0
+    - Return −1 itself, since an unbalanced subtree makes the whole tree unbalanced
+    - Ignore that child
+    - Return 1
+  answer: 1
+  explanation: >-
+    The sentinel propagates upward and lets one int carry both facts.
+- id: tree-depth:cost
+  type: complexity-pick
+  prompt: What is the space complexity of bottom-up recursion on a tree of height h with n nodes?
+  measure: space
+  choices: [O(1), O(h), O(n log n), O(n^2)]
+  answer: 1
+  explanation: >-
+    The call stack holds one frame per level on the current path.

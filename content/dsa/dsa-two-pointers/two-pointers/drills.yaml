@@ -1,0 +1,86 @@
+- id: two-pointers:move-left
+  type: mcq
+  prompt: >-
+    In a sorted array, `a[l] + a[r]` is less than the target. Which pointer should move, and why?
+  choices:
+    - r moves left, because a[r] is too big
+    - l moves right, because a[l] is too small to pair with anything that remains
+    - Both move inward
+    - Neither; the pair is impossible
+  answer: 1
+  explanation: >-
+    Every remaining partner of `a[l]` is at most `a[r]`, so every pair with `a[l]` is too small. Discarding `a[l]`
+    loses nothing.
+- id: two-pointers:cost
+  type: complexity-pick
+  prompt: What is the time complexity of the opposite-ends pair search on a sorted array of $n$ elements?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(log n)]
+  answer: 0
+  explanation: >-
+    Each iteration moves one pointer inward, so there are at most $n - 1$ iterations.
+- id: two-pointers:predict-compact
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {1, 1, 2, 3, 3, 3, 4};
+        int write = 0;
+        for (int read = 0; read < (int)a.size(); read++)
+            if (write == 0 || a[read] != a[write - 1])
+                a[write++] = a[read];
+        a.resize(write);
+        for (int x : a) std::cout << x << ' ';
+        std::cout << "\n";
+    }
+  answer: "1 2 3 4 \n"
+  explanation: >-
+    An element is kept only if it differs from the last kept one, which removes repeats from the sorted array. The
+    tail is cut off by `resize(write)`.
+- id: two-pointers:invariant
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In a read/write loop, the write index never passes the ___ index, so nothing unread is overwritten.
+  blanks: [[read]]
+  explanation: >-
+    Each iteration advances `read` and advances `write` at most once, so `write <= read` always holds.
+- id: two-pointers:palindrome
+  type: order-lines
+  prompt: Put the lines in order to check whether `s` is a palindrome.
+  language: cpp
+  lines:
+    - 'int l = 0, r = (int)s.size() - 1;'
+    - 'while (l < r) {'
+    - '    if (s[l] != s[r]) return false;'
+    - '    l++;'
+    - '    r--;'
+    - '}'
+    - 'return true;'
+  explanation: >-
+    Compare the two ends and move both inward until they meet.
+- id: two-pointers:which-variant
+  type: mcq
+  prompt: You must remove all negative numbers from a vector in place, keeping the order of the rest. Which variant fits?
+  choices:
+    - Opposite ends
+    - Read and write pointers moving left to right
+    - Binary search
+    - Sort first, then opposite ends
+  answer: 1
+  explanation: >-
+    Filtering while preserving order is a same-direction compaction. Opposite ends would scramble the order.
+- id: two-pointers:indices
+  type: mcq
+  prompt: The input is unsorted and the problem asks for the **indices** of two values summing to a target. Is "sort, then opposite ends" fine as is?
+  choices:
+    - Yes, always
+    - No; sorting loses the original indices unless you sort (value, index) pairs, and a hash map gives O(n)
+    - No; two pointers never work on pairs
+    - Yes, if you use stable_sort
+  answer: 1
+  explanation: >-
+    Sorting reorders elements, so the positions you find are positions in the sorted copy. Keep the original indices
+    alongside values, or use a hash map instead.

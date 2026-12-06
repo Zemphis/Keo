@@ -1,0 +1,27 @@
+- id: minimize-maximum:recipe
+  type: basic
+  front: Recipe for "minimise the maximum load over contiguous parts"?
+  back: Binary search the cap x in [0, total]; check feasibility greedily (fill each part as much as allowed); answer is
+    the smallest feasible x.
+- id: minimize-maximum:fits-code
+  type: code-recall
+  front: Greedy check - can w be split into at most k contiguous parts with load <= cap?
+  back: |
+    int parts = 1; long long load = 0;
+    for (int x : w) {
+        if (x > cap) return false;
+        if (load + x > cap) { parts++; load = 0; }
+        load += x;
+    }
+    return parts <= k;
+- id: minimize-maximum:why-greedy
+  type: basic
+  front: Why does the greedy "fill each part as much as possible" use the fewest parts?
+  back:
+    Any valid split can be shifted so earlier parts are at least as full as greedy's; the remaining items are then no
+    harder to split.
+- id: minimize-maximum:cost-card
+  type: complexity-recall
+  front: Binary search on the cap with a greedy check, n items, total T.
+  time: O(n log T)
+  space: O(1)

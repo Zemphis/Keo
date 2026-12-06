@@ -1,0 +1,84 @@
+- id: binary-trees:inorder
+  type: mcq
+  prompt: >-
+    Root 1 has left child 2 and right child 3; node 2 has children 4 (left) and 5 (right). What is the in-order
+    sequence?
+  choices: [1 2 4 5 3, 4 2 5 1 3, 4 5 2 3 1, 1 2 3 4 5]
+  answer: 1
+  explanation: >-
+    In-order visits the left subtree, then the node, then the right subtree: 4 2 5, then 1, then 3.
+- id: binary-trees:postorder-use
+  type: mcq
+  prompt: Which traversal order fits computing the size of every subtree?
+  choices: [Pre-order, In-order, Post-order, Level order]
+  answer: 2
+  explanation: >-
+    A node's size needs both children's sizes first, so the node is processed after its subtrees.
+- id: binary-trees:height-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+
+    struct TreeNode {
+        int val;
+        TreeNode* left;
+        TreeNode* right;
+        TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
+    };
+
+    int height(TreeNode* t) {
+        if (!t) return -1;
+        return 1 + std::max(height(t->left), height(t->right));
+    }
+
+    int main() {
+        TreeNode a(1), b(2), c(3), d(4);
+        a.left = &b;
+        a.right = &c;
+        b.right = &d;
+        std::cout << height(&a) << ' ' << height(&c) << ' ' << height(nullptr) << "\n";
+    }
+  answer: "2 0 -1\n"
+  explanation: >-
+    The longest path from the root is 1 → 2 → 4, two edges. A leaf has height 0, and the empty tree −1 by this
+    convention.
+- id: binary-trees:perfect
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A perfect binary tree with 4 levels has ___ nodes.
+  blanks: [['15']]
+  explanation: >-
+    1 + 2 + 4 + 8 = 15, which is $2^4 - 1$.
+- id: binary-trees:space
+  type: complexity-pick
+  prompt: What is the space complexity of recursive in-order traversal of a tree with $n$ nodes and height $h$?
+  measure: space
+  choices: [O(1), O(h), O(n log n), O(2^h)]
+  answer: 1
+  explanation: >-
+    The call stack holds one frame per level of the current path. That is $O(\log n)$ for a balanced tree and $O(n)$
+    for a chain.
+- id: binary-trees:levels
+  type: mcq
+  prompt: In level-order traversal, why record `int width = q.size()` before the inner loop?
+  choices:
+    - To avoid reading q.size() repeatedly for speed
+    - So the inner loop processes exactly the nodes of the current level, not the children it adds
+    - Because queue size changes are undefined
+    - To limit memory
+  answer: 1
+  explanation: >-
+    Children are pushed during the loop. Fixing the count first separates one level from the next.
+- id: binary-trees:complete
+  type: mcq
+  prompt: Which tree is **complete**?
+  choices:
+    - Every node has 0 or 2 children
+    - All levels full except possibly the last, which is filled from the left
+    - Every leaf is at the same depth
+    - Height is at most 2 log n
+  answer: 1
+  explanation: >-
+    That is the definition of complete; the first option is "full", the third "perfect".

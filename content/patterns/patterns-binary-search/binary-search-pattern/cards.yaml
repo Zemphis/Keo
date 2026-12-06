@@ -1,0 +1,23 @@
+- id: binary-search-pattern:first-true
+  type: code-recall
+  front: The "first true" binary search template over [lo, hi).
+  back: |
+    while (lo < hi) {
+        long long mid = lo + (hi - lo) / 2;
+        if (ok(mid)) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+- id: binary-search-pattern:three-q
+  type: basic
+  front: What three questions decide whether binary search applies?
+  back: Is there a yes/no question that flips once as a quantity grows? Can it be checked fast? Is the quantity's range
+    known?
+- id: binary-search-pattern:cues
+  type: basic
+  front: Name four cues for binary search beyond "sorted array".
+  back:
+    Minimum X such that something works, maximise the minimum, rotated sorted data, peaks in mountain arrays (also big
+    answer ranges with cheap checks).
+- id: binary-search-pattern:monotonic-card
+  type: cloze
+  text: Binary search requires the predicate to be {{monotonic}} - it flips from false to true only once.

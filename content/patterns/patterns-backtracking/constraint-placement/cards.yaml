@@ -1,0 +1,16 @@
+- id: constraint-placement:sets
+  type: basic
+  front: What arrays make "no shared column or diagonal" checks O(1)?
+  back: colUsed[c], diagUsed[r − c + n − 1] for "\" diagonals, antiUsed[r + c] for "/" diagonals.
+- id: constraint-placement:rows
+  type: cloze
+  text:
+    When pieces can't share a row, make {{one decision per row}} - place in an allowed column, or leave the row empty
+    if fewer pieces than rows are needed.
+- id: constraint-placement:prune-card
+  type: basic
+  front: Two cheap prunings for row-by-row placement?
+  back: Stop when fewer rows remain than pieces still to place; skip blocked or already-attacked cells immediately.
+- id: constraint-placement:undo
+  type: cloze
+  text: After exploring a placement, {{undo}} exactly the constraint flags you set, so sibling branches start clean.

@@ -1,0 +1,67 @@
+- id: complement-lookup:order
+  type: mcq
+  prompt: Why look up the partner **before** inserting the current element?
+  choices:
+    - It is faster
+    - So an element never pairs with itself and each pair is counted once
+    - Hash maps require it
+    - To keep the map sorted
+  answer: 1
+  explanation: >-
+    If x were inserted first, x = target − x would match itself.
+- id: complement-lookup:counts
+  type: mcq
+  prompt: To count all pairs with a given sum when values repeat, what should the map store?
+  choices: [A bool per value, How many times each value has been seen, The last index, The sum so far]
+  answer: 1
+  explanation: >-
+    A new element pairs with every earlier copy of its partner, so it adds that count.
+- id: complement-lookup:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <unordered_map>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 3, 3, 1, 5};
+        int target = 6;
+        std::unordered_map<int, int> seen;
+        long long pairs = 0;
+        for (int x : a) {
+            auto it = seen.find(target - x);
+            if (it != seen.end()) pairs += it->second;
+            seen[x]++;
+        }
+        std::cout << pairs << "\n";
+    }
+  answer: "4\n"
+  explanation: >-
+    The three 3s form 3 pairs among themselves (0 + 1 + 2), and 5 pairs with the 1: 4 in total.
+- id: complement-lookup:difference
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To count pairs whose difference is exactly k (k > 0), look up both x − k and ___ among earlier elements.
+  blanks: [['x + k', 'x+k']]
+  explanation: >-
+    An earlier element could be smaller or larger than x by k.
+- id: complement-lookup:cost
+  type: complexity-pick
+  prompt: What is the average time of the complement-lookup loop over $n$ values?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(1)]
+  answer: 0
+  explanation: >-
+    One lookup and one insert per element, each $O(1)$ on average.
+- id: complement-lookup:overflow
+  type: mcq
+  prompt: Values and the target are ints up to about $10^9$ in absolute value. Why compute `target - x` as long long?
+  choices:
+    - It's faster
+    - The difference can reach about 2 × 10^9 or more in magnitude, beyond int
+    - Hash maps need long long keys
+    - To avoid negative numbers
+  answer: 1
+  explanation: >-
+    Subtracting a large negative x from a large target overflows a 32-bit int.

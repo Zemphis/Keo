@@ -1,0 +1,75 @@
+- id: backtracking-pattern:cue
+  type: mcq
+  prompt: Which problem is the clearest backtracking candidate?
+  choices:
+    - Count paths in a 1000 × 1000 grid
+    - List every way to seat 8 guests so no two rivals sit side by side
+    - Find the median of a million numbers
+    - Shortest path in a road network
+  answer: 1
+  explanation: >-
+    "List every arrangement" under constraints with small n is a backtracking search.
+- id: backtracking-pattern:shape
+  type: mcq
+  prompt: You must choose exactly 4 of 12 volunteers. Which search shape?
+  choices: [Permutations with a used array, Combinations from a start index, Include/skip without a size limit, BFS]
+  answer: 1
+  explanation: >-
+    A start index generates each 4-element set once, in increasing index order.
+- id: backtracking-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    std::vector<int> a = {2, 1, 2};
+    std::vector<int> cur;
+
+    void go(int start) {
+        for (int x : cur) std::cout << x;
+        std::cout << ' ';
+        for (int i = start; i < (int)a.size(); i++) {
+            if (i > start && a[i] == a[i - 1]) continue;   // skip duplicates at this depth
+            cur.push_back(a[i]);
+            go(i + 1);
+            cur.pop_back();
+        }
+    }
+
+    int main() {
+        std::sort(a.begin(), a.end());
+        go(0);
+        std::cout << "\n";
+    }
+  answer: " 1 12 122 2 22 \n"
+  explanation: >-
+    Every distinct subset of {1, 2, 2} is printed once (the empty one first, as a lone space): 1, 12, 122, 2, 22. Skipping
+    equal values at the same depth prevents printing "12" and "2" twice.
+- id: backtracking-pattern:prune
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Keeping usedRow, usedCol and usedDiag arrays makes checking a queen placement O(___) instead of scanning all
+    placed queens.
+  blanks: [['1']]
+  explanation: >-
+    Each constraint becomes a single array lookup.
+- id: backtracking-pattern:size
+  type: mcq
+  prompt: Roughly how many leaves does a permutation search over 12 items have?
+  choices: ['About 4,000', 'About 4.8 × 10^8', 'About 10^6', 'About 144']
+  answer: 1
+  explanation: >-
+    12! ≈ 479 million; without strong pruning that's too slow.
+- id: backtracking-pattern:dp-instead
+  type: mcq
+  prompt: '"Number of ways to make change for 10,000 with these coins." Backtracking or DP?'
+  choices:
+    - Backtracking over every combination
+    - Dynamic programming over amounts
+    - Sorting
+    - Union-find
+  answer: 1
+  explanation: >-
+    The count is huge and the amount is large; the overlapping subproblems call for a DP table.

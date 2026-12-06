@@ -1,0 +1,103 @@
+- id: tries:cost
+  type: complexity-pick
+  prompt: What does `startsWith(p)` cost in a trie holding $n$ words, for a prefix of length $L$?
+  measure: time
+  choices: [O(L), O(n), O(n L), O(log n)]
+  answer: 0
+  explanation: >-
+    It follows one edge per character of the prefix; the number of stored words doesn't matter.
+- id: tries:end-flag
+  type: mcq
+  prompt: After inserting only "apple", why does `search("app")` return false while `startsWith("app")` returns true?
+  choices:
+    - The node for "app" exists but no word ends there
+    - The string app isn't stored anywhere in the trie
+    - search is case sensitive
+    - startsWith ignores the last letter
+  answer: 0
+  explanation: >-
+    The path exists because "apple" passes through it, but the end-of-word marker is only on the node for "apple".
+- id: tries:passing
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: After inserting "car", "cart" and "cat", the node for the prefix "car" has a passing count of ___.
+  blanks: [['2', two]]
+  explanation: >-
+    "car" and "cart" go through it; "cat" branches off after "ca".
+- id: tries:predict
+  type: predict-output
+  prompt: This trie counts how many words pass through each node. What does it print?
+  code: |
+    #include <array>
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    std::vector<std::array<int, 26>> nxt(1);
+    std::vector<int> passing(1, 0);
+
+    void insert(const std::string& w) {
+        int u = 0;
+        for (char ch : w) {
+            int c = ch - 'a';
+            if (nxt[u][c] == 0) {
+                nxt.push_back({});
+                passing.push_back(0);
+                nxt[u][c] = nxt.size() - 1;
+            }
+            u = nxt[u][c];
+            passing[u]++;
+        }
+    }
+
+    int count(const std::string& p) {
+        int u = 0;
+        for (char ch : p) {
+            u = nxt[u][ch - 'a'];
+            if (u == 0) return 0;
+        }
+        return passing[u];
+    }
+
+    int main() {
+        for (std::string w : {"sea", "seal", "see", "tea"}) insert(w);
+        std::cout << count("se") << ' ' << count("sea") << ' ' << count("t") << ' ' << count("x") << "\n";
+    }
+  answer: "3 2 1 0\n"
+  explanation: >-
+    "se" is a prefix of sea, seal and see; "sea" of sea and seal; "t" of tea; no word starts with x. (Here 0 doubles as
+    "no child", which works because the root is never anyone's child.)
+- id: tries:layout
+  type: mcq
+  prompt: When is a map of children better than an array of 26 per node?
+  choices:
+    - When the alphabet is large or most nodes have few children
+    - Always; arrays are slower
+    - When words are all lowercase
+    - Never
+  answer: 0
+  explanation: >-
+    An array costs a slot per possible letter per node. For Unicode text or sparse tries, a map saves a lot of memory
+    at some speed cost.
+- id: tries:vs-hashset
+  type: mcq
+  prompt: Which question can a trie answer efficiently but a hash set of whole words can't?
+  choices:
+    - Is w one of the words?
+    - How many words start with p?
+    - How many words are stored?
+    - Is the set empty?
+  answer: 1
+  explanation: >-
+    A hash set only matches complete keys. The trie's node for p knows how many words pass through it.
+- id: tries:grid-search
+  type: mcq
+  prompt: Why are tries useful when searching a letter grid for many dictionary words at once?
+  choices:
+    - They sort the words
+    - The search can stop extending a path as soon as no word has it as a prefix
+    - They compress the grid
+    - They avoid recursion
+  answer: 1
+  explanation: >-
+    Walking the trie alongside the grid path prunes every branch that can't spell any word.

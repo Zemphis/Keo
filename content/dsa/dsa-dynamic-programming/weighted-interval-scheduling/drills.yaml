@@ -1,0 +1,84 @@
+- id: weighted-interval-scheduling:greedy
+  type: mcq
+  prompt: 'Intervals [0, 10) worth 10, [0, 4) worth 6, [5, 9) worth 3. What does "earliest end first" give, and what is best?'
+  choices:
+    - 9 and 9
+    - 9, but the best is 10
+    - 10 and 10
+    - 13 and 13
+  answer: 1
+  explanation: >-
+    Earliest end takes the two short intervals (6 + 3). The single long interval is worth 10 on its own.
+- id: weighted-interval-scheduling:transition
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: After sorting by end time, dp[i] = max(dp[i-1], ___ + v_i), where p(i) counts intervals ending by start_i.
+  blanks: [['dp[p(i)]', 'dp[p[i]]', 'dp[p]']]
+  explanation: >-
+    Taking interval i leaves only the intervals that end before it starts, which form a prefix of length p(i).
+- id: weighted-interval-scheduling:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <array>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<std::array<long long, 3>> iv = {{2, 5, 6}, {1, 3, 5}, {4, 6, 5}, {0, 7, 9}};
+        std::sort(iv.begin(), iv.end(), [](auto& a, auto& b) { return a[1] < b[1]; });
+        int n = iv.size();
+        std::vector<long long> ends(n), dp(n + 1, 0);
+        for (int i = 0; i < n; i++) ends[i] = iv[i][1];
+        for (int i = 1; i <= n; i++) {
+            int p = std::upper_bound(ends.begin(), ends.end(), iv[i - 1][0]) - ends.begin();
+            dp[i] = std::max(dp[i - 1], dp[p] + iv[i - 1][2]);
+        }
+        for (long long x : dp) std::cout << x << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 5 6 10 10 \n"
+  explanation: >-
+    Sorted by end: [1,3) 5, [2,5) 6, [4,6) 5, [0,7) 9. Taking [1,3) and [4,6) gives 10; [0,7) alone gives only 9.
+- id: weighted-interval-scheduling:binary-search
+  type: mcq
+  prompt: Why can p(i) be found with binary search?
+  choices:
+    - Values are sorted
+    - After sorting by end time, the end times are sorted, and p(i) counts those <= start_i
+    - Intervals don't overlap
+    - Start times are sorted
+  answer: 1
+  explanation: >-
+    `upper_bound(ends, start_i)` gives the number of intervals ending no later than interval i starts.
+- id: weighted-interval-scheduling:touching
+  type: mcq
+  prompt: Intervals are half-open, so [1, 5) and [5, 8) are compatible. Which call finds p(i)?
+  choices:
+    - lower_bound(ends, start_i)
+    - upper_bound(ends, start_i)
+    - lower_bound(ends, start_i + 1) - 1
+    - upper_bound(ends, start_i - 1)
+  answer: 1
+  explanation: >-
+    `upper_bound` counts ends <= start, which includes an interval ending exactly when this one starts.
+- id: weighted-interval-scheduling:cost
+  type: complexity-pick
+  prompt: What is the total running time with sorting and binary search?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 1
+  explanation: >-
+    Sorting plus one $O(\log n)$ search per interval.
+- id: weighted-interval-scheduling:recover
+  type: mcq
+  prompt: Walking back through dp to recover the chosen intervals, when was interval i taken?
+  choices:
+    - When dp[i] == dp[i-1]
+    - When dp[i] != dp[i-1]
+    - When p(i) == 0
+    - Always
+  answer: 1
+  explanation: >-
+    If skipping it gives the same value, it isn't needed; otherwise it must have been taken, and you jump to p(i).

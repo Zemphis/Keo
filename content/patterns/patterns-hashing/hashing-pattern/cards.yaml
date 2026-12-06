@@ -1,0 +1,21 @@
+- id: hashing-pattern:four-shapes
+  type: basic
+  front: What are the four shapes of hash map problems?
+  back: Seen before / complement lookup, counting frequencies, grouping by a canonical key, storing prefix states.
+- id: hashing-pattern:key-properties
+  type: basic
+  front: What makes a good grouping key?
+  back: Canonical (equivalent items share it), discriminating (different items rarely do) and cheap to compute.
+- id: hashing-pattern:check-then-insert
+  type: cloze
+  text: For pair problems, {{check before inserting}} the current element so it never pairs with itself.
+- id: hashing-pattern:mask-key
+  type: code-recall
+  front: Build a 26-bit mask of the letters present in word w.
+  back: |
+    int mask = 0;
+    for (char c : w) mask |= 1 << (c - 'a');
+- id: hashing-pattern:alternatives
+  type: basic
+  front: When is a hash map not the best choice for counting or lookup?
+  back: Small integer keys (use an array), or when order is needed (use std::map or sorting).

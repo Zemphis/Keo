@@ -1,0 +1,74 @@
+- id: recurrences:write
+  type: mcq
+  prompt: A function does $O(n)$ work, then calls itself on each half of its input. Which recurrence describes it?
+  choices: ['T(n) = T(n/2) + O(n)', 'T(n) = 2T(n/2) + O(n)', 'T(n) = 2T(n - 1) + O(n)', 'T(n) = T(n - 1) + O(1)']
+  answer: 1
+  explanation: >-
+    Two recursive calls, each on half the input, plus linear work outside them.
+- id: recurrences:binary
+  type: complexity-pick
+  prompt: Solve $T(n) = T(n/2) + O(1)$.
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 1
+  explanation: >-
+    One call per level, constant work each, $\log_2 n$ levels. That is binary search.
+- id: recurrences:tree-constant
+  type: complexity-pick
+  prompt: Solve $T(n) = 2T(n/2) + O(1)$.
+  measure: time
+  choices: [O(log n), O(n), O(n log n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Level totals are 1, 2, 4, …, n: the leaves dominate and the sum is about $2n$.
+- id: recurrences:subtract
+  type: complexity-pick
+  prompt: Solve $T(n) = T(n - 1) + O(n)$.
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 2
+  explanation: >-
+    Unrolling gives $n + (n - 1) + \dots + 1 = O(n^2)$. The master theorem doesn't apply because the size shrinks by
+    subtraction.
+- id: recurrences:master-leaves
+  type: complexity-pick
+  prompt: Solve $T(n) = 4T(n/2) + O(n)$ with the master theorem.
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n^4)]
+  answer: 2
+  explanation: >-
+    $a = 4$, $b^d = 2^1 = 2$; $a > b^d$, so $O(n^{\log_2 4}) = O(n^2)$.
+- id: recurrences:predict-calls
+  type: predict-output
+  prompt: This counts the calls made by a function that splits into two halves. What does it print?
+  code: |
+    #include <iostream>
+
+    int calls = 0;
+
+    void visit(int n) {
+        calls++;
+        if (n <= 1) return;
+        visit(n / 2);
+        visit(n - n / 2);
+    }
+
+    int main() {
+        visit(16);
+        std::cout << calls << "\n";
+    }
+  answer: "31\n"
+  explanation: >-
+    The tree has 1 + 2 + 4 + 8 + 16 = 31 nodes: about $2n$ calls of constant work, so $T(n) = 2T(n/2) + O(1) = O(n)$.
+- id: recurrences:not-master
+  type: mcq
+  prompt: Why can't the master theorem solve naive Fibonacci's $T(n) = T(n-1) + T(n-2) + O(1)$?
+  choices:
+    - It has a constant term
+    - Its subproblems shrink by subtraction and differ in size, not by a factor b
+    - It has two recursive calls
+    - The master theorem only works for sorting
+  answer: 1
+  explanation: >-
+    The theorem needs a calls of size $n/b$. Here sizes are $n - 1$ and $n - 2$; the recursion tree shows exponential
+    growth.

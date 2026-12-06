@@ -1,0 +1,20 @@
+id: drill-charges
+title: Drill charges
+difficulty: hard
+tags: [graph-traversal, bfs]
+signature:
+  function: shortestDig
+  returns: int
+  params:
+    - { name: mine, type: vector<string> }
+    - { name: charges, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Standing on a tile with 3 charges left is not the same situation as standing there with none. What should a search node
+    contain?
+  - BFS over states (row, col, charges left). Moving into a rock tile uses one charge; a move is allowed only if a charge is
+    available.
+  - Keep visited[row][col][charges]. Start from (0, 0, charges) at distance 0; the first time you pop the bottom-right tile
+    (in any state), return its distance. Return -1 if the queue empties.

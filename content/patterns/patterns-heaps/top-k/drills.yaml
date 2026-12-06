@@ -1,0 +1,67 @@
+- id: top-k:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        std::priority_queue<int, std::vector<int>, std::greater<int>> best;
+        for (int x : {5, 9, 1, 7, 3, 8}) {
+            best.push(x);
+            if (best.size() > 3) best.pop();
+        }
+        std::vector<int> out;
+        while (!best.empty()) { out.push_back(best.top()); best.pop(); }
+        for (int i = (int)out.size() - 1; i >= 0; i--) std::cout << out[i] << ' ';
+        std::cout << "\n";
+    }
+  answer: "9 8 7 \n"
+  explanation: >-
+    The heap ends with the three largest values; popping gives them smallest first, so the reversed output is 9 8 7.
+- id: top-k:which
+  type: mcq
+  prompt: To find the 5 smallest of a million numbers arriving one by one, use…
+  choices: [A min-heap of all values, A max-heap capped at 5, A min-heap capped at 5, Sorting at the end]
+  answer: 1
+  explanation: >-
+    The max-heap's top is the largest of the current 5 smallest, the one to evict when a smaller number arrives.
+- id: top-k:cost
+  type: complexity-pick
+  prompt: What is the time of the size-k heap method over $n$ items?
+  measure: time
+  choices: [O(n), O(n log k), O(n log n), O(k log n)]
+  answer: 1
+  explanation: >-
+    Each item causes at most a push and a pop on a heap of size k + 1.
+- id: top-k:top
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: After processing everything with a min-heap capped at size k, its top is the ___-th largest value.
+  blanks: [[k]]
+  explanation: >-
+    It is the smallest of the k largest values.
+- id: top-k:order
+  type: mcq
+  prompt: The heap holds the top k. How do you return them from best to worst?
+  choices:
+    - Iterate over the priority_queue directly
+    - Pop all into a vector (worst first) and reverse it, or sort the k items
+    - They're already sorted
+    - Call std::sort on the priority_queue
+  answer: 1
+  explanation: >-
+    A heap is only partially ordered; popping yields items in heap order, from worst to best for a min-heap of the top k.
+- id: top-k:ties
+  type: mcq
+  prompt: Why must tie-breaking rules be inside the heap's comparator?
+  choices:
+    - For speed
+    - So "the weakest of the kept items" is well defined and the right item is evicted on ties
+    - Because priority_queue requires unique keys
+    - They don't need to be
+  answer: 1
+  explanation: >-
+    With ties ignored, the heap may evict the item the rules say should stay.

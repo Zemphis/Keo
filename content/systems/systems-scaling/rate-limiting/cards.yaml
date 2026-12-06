@@ -1,0 +1,20 @@
+- id: rate-limiting:algos
+  type: basic
+  front: The five rate-limiting algorithms.
+  back: Fixed window, sliding window log, sliding window counter, token bucket, leaky bucket.
+- id: rate-limiting:token-card
+  type: basic
+  front: How does a token bucket work?
+  back: Up to B tokens, refilled at rate r; each request spends one or is rejected. Allows bursts of B, average rate r.
+- id: rate-limiting:fixed-flaw
+  type: cloze
+  text: Fixed windows allow up to {{twice the limit}} in a short burst around a window boundary.
+- id: rate-limiting:distributed
+  type: basic
+  front: Key concerns for a distributed rate limiter.
+  back: Atomic updates in a shared store (or local buckets synced periodically), the extra network hop, and fail-open vs
+    fail-closed when the store is down.
+- id: rate-limiting:response
+  type: basic
+  front: How should a server respond to a rate-limited client?
+  back: 429 Too Many Requests with Retry-After (and quota headers); clients back off exponentially with jitter.

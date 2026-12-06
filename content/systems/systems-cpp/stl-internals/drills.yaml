@@ -1,0 +1,92 @@
+- id: stl-internals:predict-map
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <map>
+    #include <set>
+    #include <string>
+
+    int main() {
+        std::map<std::string, int> stock = {{"pear", 4}, {"apple", 9}, {"fig", 2}};
+        stock["kiwi"];
+        stock["fig"] += 5;
+        for (const auto& [name, n] : stock) std::cout << name << "=" << n << " ";
+        std::set<int> s = {10, 20, 30, 40};
+        std::cout << "| " << *s.lower_bound(25) << " " << *s.upper_bound(30) << " " << s.count(20) << "\n";
+    }
+  answer: "apple=9 fig=7 kiwi=0 pear=4 | 30 40 1\n"
+  explanation: >-
+    map iterates in key order; operator[] on a missing key inserts 0. lower_bound(25) is the first element ≥ 25, upper_bound(30) the
+    first element > 30.
+- id: stl-internals:predict-heap
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <deque>
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        std::priority_queue<int> maxHeap;
+        std::priority_queue<int, std::vector<int>, std::greater<int>> minHeap;
+        for (int x : {5, 1, 8, 3}) {
+            maxHeap.push(x);
+            minHeap.push(x);
+        }
+        maxHeap.pop();
+        std::cout << maxHeap.top() << " " << minHeap.top() << " ";
+        std::deque<int> d = {2, 3};
+        d.push_front(1);
+        d.push_back(4);
+        std::cout << d.front() << d[2] << d.back() << "\n";
+    }
+  answer: "5 1 134\n"
+  explanation: >-
+    Popping the max (8) leaves 5 on top; the min-heap's top is 1. The deque becomes 1 2 3 4, so front, d[2] and back are 1, 3, 4.
+- id: stl-internals:invalidate
+  type: mcq
+  prompt: Which operation can invalidate every iterator into a std::vector?
+  choices:
+    - Reading v[0]
+    - push_back that exceeds the capacity
+    - Calling size()
+    - Sorting a copy of the vector
+  answer: 1
+  explanation: >-
+    Reallocation moves all elements to a new block.
+- id: stl-internals:map-impl
+  type: mcq
+  prompt: What data structure usually implements std::map?
+  choices: [A hash table, A red-black tree, A sorted vector, A skip list]
+  answer: 1
+  explanation: >-
+    A balanced binary search tree gives O(log n) operations and sorted iteration.
+- id: stl-internals:rehash
+  type: mcq
+  prompt: An unordered_map rehashes. What stays valid?
+  choices:
+    - Iterators
+    - Pointers and references to its elements
+    - Nothing
+    - The iteration order
+  answer: 1
+  explanation: >-
+    Nodes don't move, but they are redistributed among new buckets, so iterators are invalidated.
+- id: stl-internals:sso
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Storing short strings inside the std::string object itself, without a heap allocation, is the small string ___.
+  blanks: [[optimisation, optimization]]
+  explanation: >-
+    It makes short strings cheap to create and copy.
+- id: stl-internals:push-back
+  type: complexity-pick
+  prompt: What is the amortised time of std::vector::push_back?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    Geometric growth spreads the occasional O(n) reallocation across many cheap pushes.

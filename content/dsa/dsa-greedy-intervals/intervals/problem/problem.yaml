@@ -1,0 +1,21 @@
+id: free-slots
+title: Free slots
+difficulty: medium
+tags: [intervals, sorting]
+signature:
+  function: countFreeSlots
+  returns: int
+  params:
+    - { name: bookings, type: vector<vector<int>> }
+    - { name: dayLength, type: int }
+    - { name: minLength, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Bookings can overlap and arrive in any order. What would make the free stretches easy to read off?
+  - Sort the bookings by start and merge overlapping ones. The free time is before the first block, between consecutive
+    blocks, and after the last block.
+  - Walk the sorted bookings with a variable busyUntil (starting at 0). When a booking starts after busyUntil, the gap
+    [busyUntil, start) is free - count it if long enough. Then busyUntil = max(busyUntil, end). Finally check
+    [busyUntil, dayLength).

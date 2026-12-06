@@ -1,0 +1,23 @@
+- id: locks-and-synchronization:guard-code
+  type: code-recall
+  front: Increment a shared counter safely with a mutex.
+  back: |
+    std::lock_guard<std::mutex> lock(m);
+    count++;
+- id: locks-and-synchronization:cv
+  type: code-recall
+  front: Wait on a condition variable until the queue is non-empty.
+  back: |
+    std::unique_lock<std::mutex> lock(m);
+    cv.wait(lock, [] { return !q.empty(); });
+- id: locks-and-synchronization:sem
+  type: basic
+  front: Mutex vs counting semaphore?
+  back: A mutex admits one thread and is released by its owner; a semaphore admits up to N and any thread may release it.
+- id: locks-and-synchronization:granularity
+  type: cloze
+  text: Coarse locks are simple but serialise work; {{fine-grained}} locks allow parallelism but are harder to get right.
+- id: locks-and-synchronization:rw-card
+  type: basic
+  front: What does std::shared_mutex allow?
+  back: Many readers at once (shared_lock) or one writer alone (unique_lock).

@@ -1,0 +1,17 @@
+- id: ood-interviews:process
+  type: basic
+  front: The OOD interview process.
+  back:
+    Clarify use cases, identify objects, define relationships, assign responsibilities, sketch interfaces, walk a use case,
+    refine and extend.
+- id: ood-interviews:mistakes
+  type: basic
+  front: Four common OOD mistakes.
+  back: God classes, deep inheritance, exposing internals, anaemic data-only objects (also coding before agreeing on use cases).
+- id: ood-interviews:interfaces
+  type: cloze
+  text: Use interfaces where {{variation is expected}} (pricing, payment, notification), and keep the rest concrete.
+- id: ood-interviews:relationships
+  type: basic
+  front: Three kinds of relationships between classes.
+  back: Has-a (composition), is-a (inheritance), uses (a dependency passed in), each with multiplicities.

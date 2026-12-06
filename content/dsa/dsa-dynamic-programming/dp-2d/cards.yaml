@@ -1,0 +1,24 @@
+- id: dp-2d:lcs-code
+  type: code-recall
+  front: LCS length of strings a and b.
+  back: |
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            dp[i][j] = (a[i-1] == b[j-1]) ? dp[i-1][j-1] + 1
+                                         : max(dp[i-1][j], dp[i][j-1]);
+- id: dp-2d:grid-card
+  type: basic
+  front: Grid path DP (right/down moves) - state and transition?
+  back: dp[r][c] = paths (or best value) reaching (r, c); combine dp[r−1][c] and dp[r][c−1].
+- id: dp-2d:prefix-index
+  type: cloze
+  text: String DPs index by {{prefix length}}, so row and column 0 stand for the empty prefix.
+- id: dp-2d:rolling
+  type: basic
+  front: When can a 2-D DP keep only one or two rows?
+  back: When each state reads only the current and previous row, and you don't need to reconstruct the solution.
+- id: dp-2d:lcs-complexity
+  type: complexity-recall
+  front: Longest common subsequence of strings of lengths n and m (full table).
+  time: O(n m)
+  space: O(n m)

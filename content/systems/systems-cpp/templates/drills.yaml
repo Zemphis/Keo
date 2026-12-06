@@ -1,0 +1,88 @@
+- id: templates:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    template <typename T>
+    T largest(const std::vector<T>& v) {
+        T best = v[0];
+        for (const T& x : v)
+            if (best < x) best = x;
+        return best;
+    }
+
+    template <typename T, int N>
+    int capacityOf(const T (&)[N]) { return N; }
+
+    int main() {
+        std::vector<int> a = {4, 11, 7};
+        std::vector<std::string> b = {"pear", "apple", "plum"};
+        double c[5] = {};
+        std::cout << largest(a) << " " << largest(b) << " " << capacityOf(c) << "\n";
+    }
+  answer: "11 plum 5\n"
+  explanation: >-
+    Strings compare alphabetically, so "plum" is largest. N is deduced from the array's type, double[5].
+- id: templates:specialise
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    template <typename T>
+    const char* kind(T) { return "generic"; }
+
+    template <>
+    const char* kind<bool>(bool) { return "bool"; }
+
+    const char* kind(double) { return "double"; }
+
+    int main() {
+        std::cout << kind(3) << " " << kind(true) << " " << kind(2.5) << " " << kind('x') << "\n";
+    }
+  answer: "generic bool double generic\n"
+  explanation: >-
+    int and char use the generic template; bool uses the explicit specialisation; for 2.5 the exact non-template overload wins.
+- id: templates:deduce
+  type: mcq
+  prompt: Why does std::max(3, 4.5) fail to compile?
+  choices:
+    - max only works on integers
+    - The two arguments deduce T as int and double, which conflict
+    - 4.5 is too large
+    - max needs three arguments
+  answer: 1
+  explanation: >-
+    Specify the type explicitly, as in std::max<double>(3, 4.5).
+- id: templates:cost
+  type: mcq
+  prompt: What is the main cost of heavy template use?
+  choices:
+    - Slower run time due to indirect calls
+    - Longer compile times and larger binaries, since each instantiation is separate code
+    - More memory per object
+    - Templates can't be inlined
+  answer: 1
+  explanation: >-
+    Run time is usually fast; the costs are paid at build time and in code size.
+- id: templates:vs-virtual
+  type: mcq
+  prompt: A program loads shapes from a file and stores them together in one container. Templates or virtual functions?
+  choices:
+    - Templates, they are faster
+    - Virtual functions - the concrete types are known only at run time and must share a container
+    - Neither
+    - Both are impossible
+  answer: 1
+  explanation: >-
+    A vector<unique_ptr<Shape>> needs run-time polymorphism.
+- id: templates:concept
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A C++20 ___ names the requirements a template places on its type parameters.
+  blanks: [[concept]]
+  explanation: >-
+    Violations are reported clearly at the call site.

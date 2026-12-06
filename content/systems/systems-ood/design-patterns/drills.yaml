@@ -1,0 +1,85 @@
+- id: design-patterns:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <vector>
+
+    class Thermostat {
+        std::vector<std::function<void(int)>> listeners;
+    public:
+        void subscribe(std::function<void(int)> f) { listeners.push_back(f); }
+        void set(int t) {
+            for (auto& f : listeners) f(t);
+        }
+    };
+
+    int main() {
+        Thermostat th;
+        int alerts = 0;
+        th.subscribe([](int t) { std::cout << "display " << t << "\n"; });
+        th.subscribe([&alerts](int t) { if (t > 25) alerts++; });
+        th.set(22);
+        th.set(28);
+        th.set(30);
+        std::cout << "alerts " << alerts << "\n";
+    }
+  answer: "display 22\ndisplay 28\ndisplay 30\nalerts 2\n"
+  explanation: >-
+    Every set notifies both listeners: the display prints each temperature, and the alert listener counts 28 and 30.
+- id: design-patterns:strategy-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct Shipping {
+        virtual int cost(int kg) const = 0;
+        virtual ~Shipping() = default;
+    };
+    struct Flat : Shipping { int cost(int) const override { return 5; } };
+    struct PerKilo : Shipping { int cost(int kg) const override { return 2 * kg; } };
+
+    int checkout(int kg, const Shipping& rule) { return 10 + rule.cost(kg); }
+
+    int main() {
+        Flat f;
+        PerKilo p;
+        std::cout << checkout(1, f) << " " << checkout(1, p) << " " << checkout(4, p) << "\n";
+    }
+  answer: "15 12 18\n"
+  explanation: >-
+    The same checkout code uses whichever strategy it's given: 10 + 5, 10 + 2, 10 + 8.
+- id: design-patterns:which-decorator
+  type: mcq
+  prompt: A file writer needs optional compression, encryption and logging, in any combination. Which pattern fits?
+  choices: [Singleton, Decorator, Builder, Adapter]
+  answer: 1
+  explanation: >-
+    Each wrapper adds one behaviour and they stack, avoiding a subclass per combination.
+- id: design-patterns:singleton
+  type: mcq
+  prompt: Why is a singleton often considered a design smell?
+  choices:
+    - It is slow
+    - It is hidden global state, coupling code to one instance and making tests interfere
+    - It can't be thread-safe in C++
+    - It uses too much memory
+  answer: 1
+  explanation: >-
+    Passing one instance explicitly keeps dependencies visible and testable.
+- id: design-patterns:adapter
+  type: mcq
+  prompt: A third-party SDK has charge(amountCents, currencyCode) but your code expects a PaymentGateway with pay(Money). Which pattern?
+  choices: [Observer, Adapter, Factory, Strategy]
+  answer: 1
+  explanation: >-
+    An adapter implements PaymentGateway by translating calls to the SDK.
+- id: design-patterns:builder
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The ___ pattern constructs an object with many optional parts through a chain of named setter calls.
+  blanks: [[builder]]
+  explanation: >-
+    It replaces long, unreadable constructor parameter lists.

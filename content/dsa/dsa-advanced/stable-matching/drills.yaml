@@ -1,0 +1,94 @@
+- id: stable-matching:unstable
+  type: mcq
+  prompt: When is a pair (p, r) unstable in a matching?
+  choices:
+    - When p is matched to their last choice
+    - When p and r are not matched together but each prefers the other to their current partner
+    - When r rejected p
+    - When p proposed to r
+  answer: 1
+  explanation: >-
+    Both must prefer each other; one-sided preference doesn't break a matching.
+- id: stable-matching:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        int n = 3;
+        std::vector<std::vector<int>> prefP = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}};
+        std::vector<std::vector<int>> prefR = {{2, 1, 0}, {0, 2, 1}, {0, 1, 2}};
+        std::vector<std::vector<int>> rankR(n, std::vector<int>(n));
+        for (int r = 0; r < n; r++)
+            for (int i = 0; i < n; i++) rankR[r][prefR[r][i]] = i;
+        std::vector<int> next(n, 0), partnerOfR(n, -1);
+        std::queue<int> freeP;
+        for (int p = 0; p < n; p++) freeP.push(p);
+        while (!freeP.empty()) {
+            int p = freeP.front(); freeP.pop();
+            int r = prefP[p][next[p]++];
+            if (partnerOfR[r] == -1) partnerOfR[r] = p;
+            else if (rankR[r][p] < rankR[r][partnerOfR[r]]) { freeP.push(partnerOfR[r]); partnerOfR[r] = p; }
+            else freeP.push(p);
+        }
+        for (int r = 0; r < n; r++) std::cout << partnerOfR[r] << ' ';
+        std::cout << "\n";
+    }
+  answer: "2 0 1 \n"
+  explanation: >-
+    Proposer 0 takes receiver 0, then loses it to proposer 1. Proposer 2 takes receiver 1, then loses it to proposer 0.
+    Proposer 2 moves on to receiver 0, who prefers 2 over 1, and proposer 1 ends with receiver 2.
+- id: stable-matching:proposals
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With n proposers and n receivers, the algorithm makes at most n^___ proposals.
+  blanks: [['2', two]]
+  explanation: >-
+    Each proposer proposes to each receiver at most once.
+- id: stable-matching:trade-up
+  type: mcq
+  prompt: Over the course of the algorithm, how does a receiver's partner change?
+  choices:
+    - It can get worse
+    - It only gets better (from the receiver's point of view)
+    - It never changes
+    - It changes at random
+  answer: 1
+  explanation: >-
+    A receiver switches only to someone they rank higher, which is the key to the stability argument.
+- id: stable-matching:favours
+  type: mcq
+  prompt: Which side does the propose-and-reject algorithm favour?
+  choices:
+    - The receivers
+    - The proposers, who each get their best partner among all stable matchings
+    - Neither; the result is the same either way
+    - Whoever has shorter lists
+  answer: 1
+  explanation: >-
+    Swapping roles can produce a different stable matching that is better for the other side.
+- id: stable-matching:rank-table
+  type: mcq
+  prompt: Why precompute rankR[r][p] instead of searching r's preference list each time?
+  choices:
+    - To use less memory
+    - So "does r prefer p to the current partner?" is O(1), keeping the total at O(n^2)
+    - It is required for correctness
+    - To sort the proposers
+  answer: 1
+  explanation: >-
+    Searching a list would make each comparison O(n) and the algorithm O(n^3).
+- id: stable-matching:stable-not-ideal
+  type: mcq
+  prompt: Does a stable matching mean everyone gets their first choice?
+  choices:
+    - Yes
+    - No; it only means no two people both prefer each other over their partners
+    - Only for the proposers
+    - Only when n is even
+  answer: 1
+  explanation: >-
+    Stability is about the absence of mutually better pairs, not about top choices.

@@ -1,0 +1,20 @@
+id: festival-lineup
+title: Festival lineup
+difficulty: medium
+tags: [dp, knapsack]
+signature:
+  function: bestLineup
+  returns: long long
+  params:
+    - { name: fee, type: vector<int> }
+    - { name: draw, type: vector<int> }
+    - { name: budget, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Picking acts with the best draw per unit of fee can fail. Try a small example where it does.
+  - Each act is taken at most once, and the budget is small. Let best[w] be the largest total draw with total fees at
+    most w.
+  - For each act, loop w from budget down to fee[i] and set best[w] = max(best[w], best[w - fee[i]] + draw[i]), with
+    best in long long. Return best[budget].

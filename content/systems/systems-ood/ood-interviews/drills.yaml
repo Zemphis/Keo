@@ -1,0 +1,59 @@
+- id: ood-interviews:first
+  type: mcq
+  prompt: What should you do first in an OOD interview?
+  choices:
+    - Write the main class in full
+    - Clarify the users, main use cases and scope
+    - Draw an inheritance hierarchy
+    - Choose design patterns
+  answer: 1
+  explanation: >-
+    Everything else depends on which use cases you are modelling.
+- id: ood-interviews:loan
+  type: mcq
+  prompt: Why model a Loan as its own class rather than a field on Member or Tool?
+  choices:
+    - Classes are free
+    - It carries data about the relationship itself (dates, fees) and can have behaviour (overdue)
+    - C++ requires it
+    - To make the code longer
+  answer: 1
+  explanation: >-
+    Relationships with their own data deserve their own objects.
+- id: ood-interviews:god
+  type: mcq
+  prompt: A single LibrarySystem class handles members, tools, loans, fees and notifications. What is this called?
+  choices: [A god class, A strategy, A decorator, An adapter]
+  answer: 0
+  explanation: >-
+    It has many reasons to change; split responsibilities into focused classes.
+- id: ood-interviews:strategy
+  type: mcq
+  prompt: The late-fee rule might change for holidays or members with a premium plan. How do you model it?
+  choices:
+    - Hard-code it in Library with if statements
+    - A FeePolicy interface (strategy) with one implementation per rule
+    - A global variable
+    - Subclass Library for each rule
+  answer: 1
+  explanation: >-
+    New rules become new classes; the library code doesn't change.
+- id: ood-interviews:order
+  type: order-lines
+  prompt: Order the steps of the OOD process.
+  language: text
+  lines:
+    - Clarify scope and use cases
+    - Identify core objects
+    - Define relationships
+    - Assign responsibilities and sketch interfaces
+    - Walk through a use case and refine
+  explanation: >-
+    Use cases drive the objects, which drive relationships and responsibilities.
+- id: ood-interviews:encapsulate
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Put behaviour next to the ___ it needs, so rules can't be bypassed by callers.
+  blanks: [[data]]
+  explanation: >-
+    That keeps invariants inside the object that owns them.

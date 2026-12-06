@@ -1,0 +1,93 @@
+- id: binary-search-trees:valid-or-not
+  type: mcq
+  prompt: >-
+    Root 5 has left child 4 and right child 8; node 4 has a right child 6. Is this a valid BST?
+  choices:
+    - Yes, every child is on the correct side of its parent
+    - No, 6 is in the left subtree of 5 but larger than 5
+    - No, 8 should be on the left
+    - Yes, because in-order is sorted
+  answer: 1
+  explanation: >-
+    The property covers whole subtrees. In-order gives 4 6 5 8, which isn't sorted, confirming it is invalid.
+- id: binary-search-trees:inorder-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct TreeNode {
+        int val;
+        TreeNode* left;
+        TreeNode* right;
+        TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
+    };
+
+    TreeNode* insert(TreeNode* t, int x) {
+        if (!t) return new TreeNode(x);
+        if (x < t->val) t->left = insert(t->left, x);
+        else if (x > t->val) t->right = insert(t->right, x);
+        return t;
+    }
+
+    void inorder(TreeNode* t) {
+        if (!t) return;
+        inorder(t->left);
+        std::cout << t->val << ' ';
+        inorder(t->right);
+    }
+
+    int main() {
+        TreeNode* root = nullptr;
+        for (int x : {50, 30, 70, 20, 40, 30, 60}) root = insert(root, x);
+        inorder(root);
+        std::cout << "\n";
+    }
+  answer: "20 30 40 50 60 70 \n"
+  explanation: >-
+    In-order traversal of a BST is sorted, and the duplicate 30 was ignored by the insert.
+- id: binary-search-trees:successor
+  type: mcq
+  prompt: Deleting a node with two children, which value replaces it?
+  choices:
+    - Its parent's value
+    - The smallest value in its right subtree (the in-order successor)
+    - The largest value in its right subtree
+    - Its left child's value
+  answer: 1
+  explanation: >-
+    The successor is larger than everything on the left and smaller than everything else on the right, so the BST
+    property holds. (The in-order predecessor works too.)
+- id: binary-search-trees:sorted-insert
+  type: complexity-pick
+  prompt: Inserting $n$ values in increasing order into a plain (unbalanced) BST. What does each later search cost in the worst case?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 2
+  explanation: >-
+    Each value goes to the right of the previous one, producing a chain of height $n - 1$.
+- id: binary-search-trees:validate-bounds
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: When validating a BST recursively, moving to the left child replaces the ___ bound with the node's value.
+  blanks: [[upper, high, hi, maximum]]
+  explanation: >-
+    Everything in the left subtree must be smaller than the node, so the node's value becomes the new upper bound.
+- id: binary-search-trees:set-choice
+  type: mcq
+  prompt: You need the smallest stored value greater than or equal to x, many times. Which container?
+  choices: [std::unordered_set, std::set, std::vector (unsorted), std::queue]
+  answer: 1
+  explanation: >-
+    `std::set::lower_bound` answers this in $O(\log n)$. Hash sets have no order.
+- id: binary-search-trees:kth
+  type: mcq
+  prompt: How can you find the k-th smallest value in a BST?
+  choices:
+    - Level-order traversal, k-th node visited
+    - In-order traversal, k-th node visited
+    - Go left k times
+    - Pre-order traversal, k-th node visited
+  answer: 1
+  explanation: >-
+    In-order visits values in increasing order, so the k-th visited is the k-th smallest.

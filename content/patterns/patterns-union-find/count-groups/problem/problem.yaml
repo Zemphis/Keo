@@ -1,0 +1,18 @@
+id: study-circles
+title: Study circles
+difficulty: easy
+tags: [union-find]
+signature:
+  function: studyCircles
+  returns: int
+  params:
+    - { name: n, type: int }
+    - { name: pairs, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Start with every student in their own circle. What happens to the number of circles when two students from different
+    circles study together?
+  - Use union-find. Each pair either merges two circles (one fewer circle) or joins students already in the same circle.
+  - Start a counter at n and decrement it whenever find(a) != find(b) before uniting them.

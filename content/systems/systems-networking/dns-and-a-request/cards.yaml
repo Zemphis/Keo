@@ -1,0 +1,17 @@
+- id: dns-and-a-request:steps
+  type: basic
+  front: The main steps of loading a URL.
+  back:
+    Parse URL, DNS lookup, TCP handshake, TLS handshake, HTTP request through CDN/load balancer/proxies, server work,
+    response, browser rendering and sub-resource fetches.
+- id: dns-and-a-request:dns-chain
+  type: cloze
+  text: A resolver on a cache miss asks a {{root}} server, then a {{TLD}} server, then the {{authoritative}} server.
+- id: dns-and-a-request:dns-caches
+  type: basic
+  front: Where are DNS answers cached?
+  back: Browser, operating system, recursive resolver; each for up to the record's TTL.
+- id: dns-and-a-request:reuse
+  type: basic
+  front: What does a kept-alive connection save on the next request?
+  back: The TCP handshake and the TLS handshake, at least one round trip each.

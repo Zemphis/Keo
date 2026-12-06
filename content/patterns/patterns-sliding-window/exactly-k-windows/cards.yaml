@@ -1,0 +1,30 @@
+- id: exactly-k-windows:identity-card
+  type: cloze
+  text: Count windows with exactly K as {{atMost(K) − atMost(K − 1)}}.
+- id: exactly-k-windows:why
+  type: basic
+  front: Why doesn't the plain sliding window count "exactly K" windows?
+  back: For a fixed right end, valid left ends form a middle range (shrinking can drop below K), but one pointer can
+    only count a range that ends at r.
+- id: exactly-k-windows:atmost
+  type: code-recall
+  front: Count subarrays with at most K distinct values.
+  back: |
+    for (int r = 0; r < n; r++) {
+        if (cnt[a[r]]++ == 0) distinct++;
+        while (distinct > K)
+            if (--cnt[a[l++]] == 0) distinct--;
+        total += r - l + 1;
+    }
+- id: exactly-k-windows:monotone-check
+  type: basic
+  front: What must be true of the counted quantity for the atMost trick to work?
+  back: It must be monotone. Adding an element can't decrease it and removing one can't increase it.
+- id: exactly-k-windows:not-monotone
+  type: cloze
+  text: '"Values appearing exactly once" is {{not monotone}}: adding a second copy removes a value from the set.'
+- id: exactly-k-windows:cost-card
+  type: complexity-recall
+  front: Count subarrays with exactly K distinct values using two atMost passes.
+  time: O(n) average
+  space: O(n)

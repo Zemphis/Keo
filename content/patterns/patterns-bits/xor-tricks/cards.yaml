@@ -1,0 +1,18 @@
+- id: xor-tricks:laws
+  type: basic
+  front: The three XOR facts behind the cancelling trick?
+  back: x ^ x = 0, x ^ 0 = x, and XOR is commutative and associative.
+- id: xor-tricks:missing-card
+  type: cloze
+  text: To find the missing number in 0..n, XOR all of {{0..n and all the given values}}.
+- id: xor-tricks:two
+  type: basic
+  front: How do you find two values that appear once when all others appear twice?
+  back: Let t be the XOR of all; take a set bit d = t & -t; XOR the values with that bit and those without separately.
+- id: xor-tricks:code
+  type: code-recall
+  front: Find the value with an odd count.
+  back: |
+    int x = 0;
+    for (int v : values) x ^= v;
+    return x;

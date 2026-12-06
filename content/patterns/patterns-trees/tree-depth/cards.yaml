@@ -1,0 +1,23 @@
+- id: tree-depth:shape
+  type: basic
+  front: What three decisions define a bottom-up tree recursion?
+  back: What summary to return, what the empty tree returns, and how to combine the node with its children's summaries.
+- id: tree-depth:global-code
+  type: code-recall
+  front: Largest subtree sum in a tree (vals/left/right arrays) with a bottom-up recursion.
+  back: |
+    long long best = LLONG_MIN;
+    long long sum(int u) {
+        if (u == -1) return 0;
+        long long s = vals[u] + sum(left[u]) + sum(right[u]);
+        best = max(best, s);
+        return s;
+    }
+- id: tree-depth:post-order
+  type: cloze
+  text: Bottom-up tree recursion is a {{post-order}} traversal - children first, then the node.
+- id: tree-depth:cost-card
+  type: complexity-recall
+  front: Bottom-up recursion over a tree with n nodes and height h.
+  time: O(n)
+  space: O(h)

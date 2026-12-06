@@ -1,0 +1,91 @@
+- id: problem-solving-framework:order
+  type: order-lines
+  prompt: Put the steps of the interview framework in order.
+  language: text
+  lines:
+    - Listen and ask clarifying questions
+    - Draw a specific, non-special example
+    - State a brute force and its cost
+    - Optimise
+    - Walk through the approach
+    - Implement
+    - Test
+  explanation: >-
+    Understanding comes first, then a correct baseline, then improvement; coding comes only after the approach is
+    checked, and testing always comes last.
+- id: problem-solving-framework:detail
+  type: mcq
+  prompt: The problem says the input array is sorted, but your solution never uses that. What should you think?
+  choices:
+    - Sorting doesn't matter
+    - The detail probably enables a better approach, such as binary search or two pointers
+    - The interviewer made a mistake
+    - Sort it again to be safe
+  answer: 1
+  explanation: >-
+    Details in interview problems are usually there for a reason. An unused one is a hint to look for something better.
+- id: problem-solving-framework:example
+  type: mcq
+  prompt: Which is the best example to work with?
+  choices:
+    - '[1, 2]'
+    - '[1, 2, 3, 4, 5] (already sorted)'
+    - '[7, 2, 9, 4, 4, 1, 8]'
+    - '[0, 0, 0]'
+  answer: 2
+  explanation: >-
+    It is big enough to show patterns, unsorted, and has a duplicate, without being a special case.
+- id: problem-solving-framework:brute
+  type: mcq
+  prompt: Why state a brute-force solution before optimising?
+  choices:
+    - It is always the expected answer
+    - It shows understanding, gives a correct fallback, and provides a baseline to improve
+    - Interviewers require you to code it first
+    - It is faster to write
+  answer: 1
+  explanation: >-
+    You don't have to code it, but saying it (with its complexity) anchors the rest of the discussion.
+- id: problem-solving-framework:predict
+  type: predict-output
+  prompt: >-
+    A candidate wrote this brute force for "count pairs that sum to 10" and traced it before optimising. What does it
+    print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {7, 3, 5, 5, 2, 8};
+        int pairs = 0;
+        for (int i = 0; i < (int)a.size(); i++)
+            for (int j = i + 1; j < (int)a.size(); j++)
+                if (a[i] + a[j] == 10) pairs++;
+        std::cout << pairs << "\n";
+    }
+  answer: "3\n"
+  explanation: >-
+    The pairs are (7, 3), (5, 5) and (2, 8). Having this exact answer for the example makes it easy to check the
+    optimised version later.
+- id: problem-solving-framework:silence
+  type: mcq
+  prompt: You're stuck on how to optimise. What is the best thing to do?
+  choices:
+    - Stay quiet until you have the full answer
+    - Think aloud about what you've tried and why it falls short
+    - Start coding the brute force immediately
+    - Ask for the solution
+  answer: 1
+  explanation: >-
+    Narrating lets the interviewer credit your reasoning and give targeted hints.
+- id: problem-solving-framework:modular
+  type: mcq
+  prompt: While coding, you need a validity check you haven't worked out yet. What's a good move?
+  choices:
+    - Inline a guess and hope it works
+    - Call a helper like isValid(...) and implement it afterwards
+    - Stop coding until it's solved
+    - Skip it
+  answer: 1
+  explanation: >-
+    Modular code keeps the main logic readable and lets you fill in details separately.

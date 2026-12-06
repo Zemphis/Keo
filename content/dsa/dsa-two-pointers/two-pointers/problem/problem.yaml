@@ -1,0 +1,21 @@
+id: steady-readings
+title: Steady readings
+difficulty: easy
+tags: [two-pointers, arrays]
+signature:
+  function: cleanReadings
+  returns: void
+  params:
+    - { name: readings, type: vector<int> }
+    - { name: lo, type: int }
+    - { name: hi, type: int }
+compare:
+  mode: exact
+  output: readings
+timeLimitMs: 2000
+hints:
+  - You can decide whether to keep each reading by looking only at the reading itself and at the last reading you kept.
+  - Use a read index that visits every reading and a write index for the next kept slot. Everything before the write
+    index is the cleaned log so far.
+  - Keep readings[read] when lo <= value <= hi and (write == 0 or value != readings[write - 1]); then copy it to
+    readings[write++]. At the end call readings.resize(write).

@@ -1,0 +1,19 @@
+id: gallery-guards
+title: Gallery guards
+difficulty: hard
+tags: [backtracking]
+signature:
+  function: guardArrangements
+  returns: long long
+  params:
+    - { name: floor, type: vector<string> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Two guards can't share a row, so each row holds at most one guard. Decide the rows one at a time.
+  - In each row, either leave it empty or place a guard on an open tile whose column and both diagonals are still free.
+    Track used columns and diagonals in boolean arrays.
+  - Count an arrangement when k guards are placed (remaining rows stay empty). Prune when fewer rows remain than guards
+    still to place. Diagonals are identified by r - c + n - 1 and r + c.

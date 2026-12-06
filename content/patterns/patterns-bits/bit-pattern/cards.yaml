@@ -1,0 +1,20 @@
+- id: bit-pattern:xor
+  type: basic
+  front: Why does XOR-ing every value find the one without a pair?
+  back: x ^ x = 0 and x ^ 0 = x, and XOR is commutative, so pairs cancel and only the single value is left.
+- id: bit-pattern:lowbit
+  type: cloze
+  text: x & (x − 1) {{clears the lowest set bit}} of x; x & −x isolates it.
+- id: bit-pattern:set-ops
+  type: code-recall
+  front: Add, remove and test item i in mask s.
+  back: |
+    s |= 1 << i;
+    s &= ~(1 << i);
+    bool in = s >> i & 1;
+- id: bit-pattern:mask-dp
+  type: basic
+  front: When does bitmask DP apply, and in what order are masks filled?
+  back:
+    When the state is the set of items used and n is at most about 16; in increasing numeric order, since adding an item only
+    increases the mask.

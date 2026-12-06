@@ -1,0 +1,15 @@
+- id: load-balancing:jobs
+  type: basic
+  front: Four jobs of a load balancer.
+  back: Distribute requests, health-check servers, hide servers behind one address, terminate TLS.
+- id: load-balancing:l4-l7
+  type: basic
+  front: Layer 4 vs layer 7 load balancing?
+  back: Layer 4 forwards connections by IP and port, fast; layer 7 understands HTTP, routing by path or header and terminating TLS.
+- id: load-balancing:algos
+  type: basic
+  front: When to use round robin, least connections and hashing?
+  back: Round robin - uniform requests. Least connections - varied durations. Hashing - locality (same key to same server).
+- id: load-balancing:drain
+  type: cloze
+  text: Before removing a server for a deploy, {{drain}} it - stop new requests and let in-flight ones finish.

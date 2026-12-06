@@ -1,0 +1,20 @@
+id: trio-budgets
+title: Trio budgets
+difficulty: hard
+tags: [two-pointers, sorting]
+signature:
+  function: countTrios
+  returns: long long
+  params:
+    - { name: prices, type: vector<int> }
+    - { name: lo, type: int }
+    - { name: hi, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Only the prices matter, not their order, so you may sort. Counting sums inside a range is easier as two "at most"
+    counts.
+  - Write countAtMost(x) = number of trios with total at most x. The answer is countAtMost(hi) - countAtMost(lo - 1).
+  - In countAtMost, fix the cheapest item i, then sweep l = i + 1 and r = n - 1 - when prices[i] + prices[l] + prices[r]
+    <= x, add r - l and move l; otherwise move r. Use long long for sums and counts.

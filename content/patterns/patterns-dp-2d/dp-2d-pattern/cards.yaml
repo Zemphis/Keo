@@ -1,0 +1,16 @@
+- id: dp-2d-pattern:families
+  type: basic
+  front: The three 2-D DP families and their indices?
+  back: Grids - dp[r][c] for a cell; two sequences - dp[i][j] for prefixes; intervals - dp[l][r] for a range.
+- id: dp-2d-pattern:interval-rec
+  type: cloze
+  text: Interval DP tries every split point - dp[l][r] = min over k of {{dp[l][k] + dp[k+1][r]}} plus the range's own cost.
+- id: dp-2d-pattern:fill-orders
+  type: basic
+  front: Fill order for grid, sequence and interval DPs?
+  back: Grid and sequence - row by row, left to right. Interval - by increasing range length.
+- id: dp-2d-pattern:memory
+  type: basic
+  front: When can a 2-D DP keep only one or two rows?
+  back: For grids and two-sequence DPs that read only the previous row, when the solution doesn't need reconstructing.
+    Interval DP needs the full table.

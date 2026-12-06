@@ -1,0 +1,19 @@
+id: print-queue
+title: Print queue
+difficulty: medium
+tags: [greedy, sorting]
+signature:
+  function: minWorstDelay
+  returns: long long
+  params:
+    - { name: durations, type: vector<int> }
+    - { name: deadlines, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Try two jobs on paper. If one has an earlier deadline, does it ever hurt to print it first?
+  - Swapping two neighbouring jobs that are out of deadline order never makes the worst delay larger, so the best order
+    is sorted by deadline.
+  - Sort job indices by deadline, run them back to back from time 0 (long long time), and track max(0, finish -
+    deadline).

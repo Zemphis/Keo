@@ -1,0 +1,20 @@
+- id: heap-greedy:shape-drop
+  type: basic
+  front: How does "drop the worst so far" scheduling work?
+  back: Sort by deadline, take every task into a max-heap of durations, and when time overshoots the deadline pop the longest.
+- id: heap-greedy:shape-take
+  type: basic
+  front: How does "take the best when forced" work for refuelling?
+  back: Push every station passed onto a max-heap; when fuel runs out, take the largest one seen and count a stop.
+- id: heap-greedy:code
+  type: code-recall
+  front: Max tasks by deadline with a heap of durations.
+  back: |
+    for (auto [deadline, dur] : byDeadline) {
+        time += dur; taken.push(dur);
+        if (time > deadline) { time -= taken.top(); taken.pop(); }
+    }
+    return taken.size();
+- id: heap-greedy:sort-why
+  type: cloze
+  text: Sorting before the heap greedy makes the items {{seen so far}} exactly the ones that are allowed so far.

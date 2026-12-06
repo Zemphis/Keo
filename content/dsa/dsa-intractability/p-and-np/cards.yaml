@@ -1,0 +1,20 @@
+- id: p-and-np:classes
+  type: basic
+  front: What are P and NP?
+  back: P - decision problems solvable in polynomial time. NP - decision problems whose "yes" answers can be checked in
+    polynomial time given a certificate.
+- id: p-and-np:hard-vs-complete
+  type: basic
+  front: NP-hard vs NP-complete?
+  back: NP-hard - every NP problem reduces to it. NP-complete - NP-hard and also in NP.
+- id: p-and-np:reduction-card
+  type: cloze
+  text: If A reduces to B in polynomial time, then A is {{no harder than}} B.
+- id: p-and-np:open
+  type: cloze
+  text: Whether P = NP is {{an open question}}; most researchers believe P ≠ NP.
+- id: p-and-np:practical
+  type: basic
+  front: What do you do when an interview problem turns out to be NP-hard?
+  back: Check whether n is small enough for exponential search, look for special structure, or propose approximations
+    and heuristics.

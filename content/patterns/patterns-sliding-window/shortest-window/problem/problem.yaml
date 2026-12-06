@@ -1,0 +1,22 @@
+id: market-run
+title: Market run
+difficulty: medium
+tags: [sliding-window, hash-map]
+signature:
+  function: shortestStretch
+  returns: int
+  params:
+    - { name: type, type: vector<int> }
+    - { name: stock, type: vector<int> }
+    - { name: need, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - If a stretch of stalls covers the whole shopping list, does a longer stretch containing it also cover it? What
+    does that tell you about how the two ends of the best stretch move?
+  - Use a sliding window over stall indices with a count per type. Keep a counter of how many types are fully
+    covered so you can tell in O(1) whether the window is enough.
+  - Expand the right end, adding stock[r] to have[type[r]] and incrementing the counter when that type goes from
+    short to covered. While every type with a positive need is covered, record r - l + 1, then remove stall l
+    (decrementing the counter if its type drops below need) and move l right. Return -1 if nothing was recorded.

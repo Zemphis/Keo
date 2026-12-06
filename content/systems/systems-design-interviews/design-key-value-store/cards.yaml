@@ -1,0 +1,19 @@
+- id: design-key-value-store:pieces
+  type: basic
+  front: The main techniques in a leaderless key-value store.
+  back:
+    Consistent hashing, N-way replication, tunable quorums, gossip, hinted handoff, Merkle-tree anti-entropy, read repair, version
+    vectors, LSM storage.
+- id: design-key-value-store:quorum-card
+  type: cloze
+  text: Reads overlap the latest write when {{R + W > N}}.
+- id: design-key-value-store:vv
+  type: basic
+  front: What do version vectors tell you that timestamps can't?
+  back: Whether one version descends from another or the two are concurrent (so both must be kept and merged).
+- id: design-key-value-store:lsm
+  type: basic
+  front: The write and read path of an LSM storage engine.
+  back:
+    Write - WAL, then memtable, flushed to SSTables, compacted later. Read - memtable, then SSTables newest first, skipping files
+    via Bloom filters.

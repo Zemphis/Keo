@@ -1,0 +1,25 @@
+- id: monotonic-stack-pattern:template
+  type: code-recall
+  front: Next greater element (as an index) for every position, with a monotonic stack.
+  back: |
+    vector<int> nxt(n, -1), st;
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && a[st.back()] < a[i]) { nxt[st.back()] = i; st.pop_back(); }
+        st.push_back(i);
+    }
+- id: monotonic-stack-pattern:cues-card
+  type: basic
+  front: What cues point to a monotonic stack?
+  back:
+    Next/previous greater or smaller element, spans ("how far until…"), histogram rectangles, sums of subarray minima or
+    maxima.
+- id: monotonic-stack-pattern:next-vs-prev
+  type: basic
+  front: Where do next-element and previous-element answers come from in a monotonic stack?
+  back: Next answers are recorded for elements as they are popped; previous answers are the stack top after popping, for
+    the new element.
+- id: monotonic-stack-pattern:cost-card
+  type: complexity-recall
+  front: Next greater element for all n positions with a monotonic stack.
+  time: O(n)
+  space: O(n)

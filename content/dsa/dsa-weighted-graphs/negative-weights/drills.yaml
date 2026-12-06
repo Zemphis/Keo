@@ -1,0 +1,80 @@
+- id: negative-weights:rounds
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Without negative cycles, Bellman-Ford needs at most ___ rounds of relaxing every edge on a graph with V vertices.
+  blanks: [['V - 1', 'V-1', 'v - 1', 'v-1']]
+  explanation: >-
+    A shortest simple path has at most $V - 1$ edges, and each round fixes at least one more edge of it.
+- id: negative-weights:cycle
+  type: mcq
+  prompt: How does Bellman-Ford detect a negative cycle reachable from the source?
+  choices:
+    - A distance becomes negative
+    - An edge can still be relaxed after V - 1 rounds
+    - Two vertices have equal distances
+    - The algorithm runs out of edges
+  answer: 1
+  explanation: >-
+    Without a negative cycle everything is final after $V - 1$ rounds. A further improvement means paths can keep getting
+    cheaper.
+- id: negative-weights:cost
+  type: complexity-pick
+  prompt: What is Bellman-Ford's running time?
+  measure: time
+  choices: [O(V + E), O(E log V), O(V * E), O(V^3)]
+  answer: 2
+  explanation: >-
+    Up to $V - 1$ rounds, each scanning all $E$ edges.
+- id: negative-weights:predict
+  type: predict-output
+  prompt: This computes cheapest paths from 0 using at most 2 edges. What does it print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        const long long INF = 1000000000000LL;
+        int n = 4;
+        std::vector<std::vector<int>> edges = {{0, 1, 1}, {1, 2, 1}, {2, 3, 1}, {0, 3, 10}, {0, 2, 5}};
+        std::vector<long long> dist(n, INF);
+        dist[0] = 0;
+        for (int round = 0; round < 2; round++) {
+            std::vector<long long> next = dist;
+            for (auto& e : edges)
+                if (dist[e[0]] != INF && dist[e[0]] + e[2] < next[e[1]]) next[e[1]] = dist[e[0]] + e[2];
+            dist = next;
+        }
+        for (long long d : dist) std::cout << d << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 1 2 6 \n"
+  explanation: >-
+    The cheapest path to 3, 0 → 1 → 2 → 3 (cost 3), needs three edges. With at most two, the best is 0 → 2 → 3
+    (5 + 1 = 6), which beats the direct edge costing 10.
+- id: negative-weights:copy
+  type: mcq
+  prompt: In the "at most k edges" version, why relax from a copy of the previous round's distances?
+  choices:
+    - To save memory
+    - Otherwise one round could chain several edges and exceed the limit
+    - Because vectors can't be modified in a loop
+    - To detect negative cycles
+  answer: 1
+  explanation: >-
+    Updating in place lets an edge use a distance improved earlier in the same round, adding more than one edge per
+    round.
+- id: negative-weights:floyd-loop
+  type: mcq
+  prompt: In Floyd-Warshall, which loop must be outermost?
+  choices: [i (source), j (target), k (intermediate vertex), Any order works]
+  answer: 2
+  explanation: >-
+    The invariant is "paths using intermediate vertices 0..k"; that requires finishing each k for all pairs before the
+    next.
+- id: negative-weights:choose
+  type: mcq
+  prompt: A graph with 50,000 vertices has non-negative weights and you need distances from one source. Which algorithm?
+  choices: [Floyd-Warshall, Bellman-Ford, Dijkstra, DFS]
+  answer: 2
+  explanation: >-
+    Dijkstra is the fastest correct choice. Floyd-Warshall is $O(V^3)$ and Bellman-Ford $O(VE)$, both far slower.

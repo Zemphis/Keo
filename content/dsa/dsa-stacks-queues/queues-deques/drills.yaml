@@ -1,0 +1,70 @@
+- id: queues-deques:fifo
+  type: mcq
+  prompt: You push 4, 8, 15 into a `std::queue`, then pop once. What is `front()`?
+  choices: ['4', '8', '15', 'The queue is empty']
+  answer: 1
+  explanation: >-
+    FIFO: 4 entered first and left first, so 8 is now at the front.
+- id: queues-deques:vector-front
+  type: complexity-pick
+  prompt: What does `v.erase(v.begin())` cost on a vector of $n$ elements?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 2
+  explanation: >-
+    Every remaining element shifts one place left. Using it as a queue pop makes $n$ pops cost $O(n^2)$.
+- id: queues-deques:bfs-structure
+  type: mcq
+  prompt: Which container makes graph search visit nodes in order of their distance from the start?
+  choices: [A stack, A queue, A priority queue keyed by node id, A set]
+  answer: 1
+  explanation: >-
+    A queue processes nodes in the order they were discovered, which is layer by layer: that is breadth-first search.
+- id: queues-deques:window-max
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <deque>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {1, 3, -1, -3, 5, 3};
+        int k = 3;
+        std::deque<int> dq;
+        for (int i = 0; i < (int)a.size(); i++) {
+            while (!dq.empty() && a[dq.back()] <= a[i]) dq.pop_back();
+            dq.push_back(i);
+            if (dq.front() <= i - k) dq.pop_front();
+            if (i >= k - 1) std::cout << a[dq.front()] << ' ';
+        }
+        std::cout << "\n";
+    }
+  answer: "3 3 5 5 \n"
+  explanation: >-
+    Windows [1, 3, -1], [3, -1, -3], [-1, -3, 5], [-3, 5, 3] have maxima 3, 3, 5, 5.
+- id: queues-deques:why-pop-back
+  type: mcq
+  prompt: In the sliding-window-maximum deque, why are smaller elements popped from the back when a larger one arrives?
+  choices:
+    - To keep the deque sorted by index
+    - They can never be a window maximum again, because the newer, larger element outlasts them
+    - To save memory only
+    - Because deques can't hold duplicates
+  answer: 1
+  explanation: >-
+    Any window containing the smaller old element also contains the newer larger one until the old one leaves.
+- id: queues-deques:two-stacks
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A queue built from two stacks has O(1) ___ cost per operation, because each element moves between stacks once.
+  blanks: [[amortized]]
+  explanation: >-
+    One pop can move many elements, but the total moves over n operations is at most n.
+- id: queues-deques:deque-ops
+  type: mcq
+  prompt: Which operation does `std::deque` support in $O(1)$ but `std::vector` does not?
+  choices: [push_back, 'operator[]', push_front, size]
+  answer: 2
+  explanation: >-
+    Inserting at the front of a vector shifts everything. A deque grows at both ends in constant time.

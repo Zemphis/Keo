@@ -1,0 +1,19 @@
+- id: heap-pattern:cues-card
+  type: basic
+  front: What cues suggest a heap?
+  back:
+    Top k / k-th largest, repeatedly take the smallest, merging k sorted sources, running median, event-driven or greedy
+    processing.
+- id: heap-pattern:topk-rule
+  type: cloze
+  text: Keep the k largest values with a {{min-heap}} of size k; the k smallest with a {{max-heap}} of size k.
+- id: heap-pattern:merge-tuple
+  type: basic
+  front: What do you push in a k-way merge, and what happens after a pop?
+  back: (value, source, index) for each source's head; after popping, push the next element from the same source.
+- id: heap-pattern:two-heaps-card
+  type: basic
+  front: How do two heaps track a median?
+  back:
+    A max-heap holds the lower half and a min-heap the upper half, rebalanced so sizes differ by at most one; the median
+    is at the top(s).

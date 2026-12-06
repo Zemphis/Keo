@@ -1,0 +1,19 @@
+id: signal-fragments
+title: Signal fragments
+difficulty: medium
+tags: [strings, hashing, sliding-window]
+signature:
+  function: distinctFragments
+  returns: int
+  params:
+    - { name: signal, type: string }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Putting every length-k substring into a set of strings costs O(n k). Could each window be represented by a single
+    number instead?
+  - Compute a polynomial hash of each window, updating it in O(1) as the window slides, and count distinct hashes.
+  - Use two hashes with different moduli (or bases) and store the pair packed into one long long in an unordered_set, to
+    make collisions practically impossible. Handle k > n (answer 0).

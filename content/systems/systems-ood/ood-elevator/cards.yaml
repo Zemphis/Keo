@@ -1,0 +1,13 @@
+- id: ood-elevator:classes
+  type: basic
+  front: The main classes of an elevator system.
+  back:
+    Elevator (state and movement), Request, Scheduler interface (which car), Controller (routes requests, drives ticks), plus
+    Direction and Door enums.
+- id: ood-elevator:calls
+  type: basic
+  front: Hall call vs car call?
+  back: A hall call (floor + direction) goes through the scheduler to pick a car; a car call (destination) goes to that car.
+- id: ood-elevator:sweep-card
+  type: cloze
+  text: A car serves all stops {{in its current direction}} before reversing.

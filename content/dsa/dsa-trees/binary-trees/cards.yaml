@@ -1,0 +1,34 @@
+- id: binary-trees:orders
+  type: basic
+  front: Pre-order, in-order and post-order - when is the node visited?
+  back: Pre-order before both subtrees; in-order between left and right; post-order after both.
+- id: binary-trees:height-code
+  type: code-recall
+  front: Height of a binary tree in edges (empty tree = -1).
+  back: |
+    int height(TreeNode* t) {
+        if (!t) return -1;
+        return 1 + max(height(t->left), height(t->right));
+    }
+- id: binary-trees:level-order
+  type: code-recall
+  front: Level-order traversal that processes one level per round.
+  back: |
+    queue<TreeNode*> q; if (root) q.push(root);
+    while (!q.empty()) {
+        int width = q.size();
+        for (int i = 0; i < width; i++) {
+            TreeNode* t = q.front(); q.pop();
+            if (t->left) q.push(t->left);
+            if (t->right) q.push(t->right);
+        }
+    }
+- id: binary-trees:depth-height
+  type: basic
+  front: Depth of a node vs height of a tree?
+  back: Depth - edges from the root to the node. Height - the largest depth in the tree (longest root-to-leaf path).
+- id: binary-trees:traversal-cost
+  type: complexity-recall
+  front: Any depth-first traversal of a binary tree with n nodes and height h.
+  time: O(n)
+  space: O(h)

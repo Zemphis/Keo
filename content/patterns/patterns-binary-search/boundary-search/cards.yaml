@@ -1,0 +1,15 @@
+- id: boundary-search:first-true-card
+  type: basic
+  front: How does the first-true search behave when the condition is never true or always true?
+  back: With lo = 0 and hi = n, never true returns n and always true returns 0.
+- id: boundary-search:last-true-card
+  type: cloze
+  text: Last true index = {{first false index − 1}}; −1 means nothing qualifies.
+- id: boundary-search:table
+  type: basic
+  front: On decreasing data, what shape does a[i] >= x have, and what do you search for?
+  back: true...true false...false; search for the last true (first false − 1).
+- id: boundary-search:plan
+  type: basic
+  front: What should you write down before coding a boundary search?
+  back: The order of the data and the direction the condition flips, plus what to return when nothing qualifies.

@@ -1,0 +1,25 @@
+- id: complement-lookup:template
+  type: code-recall
+  front: Count pairs i < j with a[i] + a[j] == target using a hash map.
+  back: |
+    unordered_map<long long, int> seen;
+    long long pairs = 0;
+    for (int x : a) {
+        auto it = seen.find((long long)target - x);
+        if (it != seen.end()) pairs += it->second;
+        seen[x]++;
+    }
+- id: complement-lookup:store-what
+  type: basic
+  front: What should the map store for existence, counting and position questions?
+  back: Existence - just the value (set). Counting - how many times each value was seen. Positions - an index.
+- id: complement-lookup:vs-two-pointers
+  type: basic
+  front: Hash complement lookup vs sort + two pointers for pair sums?
+  back: Hash - O(n) time, O(n) space, keeps positions. Sort + two pointers - O(n log n) time, O(1) extra space, loses
+    positions.
+- id: complement-lookup:cost-card
+  type: complexity-recall
+  front: Counting pairs with a target sum using a hash map.
+  time: O(n) average
+  space: O(n)

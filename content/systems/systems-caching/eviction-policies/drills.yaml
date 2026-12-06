@@ -1,0 +1,115 @@
+- id: eviction-policies:lru-definition
+  type: mcq
+  prompt: What does an LRU cache evict when it is full?
+  choices:
+    - The item inserted longest ago
+    - The item whose most recent access is oldest
+    - The item accessed the fewest times
+    - A random item
+  answer: 1
+  explanation: >-
+    Least recently used looks at the last access. "Inserted longest ago" is FIFO, and "fewest accesses" is LFU.
+- id: eviction-policies:scan
+  type: mcq
+  prompt: A nightly report reads every row of a huge table exactly once through the cache. Which policy suffers most?
+  choices: [LRU, LFU, Both equally, Neither]
+  answer: 0
+  explanation: >-
+    Each scanned row becomes the most recent item, so LRU evicts the genuinely hot items to make room for rows that
+    will never be read again. LFU keeps the hot items because scanned rows have a count of one.
+- id: eviction-policies:lfu-weakness
+  type: mcq
+  prompt: What is a classic weakness of plain LFU?
+  choices:
+    - It can't be implemented
+    - Items that were popular long ago keep high counts and are never evicted
+    - It evicts the most recently used item
+    - It ignores how often items are used
+  answer: 1
+  explanation: >-
+    Counts only grow, so yesterday's viral item can occupy space forever while new items are evicted before they
+    build counts. Decaying counts over time fixes this.
+- id: eviction-policies:structures
+  type: fill-blank
+  prompt: Fill in the blanks.
+  text: An O(1) LRU cache combines a ___ linked list ordered by recency with a ___ map from key to list node.
+  blanks: [[doubly], [hash]]
+  explanation: >-
+    The doubly linked list allows removing any node and moving it to the front in $O(1)$; the hash map finds a key's
+    node in $O(1)$.
+- id: eviction-policies:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <list>
+    #include <unordered_map>
+    #include <utility>
+
+    std::list<std::pair<int, int>> items;
+    std::unordered_map<int, std::list<std::pair<int, int>>::iterator> where;
+    const int capacity = 2;
+
+    int get(int key) {
+        auto it = where.find(key);
+        if (it == where.end()) return -1;
+        items.splice(items.begin(), items, it->second);
+        return it->second->second;
+    }
+
+    void put(int key, int value) {
+        if (where.count(key)) {
+            where[key]->second = value;
+            items.splice(items.begin(), items, where[key]);
+            return;
+        }
+        if ((int)items.size() == capacity) {
+            where.erase(items.back().first);
+            items.pop_back();
+        }
+        items.emplace_front(key, value);
+        where[key] = items.begin();
+    }
+
+    int main() {
+        put(1, 10);
+        put(2, 20);
+        std::cout << get(1) << ' ';
+        put(3, 30);
+        std::cout << get(2) << ' ' << get(3) << ' ' << get(1) << "\n";
+    }
+  answer: "10 -1 30 10\n"
+  explanation: >-
+    `get(1)` returns 10 and makes key 1 the most recent, so `put(3, 30)` evicts key 2. Then key 2 is missing (-1),
+    key 3 holds 30, and key 1 is still there with 10.
+- id: eviction-policies:sync
+  type: mcq
+  prompt: Why does the LRU list store the key alongside each value?
+  choices:
+    - To sort the list by key
+    - So that evicting the last node can also erase its entry from the hash map
+    - Because std::list requires pairs
+    - To detect duplicate values
+  answer: 1
+  explanation: >-
+    When the back node is evicted, the cache must remove the matching map entry, and it needs the key to find it.
+- id: eviction-policies:fifo-trace
+  type: mcq
+  prompt: Capacity 2, FIFO policy, requests A B A C A. How many hits?
+  choices: ['0', '1', '2', '3']
+  answer: 1
+  explanation: >-
+    A and B miss, the second A hits, C evicts A (inserted first), and the last A misses. One hit. LRU would have
+    evicted B instead and hit on the last A too.
+- id: eviction-policies:ttl
+  type: mcq
+  prompt: How does TTL expiry differ from eviction?
+  choices:
+    - They are the same thing
+    - TTL removes data after a time limit to bound staleness; eviction removes data when the cache is full
+    - TTL only applies to LFU caches
+    - Eviction happens on a timer
+  answer: 1
+  explanation: >-
+    An expired item is treated as missing even if there is plenty of space. Eviction only happens under memory
+    pressure.

@@ -1,0 +1,87 @@
+- id: string-matching:naive
+  type: complexity-pick
+  prompt: What is the worst-case time of naive pattern matching (try every start, compare up to m characters)?
+  measure: time
+  choices: [O(n + m), O(n log m), O(n * m), O(m^2)]
+  answer: 2
+  explanation: >-
+    Each of about n starts can compare nearly m characters before failing.
+- id: string-matching:roll
+  type: mcq
+  prompt: When a window of length m slides right, what must be removed from the hash before shifting?
+  choices:
+    - The outgoing character times B^m
+    - The outgoing character times B^(m-1)
+    - The incoming character
+    - Nothing; just multiply by B
+  answer: 1
+  explanation: >-
+    The leftmost character carries weight $B^{m-1}$ in a window of length m.
+- id: string-matching:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+
+    int main() {
+        std::string text = "abcabcab", pat = "cab";
+        const long long M = 1000000007, B = 131;
+        int n = text.size(), m = pat.size();
+        long long power = 1, hp = 0, ht = 0;
+        for (int i = 0; i < m - 1; i++) power = power * B % M;
+        for (int i = 0; i < m; i++) {
+            hp = (hp * B + pat[i]) % M;
+            ht = (ht * B + text[i]) % M;
+        }
+        for (int i = 0; ; i++) {
+            if (hp == ht && text.compare(i, m, pat) == 0) std::cout << i << ' ';
+            if (i + m == n) break;
+            ht = (ht - text[i] * power % M + M) % M;
+            ht = (ht * B + text[i + m]) % M;
+        }
+        std::cout << "\n";
+    }
+  answer: "2 5 \n"
+  explanation: >-
+    "cab" starts at indices 2 and 5 of "abcabcab".
+- id: string-matching:collision
+  type: mcq
+  prompt: The hashes of the pattern and a window are equal. What can you conclude?
+  choices:
+    - The strings are certainly equal
+    - They are very likely equal; compare the strings to be sure
+    - They are certainly different
+    - The modulus is too small
+  answer: 1
+  explanation: >-
+    Different strings can collide. Verifying keeps the algorithm exact.
+- id: string-matching:negative
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: After subtracting the outgoing character's contribution, add ___ before taking % M so the hash stays non-negative.
+  blanks: [[M, the modulus]]
+  explanation: >-
+    In C++, % of a negative value is negative.
+- id: string-matching:kmp
+  type: mcq
+  prompt: What advantage does KMP have over Rabin-Karp?
+  choices:
+    - It uses hashing
+    - Guaranteed O(n + m) time with no possibility of collisions
+    - It works only on numbers
+    - It needs no preprocessing
+  answer: 1
+  explanation: >-
+    KMP's failure function avoids re-scanning without relying on probability.
+- id: string-matching:distinct
+  type: mcq
+  prompt: How can rolling hashes count distinct substrings of length k in a string of length n?
+  choices:
+    - Sort all substrings, O(n^2 log n)
+    - Insert each window's hash (or pair of hashes) into a hash set; the set size is the answer, expected O(n)
+    - Use binary search on k
+    - Count characters
+  answer: 1
+  explanation: >-
+    Each window's hash is computed in O(1) by rolling, and equal substrings share a hash.

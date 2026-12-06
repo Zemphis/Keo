@@ -1,0 +1,16 @@
+id: badge-scan
+title: Badge scan
+difficulty: easy
+tags: [bit-manipulation]
+signature:
+  function: insideBadge
+  returns: int
+  params:
+    - { name: scans, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Each person who went in and came out produced an even number of scans.
+  - What happens when you XOR a number with itself?
+  - XOR all the scans together. Everything with an even count cancels, leaving the badge with an odd count.

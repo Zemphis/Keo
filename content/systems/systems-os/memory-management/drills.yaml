@@ -1,0 +1,73 @@
+- id: memory-management:overflow
+  type: mcq
+  prompt: What most commonly causes a stack overflow?
+  choices:
+    - Allocating many small heap objects
+    - Very deep or unbounded recursion
+    - Forgetting to call delete
+    - Reading a large file
+  answer: 1
+  explanation: >-
+    Each call adds a frame to a fixed-size stack; runaway recursion exhausts it.
+- id: memory-management:tlb
+  type: mcq
+  prompt: What does the TLB cache?
+  choices:
+    - Recently read file blocks
+    - Recent virtual-to-physical address translations
+    - Function return addresses
+    - Network packets
+  answer: 1
+  explanation: >-
+    Without it, every memory access would need a page-table walk.
+- id: memory-management:fault
+  type: mcq
+  prompt: A process touches a page that was swapped out to disk. What happens?
+  choices:
+    - The process is killed
+    - A page fault; the kernel reads the page back into a frame and resumes the process
+    - The CPU reads the value directly from disk
+    - The value reads as zero
+  answer: 1
+  explanation: >-
+    That is a major page fault, costing a disk read (milliseconds).
+- id: memory-management:latency
+  type: order-lines
+  prompt: Order from fastest (top) to slowest (bottom).
+  language: text
+  lines:
+    - L1 cache read
+    - Main memory read
+    - SSD read
+    - Round trip across a continent
+  explanation: >-
+    Roughly 1 ns, 100 ns, 100 µs and tens of milliseconds.
+- id: memory-management:locality
+  type: mcq
+  prompt: Summing a large array in order is much faster than summing the same values stored in a linked list. Why?
+  choices:
+    - Arrays use fewer additions
+    - Consecutive elements share cache lines, so most reads hit the cache
+    - Linked lists are always on disk
+    - The compiler can't add list values
+  answer: 1
+  explanation: >-
+    List nodes are scattered, so each one is likely a cache miss costing a trip to RAM.
+- id: memory-management:benefit
+  type: mcq
+  prompt: Which is NOT a benefit of virtual memory?
+  choices:
+    - Isolation between processes
+    - Using more memory than physical RAM
+    - Faster access than physical memory
+    - Sharing library code between processes
+  answer: 2
+  explanation: >-
+    Translation adds work (mitigated by the TLB); it doesn't make memory faster.
+- id: memory-management:page-size
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A typical memory page is ___ KB.
+  blanks: [['4']]
+  explanation: >-
+    4 KB is the usual default; many systems also support larger "huge" pages.

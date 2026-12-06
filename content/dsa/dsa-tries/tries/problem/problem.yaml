@@ -1,0 +1,19 @@
+id: autocomplete-counts
+title: Autocomplete counts
+difficulty: medium
+tags: [trie, strings]
+signature:
+  function: prefixCounts
+  returns: vector<int>
+  params:
+    - { name: words, type: vector<string> }
+    - { name: queries, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Checking every word against every query is too slow when both lists are long. Can you share work between words
+    that start the same way?
+  - Insert every word into a trie and store at each node how many words pass through it.
+  - For each query, walk the trie letter by letter from the root. If a letter has no child, the answer is 0; otherwise
+    the answer is the passing count of the node you end on. Repeated words count each time.

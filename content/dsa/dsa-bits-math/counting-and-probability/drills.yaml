@@ -1,0 +1,63 @@
+- id: counting-and-probability:pins
+  type: mcq
+  prompt: How many 4-character codes can be made from 26 letters if letters may repeat?
+  choices: ['26 × 4', '26^4', '4^26', 'C(26, 4)']
+  answer: 1
+  explanation: >-
+    Four independent choices of 26 options each: $26^4 = 456{,}976$.
+- id: counting-and-probability:choose
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+
+    long long choose(int n, int k) {
+        if (k < 0 || k > n) return 0;
+        k = std::min(k, n - k);
+        long long r = 1;
+        for (int i = 1; i <= k; i++) r = r * (n - k + i) / i;
+        return r;
+    }
+
+    int main() {
+        std::cout << choose(5, 2) << ' ' << choose(10, 3) << ' ' << choose(6, 0) << ' ' << choose(3, 5) << "\n";
+    }
+  answer: "10 120 1 0\n"
+  explanation: >-
+    C(5, 2) = 10, C(10, 3) = 120, there is exactly one way to choose nothing, and you can't choose 5 from 3.
+- id: counting-and-probability:subsets
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A set of 10 items has ___ subsets (including the empty set).
+  blanks: [['1024', '2^10']]
+  explanation: >-
+    Each item is in or out independently: $2^{10} = 1024$.
+- id: counting-and-probability:complement
+  type: mcq
+  prompt: A fair coin is flipped 3 times. What is the probability of at least one head?
+  choices: ['1/8', '3/8', '1/2', '7/8']
+  answer: 3
+  explanation: >-
+    The only way to get no heads is TTT, probability 1/8, so at least one head has probability 7/8.
+- id: counting-and-probability:pigeonhole
+  type: mcq
+  prompt: What is the smallest number of people that guarantees two share a birthday month?
+  choices: ['12', '13', '24', '366']
+  answer: 1
+  explanation: >-
+    12 people could all have different months; a 13th must share one.
+- id: counting-and-probability:linearity
+  type: mcq
+  prompt: You roll 10 fair dice. What is the expected number of dice showing a six?
+  choices: ['1/6', '10/6', '1', '6']
+  answer: 1
+  explanation: >-
+    Each die shows a six with probability 1/6; by linearity of expectation the expected count is $10 \times 1/6$.
+- id: counting-and-probability:independent
+  type: mcq
+  prompt: Two independent events have probabilities 0.5 and 0.2. What is the probability both happen?
+  choices: ['0.7', '0.1', '0.3', '0.6']
+  answer: 1
+  explanation: >-
+    Independent events multiply: 0.5 × 0.2 = 0.1.

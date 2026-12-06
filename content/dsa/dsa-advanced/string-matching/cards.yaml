@@ -1,0 +1,19 @@
+- id: string-matching:roll-formula
+  type: basic
+  front: How is a rolling hash updated when the window slides by one?
+  back: Subtract out_char · B^(m−1), multiply by B, add in_char, all modulo M.
+- id: string-matching:rabin-karp-cost
+  type: complexity-recall
+  front: Rabin-Karp matching with verification, text length n and pattern length m (expected).
+  time: O(n + m)
+  space: O(1)
+- id: string-matching:collisions
+  type: basic
+  front: Two ways to deal with hash collisions in string matching?
+  back: Verify the actual strings on a hash match, or use two independent hashes (different moduli or bases).
+- id: string-matching:non-negative
+  type: cloze
+  text: After subtracting in modular arithmetic, compute {{(x % M + M) % M}} to keep the value non-negative.
+- id: string-matching:kmp-card
+  type: cloze
+  text: The {{KMP}} algorithm finds all occurrences of a pattern in guaranteed O(n + m) time without hashing.

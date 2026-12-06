@@ -1,0 +1,23 @@
+- id: farthest-reach:idea
+  type: basic
+  front: Why does one number describe the reachable positions in a jump game?
+  back: Everything from 0 up to the farthest reachable position is reachable, so the farthest point is the whole state.
+- id: farthest-reach:levels
+  type: cloze
+  text: Fewest jumps is BFS in which each level is a {{contiguous range}} of positions.
+- id: farthest-reach:code
+  type: code-recall
+  front: Count the fewest jumps with level ranges.
+  back: |
+    for (int i = 0; i < n - 1; i++) {
+        far = max(far, i + reach[i]);
+        if (i == end) {
+            if (far <= i) return -1;
+            jumps++; end = far;
+        }
+    }
+- id: farthest-reach:cost-card
+  type: complexity-recall
+  front: Fewest jumps with the farthest-reach scan.
+  time: O(n)
+  space: O(1)

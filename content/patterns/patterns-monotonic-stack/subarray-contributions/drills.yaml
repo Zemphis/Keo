@@ -1,0 +1,79 @@
+- id: subarray-contributions:flip
+  type: mcq
+  prompt: What question replaces "what is each subarray's minimum?" in the contribution technique?
+  choices:
+    - Which subarray has the largest minimum?
+    - In how many subarrays is each element the minimum?
+    - How many distinct minima are there?
+    - What is the global minimum?
+  answer: 1
+  explanation: >-
+    Summing value × count over elements gives the same total, and the counts come from stack boundaries.
+- id: subarray-contributions:count
+  type: fill-blank
+  prompt: Fill in the blank.
+  text:
+    With prev the index of the previous smaller element and next the index of the next smaller-or-equal one, element i
+    is the minimum of (i − prev) × (___) subarrays.
+  blanks: [['next - i', 'next-i']]
+  explanation: >-
+    Left ends range over prev+1..i and right ends over i..next−1.
+- id: subarray-contributions:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 1, 2, 4};
+        int n = a.size();
+        std::vector<int> prevLess(n), nextLessEq(n), st;
+        for (int i = 0; i < n; i++) {
+            while (!st.empty() && a[st.back()] >= a[i]) st.pop_back();
+            prevLess[i] = st.empty() ? -1 : st.back();
+            st.push_back(i);
+        }
+        st.clear();
+        for (int i = n - 1; i >= 0; i--) {
+            while (!st.empty() && a[st.back()] > a[i]) st.pop_back();
+            nextLessEq[i] = st.empty() ? n : st.back();
+            st.push_back(i);
+        }
+        long long total = 0;
+        for (int i = 0; i < n; i++) total += (long long)a[i] * (i - prevLess[i]) * (nextLessEq[i] - i);
+        std::cout << total << "\n";
+    }
+  answer: "17\n"
+  explanation: >-
+    3 is the minimum of 1 subarray, 1 of 2 × 3 = 6, 2 of 1 × 2 = 2, 4 of 1. Total 3 + 6 + 4 + 4 = 17.
+- id: subarray-contributions:ties
+  type: mcq
+  prompt: Both boundaries use strict comparisons ("previous smaller" and "next smaller"). What goes wrong with [2, 2]?
+  choices:
+    - Nothing
+    - The subarray [2, 2] is counted for both elements, so the sum is too large
+    - It crashes
+    - The sum is too small
+  answer: 1
+  explanation: >-
+    Each 2 thinks it is the minimum of [2, 2]. Making one side non-strict assigns it to exactly one of them.
+- id: subarray-contributions:max-min
+  type: mcq
+  prompt: How do you compute the sum over all subarrays of (max − min)?
+  choices:
+    - Enumerate all subarrays
+    - Sum of subarray maxima minus sum of subarray minima, each by contributions
+    - Global max minus global min, times n
+    - Sort the array first
+  answer: 1
+  explanation: >-
+    The sum of differences splits into a difference of sums, each computable in $O(n)$.
+- id: subarray-contributions:cost
+  type: complexity-pick
+  prompt: What is the time of the contribution technique for the sum of subarray minima?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n^3)]
+  answer: 0
+  explanation: >-
+    Two monotonic-stack passes and one summing pass.

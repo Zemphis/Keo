@@ -1,0 +1,20 @@
+id: steady-signal
+title: Steady signal
+difficulty: hard
+tags: [heap]
+signature:
+  function: windowMedians
+  returns: vector<double>
+  params:
+    - { name: readings, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Re-sorting every window costs O(k log k) per window. How can you keep the middle of a changing window available at all
+    times?
+  - Keep the window's lower half in a max-heap and its upper half in a min-heap, balanced so the median is at the tops. A
+    reading leaving the window must be removed from a heap.
+  - Use lazy deletion - count readings waiting to be removed in a hash map, keep logical sizes for balancing, and pop a
+    reading only when it reaches a heap's top. Compute even medians as ((double)a + b) / 2.

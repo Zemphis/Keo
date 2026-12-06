@@ -1,0 +1,58 @@
+- id: estimation:qps
+  type: mcq
+  prompt: 10 million users each make 30 requests a day. What is the average request rate?
+  choices:
+    - About 300 per second
+    - 'About 3,000 per second'
+    - 'About 30,000 per second'
+    - 'About 300,000 per second'
+  answer: 1
+  explanation: >-
+    3 × 10^8 requests ÷ 10^5 seconds = 3,000 per second.
+- id: estimation:storage
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: 1 million new 1 KB records a day for 1,000 days needs about ___ TB before replication.
+  blanks: [['1']]
+  explanation: >-
+    10^6 × 10^3 bytes = 1 GB a day; × 1000 days = 1 TB.
+- id: estimation:peak
+  type: mcq
+  prompt: Why design for peak rather than average traffic?
+  choices:
+    - Averages are hard to compute
+    - Traffic varies over the day and with events; capacity at the average would fail at busy times
+    - Peak is always exactly twice the average
+    - Interviewers prefer larger numbers
+  answer: 1
+  explanation: >-
+    Peaks of several times the average are common.
+- id: estimation:powers
+  type: mcq
+  prompt: About how much is 2^40 bytes?
+  choices: [1 GB, 1 TB, 1 PB, 1 MB]
+  answer: 1
+  explanation: >-
+    2^10 ≈ 10^3, so 2^40 ≈ 10^12 bytes.
+- id: estimation:latency-order
+  type: order-lines
+  prompt: Order from fastest (top) to slowest (bottom).
+  language: text
+  lines:
+    - Main memory reference
+    - SSD random read
+    - Round trip within a data centre
+    - Round trip between continents
+  explanation: >-
+    About 100 ns, 100 µs, 0.5 ms and 100+ ms.
+- id: estimation:ratio
+  type: mcq
+  prompt: Estimates show 50,000 reads/s and 50 writes/s. What does that suggest?
+  choices:
+    - Optimise write throughput first
+    - The read path dominates; invest in caching and read replicas
+    - Use a graph database
+    - Nothing useful
+  answer: 1
+  explanation: >-
+    A 1000 : 1 read-heavy workload benefits most from caching.

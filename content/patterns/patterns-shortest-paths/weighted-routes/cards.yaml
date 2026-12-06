@@ -1,0 +1,15 @@
+- id: weighted-routes:one-run
+  type: cloze
+  text: One run of Dijkstra gives the cheapest cost from the source to {{every node}}.
+- id: weighted-routes:derived
+  type: basic
+  front: How do you answer "time for a broadcast to reach all nodes" with Dijkstra?
+  back: Take the maximum of the shortest distances; if any node is unreachable, the answer is impossible (often −1).
+- id: weighted-routes:directed
+  type: basic
+  front: One-way vs two-way links when building adjacency lists?
+  back: One-way - add u → v only. Two-way - add both u → v and v → u.
+- id: weighted-routes:sentinel
+  type: basic
+  front: How should unreachable nodes be handled in Dijkstra code?
+  back: Leave them at a sentinel like LLONG_MAX, never add to it, and translate it to the problem's "unreachable" value.

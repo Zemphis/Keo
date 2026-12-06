@@ -1,0 +1,57 @@
+- id: http-and-apis:idempotent
+  type: mcq
+  prompt: Which method is NOT idempotent?
+  choices: [GET, PUT, DELETE, POST]
+  answer: 3
+  explanation: >-
+    Repeating a POST may create a second resource or a second charge.
+- id: http-and-apis:401-403
+  type: mcq
+  prompt: A logged-in user requests another user's private file. Which status fits?
+  choices: [401 Unauthorized, 403 Forbidden, 404 Not Found only, 500 Internal Server Error]
+  answer: 1
+  explanation: >-
+    The user is authenticated but not allowed. (Some APIs return 404 to hide that the file exists.)
+- id: http-and-apis:family
+  type: mcq
+  prompt: A gateway can't reach the service behind it in time. Which family of status codes applies?
+  choices: [2xx, 3xx, 4xx, 5xx]
+  answer: 3
+  explanation: >-
+    504 Gateway Timeout: the failure is on the server side, not the client's.
+- id: http-and-apis:cursor
+  type: mcq
+  prompt: Why are cursors preferred over offsets for paging an active feed?
+  choices:
+    - Cursors are shorter
+    - New items shift offsets, causing repeats or gaps; a cursor resumes after a specific item
+    - Offsets need POST
+    - Cursors are cached by CDNs
+  answer: 1
+  explanation: >-
+    Cursors are also efficient for deep pages, since the database seeks rather than skips.
+- id: http-and-apis:ws
+  type: mcq
+  prompt: A multiplayer game needs the server and clients to send each other updates constantly. Which fits best?
+  choices: [Plain REST polling, WebSockets, HTTP redirects, Long-lived cookies]
+  answer: 1
+  explanation: >-
+    WebSockets keep a two-way connection open with little overhead per message.
+- id: http-and-apis:retry-key
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To make retries of POST /payments safe, clients send an ___ key that the server remembers.
+  blanks: [[idempotency]]
+  explanation: >-
+    The server returns the original result for a repeated key instead of charging again.
+- id: http-and-apis:h2
+  type: mcq
+  prompt: What problem does HTTP/3 solve that HTTP/2 can't?
+  choices:
+    - Header compression
+    - Head-of-line blocking across streams after TCP packet loss
+    - Multiplexing
+    - Encryption
+  answer: 1
+  explanation: >-
+    HTTP/3 uses QUIC over UDP, so a loss stalls only the affected stream.

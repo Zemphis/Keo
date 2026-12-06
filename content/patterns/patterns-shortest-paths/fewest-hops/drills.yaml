@@ -1,0 +1,64 @@
+- id: fewest-hops:why
+  type: mcq
+  prompt: Why is a node's first discovery in BFS through a route with the fewest edges?
+  choices:
+    - BFS sorts the edges
+    - BFS processes nodes in order of distance, so nodes at distance d are dequeued before any at distance d + 1
+    - BFS tries every route
+    - The graph has no cycles
+  answer: 1
+  explanation: >-
+    Distance-(d+1) nodes can only be discovered from distance-d nodes, which come first.
+- id: fewest-hops:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        int n = 6;
+        std::vector<std::vector<int>> links = {{0, 1}, {1, 2}, {0, 3}, {3, 4}, {4, 2}};
+        std::vector<std::vector<int>> adj(n);
+        for (auto& l : links) { adj[l[0]].push_back(l[1]); adj[l[1]].push_back(l[0]); }
+        std::vector<int> dist(n, -1);
+        std::queue<int> q;
+        dist[0] = 0;
+        q.push(0);
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            for (int v : adj[u]) if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }
+        }
+        for (int d : dist) std::cout << d << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 1 2 1 2 -1 \n"
+  explanation: >-
+    1 and 3 are one hop away; 2 and 4 two hops; node 5 has no links.
+- id: fewest-hops:both-directions
+  type: mcq
+  prompt: Links are two-way. What happens if you add only one direction to the adjacency lists?
+  choices:
+    - Nothing changes
+    - Some routes become unusable, so distances can be too large or nodes unreachable
+    - BFS becomes Dijkstra
+    - Distances are halved
+  answer: 1
+  explanation: >-
+    A link stored as a → b only would forbid travelling from b to a.
+- id: fewest-hops:same
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If the source and the destination are the same node, the fewest hops is ___.
+  blanks: [['0', zero]]
+  explanation: >-
+    You are already there; no link is used.
+- id: fewest-hops:cost
+  type: complexity-pick
+  prompt: What does BFS cost on a graph with V nodes and E links?
+  measure: time
+  choices: [O(V + E), O((V + E) log V), O(V E), O(V^2)]
+  answer: 0
+  explanation: >-
+    Each node is queued once and each adjacency list scanned once.

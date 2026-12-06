@@ -1,0 +1,89 @@
+- id: linked-list-techniques:merge-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct ListNode {
+        int val;
+        ListNode* next;
+        ListNode(int v) : val(v), next(nullptr) {}
+    };
+
+    ListNode* merge(ListNode* a, ListNode* b) {
+        ListNode dummy(0);
+        ListNode* tail = &dummy;
+        while (a && b) {
+            if (a->val <= b->val) { tail->next = a; a = a->next; }
+            else { tail->next = b; b = b->next; }
+            tail = tail->next;
+        }
+        tail->next = a ? a : b;
+        return dummy.next;
+    }
+
+    int main() {
+        ListNode a1(1), a2(4), a3(6), b1(2), b2(4);
+        a1.next = &a2; a2.next = &a3;
+        b1.next = &b2;
+        for (ListNode* p = merge(&a1, &b1); p; p = p->next) std::cout << p->val << ' ';
+        std::cout << "\n";
+    }
+  answer: "1 2 4 4 6 \n"
+  explanation: >-
+    The smaller front node is attached each time; when `b` runs out, the rest of `a` (just 6) is appended.
+- id: linked-list-techniques:merge-space
+  type: complexity-pick
+  prompt: What extra space does merging two sorted linked lists by relinking nodes use?
+  measure: space
+  choices: [O(1), O(n + m), O(log n), O(n * m)]
+  answer: 0
+  explanation: >-
+    Only a dummy node and a few pointers are created; the existing nodes are relinked, not copied.
+- id: linked-list-techniques:kth-end
+  type: mcq
+  prompt: To find the 3rd node from the end in one pass, how far ahead does the lead pointer start?
+  choices: [1 node, 2 nodes, 3 nodes, Half the list]
+  answer: 2
+  explanation: >-
+    With `lead` 3 nodes ahead, when `lead` becomes `nullptr`, `trail` is exactly 3 nodes from the end.
+- id: linked-list-techniques:sublist-bug
+  type: mcq
+  prompt: After reversing positions left..right of a list, what is the most common bug?
+  choices:
+    - Reversing too few nodes
+    - Not reconnecting the reversed piece to the node before left and the node after right
+    - Using a dummy head
+    - Changing node values
+  answer: 1
+  explanation: >-
+    The reversed piece has two loose ends. Both must be reattached, or part of the list is lost or a cycle appears.
+- id: linked-list-techniques:intersection
+  type: mcq
+  prompt: >-
+    Pointer p walks list A then list B; q walks B then A. Why do they reach the intersection node at the same step?
+  choices:
+    - Both lists have the same length
+    - Both walk lenA + lenB steps in total, so their distances to the shared part line up
+    - The intersection is always the middle node
+    - They don't; you must compute lengths
+  answer: 1
+  explanation: >-
+    After switching lists, each pointer has covered the other list's private part too, so both are the same distance
+    from the shared tail.
+- id: linked-list-techniques:recursion-space
+  type: complexity-pick
+  prompt: What is the space complexity of reversing a list of $n$ nodes recursively?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 2
+  explanation: >-
+    Each node adds a stack frame before the recursion unwinds. The iterative version is $O(1)$.
+- id: linked-list-techniques:delete-trick
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To delete a non-tail node given only a pointer to it, copy the ___ node's value into it and unlink that node.
+  blanks: [[next, following]]
+  explanation: >-
+    Without the previous node you can't unlink the current one, so you overwrite it with its successor and remove the
+    successor instead.

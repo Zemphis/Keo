@@ -1,0 +1,85 @@
+- id: sliding-window:why-linear
+  type: mcq
+  prompt: The variable window has a `while` loop inside a `for` loop. Why is it still $O(n)$?
+  choices:
+    - The while loop runs at most once per iteration
+    - l only moves forward, so across the whole run the inner loop does at most n steps
+    - The compiler optimises the inner loop away
+    - It isn't; it is O(n^2)
+  answer: 1
+  explanation: >-
+    Count total moves, not moves per iteration: `r` advances $n$ times and `l` advances at most $n$ times overall.
+- id: sliding-window:fixed-leave
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In a fixed window of size k, when a[r] enters, the element ___ leaves (once r >= k).
+  blanks: [['a[r - k]', 'a[r-k]']]
+  explanation: >-
+    The window becomes `[r - k + 1, r]`, so `a[r - k]` is the element just outside it.
+- id: sliding-window:predict-longest
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <unordered_map>
+
+    int main() {
+        std::string s = "abcabcbb";
+        std::unordered_map<char, int> cnt;
+        int l = 0, best = 0;
+        for (int r = 0; r < (int)s.size(); r++) {
+            cnt[s[r]]++;
+            while (cnt[s[r]] > 1) cnt[s[l++]]--;
+            if (r - l + 1 > best) best = r - l + 1;
+        }
+        std::cout << best << "\n";
+    }
+  answer: "3\n"
+  explanation: >-
+    The longest substring without a repeated character is "abc" (and others of length 3). Every time a letter repeats,
+    the window shrinks past its earlier copy.
+- id: sliding-window:negatives
+  type: mcq
+  prompt: Why does "longest subarray with sum at most S" break as a sliding window when values can be negative?
+  choices:
+    - Negative numbers can't be stored in a count map
+    - Removing an element from the left can increase the sum, so shrinking doesn't reliably repair the window
+    - The window would need a fixed size
+    - Sums overflow
+  answer: 1
+  explanation: >-
+    Shrinking only helps if every removed element lowers (or keeps) the sum. With negatives, that guarantee is gone.
+- id: sliding-window:only-newcomer
+  type: mcq
+  prompt: >-
+    The rule is "no value appears more than k times". After adding `a[r]`, which count can exceed k?
+  choices:
+    - Any count in the window
+    - Only cnt[a[r]]
+    - Only cnt[a[l]]
+    - None; adding never breaks the rule
+  answer: 1
+  explanation: >-
+    The window was valid before `a[r]` arrived and only that one count changed, so it is the only one that can be
+    over the limit.
+- id: sliding-window:record
+  type: order-lines
+  prompt: Put the body of the variable-window loop in order.
+  language: cpp
+  lines:
+    - 'for (int r = 0; r < n; r++) {'
+    - '    add(a[r]);'
+    - '    while (windowBreaksRule()) remove(a[l++]);'
+    - '    best = max(best, r - l + 1);'
+    - '}'
+  explanation: >-
+    Expand, repair by shrinking, and only then record: the window is guaranteed valid at that point.
+- id: sliding-window:cost
+  type: complexity-pick
+  prompt: What is the space complexity of a variable window over lowercase letters using `int cnt[26]`?
+  measure: space
+  choices: [O(1), O(n), O(26n), O(n^2)]
+  answer: 0
+  explanation: >-
+    The array has a fixed 26 entries regardless of the input length, so the extra space is constant.

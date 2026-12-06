@@ -1,0 +1,73 @@
+- id: tree-pattern:direction
+  type: mcq
+  prompt: '"Count nodes that are deeper than 5." Which direction does information flow?'
+  choices:
+    - Bottom-up (children return depth)
+    - Top-down (pass the depth to children)
+    - Level order only
+    - In-order
+  answer: 1
+  explanation: >-
+    A node's depth comes from its parent, so pass it down as a parameter. (BFS by levels also works.)
+- id: tree-pattern:bottom-up
+  type: mcq
+  prompt: '"Is the tree height-balanced (subtree heights differ by at most 1 everywhere)?" Which technique?'
+  choices:
+    - Top-down with a depth parameter
+    - Bottom-up - each call returns its height (or a failure marker)
+    - BFS by levels
+    - In-order traversal
+  answer: 1
+  explanation: >-
+    Balance at a node depends on its children's heights, which the recursion returns.
+- id: tree-pattern:global
+  type: fill-blank
+  prompt: Fill in the blank.
+  text:
+    For paths that can bend at any node, the recursion returns the best path going ___ and updates a global best with
+    the path through the node.
+  blanks: [[down, downward]]
+  explanation: >-
+    Only a downward path can be extended by the parent; the bending path is recorded but not returned.
+- id: tree-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    std::vector<int> vals = {6, 2, 11, 8, 5};
+    std::vector<int> left = {1, -1, 3, -1, -1};
+    std::vector<int> right = {2, -1, 4, -1, -1};
+    int best = 0;
+
+    int height(int u) {                    // in nodes
+        if (u == -1) return 0;
+        int l = height(left[u]), r = height(right[u]);
+        best = std::max(best, l + r);      // longest path through u, in edges
+        return 1 + std::max(l, r);
+    }
+
+    int main() {
+        int h = height(0);
+        std::cout << h << ' ' << best << "\n";
+    }
+  answer: "3 3\n"
+  explanation: >-
+    The tree is 6 with children 2 and 11; 11 has children 8 and 5. Its height is 3 nodes, and the longest path (2 → 6 →
+    11 → 8) has 3 edges.
+- id: tree-pattern:levels
+  type: mcq
+  prompt: '"Return the largest value on each level." Which technique fits most directly?'
+  choices: [In-order traversal, BFS processing q.size() nodes per round, Bottom-up return values, Binary search]
+  answer: 1
+  explanation: >-
+    Each round of the BFS is exactly one level.
+- id: tree-pattern:bst
+  type: mcq
+  prompt: '"Find the k-th smallest value in a BST." Which traversal?'
+  choices: [Pre-order, In-order, Post-order, Level order]
+  answer: 1
+  explanation: >-
+    In-order visits a BST's values in increasing order; stop at the k-th.

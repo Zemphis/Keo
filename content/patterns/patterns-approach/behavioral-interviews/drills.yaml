@@ -1,0 +1,68 @@
+- id: behavioral-interviews:structure
+  type: order-lines
+  prompt: Put the parts of a structured behavioral answer in order.
+  language: text
+  lines:
+    - Situation - brief context
+    - Action - what you did and why
+    - Result - the outcome and what you learned
+  explanation: >-
+    Context first, then the substance (your actions), then the result.
+- id: behavioral-interviews:i-not-we
+  type: mcq
+  prompt: When describing a team project, why should you mostly say "I" rather than "we"?
+  choices:
+    - Teams don't matter in interviews
+    - The interviewer is assessing your individual contribution and decisions
+    - It sounds more confident
+    - Saying we is grammatically wrong
+  answer: 1
+  explanation: >-
+    Credit the team where due, but make clear what you personally did.
+- id: behavioral-interviews:weakness
+  type: mcq
+  prompt: Which is the strongest answer to "What is your biggest weakness?"
+  choices:
+    - '"I''m a perfectionist and work too hard."'
+    - '"I don''t have any real weaknesses."'
+    - '"I tended to avoid asking for help too long; now I set a time limit before I ask, and it has saved days."'
+    - '"I''m bad at everything technical."'
+  answer: 2
+  explanation: >-
+    It is a real weakness, relevant but not disqualifying, and shows concrete steps to improve.
+- id: behavioral-interviews:action-share
+  type: mcq
+  prompt: Which part of a behavioral answer should take the most time?
+  choices: [Situation, Action, Result, Small talk]
+  answer: 1
+  explanation: >-
+    The actions show your judgement and skills; keep the situation brief.
+- id: behavioral-interviews:grid
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A story ___ maps a few of your projects against common question themes so you can answer most questions.
+  blanks: [[grid, matrix, table]]
+  explanation: >-
+    Each project offers stories for several themes: challenges, mistakes, conflicts, leadership.
+- id: behavioral-interviews:why-company
+  type: mcq
+  prompt: What makes a strong answer to "Why do you want to work here?"
+  choices:
+    - '"It''s a great company."'
+    - Specific reasons tied to their product, technical challenges or team, linked to your interests
+    - The salary
+    - '"A friend works here."'
+  answer: 1
+  explanation: >-
+    Specific, well-researched reasons show genuine interest; generic praise doesn't.
+- id: behavioral-interviews:questions
+  type: mcq
+  prompt: The interviewer asks if you have questions. What is best?
+  choices:
+    - '"No, I think you covered everything."'
+    - Ask a prepared, genuine question about the team or the work
+    - Ask about vacation days first
+    - Ask whether you passed
+  answer: 1
+  explanation: >-
+    Thoughtful questions show curiosity and help you judge whether the job suits you.

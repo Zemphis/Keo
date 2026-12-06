@@ -1,0 +1,18 @@
+- id: unbounded-choices:recurrence
+  type: basic
+  front: Cheapest way to make exactly W with unlimited items (size s_i, cost c_i)?
+  back: dp[0] = 0; dp[w] = min over items with s_i <= w of dp[w − s_i] + c_i, skipping impossible states; fill w upward.
+- id: unbounded-choices:loop-order
+  type: basic
+  front: Counting ways with unlimited items - combinations vs sequences?
+  back: Combinations - items outer, totals inner. Sequences (order matters) - totals outer, items inner.
+- id: unbounded-choices:code
+  type: code-recall
+  front: Number of combinations making total W from unlimited sizes.
+  back: |
+    vector<long long> ways(W + 1, 0); ways[0] = 1;
+    for (int s : sizes)
+        for (int w = s; w <= W; w++) ways[w] += ways[w - s];
+- id: unbounded-choices:sentinel-card
+  type: cloze
+  text: In minimisation DPs, impossible totals keep a {{sentinel}} value and are never extended.

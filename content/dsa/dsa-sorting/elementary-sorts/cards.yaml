@@ -1,0 +1,26 @@
+- id: elementary-sorts:insertion-code
+  type: code-recall
+  front: Insertion sort on a vector<int> a.
+  back: |
+    for (int i = 1; i < (int)a.size(); i++) {
+        int x = a[i], j = i - 1;
+        while (j >= 0 && a[j] > x) { a[j + 1] = a[j]; j--; }
+        a[j + 1] = x;
+    }
+- id: elementary-sorts:stable-def
+  type: basic
+  front: What does it mean for a sort to be stable?
+  back: Elements that compare equal keep their original relative order.
+- id: elementary-sorts:adaptive
+  type: cloze
+  text: Insertion sort is {{adaptive}} - its cost is O(n + inversions), so nearly sorted input is fast.
+- id: elementary-sorts:selection-props
+  type: basic
+  front: Selection sort - time in every case, stable or not, number of swaps?
+  back: Θ(n^2) in every case, not stable, at most n − 1 swaps.
+- id: elementary-sorts:insertion-props
+  type: complexity-recall
+  front: Insertion sort, worst case (reversed input).
+  time: O(n^2)
+  space: O(1)
+  explanation: Best case (sorted input) is O(n).

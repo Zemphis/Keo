@@ -1,0 +1,15 @@
+- id: deadlock:four
+  type: basic
+  front: The four conditions for deadlock?
+  back: Mutual exclusion, hold and wait, no preemption, circular wait.
+- id: deadlock:fixes
+  type: basic
+  front: Three ways to prevent deadlock.
+  back: A global lock order; acquire all locks at once (std::scoped_lock); try-lock with timeout and random back-off.
+- id: deadlock:live-starve
+  type: basic
+  front: Livelock vs starvation?
+  back: Livelock - threads keep acting but none progress. Starvation - one thread is ready but never gets the resource.
+- id: deadlock:detect
+  type: cloze
+  text: A deadlock is a {{cycle}} in the wait-for graph.

@@ -1,0 +1,54 @@
+- id: data-modeling:m2m
+  type: mcq
+  prompt: How is a many-to-many relationship between students and courses stored?
+  choices:
+    - A list of course ids in the students table
+    - A join table with one row per (student, course) pair
+    - A foreign key in courses pointing to one student
+    - Duplicate course rows per student
+  answer: 1
+  explanation: >-
+    Each row is one pair, and it can carry data about the relationship.
+- id: data-modeling:fk-side
+  type: mcq
+  prompt: A course has many lessons. Where does the foreign key go?
+  choices: [In courses, In lessons, In both, In a separate join table only]
+  answer: 1
+  explanation: >-
+    One-to-many puts the foreign key on the "many" side: lessons.course_id.
+- id: data-modeling:natural
+  type: mcq
+  prompt: Why avoid using email as the primary key of users?
+  choices:
+    - Emails are too long to index
+    - Emails can change, and every foreign key referring to them would have to change too
+    - Emails can't be unique
+    - SQL forbids text keys
+  answer: 1
+  explanation: >-
+    Use a surrogate id as the key and a UNIQUE constraint on email.
+- id: data-modeling:relationship-data
+  type: mcq
+  prompt: Where does a student's progress percentage in a course belong?
+  choices: [users, courses, enrollments, lessons]
+  answer: 2
+  explanation: >-
+    It describes one student in one course: the relationship row.
+- id: data-modeling:partition
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To keep each student's dashboard on one machine, partition enrollments by ___.
+  blanks: [[user_id, user id, student id, student_id]]
+  explanation: >-
+    Queries that filter on the partition key touch a single partition.
+- id: data-modeling:unique
+  type: mcq
+  prompt: Requirement - "a student can review each course at most once". How do you enforce it?
+  choices:
+    - Application code only
+    - A UNIQUE constraint on reviews(user_id, course_id)
+    - An index on rating
+    - A foreign key from courses to reviews
+  answer: 1
+  explanation: >-
+    The database then rejects a second review even if two requests race.

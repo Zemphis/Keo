@@ -1,0 +1,25 @@
+- id: complexity-from-constraints:rule
+  type: cloze
+  text: Assume about {{10^8}} simple operations per second in C++ when checking a complexity against the
+    constraints.
+- id: complexity-from-constraints:table
+  type: basic
+  front: Which complexity do n ≤ 20, n ≤ 5000 and n ≤ 10^5 usually call for?
+  back: n ≤ 20 → exponential (2^n); n ≤ 5000 → O(n^2); n ≤ 10^5 → O(n log n) or O(n).
+- id: complexity-from-constraints:powers
+  type: basic
+  front: Roughly what are 2^10, 2^20 and 2^30?
+  back: About a thousand, a million and a billion (10^3, 10^6, 10^9).
+- id: complexity-from-constraints:int-max
+  type: cloze
+  text: A 32-bit int holds values up to about {{2.1 × 10^9}} (2^31 − 1).
+- id: complexity-from-constraints:cast
+  type: code-recall
+  front: Multiply two ints a and b without overflowing, storing the result as a 64-bit value.
+  back: |
+    long long product = (long long)a * b;
+- id: complexity-from-constraints:best-conceivable
+  type: basic
+  front: What is the "best conceivable runtime"?
+  back: The fastest any solution could be, e.g. O(n) when every input value must be read. Reaching it tells you to
+    stop optimising.

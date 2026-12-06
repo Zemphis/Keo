@@ -1,0 +1,25 @@
+- id: flood-fill:steps
+  type: basic
+  front: What checks does flood fill make before pushing a neighbour?
+  back: Inside the grid, not blocked (or matching the region's rule), and not yet visited - then mark it visited and push.
+- id: flood-fill:stack-code
+  type: code-recall
+  front: Flood fill from (sr, sc) with an explicit stack, returning the region size.
+  back: |
+    vector<pair<int,int>> st = {{sr, sc}}; seen[sr][sc] = true; int size = 0;
+    while (!st.empty()) {
+        auto [r, c] = st.back(); st.pop_back(); size++;
+        for (int k = 0; k < 4; k++) {
+            int nr = r + dr[k], nc = c + dc[k];
+            if (nr < 0 || nr >= R || nc < 0 || nc >= C || seen[nr][nc] || g[nr][nc] == '#') continue;
+            seen[nr][nc] = true; st.push_back({nr, nc});
+        }
+    }
+- id: flood-fill:regions
+  type: cloze
+  text: The number of regions equals the number of times flood fill is started from an {{unvisited open cell}}.
+- id: flood-fill:cost-card
+  type: complexity-recall
+  front: Flood fill on an R × C grid.
+  time: O(R * C)
+  space: O(R * C)

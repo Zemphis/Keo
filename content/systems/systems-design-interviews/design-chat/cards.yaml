@@ -1,0 +1,15 @@
+- id: design-chat:connections
+  type: basic
+  front: How do chat clients stay connected for real-time delivery?
+  back: WebSockets to stateful connection servers, with a registry mapping each user to their server.
+- id: design-chat:flow
+  type: basic
+  front: The message flow in a chat service.
+  back: Receive, assign sequence number, store, acknowledge sender, look up recipients, push to online ones, notify offline ones.
+- id: design-chat:catchup
+  type: cloze
+  text: Reconnecting clients catch up by requesting messages after the last {{sequence number}} they saw.
+- id: design-chat:presence
+  type: basic
+  front: How is presence tracked?
+  back: Heartbeats every few seconds; online while they arrive; stored in memory with expiry; changes broadcast sparingly.

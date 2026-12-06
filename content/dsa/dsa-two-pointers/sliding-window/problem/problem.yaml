@@ -1,0 +1,19 @@
+id: varied-playlist
+title: Varied playlist
+difficulty: medium
+tags: [sliding-window, hash-map]
+signature:
+  function: longestVaried
+  returns: int
+  params:
+    - { name: artists, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - If a stretch of songs breaks the rule, does any longer stretch containing it follow the rule?
+  - Expand a window to the right one song at a time, keeping a count of each artist in the window. When an artist goes
+    over k, move the left edge right until it is back to k.
+  - For each r, increment cnt[artists[r]]; while cnt[artists[r]] > k, decrement cnt[artists[l]] and l++. Then update
+    the answer with r - l + 1.

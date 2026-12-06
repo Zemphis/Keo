@@ -1,0 +1,22 @@
+- id: coping-with-hardness:four-strategies
+  type: basic
+  front: Four strategies for an NP-hard problem?
+  back: Exploit small n (smart exponential search), exploit special structure, approximation algorithms with guarantees,
+    heuristics without guarantees.
+- id: coping-with-hardness:held-karp-state
+  type: cloze
+  text: Held-Karp's TSP state is dp[mask][last] - the cheapest way to visit exactly the cities in {{mask}}, ending at
+    {{last}}.
+- id: coping-with-hardness:vc-card
+  type: basic
+  front: Describe the 2-approximation for vertex cover.
+  back: While some edge is uncovered, add both of its endpoints. The result is at most twice the optimum.
+- id: coping-with-hardness:set-cover-card
+  type: basic
+  front: What is the greedy approximation for set cover, and its guarantee?
+  back: Repeatedly pick the set covering the most uncovered elements; within about a ln n factor of optimal.
+- id: coping-with-hardness:held-karp-cost
+  type: complexity-recall
+  front: Held-Karp bitmask DP for TSP on n cities.
+  time: O(2^n * n^2)
+  space: O(2^n * n)

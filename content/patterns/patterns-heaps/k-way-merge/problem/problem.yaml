@@ -1,0 +1,19 @@
+id: shard-results
+title: Shard results
+difficulty: medium
+tags: [heap]
+signature:
+  function: kthAcrossShards
+  returns: int
+  params:
+    - { name: shards, type: vector<vector<int>> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Each shard is already sorted. At any moment, which elements could be the next smallest overall?
+  - Keep each shard's current smallest unused element in a min-heap with its shard and position. Popping gives elements in
+    sorted order.
+  - Push (shards[s][0], s, 0) for every non-empty shard. Pop k times; after each pop, push the next element from the same
+    shard if there is one. The k-th popped value is the answer.

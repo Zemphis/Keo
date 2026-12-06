@@ -1,0 +1,29 @@
+- id: fixed-window:loop
+  type: code-recall
+  front: Maintain the sum of the last k elements while scanning `a`.
+  back: |
+    for (int r = 0; r < n; r++) {
+        total += a[r];
+        if (r >= k) total -= a[r - k];
+        if (r >= k - 1) { /* window [r - k + 1, r] */ }
+    }
+- id: fixed-window:bounds
+  type: cloze
+  text: The size-k window ending at r is {{[r − k + 1, r]}}, and the first full window ends at r = {{k − 1}}.
+- id: fixed-window:num-windows
+  type: basic
+  front: How many windows of size k does an array of n elements have?
+  back: n − k + 1.
+- id: fixed-window:cost-card
+  type: complexity-recall
+  front: The sum of every window of size k in an array of n, with a running total.
+  time: O(n)
+  space: O(1)
+- id: fixed-window:limits
+  type: basic
+  front: Which window statistics can a fixed window update in O(1), and which can't it?
+  back: Sums, counts and frequency maps (add and remove are O(1)). The maximum or minimum can't; use a monotonic
+    deque.
+- id: fixed-window:earliest
+  type: cloze
+  text: To keep the earliest best window, update the answer only on a {{strict}} improvement.

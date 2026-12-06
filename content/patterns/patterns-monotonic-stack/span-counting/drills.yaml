@@ -1,0 +1,66 @@
+- id: span-counting:span-def
+  type: mcq
+  prompt: Prices [5, 3, 4, 6]. What is the span of the last day (consecutive days ending there with price at most 6)?
+  choices: ['1', '2', '3', '4']
+  answer: 3
+  explanation: >-
+    All four days have prices at most 6, so the span reaches back to the first day.
+- id: span-counting:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {10, 4, 5, 9, 3, 12};
+        int n = a.size();
+        std::vector<int> st;
+        for (int i = 0; i < n; i++) {
+            while (!st.empty() && a[st.back()] <= a[i]) st.pop_back();
+            int prev = st.empty() ? -1 : st.back();
+            std::cout << i - prev << ' ';
+            st.push_back(i);
+        }
+        std::cout << "\n";
+    }
+  answer: "1 1 2 3 1 6 \n"
+  explanation: >-
+    9's previous greater is 10 at index 0, so its span is 3. 12 has no previous greater, so its span covers all 6 days.
+- id: span-counting:circular-laps
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For circular next-greater, iterate k from 0 to 2n − 1, but push indices only when k < ___.
+  blanks: [[n]]
+  explanation: >-
+    The first lap enqueues every index once; the second lap only answers waiting ones.
+- id: span-counting:read-top
+  type: mcq
+  prompt: For previous-greater queries, when is the answer for index i known?
+  choices:
+    - When i is popped later
+    - Right after popping smaller-or-equal elements, it is the new top of the stack
+    - Only at the end of the loop
+    - Before any popping
+  answer: 1
+  explanation: >-
+    Popping removes everything not greater than a[i]; whatever remains on top is the nearest greater element to the left.
+- id: span-counting:leftover
+  type: mcq
+  prompt: In circular next-greater, which elements still have −1 after two laps?
+  choices:
+    - The first and last elements
+    - Elements equal to the circle's maximum value
+    - Elements at even indices
+    - None; every element finds an answer
+  answer: 1
+  explanation: >-
+    Only an element with no strictly greater value anywhere on the circle stays unanswered.
+- id: span-counting:cost
+  type: complexity-pick
+  prompt: What is the time of circular next-greater with two laps?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 0
+  explanation: >-
+    2n iterations; each index is pushed once and popped at most once.

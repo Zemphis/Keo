@@ -1,0 +1,22 @@
+- id: take-or-skip:recurrence
+  type: basic
+  front: Take-or-skip recurrence with a spacing gap?
+  back: dp[i] = max(dp[i − 1], v[i − 1] + dp[i − gap]), dp[0] = 0, with dp of a negative index treated as 0.
+- id: take-or-skip:code
+  type: code-recall
+  front: Best total of non-adjacent items (gap 2), O(1) extra space.
+  back: |
+    long long prev2 = 0, prev1 = 0;
+    for (int x : v) {
+        long long cur = max(prev1, prev2 + x);
+        prev2 = prev1; prev1 = cur;
+    }
+    return prev1;
+- id: take-or-skip:why-not-greedy
+  type: cloze
+  text: Greedy fails for take-or-skip because a large item can block {{neighbours worth more together}}.
+- id: take-or-skip:cost
+  type: complexity-recall
+  front: Take-or-skip DP over n items (total only).
+  time: O(n)
+  space: O(1)

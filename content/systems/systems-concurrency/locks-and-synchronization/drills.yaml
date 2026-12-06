@@ -1,0 +1,69 @@
+- id: locks-and-synchronization:raii
+  type: mcq
+  prompt: Why prefer std::lock_guard over calling m.lock() and m.unlock()?
+  choices:
+    - It is faster
+    - It unlocks automatically on every path out of the scope, including early returns
+    - It allows two threads in at once
+    - It never blocks
+  answer: 1
+  explanation: >-
+    RAII ties the unlock to the guard's destructor.
+- id: locks-and-synchronization:readers
+  type: mcq
+  prompt: Writers lock a mutex before changing a struct, but readers don't. Is this safe?
+  choices:
+    - Yes, reads never cause problems
+    - No, a reader can see a half-written struct, and it's a data race
+    - Yes, if there's only one writer
+    - Only on single-core machines
+  answer: 1
+  explanation: >-
+    A data race needs only one writer and one unsynchronised reader.
+- id: locks-and-synchronization:spurious
+  type: mcq
+  prompt: Why do you recheck the condition after cv.wait returns?
+  choices:
+    - Condition variables are slow
+    - Wakeups can be spurious, and another thread may have used up the condition first
+    - The mutex isn't held after waiting
+    - To release the lock
+  answer: 1
+  explanation: >-
+    wait(lock, predicate) loops for you until the predicate is true.
+- id: locks-and-synchronization:semaphore
+  type: mcq
+  prompt: At most 5 threads may use a connection pool at once. Which primitive fits?
+  choices: [A mutex, A counting semaphore initialised to 5, A condition variable alone, std::atomic<bool>]
+  answer: 1
+  explanation: >-
+    Each user acquires (decrement) and releases (increment); the sixth blocks at zero.
+- id: locks-and-synchronization:rw
+  type: mcq
+  prompt: When does a read-write lock beat a plain mutex?
+  choices:
+    - Writes are frequent
+    - Reads are frequent, fairly long, and writes are rare
+    - Critical sections are a single instruction
+    - There is only one thread
+  answer: 1
+  explanation: >-
+    Readers can then run together; for tiny sections the extra bookkeeping can make it slower.
+- id: locks-and-synchronization:hold
+  type: mcq
+  prompt: A thread holds a lock while making a 200 ms network call. What is the problem?
+  choices:
+    - Nothing
+    - Every other thread needing the lock waits 200 ms, serialising the program
+    - The network call fails
+    - The lock is released automatically
+  answer: 1
+  explanation: >-
+    Copy what you need, release the lock, then do slow work.
+- id: locks-and-synchronization:wait-fill
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: cv.wait needs a std::___ because it must release and reacquire the mutex.
+  blanks: [[unique_lock]]
+  explanation: >-
+    lock_guard can't be unlocked and relocked; unique_lock can.

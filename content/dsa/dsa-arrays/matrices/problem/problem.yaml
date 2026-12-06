@@ -1,0 +1,19 @@
+id: turned-display
+title: Turned display
+difficulty: easy
+tags: [matrix, arrays]
+signature:
+  function: rotateTurns
+  returns: vector<vector<int>>
+  params:
+    - { name: image, type: vector<vector<int>> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Rotating four times changes nothing. How many rotations do you actually need to perform?
+  - Do one 90° clockwise rotation as a function returning a new grid, and call it k % 4 times. A rows × cols image
+    becomes cols × rows.
+  - For one clockwise turn of an R × C image, the result has C rows and R columns, and result[c][R - 1 - r] =
+    image[r][c]. Check it on a 2 × 3 example.

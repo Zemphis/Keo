@@ -1,0 +1,17 @@
+- id: indexes:btree
+  type: basic
+  front: Why are B-tree indexes so shallow?
+  back: Each node is a disk page holding hundreds of keys, so even a billion rows need only about four or five levels.
+- id: indexes:leftmost
+  type: cloze
+  text: A composite index serves only a {{leftmost prefix}} of its columns; put equality columns first and the range column last.
+- id: indexes:not-used
+  type: basic
+  front: Four reasons an index might not be used.
+  back:
+    A function on the column, a leading wildcard in LIKE, low selectivity, the columns aren't a leftmost prefix (also type
+    mismatches).
+- id: indexes:trade
+  type: basic
+  front: What do indexes cost?
+  back: Slower writes (every index updated), extra storage, and more plans for the optimizer to choose between.

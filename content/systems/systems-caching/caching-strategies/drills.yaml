@@ -1,0 +1,86 @@
+- id: caching-strategies:cache-aside
+  type: order-lines
+  prompt: Put the steps of a cache-aside read in order.
+  language: text
+  lines:
+    - Look up the key in the cache
+    - On a miss, read the value from the database
+    - Store the value in the cache
+    - Return the value to the caller
+  explanation: >-
+    The application checks the cache first, falls back to the database on a miss, and fills the cache so the next
+    read is a hit.
+- id: caching-strategies:write-back-risk
+  type: mcq
+  prompt: What is the main risk of write-back (write-behind) caching?
+  choices:
+    - Writes become slow
+    - Recent writes are lost if the cache fails before flushing them to the database
+    - The cache is never populated
+    - Reads always miss
+  answer: 1
+  explanation: >-
+    Write-back acknowledges writes once they are in the cache. Until they are flushed, the cache holds the only copy.
+- id: caching-strategies:pick-write
+  type: mcq
+  prompt: A service records page-view counts, updated thousands of times per second; losing a few seconds of counts is acceptable. Which write strategy fits?
+  choices: [Write-through, Write-back, Write-around, No cache]
+  answer: 1
+  explanation: >-
+    Write-back absorbs the burst in memory and flushes batched totals, and the occasional lost increment is
+    tolerable. Write-through would push every increment to the database.
+- id: caching-strategies:write-around
+  type: mcq
+  prompt: What is a drawback of write-around caching?
+  choices:
+    - It loses data on a crash
+    - A read right after a write misses the cache
+    - Every write updates the cache twice
+    - It requires versioned keys
+  answer: 1
+  explanation: >-
+    Writes go only to the database, so the next read of that key is a miss. That is fine for data rarely read after
+    writing.
+- id: caching-strategies:order
+  type: mcq
+  prompt: Which order is the usual safe choice when updating data that is cached with cache-aside?
+  choices:
+    - Update the cache, then the database
+    - Update the database, then delete the cache entry
+    - Delete the cache entry, and never update the database
+    - Update the database, then write the new value into the cache without a TTL
+  answer: 1
+  explanation: >-
+    Updating the cache first can leave a value that never reached the database. Deleting after the database write
+    makes the next read load the real value; a TTL covers the remaining race.
+- id: caching-strategies:stampede
+  type: mcq
+  prompt: A very popular key expires and the database is flooded with identical queries. Which fix targets this directly?
+  choices:
+    - Longer database timeouts
+    - Let one request recompute the value while the others wait or serve the stale copy
+    - Switch from LRU to LFU
+    - Disable the cache
+  answer: 1
+  explanation: >-
+    This is a cache stampede. Coalescing requests (or a lock per key) means the database sees one query instead of
+    thousands. Jittered TTLs and early refresh help too.
+- id: caching-strategies:jitter
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Adding random ___ to TTLs stops many keys from expiring at the same moment.
+  blanks: [[jitter, noise, randomness]]
+  explanation: >-
+    Keys cached at the same time with the same TTL would all expire together and miss together.
+- id: caching-strategies:negative
+  type: mcq
+  prompt: Attackers request random user ids that don't exist, and each one reaches the database. What helps?
+  choices:
+    - Cache "not found" results with a short TTL
+    - Increase the cache size
+    - Use write-through
+    - Remove the TTL from all keys
+  answer: 0
+  explanation: >-
+    Without caching negative results, every lookup for a missing key is a miss. A short TTL stops a later insert from
+    being hidden for long. Rate limiting helps too.

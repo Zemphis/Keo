@@ -1,0 +1,20 @@
+id: launch-countdown
+title: Launch countdown
+difficulty: hard
+tags: [topological-sort, dp]
+signature:
+  function: launchTime
+  returns: long long
+  params:
+    - { name: durations, type: vector<int> }
+    - { name: deps, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - With unlimited crews, a task starts as soon as its last prerequisite finishes. What determines when the last task
+    finishes?
+  - Process tasks in topological order (Kahn's algorithm). Each task's start is the maximum finish time of its
+    prerequisites, and its finish is start plus duration.
+  - Keep start[] in long long; when processing u, set start[v] = max(start[v], start[u] + durations[u]) for each dependent
+    v. The answer is the largest finish time, or -1 if not every task gets processed (a cycle).

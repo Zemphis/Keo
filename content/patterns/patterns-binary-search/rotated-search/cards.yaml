@@ -1,0 +1,23 @@
+- id: rotated-search:point-code
+  type: code-recall
+  front: Find the rotation point (index of the minimum) of a rotated sorted array of distinct values.
+  back: |
+    int lo = 0, hi = n - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] <= a.back()) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+- id: rotated-search:structure
+  type: cloze
+  text: A rotated sorted array is {{two sorted runs}} back to back; the rotation point is the index of the {{minimum}}.
+- id: rotated-search:one-pass
+  type: basic
+  front: In one-pass rotated search, how do you decide which half to keep?
+  back: One half is sorted (check its endpoints); keep it if the target lies within its value range, otherwise keep the
+    other half.
+- id: rotated-search:duplicates
+  type: basic
+  front: Why do rotated-array binary searches assume distinct values?
+  back: With duplicates, a[mid] can equal the endpoints and you can't tell which side holds the rotation point, forcing
+    O(n) in the worst case.

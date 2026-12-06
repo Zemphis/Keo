@@ -1,0 +1,19 @@
+- id: critical-path:recurrence
+  type: basic
+  front: Earliest finish times of tasks with durations and dependencies (unlimited parallelism)?
+  back:
+    start(v) = max over prerequisites of finish(u) (0 if none); finish(v) = start(v) + d(v); project end = max finish,
+    computed in topological order.
+- id: critical-path:longest
+  type: cloze
+  text: With parallel tasks, the project length equals the {{longest path}} through the dependency DAG, weighted by
+    durations.
+- id: critical-path:dag-dps
+  type: basic
+  front: Name three DP computations done in topological order on a DAG.
+  back: Longest (critical) path, number of paths from the sources, shortest paths even with negative weights.
+- id: critical-path:cost-card
+  type: complexity-recall
+  front: Critical path (earliest finish) via Kahn's algorithm.
+  time: O(V + E)
+  space: O(V + E)

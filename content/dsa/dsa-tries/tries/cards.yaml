@@ -1,0 +1,28 @@
+- id: tries:what
+  type: basic
+  front: What does each node of a trie represent?
+  back: The prefix spelled by the path from the root to it; words sharing a prefix share those nodes.
+- id: tries:ops-cost
+  type: complexity-recall
+  front: Insert or look up a string of length L in a trie (array of 26 children).
+  time: O(L)
+  space: O(L)
+  explanation: Space is for the nodes an insert may create.
+- id: tries:insert-code
+  type: code-recall
+  front: Insert word w into a trie stored as vector<array<int, 26>> next (−1 = no child), root 0.
+  back: |
+    int u = 0;
+    for (char ch : w) {
+        int c = ch - 'a';
+        if (next[u][c] == -1) { int v = addNode(); next[u][c] = v; }
+        u = next[u][c];
+    }
+    endsHere[u]++;
+- id: tries:counts
+  type: cloze
+  text: Keeping a {{passing count}} at each node lets a trie answer "how many words start with p" in O(len(p)).
+- id: tries:layouts
+  type: basic
+  front: Array-of-26 vs map children in a trie?
+  back: Array - O(1) child lookup, 26 slots per node. Map - compact for large or sparse alphabets, slower lookups.

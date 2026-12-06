@@ -1,0 +1,34 @@
+- id: linked-lists:reverse-code
+  type: code-recall
+  front: Reverse a singly linked list starting at `head`.
+  back: |
+    ListNode* prev = nullptr;
+    while (head) {
+        ListNode* next = head->next;
+        head->next = prev;
+        prev = head;
+        head = next;
+    }
+    return prev;
+- id: linked-lists:costs
+  type: basic
+  front: Linked list vs array - cost of k-th access and of insertion at a known position?
+  back: List - O(k) access, O(1) insertion at a node you hold. Array - O(1) access, O(n) insertion (shifting).
+- id: linked-lists:dummy-card
+  type: cloze
+  text: A {{dummy (sentinel) head}} node removes special cases for changing the first node of a list.
+- id: linked-lists:floyd
+  type: code-recall
+  front: Detect whether a singly linked list has a cycle in O(1) space.
+  back: |
+    ListNode *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return true;
+    }
+    return false;
+- id: linked-lists:middle-card
+  type: basic
+  front: How do you find the middle node of a linked list in one pass?
+  back: Move slow one step and fast two steps; when fast reaches the end, slow is at the middle.

@@ -1,0 +1,32 @@
+- id: primes-and-gcd:euclid
+  type: code-recall
+  front: Euclid's GCD.
+  back: |
+    long long gcd(long long a, long long b) { return b == 0 ? a : gcd(b, a % b); }
+- id: primes-and-gcd:sieve-code
+  type: code-recall
+  front: Sieve of Eratosthenes marking primes up to n.
+  back: |
+    vector<bool> prime(n + 1, true); prime[0] = prime[1] = false;
+    for (long long p = 2; p * p <= n; p++)
+        if (prime[p])
+            for (long long m = p * p; m <= n; m += p) prime[m] = false;
+- id: primes-and-gcd:fast-pow
+  type: code-recall
+  front: Fast modular exponentiation base^e mod m.
+  back: |
+    long long r = 1; base %= m;
+    while (e > 0) {
+        if (e & 1) r = r * base % m;
+        base = base * base % m; e >>= 1;
+    }
+- id: primes-and-gcd:mod-rules
+  type: basic
+  front: Rules for arithmetic modulo 1e9+7 in C++?
+  back:
+    Reduce after every add/multiply, multiply in long long, fix negative results with (x % M + M) % M, never divide -
+    multiply by the modular inverse.
+- id: primes-and-gcd:costs
+  type: basic
+  front: Costs of trial-division primality, the sieve up to n, and Euclid's GCD?
+  back: O(sqrt n), O(n log log n), O(log min(a, b)).

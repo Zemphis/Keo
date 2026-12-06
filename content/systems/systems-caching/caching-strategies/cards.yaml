@@ -1,0 +1,26 @@
+- id: caching-strategies:aside-vs-through
+  type: basic
+  front: What is the difference between cache-aside and read-through?
+  back: In cache-aside the application loads from the database on a miss and fills the cache; in read-through the
+    cache layer does the loading itself.
+- id: caching-strategies:three-writes
+  type: basic
+  front: Write-through, write-back, write-around - what does each do on a write?
+  back: Write-through writes cache and database together; write-back writes the cache and flushes later; write-around
+    writes only the database.
+- id: caching-strategies:safe-order
+  type: cloze
+  text: On a write, {{update the database first}}, then {{delete the cache entry}}, and keep a TTL as a safety net.
+- id: caching-strategies:delete-not-update
+  type: basic
+  front: Why delete a cache entry on write instead of overwriting it with the new value?
+  back: Concurrent writers can update the cache in a different order from the database, leaving a stale value;
+    deleting forces a fresh load.
+- id: caching-strategies:stampede-card
+  type: basic
+  front: What is a cache stampede, and three ways to prevent it?
+  back: Many requests miss on the same expired hot key and all hit the database. Fixes - request coalescing or locks,
+    jittered TTLs, early background refresh.
+- id: caching-strategies:negative-card
+  type: cloze
+  text: Cache {{"not found" results}} with a short TTL so lookups for nonexistent keys don't always reach the database.

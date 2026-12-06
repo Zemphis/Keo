@@ -1,0 +1,17 @@
+- id: build-order:min-heap
+  type: cloze
+  text: For the lexicographically smallest topological order, replace Kahn's queue with a {{min-heap}}.
+- id: build-order:why-greedy
+  type: basic
+  front: Why does taking the smallest available task give the smallest order?
+  back: Each position must hold an available task; choosing the smallest makes the order as small as possible at that
+    position, and the same holds for every later position.
+- id: build-order:no-sorting
+  type: basic
+  front: Why must tie rules be applied during construction rather than afterwards?
+  back: Reordering a finished order can move a task before one of its prerequisites.
+- id: build-order:cost-card
+  type: complexity-recall
+  front: Lexicographically smallest topological order (Kahn's algorithm with a min-heap).
+  time: O((V + E) log V)
+  space: O(V + E)

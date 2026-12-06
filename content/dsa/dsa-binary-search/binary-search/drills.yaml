@@ -1,0 +1,82 @@
+- id: binary-search:steps
+  type: mcq
+  prompt: About how many steps does binary search need on a sorted array of $10^9$ elements?
+  choices: ['10', '30', '1000', '31623']
+  answer: 1
+  explanation: >-
+    $2^{30} \approx 10^9$, and each step halves the range.
+- id: binary-search:overflow
+  type: mcq
+  prompt: Why write `mid = lo + (hi - lo) / 2` instead of `(lo + hi) / 2`?
+  choices:
+    - It is faster
+    - lo + hi can overflow int when both are large
+    - It rounds up
+    - It works on unsorted data
+  answer: 1
+  explanation: >-
+    `hi - lo` is never larger than the range itself, so the sum can't exceed `hi`.
+- id: binary-search:bounds-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {1, 3, 3, 3, 5, 8};
+        int lo = std::lower_bound(a.begin(), a.end(), 3) - a.begin();
+        int hi = std::upper_bound(a.begin(), a.end(), 3) - a.begin();
+        int missing = std::lower_bound(a.begin(), a.end(), 6) - a.begin();
+        std::cout << lo << ' ' << hi << ' ' << hi - lo << ' ' << missing << "\n";
+    }
+  answer: "1 4 3 5\n"
+  explanation: >-
+    The first 3 is at index 1 and the first value > 3 is at index 4, so there are 3 threes. The first value >= 6 is 8,
+    at index 5.
+- id: binary-search:infinite
+  type: mcq
+  prompt: >-
+    The loop `while (lo < hi) { mid = lo + (hi - lo) / 2; if (ok(mid)) lo = mid; else hi = mid - 1; }` sometimes never
+    ends. Why?
+  choices:
+    - ok is too slow
+    - When hi == lo + 1, mid equals lo, and lo = mid makes no progress
+    - hi should start at n
+    - It needs <= instead of <
+  answer: 1
+  explanation: >-
+    Rounding down makes `mid == lo`. When keeping `mid` on the `lo` side, round up: `mid = lo + (hi - lo + 1) / 2`.
+- id: binary-search:lower-def
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: std::lower_bound returns the first element that is ___ x.
+  blanks: [['>=', 'not less than', 'greater than or equal to']]
+  explanation: >-
+    `upper_bound` returns the first element strictly greater than x.
+- id: binary-search:order
+  type: order-lines
+  prompt: Put the lines of the first-index-with-a[i]>=x search in order.
+  language: cpp
+  lines:
+    - 'int lo = 0, hi = n;'
+    - 'while (lo < hi) {'
+    - '    int mid = lo + (hi - lo) / 2;'
+    - '    if (a[mid] >= x) hi = mid;'
+    - '    else lo = mid + 1;'
+    - '}'
+    - 'return lo;'
+  explanation: >-
+    `hi = n` allows "none qualify". The side that might hold the answer keeps `mid`; the other side discards it.
+- id: binary-search:set
+  type: mcq
+  prompt: You need lower_bound on a `std::set<int> s`. Which call is $O(\log n)$?
+  choices:
+    - std::lower_bound(s.begin(), s.end(), x)
+    - s.lower_bound(x)
+    - Both
+    - Neither
+  answer: 1
+  explanation: >-
+    Set iterators can't jump, so the free function walks the set in linear time. The member function uses the tree.

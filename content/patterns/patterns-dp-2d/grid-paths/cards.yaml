@@ -1,0 +1,22 @@
+- id: grid-paths:rule
+  type: basic
+  front: How is the number of paths into a grid cell computed?
+  back: Sum the path counts of every cell from which an allowed move leads into it; blocked cells contribute nothing.
+- id: grid-paths:code
+  type: code-recall
+  front: Count right/down paths with obstacles ('#'), modulo MOD.
+  back: |
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < C; c++) {
+            if (g[r][c] == '#') continue;
+            if (r == 0 && c == 0) { w[r][c] = 1; continue; }
+            w[r][c] = ((r ? w[r-1][c] : 0) + (c ? w[r][c-1] : 0)) % MOD;
+        }
+- id: grid-paths:open-count
+  type: cloze
+  text: An open R × C grid has {{C(R + C − 2, R − 1)}} right/down paths from corner to corner.
+- id: grid-paths:cost-card
+  type: complexity-recall
+  front: Counting grid paths with a rolling row.
+  time: O(R * C)
+  space: O(C)

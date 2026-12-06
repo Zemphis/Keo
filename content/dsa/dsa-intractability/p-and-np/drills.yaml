@@ -1,0 +1,69 @@
+- id: p-and-np:np-def
+  type: mcq
+  prompt: What defines the class NP?
+  choices:
+    - Problems that can't be solved in polynomial time
+    - Decision problems whose "yes" answers can be verified in polynomial time given a certificate
+    - Problems with exponential algorithms
+    - Problems about graphs
+  answer: 1
+  explanation: >-
+    NP is about checking, not solving. Many NP problems (everything in P) are easy to solve too.
+- id: p-and-np:p-subset
+  type: mcq
+  prompt: Which relationship between P and NP is known for certain?
+  choices: [P = NP, P ⊆ NP, NP ⊆ P, They are disjoint]
+  answer: 1
+  explanation: >-
+    Anything solvable quickly can be verified quickly by solving it. Whether the reverse holds is the open question.
+- id: p-and-np:reduction
+  type: mcq
+  prompt: Problem A reduces to problem B in polynomial time. What follows?
+  choices:
+    - B is no harder than A
+    - A is no harder than B
+    - A and B are both in P
+    - A and B are unrelated
+  answer: 1
+  explanation: >-
+    A fast algorithm for B, combined with the reduction, solves A fast. So hardness of A carries over to B.
+- id: p-and-np:complete
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A problem that is NP-hard and also in NP is called NP-___.
+  blanks: [[complete]]
+  explanation: >-
+    NP-complete problems are the hardest problems in NP; SAT was the first one proved.
+- id: p-and-np:certificate
+  type: mcq
+  prompt: For subset sum ("does some subset add up to T?"), what is a certificate?
+  choices:
+    - The total of all numbers
+    - The subset itself, which can be summed quickly
+    - A sorted copy of the numbers
+    - The number T
+  answer: 1
+  explanation: >-
+    Given the subset, verifying the sum takes linear time.
+- id: p-and-np:interview
+  type: mcq
+  prompt: You realise a problem with n up to 10^5 is a disguised NP-complete problem. What is a good response?
+  choices:
+    - Keep searching for an O(n log n) exact algorithm
+    - Say so, and discuss special structure, approximations or heuristics
+    - Use brute force anyway
+    - Declare it unsolvable
+  answer: 1
+  explanation: >-
+    An exact polynomial algorithm is unlikely; interviewers want to hear what practical approach you would take.
+- id: p-and-np:in-p
+  type: mcq
+  prompt: Which problem is known to be in P?
+  choices:
+    - Travelling salesperson (decision version)
+    - Shortest path with non-negative weights
+    - 3-colouring a graph
+    - Subset sum with huge numbers
+  answer: 1
+  explanation: >-
+    Dijkstra solves shortest paths in polynomial time. The others are NP-complete.

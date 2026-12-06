@@ -1,0 +1,51 @@
+- id: ood-elevator:strategy
+  type: mcq
+  prompt: Which class should own the decision "which car answers this hall call"?
+  choices:
+    - Elevator
+    - A Scheduler interface used by the Controller
+    - Request
+    - The button
+  answer: 1
+  explanation: >-
+    The policy varies, so it is a swappable strategy.
+- id: ood-elevator:car-call
+  type: mcq
+  prompt: A passenger inside car 3 presses floor 9. How is it handled?
+  choices:
+    - The scheduler picks the nearest car
+    - The stop is added to car 3 directly
+    - It is ignored until car 3 is idle
+    - All cars go to floor 9
+  answer: 1
+  explanation: >-
+    Car calls belong to the car the passenger is in.
+- id: ood-elevator:sweep
+  type: mcq
+  prompt: A car going up has stops at 8 (above) and 2 (below). It is at floor 5. What does sweep behaviour do?
+  choices:
+    - Go to 2 first, since it was requested first
+    - Continue up to 8, then reverse and go to 2
+    - Go to whichever is closer
+    - Stop until a new request arrives
+  answer: 1
+  explanation: >-
+    It serves stops ahead in its current direction before reversing.
+- id: ood-elevator:state
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The car's direction and door status are best modelled as ___ types.
+  blanks: [[enum, enum class]]
+  explanation: >-
+    A fixed set of named states is clearer than booleans or magic numbers.
+- id: ood-elevator:fire
+  type: mcq
+  prompt: How do you add a fire-service mode that sends every car to the ground floor?
+  choices:
+    - Add if statements throughout Elevator
+    - Implement a new Scheduler (or mode) and have the Controller switch to it
+    - Delete the scheduler
+    - Subclass every Elevator
+  answer: 1
+  explanation: >-
+    New behaviour is added as a new class, not by modifying working code.

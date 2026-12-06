@@ -1,0 +1,15 @@
+- id: estimation:day
+  type: cloze
+  text: A day has about {{10^5}} seconds, so QPS ≈ daily requests ÷ 10^5.
+- id: estimation:storage-formula
+  type: basic
+  front: How do you estimate storage?
+  back: Items per day × size per item × retention period, then multiply for replication and overhead.
+- id: estimation:latencies-card
+  type: basic
+  front: Rough latencies - memory, SSD random read, data-centre RTT, intercontinental RTT.
+  back: About 100 ns, 100 µs, 0.5 ms, 100-150 ms.
+- id: estimation:habits
+  type: basic
+  front: Three estimation habits.
+  back: Round to powers of ten, keep units at every step, separate reads from writes and average from peak.

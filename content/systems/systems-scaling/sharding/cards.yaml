@@ -1,0 +1,19 @@
+- id: sharding:strategies
+  type: basic
+  front: Range vs hash vs directory sharding.
+  back:
+    Range - ordered key ranges, good for scans, prone to hot spots. Hash - even spread, scans hit all shards. Directory -
+    lookup table, flexible but an extra hop.
+- id: sharding:key-card
+  type: basic
+  front: What makes a good shard key?
+  back: Many evenly spread values, included in the dominant queries, and not funnelling new writes to one shard.
+- id: sharding:ring
+  type: cloze
+  text: Consistent hashing moves about {{1/n}} of the keys when a node joins, and virtual nodes keep the load even.
+- id: sharding:cross
+  type: basic
+  front: How do you avoid cross-shard queries?
+  back:
+    Shard by the key the main queries use, denormalize data that's read together, keep secondary indexes, send analytics to a
+    warehouse.

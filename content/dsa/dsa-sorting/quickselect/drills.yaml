@@ -1,0 +1,73 @@
+- id: quickselect:which-side
+  type: mcq
+  prompt: You want index k = 5 and the pivot lands at index p = 8. What next?
+  choices:
+    - Search the right part, indices 9 onward
+    - Search the left part, indices up to 7
+    - Return the pivot
+    - Search both parts
+  answer: 1
+  explanation: >-
+    Index 5 is left of the pivot's final position, so the answer is among the elements smaller than the pivot.
+- id: quickselect:expected
+  type: complexity-pick
+  prompt: What is quickselect's expected time with random pivots?
+  measure: time
+  choices: [O(log n), O(n), O(n log n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Only one side is kept each round, so the work is a shrinking geometric series bounded by a constant times $n$.
+- id: quickselect:heap
+  type: complexity-pick
+  prompt: What does finding the k-th smallest with a size-k max-heap cost?
+  measure: time
+  choices: [O(n), O(n log k), O(k log n), O(n log n)]
+  answer: 1
+  explanation: >-
+    Each of the $n$ elements may cause a push and pop on a heap of size $k$.
+- id: quickselect:nth-element
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {9, 4, 7, 1, 8, 2};
+        std::nth_element(a.begin(), a.begin() + 2, a.end());
+        std::cout << a[2] << "\n";
+    }
+  answer: "4\n"
+  explanation: >-
+    Sorted, the array is 1 2 4 7 8 9, and index 2 holds 4. `nth_element` puts exactly that value at index 2.
+- id: quickselect:one-based
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To find the 3rd smallest value with a 0-based selection routine, select index ___.
+  blanks: [['2']]
+  explanation: >-
+    The 1st smallest is at index 0, so the k-th is at index k − 1.
+- id: quickselect:worst
+  type: mcq
+  prompt: What is quickselect's worst-case time, and when does it happen?
+  choices:
+    - O(n), never worse
+    - O(n^2), when pivots keep landing at the ends of the range
+    - O(n log n), on sorted input
+    - O(2^n), with duplicates
+  answer: 1
+  explanation: >-
+    If each partition only removes one element, the work is $n + (n-1) + \dots$. Random pivots make this extremely
+    unlikely.
+- id: quickselect:after
+  type: mcq
+  prompt: After `nth_element(a.begin(), a.begin() + k, a.end())`, what do you know about `a[0..k)`?
+  choices:
+    - It is sorted
+    - Every element is <= a[k], in no particular order
+    - It is unchanged
+    - It holds the largest elements
+  answer: 1
+  explanation: >-
+    The call only guarantees the partition around position k, not the order within each side.

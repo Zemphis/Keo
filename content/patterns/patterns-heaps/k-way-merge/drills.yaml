@@ -1,0 +1,75 @@
+- id: k-way-merge:predict
+  type: predict-output
+  prompt: This finds the 4th smallest element across sorted rows. What does it print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <tuple>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> rows = {{1, 4, 9}, {}, {2, 3}, {5}};
+        using T = std::tuple<int, int, int>;
+        std::priority_queue<T, std::vector<T>, std::greater<T>> pq;
+        for (int r = 0; r < (int)rows.size(); r++)
+            if (!rows[r].empty()) pq.push({rows[r][0], r, 0});
+        int k = 4, v = 0;
+        while (k--) {
+            auto [val, r, i] = pq.top(); pq.pop();
+            v = val;
+            if (i + 1 < (int)rows[r].size()) pq.push({rows[r][i + 1], r, i + 1});
+        }
+        std::cout << v << ' ' << pq.size() << "\n";
+    }
+  answer: "4 2\n"
+  explanation: >-
+    Pops give 1, 2, 3, 4. Afterwards the heap holds the heads 9 and 5, so its size is 2.
+- id: k-way-merge:cost
+  type: complexity-pick
+  prompt: What is the time to fully merge k sorted lists with N elements in total using a heap?
+  measure: time
+  choices: [O(N), O(N log k), O(N log N), O(N k)]
+  answer: 1
+  explanation: >-
+    N pops and up to N pushes on a heap of size at most k.
+- id: k-way-merge:holds
+  type: mcq
+  prompt: What does the heap contain at any moment during the merge?
+  choices:
+    - All remaining elements
+    - At most one element (the current head) from each source
+    - The k smallest elements overall
+    - The output so far
+  answer: 1
+  explanation: >-
+    Each source contributes only its smallest not-yet-output element, so the heap size stays at most k.
+- id: k-way-merge:empty
+  type: mcq
+  prompt: What must you check when initialising the heap?
+  choices:
+    - That the sources are sorted descending
+    - Skip empty sources, since they have no first element
+    - That all sources have equal length
+    - Nothing
+  answer: 1
+  explanation: >-
+    Reading `src[s][0]` from an empty vector is out of bounds.
+- id: k-way-merge:pairwise
+  type: mcq
+  prompt: Why is merging the lists one after another (list 1 with 2, the result with 3, and so on) slower?
+  choices:
+    - It isn't
+    - Early elements are copied again in every later merge, giving O(N k) in the worst case
+    - It needs more memory only
+    - It produces the wrong order
+  answer: 1
+  explanation: >-
+    The growing result is re-merged k − 1 times. A heap or a balanced tournament avoids that.
+- id: k-way-merge:tuple
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Each heap entry stores the value, its source, and its ___ within the source, so the next element can be pushed.
+  blanks: [[index, position]]
+  explanation: >-
+    Knowing the position lets you fetch src[source][index + 1] after popping.

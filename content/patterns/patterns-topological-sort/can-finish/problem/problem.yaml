@@ -1,0 +1,18 @@
+id: lab-protocol
+title: Lab protocol
+difficulty: easy
+tags: [topological-sort]
+signature:
+  function: canRunAll
+  returns: bool
+  params:
+    - { name: n, type: int }
+    - { name: rules, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - When is it impossible to run every step? Think about steps that wait on each other.
+  - It is impossible exactly when the "must run before" relation contains a cycle. Kahn's algorithm detects that.
+  - Build edges a -> b and in-degrees, start from steps with in-degree 0, and count how many steps you can run. Return
+    whether the count equals n.

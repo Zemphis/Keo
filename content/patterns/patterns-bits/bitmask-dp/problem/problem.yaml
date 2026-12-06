@@ -1,0 +1,17 @@
+id: courier-routes
+title: Courier routes
+difficulty: hard
+tags: [bit-manipulation, dp]
+signature:
+  function: minDispatchCost
+  returns: int
+  params:
+    - { name: cost, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Trying every assignment is n! ≈ 1.3 × 10^12 for n = 15. What do the assignments of the first few couriers have in common?
+  - Assign couriers in order. After k couriers, all that matters for the rest is which k routes are taken, a 15-bit mask.
+  - dp[mask] is the cheapest cost of assigning the first popcount(mask) couriers to exactly the routes in mask. Extend each
+    mask by giving the next courier any route not in it.

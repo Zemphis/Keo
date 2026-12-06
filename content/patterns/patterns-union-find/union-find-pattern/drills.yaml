@@ -1,0 +1,77 @@
+- id: union-find-pattern:cue
+  type: mcq
+  prompt: Which problem is the best fit for union-find?
+  choices:
+    - Shortest path in a weighted graph
+    - After each new friendship, report the number of friend groups
+    - Topological order of tasks
+    - Longest increasing subsequence
+  answer: 1
+  explanation: >-
+    Groups only merge as friendships arrive, and the count changes exactly when a union succeeds.
+- id: union-find-pattern:accounts
+  type: mcq
+  prompt: Accounts should be merged when they share any email. How do you apply union-find?
+  choices:
+    - Unite accounts with equal names
+    - For each email, unite every account listing it with the first account that listed it
+    - Sort accounts by size
+    - BFS over emails only
+  answer: 1
+  explanation: >-
+    Map each email to the first account seen with it; uniting with that account links all accounts sharing the email.
+- id: union-find-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <numeric>
+    #include <vector>
+
+    std::vector<int> parent(6);
+    int find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+
+    int main() {
+        std::iota(parent.begin(), parent.end(), 0);
+        int edges[5][2] = {{0, 1}, {1, 2}, {3, 4}, {2, 0}, {4, 5}};
+        int groups = 6, firstCycle = -1;
+        for (int i = 0; i < 5; i++) {
+            int a = find(edges[i][0]), b = find(edges[i][1]);
+            if (a == b) { if (firstCycle == -1) firstCycle = i; continue; }
+            parent[a] = b;
+            groups--;
+        }
+        std::cout << groups << ' ' << firstCycle << "\n";
+    }
+  answer: "2 3\n"
+  explanation: >-
+    Edge 3 (2-0) joins two vertices already connected through 1, closing a cycle. The rest merge {0, 1, 2} and {3, 4, 5}.
+- id: union-find-pattern:offline
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For threshold queries, sort both the edges and the queries by ___, then add edges as the threshold rises.
+  blanks: [[weight, threshold, limit]]
+  explanation: >-
+    Each query is answered when exactly the edges at or below its threshold have been united.
+- id: union-find-pattern:delete
+  type: mcq
+  prompt: Edges are removed over time and you must report connectivity after each removal. Can plain union-find do it online?
+  choices:
+    - Yes, with a split operation
+    - No; it only merges. If all removals are known in advance, process them in reverse as additions
+    - Yes, by resetting parent pointers
+    - Only for trees
+  answer: 1
+  explanation: >-
+    Union-find has no efficient way to split groups.
+- id: union-find-pattern:bfs
+  type: mcq
+  prompt: You need the number of connected components of a fixed graph, once. What is simplest?
+  choices:
+    - Union-find with offline queries
+    - A BFS or DFS from each unvisited vertex
+    - Dijkstra
+    - Topological sort
+  answer: 1
+  explanation: >-
+    For one question on a static graph, either works; a traversal needs no extra structure.

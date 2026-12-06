@@ -1,0 +1,85 @@
+- id: dijkstra:requirement
+  type: mcq
+  prompt: What must be true of edge weights for Dijkstra's algorithm to be correct?
+  choices: [All equal, All non-negative, All integers, All distinct]
+  answer: 1
+  explanation: >-
+    The argument that the closest unfinished vertex is final relies on paths never getting cheaper as they get longer.
+- id: dijkstra:stale
+  type: mcq
+  prompt: Why does the loop skip a popped pair when `d > dist[u]`?
+  choices:
+    - The vertex is unreachable
+    - It is an outdated entry pushed before u's distance improved
+    - The graph has a negative cycle
+    - To stop early
+  answer: 1
+  explanation: >-
+    `priority_queue` can't update entries, so improvements push new ones. Older, larger entries are ignored when they
+    surface.
+- id: dijkstra:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <climits>
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        int n = 4;
+        std::vector<std::vector<std::pair<int, int>>> adj(n);
+        adj[0] = {{1, 4}, {2, 1}};
+        adj[2] = {{1, 2}, {3, 7}};
+        adj[1] = {{3, 1}};
+        std::vector<long long> dist(n, LLONG_MAX);
+        std::priority_queue<std::pair<long long, int>, std::vector<std::pair<long long, int>>, std::greater<>> pq;
+        dist[0] = 0;
+        pq.push({0, 0});
+        while (!pq.empty()) {
+            auto [d, u] = pq.top(); pq.pop();
+            if (d > dist[u]) continue;
+            for (auto [v, w] : adj[u])
+                if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; pq.push({dist[v], v}); }
+        }
+        for (long long d : dist) std::cout << d << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 3 1 4 \n"
+  explanation: >-
+    0 → 2 costs 1; 0 → 2 → 1 costs 3, beating the direct 4; 0 → 2 → 1 → 3 costs 4, beating 0 → 2 → 3 at 8.
+- id: dijkstra:cost
+  type: complexity-pick
+  prompt: What is the running time of Dijkstra with a binary heap?
+  measure: time
+  choices: [O(V + E), O((V + E) log V), O(V * E), O(V^2 log V)]
+  answer: 1
+  explanation: >-
+    Every edge relaxation can push an entry, and each heap operation costs $O(\log V)$.
+- id: dijkstra:negative
+  type: mcq
+  prompt: 'Edges: A → B costs 2, A → C costs 5, C → B costs −4. What does Dijkstra report for B, and what is correct?'
+  choices:
+    - 2, which is correct
+    - 2, but the true shortest is 1 via C
+    - 1, which is correct
+    - It reports a negative cycle
+  answer: 1
+  explanation: >-
+    B is finalised at 2 before C is processed. The negative edge makes A → C → B = 1 cheaper, which Dijkstra misses.
+- id: dijkstra:pair-order
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The priority queue stores pairs with the ___ first so that pairs compare by it.
+  blanks: [[distance, dist]]
+  explanation: >-
+    Pairs compare lexicographically, so {distance, vertex} orders by distance.
+- id: dijkstra:vs-bfs
+  type: mcq
+  prompt: Every edge in the graph has weight 1. What is the simplest correct algorithm for shortest paths?
+  choices: [Dijkstra, BFS, Bellman-Ford, Floyd-Warshall]
+  answer: 1
+  explanation: >-
+    With equal weights, fewest edges means cheapest, and BFS finds that in $O(V + E)$ without a heap.

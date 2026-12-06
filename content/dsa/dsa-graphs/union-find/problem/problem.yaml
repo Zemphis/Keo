@@ -1,0 +1,19 @@
+id: office-networks
+title: Office networks
+difficulty: medium
+tags: [union-find]
+signature:
+  function: networksAfterEach
+  returns: vector<int>
+  params:
+    - { name: n, type: int }
+    - { name: cables, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Recomputing the networks from scratch after every cable is too slow. What changes when one cable is added?
+  - A cable either joins two separate networks (one fewer network) or connects two computers that were already in the
+    same network (no change). Union-find tells you which.
+  - Start with count = n and a DSU over the computers. For each cable, if find(a) != find(b), unite them and decrement
+    count. Append count after every cable.

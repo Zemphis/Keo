@@ -1,0 +1,20 @@
+id: depot-distance
+title: Depot distance
+difficulty: medium
+tags: [quickselect, sorting]
+signature:
+  function: kthClosest
+  returns: long long
+  params:
+    - { name: stations, type: vector<int> }
+    - { name: depot, type: int }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - You only need one value from the sorted list of distances. Do you need to sort all of them?
+  - Compute every station's distance to the depot in a long long array, then select the (k - 1)-th smallest with
+    quickselect or std::nth_element.
+  - Build dist[i] = |stations[i] - depot| as long long (the difference can exceed int). Partition around random pivots,
+    keeping only the side that contains index k - 1, until the pivot lands there.

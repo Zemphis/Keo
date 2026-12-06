@@ -1,0 +1,16 @@
+- id: can-finish:test
+  type: cloze
+  text: All tasks can be finished exactly when Kahn's algorithm outputs {{all n tasks}}.
+- id: can-finish:why-cycle
+  type: basic
+  front: Why is a directed cycle the only obstacle to finishing all tasks?
+  back: Tasks on a cycle each wait for another on the cycle, so none starts; without a cycle, some task always has
+    in-degree 0.
+- id: can-finish:edge-cases
+  type: basic
+  front: How does Kahn's algorithm handle self-loops and duplicate edges?
+  back: A self-loop keeps that task's in-degree above 0 (a cycle); duplicate edges add and later remove in-degree equally.
+- id: can-finish:dfs-alt
+  type: basic
+  front: What is the DFS alternative for detecting a cycle in a directed graph?
+  back: Three colours - unvisited, in progress, done; reaching an in-progress vertex means a back edge, i.e. a cycle.

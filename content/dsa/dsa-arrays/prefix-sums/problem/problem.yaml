@@ -1,0 +1,21 @@
+id: charge-windows
+title: Charge windows
+difficulty: medium
+tags: [prefix-sum, hash-map]
+signature:
+  function: countWindows
+  returns: long long
+  params:
+    - { name: deltas, type: vector<int> }
+    - { name: target, type: int }
+    - { name: minLen, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The sum of a window is the difference of two prefix sums. For a fixed right end, which left ends give the target,
+    and which of them are allowed?
+  - Scan right ends in order and keep a hash map counting prefix sums of the left ends that are far enough back. Each
+    right end adds the count of `prefix[end] - target`.
+  - For end = minLen to n, first add prefix[end - minLen] to the map (that left end has just become far enough back),
+    then add map[prefix[end] - target] to the answer. Use long long for prefix sums and the count.

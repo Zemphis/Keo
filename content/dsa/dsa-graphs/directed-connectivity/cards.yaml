@@ -1,0 +1,20 @@
+- id: directed-connectivity:scc-def
+  type: basic
+  front: What is a strongly connected component?
+  back: A maximal set of vertices in a directed graph where every vertex reaches every other.
+- id: directed-connectivity:two-search
+  type: basic
+  front: How do you test whether a directed graph is strongly connected in O(V + E)?
+  back: Search from any s in the graph and in the reversed graph; it is strongly connected iff both searches reach every
+    vertex.
+- id: directed-connectivity:kosaraju
+  type: basic
+  front: Kosaraju's algorithm in two passes?
+  back: 1) DFS the graph, recording finish order. 2) DFS the reversed graph in decreasing finish order; each new search
+    collects one SCC.
+- id: directed-connectivity:dag
+  type: cloze
+  text: Collapsing each SCC into one vertex always produces a {{DAG}} (the condensation).
+- id: directed-connectivity:symmetry
+  type: cloze
+  text: In a directed graph, u reaching v does {{not}} imply v reaches u.

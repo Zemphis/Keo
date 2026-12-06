@@ -1,0 +1,21 @@
+- id: next-greater:loop
+  type: code-recall
+  front: For each index, the value of the next strictly greater element to the right (−1 if none).
+  back: |
+    vector<int> ans(n, -1), st;
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && a[st.back()] < a[i]) { ans[st.back()] = a[i]; st.pop_back(); }
+        st.push_back(i);
+    }
+- id: next-greater:waiting
+  type: cloze
+  text: The stack holds indices still {{waiting for their answer}}, with monotonic values.
+- id: next-greater:smaller-card
+  type: basic
+  front: How do you change the next-greater loop to find the next smaller element?
+  back: Keep values increasing upward and pop while a[top] > a[i].
+- id: next-greater:complexity
+  type: complexity-recall
+  front: Next greater element for all positions with a monotonic stack.
+  time: O(n)
+  space: O(n)

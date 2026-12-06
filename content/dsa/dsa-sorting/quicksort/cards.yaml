@@ -1,0 +1,25 @@
+- id: quicksort:lomuto-code
+  type: code-recall
+  front: Lomuto partition of a[lo..hi] around a[hi]; return the pivot's final index.
+  back: |
+    int pivot = a[hi], i = lo;
+    for (int j = lo; j < hi; j++)
+        if (a[j] < pivot) swap(a[i++], a[j]);
+    swap(a[i], a[hi]);
+    return i;
+- id: quicksort:cases
+  type: basic
+  front: Quicksort's expected and worst-case time, and what causes the worst case?
+  back: O(n log n) expected, O(n^2) worst - caused by consistently lopsided partitions (e.g. sorted input with a fixed
+    end pivot).
+- id: quicksort:random-card
+  type: cloze
+  text: A {{random pivot}} makes quicksort's expected time O(n log n) for every input.
+- id: quicksort:vs-merge
+  type: basic
+  front: Quicksort vs merge sort - space and stability?
+  back: Quicksort - O(log n) expected stack, not stable. Merge sort - O(n) buffer, stable.
+- id: quicksort:std-sort
+  type: basic
+  front: What algorithm is std::sort, and is it stable?
+  back: Introsort (quicksort + heapsort fallback + insertion sort for small ranges); not stable - use std::stable_sort.

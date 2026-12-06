@@ -1,0 +1,18 @@
+- id: recurrences:master-cases
+  type: basic
+  front: Master theorem for T(n) = a T(n/b) + O(n^d) - the three cases?
+  back: a < b^d → O(n^d); a = b^d → O(n^d log n); a > b^d → O(n^(log_b a)).
+- id: recurrences:mergesort-rec
+  type: cloze
+  text: Merge sort's recurrence is {{T(n) = 2T(n/2) + O(n)}}, which solves to O(n log n).
+- id: recurrences:tree-method-card
+  type: basic
+  front: How do you solve a recurrence with a recursion tree?
+  back: Write the non-recursive work at each call, sum it per level, then sum over all levels.
+- id: recurrences:subtractive
+  type: basic
+  front: What do T(n) = T(n − 1) + O(1) and T(n) = T(n − 1) + O(n) solve to?
+  back: O(n) and O(n^2) respectively (unroll them; the master theorem doesn't apply).
+- id: recurrences:half-constant
+  type: cloze
+  text: T(n) = 2T(n/2) + O(1) solves to {{O(n)}}, because the leaves dominate.

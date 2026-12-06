@@ -1,0 +1,65 @@
+- id: rate-limiting:fixed
+  type: mcq
+  prompt: What is the main weakness of a fixed-window limiter?
+  choices:
+    - It uses too much memory
+    - Bursts at window boundaries can let through nearly twice the limit in a short time
+    - It can't count requests
+    - It needs a queue
+  answer: 1
+  explanation: >-
+    Requests at the end of one window and the start of the next are counted separately.
+- id: rate-limiting:token
+  type: mcq
+  prompt: A token bucket has capacity 10 and refills 1 token per second. A client has been idle for a minute. What can it do now?
+  choices:
+    - Send 60 requests at once
+    - Send a burst of 10 requests, then about 1 per second
+    - Send only 1 request per second, no bursts
+    - Nothing until the next minute
+  answer: 1
+  explanation: >-
+    Tokens cap at the bucket's capacity, which bounds the burst.
+- id: rate-limiting:log-memory
+  type: mcq
+  prompt: Which algorithm needs memory proportional to the number of recent requests per client?
+  choices: [Fixed window, Sliding window log, Sliding window counter, Token bucket]
+  answer: 1
+  explanation: >-
+    It stores a timestamp for every request in the window.
+- id: rate-limiting:status
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A rate-limited request gets HTTP status ___ Too Many Requests.
+  blanks: [['429']]
+  explanation: >-
+    Usually with a Retry-After header.
+- id: rate-limiting:atomic
+  type: mcq
+  prompt: Gateways share counters in Redis by reading a count, checking it and writing count + 1. What goes wrong?
+  choices:
+    - Nothing
+    - Concurrent requests read the same count, so more requests than the limit get through; use atomic operations
+    - Redis rejects writes
+    - Counts become negative
+  answer: 1
+  explanation: >-
+    Read-modify-write races; atomic increments or scripts fix it.
+- id: rate-limiting:fail-open
+  type: mcq
+  prompt: The shared rate-limit store goes down. What does "fail open" mean?
+  choices:
+    - Reject all requests
+    - Allow requests through without limiting until the store recovers
+    - Restart the gateway
+    - Return 500 errors
+  answer: 1
+  explanation: >-
+    It keeps the service available at the risk of temporary overload.
+- id: rate-limiting:sliding-counter
+  type: mcq
+  prompt: 'Sliding window counter with a per-minute limit: the previous minute had 80 requests, the current one has 30, and we are 30 s into it. Estimated count?'
+  choices: ['70', '80', '110', '30']
+  answer: 0
+  explanation: >-
+    30 + 80 × 30/60 = 70.

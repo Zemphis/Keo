@@ -1,0 +1,11 @@
+- id: ood-booking:classes
+  type: basic
+  front: Main classes of a seat reservation system.
+  back: Venue, Seat, Event (per-seat state), Hold, Booking, PricingPolicy, PaymentGateway, BookingService.
+- id: ood-booking:double
+  type: basic
+  front: Three ways to prevent double booking.
+  back: Locks (in a fixed seat order), atomic conditional updates or SELECT ... FOR UPDATE in the database, optimistic version checks.
+- id: ood-booking:lazy-expiry
+  type: cloze
+  text: An expired hold can be treated as {{available}} lazily, so correctness doesn't depend on a cleanup job.

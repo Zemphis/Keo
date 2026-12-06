@@ -1,0 +1,16 @@
+- id: topological-pattern:cues
+  type: basic
+  front: What cues point to a topological sort?
+  back: Prerequisites or before/after constraints, "can everything be done?", "give an order", parallel project timing,
+    orders inferred from sorted examples.
+- id: topological-pattern:variants
+  type: basic
+  front: Kahn's algorithm variants for - feasibility, smallest order, parallel stages?
+  back: Count outputs (fewer than n means a cycle); use a min-heap instead of a queue; process the queue in rounds.
+- id: topological-pattern:dag-dp
+  type: cloze
+  text: A topological order lets you run {{dynamic programming}} on a DAG, e.g. finish(v) = duration(v) + max over
+    prerequisites of finish(u).
+- id: topological-pattern:edges
+  type: cloze
+  text: In a dependency graph, an edge a → b means {{a must come before b}}.

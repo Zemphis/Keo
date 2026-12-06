@@ -1,0 +1,58 @@
+- id: threads-and-races:not-atomic
+  type: mcq
+  prompt: Why can two threads running count++ a million times each end with less than two million?
+  choices:
+    - Integers overflow
+    - count++ is a read, an add and a write, and interleaved threads overwrite each other's results
+    - Threads run only half the iterations
+    - The compiler removes the loop
+  answer: 1
+  explanation: >-
+    Both threads can read the same old value and both write old + 1, losing an increment.
+- id: threads-and-races:definition
+  type: mcq
+  prompt: Which is a data race?
+  choices:
+    - Two threads reading the same constant
+    - Two threads writing to different vector elements
+    - One thread writing a variable while another reads it, with no synchronisation
+    - Two threads each locking a mutex before writing
+  answer: 2
+  explanation: >-
+    Same memory, at least one write, no synchronisation. Different elements are different memory.
+- id: threads-and-races:conc-par
+  type: mcq
+  prompt: A single-core machine runs two threads taking turns. Is it concurrent, parallel, or both?
+  choices: [Concurrent only, Parallel only, Both, Neither]
+  answer: 0
+  explanation: >-
+    Both tasks are in progress, but only one runs at any instant.
+- id: threads-and-races:atomic-limits
+  type: mcq
+  prompt: A balance is std::atomic. Is "if (balance >= 10) balance -= 10;" safe from two threads?
+  choices:
+    - Yes, every operation is atomic
+    - No, both threads can pass the check before either subtracts
+    - Yes, if the balance is positive
+    - No, atomics can't be compared
+  answer: 1
+  explanation: >-
+    Each operation is atomic, but check-then-act as a sequence isn't; use a mutex or a compare-and-swap loop.
+- id: threads-and-races:join
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A std::thread must be ___ or detached before it is destroyed, otherwise the program terminates.
+  blanks: [[joined]]
+  explanation: >-
+    join waits for it to finish; std::jthread does this in its destructor.
+- id: threads-and-races:ub
+  type: mcq
+  prompt: In C++, what is the result of a data race?
+  choices:
+    - A lost update and nothing worse
+    - Undefined behaviour
+    - A compile error
+    - An exception
+  answer: 1
+  explanation: >-
+    The compiler and hardware may reorder or cache accesses, so anything can happen.

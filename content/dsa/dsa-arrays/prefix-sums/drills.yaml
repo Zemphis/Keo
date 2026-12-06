@@ -1,0 +1,98 @@
+- id: prefix-sums:range-formula
+  type: mcq
+  prompt: With `prefix[0] = 0` and `prefix[i + 1] = prefix[i] + nums[i]`, what is the sum of `nums[l..r]` (inclusive)?
+  choices:
+    - prefix[r] - prefix[l]
+    - prefix[r + 1] - prefix[l]
+    - prefix[r + 1] - prefix[l + 1]
+    - prefix[r] - prefix[l - 1]
+  answer: 1
+  explanation: >-
+    `prefix[r + 1]` covers indices 0 to r and `prefix[l]` covers 0 to l - 1, so their difference is exactly l to r.
+    `prefix[r] - prefix[l]` drops `nums[r]`.
+- id: prefix-sums:build-table
+  type: fill-blank
+  prompt: Fill in the blanks.
+  text: For nums = [5, -2, 3], the prefix array (with the leading zero) is [0, ___, ___, 6].
+  blanks: [['5'], ['3']]
+  explanation: >-
+    0, then 0 + 5 = 5, then 5 - 2 = 3, then 3 + 3 = 6.
+- id: prefix-sums:query-cost
+  type: complexity-pick
+  prompt: After building a prefix array once, what does each range-sum query cost?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(r - l)]
+  answer: 0
+  explanation: >-
+    A query is one subtraction of two stored values. The $O(n)$ cost is paid once when building the array.
+- id: prefix-sums:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <unordered_map>
+    #include <vector>
+
+    int main() {
+        std::vector<int> nums = {1, -1, 1, -1};
+        std::unordered_map<long long, int> seen;
+        seen[0] = 1;
+        long long running = 0, count = 0;
+        for (int x : nums) {
+            running += x;
+            if (seen.count(running)) count += seen[running];
+            seen[running]++;
+        }
+        std::cout << count << "\n";
+    }
+  answer: "4\n"
+  explanation: >-
+    This counts subarrays with sum 0 (it looks up `running - 0`). The prefixes are 0, 1, 0, 1, 0: the second 0 matches
+    one earlier 0, the second 1 matches one 1, and the third 0 matches two 0s, for $1 + 1 + 2 = 4$.
+- id: prefix-sums:order
+  type: order-lines
+  prompt: Put the loop body in order so it counts subarrays with sum `k`.
+  language: cpp
+  lines:
+    - 'for (int x : nums) {'
+    - '    running += x;'
+    - '    auto it = seen.find(running - k);'
+    - '    if (it != seen.end()) count += it->second;'
+    - '    seen[running]++;'
+    - '}'
+  explanation: >-
+    Update the running sum, look up how many earlier prefixes equal `running - k`, and only then record the current
+    prefix, so a subarray can never be empty.
+- id: prefix-sums:negatives
+  type: mcq
+  prompt: Why does counting subarrays with sum $k$ use prefix sums and a hash map instead of a sliding window?
+  choices:
+    - Hash maps are faster than two pointers
+    - With negative numbers, growing the window can lower the sum, so the window can't tell when to shrink
+    - Sliding windows only work on strings
+    - The prefix method uses less memory
+  answer: 1
+  explanation: >-
+    A sliding window depends on sums only growing as the window grows. Negative values break that. The prefix
+    method works for any signs, at the price of $O(n)$ memory.
+- id: prefix-sums:seed-zero
+  type: mcq
+  prompt: In the counting loop, why is `seen[0] = 1` set before the loop?
+  choices:
+    - To avoid dividing by zero
+    - So subarrays that start at index 0 are counted
+    - Because hash maps can't be empty
+    - To make the count start at one
+  answer: 1
+  explanation: >-
+    A subarray starting at index 0 has left prefix `prefix[0] = 0`. Without that entry, the map would never contain
+    it and those subarrays would be missed.
+- id: prefix-sums:overflow
+  type: mcq
+  prompt: >-
+    `nums` holds $10^5$ values, each between $-10^9$ and $10^9$. What type should the prefix array use?
+  choices: [int, long long, short, unsigned int]
+  answer: 1
+  explanation: >-
+    Running sums can reach $10^{14}$ in absolute value. An int overflows past about $2.1 \times 10^9$, and unsigned
+    types can't hold negative sums.

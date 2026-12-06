@@ -1,0 +1,16 @@
+- id: state-space-bfs:when
+  type: basic
+  front: When must a BFS node include more than the position?
+  back: When extra information changes what moves are possible next - walls you may still break, keys held, fuel left,
+    direction.
+- id: state-space-bfs:visited-card
+  type: cloze
+  text: In a state-space BFS, mark visited over {{full states}}, not over positions alone.
+- id: state-space-bfs:size
+  type: basic
+  front: How large is a state space, and why does it matter?
+  back: Positions × values of the extra information; it bounds the BFS's time and memory, so it must stay small.
+- id: state-space-bfs:keys
+  type: basic
+  front: How do you represent "set of keys held" compactly in a BFS state?
+  back: As a bitmask - bit i is set when key i has been collected.

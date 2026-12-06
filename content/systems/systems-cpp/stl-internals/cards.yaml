@@ -1,0 +1,20 @@
+- id: stl-internals:underneath
+  type: basic
+  front: What is underneath vector, deque, list, map and unordered_map?
+  back: A contiguous array; fixed-size blocks plus an index; doubly linked nodes; a red-black tree; buckets of node chains.
+- id: stl-internals:vector-inval
+  type: cloze
+  text: A vector reallocation invalidates {{every iterator, pointer and reference}} to its elements.
+- id: stl-internals:unordered
+  type: basic
+  front: What happens when an unordered_map exceeds its max load factor?
+  back: It rehashes - more buckets, every element redistributed; iterators are invalidated, pointers and references are not.
+- id: stl-internals:list-when
+  type: basic
+  front: When is std::list worth it over std::vector?
+  back: When you need iterators that stay valid through inserts and erases elsewhere, or O(1) splicing between lists.
+- id: stl-internals:pq
+  type: complexity-recall
+  front: std::priority_queue push and pop.
+  time: O(log n)
+  space: O(n)

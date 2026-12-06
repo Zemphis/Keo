@@ -1,0 +1,19 @@
+id: workshop-week
+title: Workshop week
+difficulty: hard
+tags: [greedy, heap]
+signature:
+  function: maxWorkshops
+  returns: int
+  params:
+    - { name: hours, type: vector<int> }
+    - { name: closes, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - If you knew which workshops to attend, attending them in order of closing time would be best.
+  - Go through the workshops by closing time, tentatively attending each one. What should happen when you run past a
+    closing time?
+  - Keep the hours of the attended workshops in a max-heap. When the total exceeds the current closing time, drop the
+    longest workshop attended so far.

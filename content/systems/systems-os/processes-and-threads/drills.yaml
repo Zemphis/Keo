@@ -1,0 +1,69 @@
+- id: processes-and-threads:share
+  type: mcq
+  prompt: What do two threads of the same process share?
+  choices:
+    - Nothing
+    - Their stacks
+    - The address space (heap, globals, open files)
+    - Their program counters
+  answer: 2
+  explanation: >-
+    Threads share the process's memory and resources; each keeps its own stack, registers and program counter.
+- id: processes-and-threads:crash
+  type: mcq
+  prompt: One thread dereferences a bad pointer and crashes. What usually happens?
+  choices:
+    - Only that thread stops
+    - The whole process is terminated
+    - The operating system restarts the thread
+    - Other processes on the machine stop too
+  answer: 1
+  explanation: >-
+    Threads share one address space, so a fatal fault takes down the process. Separate processes would isolate it.
+- id: processes-and-threads:states
+  type: mcq
+  prompt: A thread is waiting for a disk read to finish. Which state is it in?
+  choices: [Running, Ready, Blocked, Terminated]
+  answer: 2
+  explanation: >-
+    Blocked threads wait for an event; they become ready when it happens.
+- id: processes-and-threads:switch
+  type: mcq
+  prompt: Why is switching between threads of one process cheaper than switching between processes?
+  choices:
+    - Threads don't have registers
+    - The memory mappings stay the same, so the TLB and caches stay warm
+    - Threads never get preempted
+    - The kernel isn't involved
+  answer: 1
+  explanation: >-
+    A process switch also changes the address space, which invalidates translation caches.
+- id: processes-and-threads:fork
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: fork() returns ___ in the child process and the child's process id in the parent.
+  blanks: [['0']]
+  explanation: >-
+    The same call returns in both processes, which is how each knows which one it is.
+- id: processes-and-threads:syscall
+  type: mcq
+  prompt: Why are many tiny system calls slow?
+  choices:
+    - They use the GPU
+    - Each one crosses from user mode into the kernel and back, which costs far more than a function call
+    - They always touch the disk
+    - They require a new process
+  answer: 1
+  explanation: >-
+    The mode switch and kernel checks add overhead per call; batching work into fewer calls helps.
+- id: processes-and-threads:why-threads
+  type: mcq
+  prompt: A program spends most of its time waiting for network replies. What does adding threads mainly buy?
+  choices:
+    - Nothing, threads only help CPU-heavy work
+    - Overlapping the waits, so many requests are in flight at once
+    - Less memory use
+    - Fewer system calls
+  answer: 1
+  explanation: >-
+    While one thread is blocked on the network, others can send their own requests or process replies.

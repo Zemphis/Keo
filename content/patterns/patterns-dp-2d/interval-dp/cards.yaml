@@ -1,0 +1,16 @@
+- id: interval-dp:recurrence
+  type: cloze
+  text: Interval DP - dp[l][r] = min over l ≤ k < r of {{dp[l][k] + dp[k+1][r]}} + cost(l, r).
+- id: interval-dp:fill
+  type: basic
+  front: In what order do you fill an interval DP table, and why?
+  back: By increasing range length, because each range reads strictly shorter ranges on both sides of its split.
+- id: interval-dp:key-question
+  type: basic
+  front: What question turns a merge or removal problem into an interval DP?
+  back: What happens last on this range? The last step splits it into two independent subranges.
+- id: interval-dp:cost-card
+  type: complexity-recall
+  front: Interval DP over n elements with a split-point loop.
+  time: O(n^3)
+  space: O(n^2)

@@ -1,0 +1,19 @@
+id: spill-zone
+title: Spill zone
+difficulty: easy
+tags: [graph-traversal, dfs]
+signature:
+  function: spillSize
+  returns: int
+  params:
+    - { name: floor, type: vector<string> }
+    - { name: row, type: int }
+    - { name: col, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The spill spreads from tile to neighbouring tile. This is a reachability question on a grid.
+  - Start at (row, col) and run BFS or DFS through open tiles ('.') using the four directions, counting the tiles you visit.
+  - Return 0 immediately if the starting tile is a wall. Keep a visited grid and mark tiles when you push them; use an
+    explicit stack or queue rather than recursion.

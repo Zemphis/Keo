@@ -1,0 +1,22 @@
+- id: two-sequences:state
+  type: basic
+  front: What does dp[i][j] mean in a two-sequence DP?
+  back: The answer for the first i elements of one sequence and the first j of the other.
+- id: two-sequences:edit
+  type: cloze
+  text: Edit distance on a mismatch - dp[i][j] = 1 + min of {{dp[i-1][j], dp[i][j-1], dp[i-1][j-1]}} (delete, insert, replace).
+- id: two-sequences:interleave
+  type: code-recall
+  front: Count interleavings of a and b that form s.
+  back: |
+    dp[0][0] = 1;
+    for (int i = 0; i <= n; i++)
+        for (int j = 0; j <= m; j++) {
+            if (i && a[i-1] == s[i+j-1]) dp[i][j] += dp[i-1][j];
+            if (j && b[j-1] == s[i+j-1]) dp[i][j] += dp[i][j-1];
+        }
+- id: two-sequences:cost
+  type: complexity-recall
+  front: A two-sequence DP over lengths n and m, constant work per cell.
+  time: O(n * m)
+  space: O(n * m)

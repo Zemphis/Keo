@@ -1,0 +1,65 @@
+- id: binary-search-pattern:predicate
+  type: mcq
+  prompt: '"What is the smallest daily reading speed (pages per day) that finishes all the books in d days?" What is the predicate?'
+  choices:
+    - pages[i] >= x
+    - canFinishInDays(speed) - true for all speeds above some threshold
+    - speed is even
+    - The number of books
+  answer: 1
+  explanation: >-
+    Reading faster never makes it harder, so the check flips from false to true exactly once.
+- id: binary-search-pattern:peak
+  type: mcq
+  prompt: In a mountain array (strictly up, then strictly down), which predicate locates the peak?
+  choices: ['a[i] > a[i + 1]', 'a[i] == max', 'a[i] > 0', 'i > n / 2']
+  answer: 0
+  explanation: >-
+    It's false on the rising part and true on the falling part; the first true index is the peak.
+- id: binary-search-pattern:three-questions
+  type: mcq
+  prompt: Which condition is **not** needed to apply binary search on the answer?
+  choices:
+    - A yes/no check that flips exactly once as the quantity grows
+    - A fast way to evaluate the check
+    - A known range for the answer
+    - The input array is sorted
+  answer: 3
+  explanation: >-
+    Binary search on the answer searches over values; the input itself can be in any order.
+- id: binary-search-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        long long n = 50, lo = 0, hi = 51;          // smallest x with x * x >= n
+        while (lo < hi) {
+            long long mid = lo + (hi - lo) / 2;
+            if (mid * mid >= n) hi = mid;
+            else lo = mid + 1;
+        }
+        std::cout << lo << "\n";
+    }
+  answer: "8\n"
+  explanation: >-
+    7 × 7 = 49 < 50 and 8 × 8 = 64 >= 50, so the first x with x² >= 50 is 8.
+- id: binary-search-pattern:last-true
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To find the last x for which a predicate holds, find the first x where it ___ and subtract one.
+  blanks: [[fails, is false, becomes false]]
+  explanation: >-
+    The last true position sits just before the first false position.
+- id: binary-search-pattern:non-monotone
+  type: mcq
+  prompt: What happens if you binary search a predicate that goes false, true, false, true?
+  choices:
+    - It still finds the first true
+    - It may return any boundary, giving wrong answers silently
+    - It throws an error
+    - It runs forever
+  answer: 1
+  explanation: >-
+    Binary search discards halves assuming a single flip; with several flips it can discard the real answer.

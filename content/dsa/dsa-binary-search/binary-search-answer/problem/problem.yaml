@@ -1,0 +1,20 @@
+id: spread-out-tents
+title: Spread-out tents
+difficulty: medium
+tags: [binary-search, greedy]
+signature:
+  function: maxMinGap
+  returns: int
+  params:
+    - { name: sites, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - If you could guess the answer g, how would you check whether k tents can be placed with every gap at least g? Does
+    a smaller g ever make that harder?
+  - Sort the sites. For a guess g, place tents greedily - one at the first site, then each next tent at the first site
+    at least g beyond the previous tent. Count how many fit.
+  - Binary search g in [0, max - min] for the largest value where the greedy count reaches k. Round mid up because the
+    feasible side keeps mid.

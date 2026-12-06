@@ -1,0 +1,91 @@
+- id: optimization-techniques:bottleneck
+  type: mcq
+  prompt: An algorithm sorts in $O(n \log n)$, then runs an $O(n^2)$ loop. Which part should you optimise first?
+  choices: [The sort, The O(n^2) loop, Both equally, Neither]
+  answer: 1
+  explanation: >-
+    The slowest step dominates the total. Speeding up the sort leaves the $O(n^2)$ loop as the cost.
+- id: optimization-techniques:inner-lookup
+  type: mcq
+  prompt: The inner loop of a brute force searches the array for one specific value. What is the usual optimisation?
+  choices:
+    - Unroll the loop
+    - Replace the search with a hash set or hash map lookup
+    - Sort the output
+    - Use recursion
+  answer: 1
+  explanation: >-
+    A loop that only searches for a value is a lookup; hash structures make it $O(1)$ on average.
+- id: optimization-techniques:bcr
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The fastest any algorithm could possibly be for a problem is called the best conceivable ___.
+  blanks: [[runtime, run time]]
+  explanation: >-
+    If you must read all n inputs, it is at least $O(n)$. Reaching it means you can stop optimising time.
+- id: optimization-techniques:duplicated
+  type: mcq
+  prompt: Which is an example of duplicated work?
+  choices:
+    - Reading the input once
+    - Recomputing the sum of each sliding window from scratch
+    - Sorting once before a binary search
+    - Returning early when the answer is found
+  answer: 1
+  explanation: >-
+    Consecutive windows share almost all their elements; a running total avoids recomputing them.
+- id: optimization-techniques:predict
+  type: predict-output
+  prompt: Both functions answer "does any pair sum to target?". What does this program print?
+  code: |
+    #include <iostream>
+    #include <unordered_set>
+    #include <vector>
+
+    bool slow(const std::vector<int>& a, int t, long long& steps) {
+        for (size_t i = 0; i < a.size(); i++)
+            for (size_t j = i + 1; j < a.size(); j++) {
+                steps++;
+                if (a[i] + a[j] == t) return true;
+            }
+        return false;
+    }
+
+    bool fast(const std::vector<int>& a, int t, long long& steps) {
+        std::unordered_set<int> seen;
+        for (int x : a) {
+            steps++;
+            if (seen.count(t - x)) return true;
+            seen.insert(x);
+        }
+        return false;
+    }
+
+    int main() {
+        std::vector<int> a = {1, 2, 3, 4, 5, 6, 7, 8};
+        long long s1 = 0, s2 = 0;
+        bool r1 = slow(a, 100, s1), r2 = fast(a, 100, s2);
+        std::cout << r1 << r2 << ' ' << s1 << ' ' << s2 << "\n";
+    }
+  answer: "00 28 8\n"
+  explanation: >-
+    No pair sums to 100. The brute force checks all 8 × 7 / 2 = 28 pairs; the hash-set version looks at each of the 8
+    values once.
+- id: optimization-techniques:by-hand
+  type: mcq
+  prompt: What is the point of solving a large example by hand?
+  choices:
+    - To avoid coding
+    - Your intuitive shortcut often reveals the efficient algorithm
+    - To find the brute force
+    - Interviewers require it
+  answer: 1
+  explanation: >-
+    Nobody checks every substring by hand; whatever you naturally do instead is often the clever algorithm.
+- id: optimization-techniques:precompute
+  type: mcq
+  prompt: You'll answer $10^5$ range-sum queries on a fixed array. What should you precompute?
+  choices: [A sorted copy, A prefix-sum array, A hash set of values, Nothing]
+  answer: 1
+  explanation: >-
+    $O(n)$ preprocessing turns each query into an $O(1)$ subtraction.

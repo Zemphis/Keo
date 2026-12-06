@@ -1,0 +1,19 @@
+id: crop-plots
+title: Crop plots
+difficulty: medium
+tags: [graph-traversal, grid]
+signature:
+  function: countPlots
+  returns: int
+  params:
+    - { name: field, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Think of each square as a vertex joined to the up, down, left and right squares with the same crop. What is a plot
+    in graph terms?
+  - A plot is a connected component. Scan every square; each time you find one not yet visited, start a BFS or DFS that
+    marks its whole plot, and count one plot.
+  - Keep a visited grid. From a start square, push it, and repeatedly expand to in-bounds unvisited neighbours whose
+    letter equals the current square's letter. Use an explicit stack or queue to avoid deep recursion.

@@ -1,0 +1,26 @@
+- id: bit-tricks:lowbit-clear
+  type: cloze
+  text: x & (x − 1) {{clears the lowest set bit}} of x; x & −x {{isolates}} it.
+- id: bit-tricks:bit-ops
+  type: code-recall
+  front: Set, clear, toggle and test bit i of unsigned x.
+  back: |
+    x | (1u << i);      // set
+    x & ~(1u << i);     // clear
+    x ^ (1u << i);      // toggle
+    (x >> i) & 1;       // test
+- id: bit-tricks:xor-props
+  type: basic
+  front: Which XOR properties make it find the unpaired value in a list?
+  back: a ^ a = 0, a ^ 0 = a, and XOR is commutative and associative, so pairs cancel in any order.
+- id: bit-tricks:popcount
+  type: basic
+  front: How do you count set bits in C++?
+  back: __builtin_popcount(x) (or popcountll for 64-bit), std::popcount in C++20, or loop x &= x − 1.
+- id: bit-tricks:subset-loop
+  type: code-recall
+  front: Enumerate every subset of n items as a bitmask.
+  back: |
+    for (int mask = 0; mask < (1 << n); mask++)
+        for (int i = 0; i < n; i++)
+            if (mask & (1 << i)) { /* item i is in */ }

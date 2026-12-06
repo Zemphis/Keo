@@ -1,0 +1,20 @@
+id: overnight-log
+title: Overnight log
+difficulty: medium
+tags: [binary-search]
+signature:
+  function: countBelow
+  returns: int
+  params:
+    - { name: readings, type: vector<int> }
+    - { name: x, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The log is two increasing runs, one from where the recording started and one after it wrapped around. Where does the second
+    run start?
+  - The second run starts at the smallest reading - the first index whose value is at most the last value. Find it by binary
+    search, then each run is sorted.
+  - With the rotation point p, count values below x in readings[p..n) and in readings[0..p) using lower_bound (or two
+    boundary searches), and add the counts.

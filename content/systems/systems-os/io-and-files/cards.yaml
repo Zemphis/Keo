@@ -1,0 +1,17 @@
+- id: io-and-files:buffering
+  type: basic
+  front: Why does buffering speed up I/O?
+  back: It turns many tiny reads or writes into few large ones, cutting the number of system calls and device operations.
+- id: io-and-files:multiplex
+  type: basic
+  front: What do select, poll and epoll do?
+  back: Wait on many descriptors at once and report which are ready, letting one thread serve many connections.
+- id: io-and-files:durability
+  type: cloze
+  text: A successful write is not durable until {{fsync}} completes.
+- id: io-and-files:models
+  type: basic
+  front: Thread-per-connection vs event loop - when does each fit?
+  back:
+    Thread per connection - simple code, modest connection counts. Event loop - many mostly idle connections with light work
+    per event (add a worker pool for heavy work).

@@ -1,0 +1,21 @@
+- id: consistency-and-cap:strong-eventual
+  type: basic
+  front: Strong vs eventual consistency?
+  back:
+    Strong - every read sees the latest completed write. Eventual - replicas converge if writes stop; reads may be stale until
+    then.
+- id: consistency-and-cap:cap-card
+  type: cloze
+  text: CAP - during a {{network partition}}, a system must choose consistency or availability.
+- id: consistency-and-cap:pacelc-card
+  type: basic
+  front: What does PACELC add to CAP?
+  back: Else (no partition), the trade-off is latency vs consistency.
+- id: consistency-and-cap:per-feature
+  type: basic
+  front: How do you choose consistency per feature?
+  back: By the cost of a stale read - strong for money, inventory and uniqueness; eventual for counters, feeds and suggestions.
+- id: consistency-and-cap:idem
+  type: basic
+  front: What is an idempotency key?
+  back: A client-chosen unique id sent with a request; the server stores the result under it and returns that result for repeats.

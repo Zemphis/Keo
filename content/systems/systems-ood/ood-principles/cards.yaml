@@ -1,0 +1,21 @@
+- id: ood-principles:pillars
+  type: basic
+  front: Encapsulation, inheritance and polymorphism in one line each.
+  back:
+    Encapsulation - hide data behind operations that keep it valid. Inheritance - derive an is-a type from a base. Polymorphism -
+    call the right derived behaviour through a base reference.
+- id: ood-principles:solid
+  type: basic
+  front: What does SOLID stand for?
+  back: Single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion.
+- id: ood-principles:lsp
+  type: cloze
+  text: Liskov substitution - a derived class must work {{anywhere its base class is expected}}.
+- id: ood-principles:interface
+  type: code-recall
+  front: Declare an abstract interface in C++.
+  back: |
+    struct Notifier {
+        virtual void send(const std::string& msg) = 0;
+        virtual ~Notifier() = default;
+    };

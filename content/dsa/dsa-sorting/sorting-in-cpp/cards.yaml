@@ -1,0 +1,26 @@
+- id: sorting-in-cpp:comparator-meaning
+  type: cloze
+  text: A comparator cmp(x, y) returns whether {{x should come before y}}.
+- id: sorting-in-cpp:swo
+  type: basic
+  front: Why is a comparator written with <= a bug?
+  back: It violates strict weak ordering (cmp(x, x) must be false), which is undefined behaviour - wrong order or a crash.
+- id: sorting-in-cpp:multi-key-code
+  type: code-recall
+  front: Sort players by score descending, then name ascending.
+  back: |
+    sort(ps.begin(), ps.end(), [](const Player& a, const Player& b) {
+        if (a.score != b.score) return a.score > b.score;
+        return a.name < b.name;
+    });
+- id: sorting-in-cpp:indices
+  type: code-recall
+  front: Sort indices 0..n-1 by scores[i] ascending.
+  back: |
+    vector<int> idx(n);
+    iota(idx.begin(), idx.end(), 0);
+    sort(idx.begin(), idx.end(), [&](int i, int j) { return scores[i] < scores[j]; });
+- id: sorting-in-cpp:stable-card
+  type: basic
+  front: std::sort vs std::stable_sort?
+  back: Both O(n log n); only stable_sort keeps equal elements in their original order.

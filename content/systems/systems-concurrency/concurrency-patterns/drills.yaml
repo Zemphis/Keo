@@ -1,0 +1,58 @@
+- id: concurrency-patterns:bounded
+  type: mcq
+  prompt: What happens when producers outpace consumers on a bounded queue?
+  choices:
+    - Items are dropped silently
+    - Producers block until there's room, slowing them to the consumers' pace
+    - The queue grows without limit
+    - Consumers speed up
+  answer: 1
+  explanation: >-
+    That is back-pressure; an unbounded queue would grow until memory ran out.
+- id: concurrency-patterns:cvs
+  type: mcq
+  prompt: How many condition variables does the classic bounded blocking queue use?
+  choices: ['0', '1', '2', 'One per item']
+  answer: 2
+  explanation: >-
+    One for "not full" (producers wait) and one for "not empty" (consumers wait).
+- id: concurrency-patterns:pool
+  type: mcq
+  prompt: What is the main advantage of a thread pool over a thread per task?
+  choices:
+    - Tasks run in a guaranteed order
+    - Threads are reused and the number running at once is capped
+    - It needs no synchronisation
+    - Tasks can't fail
+  answer: 1
+  explanation: >-
+    Creating threads is costly, and unbounded threads can overwhelm the machine.
+- id: concurrency-patterns:future
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Calling ___() on a std::future waits for the result if it isn't ready yet and returns it.
+  blanks: [[get]]
+  explanation: >-
+    The promise side (or std::async) sets the value.
+- id: concurrency-patterns:static
+  type: mcq
+  prompt: Is a function-local static initialised safely when many threads call the function at once?
+  choices:
+    - No, it needs a mutex
+    - Yes, C++ guarantees it is initialised exactly once
+    - Only if it is const
+    - Only for integers
+  answer: 1
+  explanation: >-
+    Since C++11, initialisation of function-local statics is thread-safe.
+- id: concurrency-patterns:message
+  type: mcq
+  prompt: In message passing, how is shared state protected?
+  choices:
+    - Every thread locks it
+    - Each piece of state is owned by one thread; others send it messages
+    - State is copied to every thread
+    - It isn't protected
+  answer: 1
+  explanation: >-
+    Only the owner touches the state, so no locks on it are needed.

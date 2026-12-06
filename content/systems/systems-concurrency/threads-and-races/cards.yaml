@@ -1,0 +1,19 @@
+- id: threads-and-races:race-def
+  type: basic
+  front: Data race vs race condition?
+  back:
+    A data race is unsynchronised concurrent access to the same memory with at least one write (UB in C++). A race condition
+    is any bug where the result depends on thread timing.
+- id: threads-and-races:increment
+  type: cloze
+  text: count++ is three steps - {{read, add, write}} - so concurrent increments can be lost.
+- id: threads-and-races:fixes
+  type: basic
+  front: Three ways to make shared-counter code correct.
+  back: Guard it with a mutex, make it std::atomic, or give each thread its own counter and add them at the end.
+- id: threads-and-races:conc-vs-par
+  type: basic
+  front: Concurrency vs parallelism?
+  back:
+    Concurrency - tasks in progress at overlapping times (may take turns). Parallelism - tasks running at the same instant on
+    different cores.

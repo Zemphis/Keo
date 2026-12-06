@@ -1,0 +1,64 @@
+- id: design-interview-framework:order
+  type: order-lines
+  prompt: Order the steps of the framework.
+  language: text
+  lines:
+    - Clarify requirements
+    - Estimate scale
+    - Sketch the API and data model
+    - Draw the high-level design
+    - Deep-dive into the hardest parts
+    - Discuss bottlenecks and wrap up
+  explanation: >-
+    Each step builds on the previous one: requirements drive estimates, which drive the design.
+- id: design-interview-framework:nonfunctional
+  type: mcq
+  prompt: Which is a non-functional requirement?
+  choices:
+    - Users can follow other users
+    - The feed loads in under 200 ms at the 99th percentile
+    - Users can upload photos
+    - Users can delete posts
+  answer: 1
+  explanation: >-
+    Non-functional requirements describe how well (latency, availability, scale), not what.
+- id: design-interview-framework:tradeoff
+  type: mcq
+  prompt: Which statement scores best in a design interview?
+  choices:
+    - We'll use Kafka because it's industry standard
+    - A queue between upload and thumbnail generation keeps uploads fast; thumbnails may appear a few seconds late
+    - We'll use microservices for everything
+    - Let's add a cache everywhere
+  answer: 1
+  explanation: >-
+    It names the benefit and the cost.
+- id: design-interview-framework:assumptions
+  type: mcq
+  prompt: The interviewer is vague about scale. What should you do?
+  choices:
+    - Refuse to continue until told
+    - Propose a reasonable assumption, state it, and let them correct it
+    - Design for infinite scale
+    - Skip estimation
+  answer: 1
+  explanation: >-
+    Explicit assumptions keep things moving and show judgement.
+- id: design-interview-framework:deep
+  type: mcq
+  prompt: Where does most of the signal in a design interview come from?
+  choices:
+    - Drawing many boxes
+    - The deep dives into the problem's hardest parts
+    - Naming many technologies
+    - Exact estimates
+  answer: 1
+  explanation: >-
+    Depth shows real understanding of trade-offs.
+- id: design-interview-framework:simple
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A complete ___ design beats an elaborate unfinished one.
+  blanks: [[simple, working]]
+  explanation: >-
+    Get a working end-to-end design first, then improve it.

@@ -1,0 +1,21 @@
+id: echo-stretches
+title: Echo stretches
+difficulty: hard
+tags: [sliding-window, hash-map]
+signature:
+  function: countEchoStretches
+  returns: long long
+  params:
+    - { name: tracks, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Counting stretches with at most k echoed tracks is easier than exactly k. Does adding a song to a stretch ever
+    reduce the number of echoed tracks?
+  - The number of echoed tracks only grows as a stretch grows, so "at most k" is a sliding window that adds r - l + 1
+    per right end. Exactly k is at most k minus at most k - 1.
+  - In atMost(x) (return 0 if x < 0), keep a count map and rep = number of tracks with count >= 2. Adding a track whose
+    count becomes 2 increments rep; removing one whose count drops from 2 to 1 decrements it. Shrink while rep > x.
+    Return atMost(k) - atMost(k - 1) as long long.

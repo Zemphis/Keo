@@ -1,0 +1,65 @@
+- id: monotonic-stack-pattern:cue
+  type: mcq
+  prompt: Which question signals a monotonic stack?
+  choices:
+    - Find the median of each window
+    - For each day, how many days until a higher price?
+    - Count distinct values
+    - Find two values summing to a target
+  answer: 1
+  explanation: >-
+    "How long until something larger" is a next-greater-element question.
+- id: monotonic-stack-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {2, 7, 3, 1, 5, 8};
+        int n = a.size();
+        std::vector<int> nextGreater(n, -1), st;
+        for (int i = 0; i < n; i++) {
+            while (!st.empty() && a[st.back()] < a[i]) { nextGreater[st.back()] = a[i]; st.pop_back(); }
+            st.push_back(i);
+        }
+        for (int x : nextGreater) std::cout << x << ' ';
+        std::cout << "\n";
+    }
+  answer: "7 8 5 5 8 -1 \n"
+  explanation: >-
+    7 beats 2; 5 beats 1 and then 3; 8 beats 5 and then 7. Nothing beats 8.
+- id: monotonic-stack-pattern:amortized
+  type: complexity-pick
+  prompt: What is the total time of the monotonic-stack loop over $n$ elements?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n * stack height)]
+  answer: 0
+  explanation: >-
+    Each index is pushed once and popped at most once, so all pops together cost $O(n)$.
+- id: monotonic-stack-pattern:smaller
+  type: mcq
+  prompt: To find the next **smaller** element, how should the stack's values be ordered from bottom to top?
+  choices: [Decreasing, Increasing, Unordered, Equal]
+  answer: 1
+  explanation: >-
+    A new value pops every larger value on top; those popped values have found their next smaller element.
+- id: monotonic-stack-pattern:circular
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For a circular array, loop i from 0 to ___ and use i % n.
+  blanks: [['2n - 1', '2*n - 1', '2n-1', '2 * n - 1']]
+  explanation: >-
+    The second pass lets elements near the end see elements near the start.
+- id: monotonic-stack-pattern:ties
+  type: mcq
+  prompt: When summing the minimum of every subarray via contributions, why use a strict comparison on one side and a non-strict one on the other?
+  choices:
+    - It's faster
+    - So a subarray whose minimum value appears twice is credited to exactly one of the equal elements
+    - Strict comparisons are required by C++
+    - To handle negative numbers
+  answer: 1
+  explanation: >-
+    Two strict sides would credit neither copy; two non-strict sides would credit both.

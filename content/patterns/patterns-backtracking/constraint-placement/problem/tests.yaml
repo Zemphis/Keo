@@ -1,0 +1,36 @@
+- name: example 1
+  args: [['....', '....', '....', '....'], 4]
+  expected: 2
+  hidden: false
+- name: example 2
+  args: [['..', '..'], 2]
+  expected: 0
+  hidden: false
+- name: example 3
+  args: [['.#.', '...', '.#.'], 2]
+  expected: 4
+  hidden: false
+- name: zero guards
+  args: [['.#', '#.'], 0]
+  expected: 1
+  hidden: true
+- name: too many guards
+  args: [['...', '...', '...'], 4]
+  expected: 0
+  hidden: true
+- name: full 6 board
+  args: [['......', '......', '......', '......', '......', '......'], 6]
+  expected: 4
+  hidden: true
+- name: full 8 board
+  args: [['........', '........', '........', '........', '........', '........', '........', '........'], 8]
+  expected: 92
+  hidden: true
+- name: blocked 8 board k5
+  args: [['..#....#', '..#.....', '#.#...#.', '....#...', '...##...', '....#.#.', '...###.#', '..#...#.'], 5]
+  expected: 9703
+  hidden: true
+- name: blocked 7 board k7
+  args: [['..#....', '.#..#..', '......#', '.#.....', '.......', '......#', '.....##'], 7]
+  expected: 11
+  hidden: true

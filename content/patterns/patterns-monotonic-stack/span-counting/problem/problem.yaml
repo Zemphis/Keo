@@ -1,0 +1,18 @@
+id: ridge-run
+title: Ridge run
+difficulty: medium
+tags: [monotonic-stack]
+signature:
+  function: nextHigherCheckpoint
+  returns: vector<int>
+  params:
+    - { name: elevation, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The trail is a loop, so after the last checkpoint comes the first one again. How could a single left-to-right pass see
+    the checkpoints after the wrap?
+  - Walk the array twice (indices 0..2n-1, using i % n) with a stack of checkpoints still waiting for a higher one.
+  - Pop while the top's elevation is strictly lower than elevation[i % n], recording i % n as its answer. Push indices only
+    during the first lap. Anything never popped gets -1.

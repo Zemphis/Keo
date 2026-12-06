@@ -1,0 +1,28 @@
+- id: negative-weights:why-rounds
+  type: basic
+  front: Why does Bellman-Ford need only V − 1 rounds?
+  back: Without negative cycles a shortest path is simple, so it has at most V − 1 edges, and each round extends correct
+    paths by at least one edge.
+- id: negative-weights:detect
+  type: cloze
+  text: If any edge can still be relaxed after V − 1 rounds, the graph has a {{negative cycle}} reachable from the source.
+- id: negative-weights:k-edges
+  type: code-recall
+  front: Cheapest paths from src with at most k edges (Bellman-Ford rounds).
+  back: |
+    for (int round = 0; round < k; round++) {
+        vector<long long> next = dist;
+        for (auto& e : edges)
+            if (dist[e[0]] != INF && dist[e[0]] + e[2] < next[e[1]])
+                next[e[1]] = dist[e[0]] + e[2];
+        dist = next;
+    }
+- id: negative-weights:floyd
+  type: complexity-recall
+  front: Floyd-Warshall all-pairs shortest paths.
+  time: O(V^3)
+  space: O(V^2)
+- id: negative-weights:which
+  type: basic
+  front: Shortest-path algorithm for - unweighted; non-negative weights; negative weights; all pairs on a small graph?
+  back: BFS; Dijkstra; Bellman-Ford; Floyd-Warshall.

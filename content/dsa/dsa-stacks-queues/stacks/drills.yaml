@@ -1,0 +1,85 @@
+- id: stacks:lifo
+  type: mcq
+  prompt: You push 1, 2, 3 onto a stack, pop once, then push 4. What does `top()` return?
+  choices: ['1', '2', '3', '4']
+  answer: 3
+  explanation: >-
+    After popping 3 the stack is 1, 2; pushing 4 puts it on top.
+- id: stacks:balanced-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    int maxDepth(const std::string& s) {
+        std::vector<char> st;
+        int best = 0;
+        for (char c : s) {
+            if (c == '(') {
+                st.push_back(c);
+                if ((int)st.size() > best) best = st.size();
+            } else {
+                if (st.empty()) return -1;
+                st.pop_back();
+            }
+        }
+        return st.empty() ? best : -1;
+    }
+
+    int main() {
+        std::cout << maxDepth("(()(()))") << ' ' << maxDepth("())(") << "\n";
+    }
+  answer: "3 -1\n"
+  explanation: >-
+    The first string nests three deep at "(()((". The second has a closer with nothing open at index 2, so it is
+    invalid.
+- id: stacks:postfix
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The postfix expression 5 1 2 + 4 * + 3 - evaluates to ___.
+  blanks: [['14']]
+  explanation: >-
+    1 + 2 = 3; 3 × 4 = 12; 5 + 12 = 17; 17 − 3 = 14.
+- id: stacks:pop-order
+  type: mcq
+  prompt: When evaluating postfix `8 2 /` with a stack, which value is the divisor?
+  choices:
+    - The first value popped (2)
+    - The second value popped (8)
+    - Either; division is symmetric
+    - The value left on the stack
+  answer: 0
+  explanation: >-
+    The right operand was pushed last, so it is popped first. `8 2 /` means 8 / 2 = 4.
+- id: stacks:empty-check
+  type: mcq
+  prompt: A bracket checker reads `)` and the stack is empty. What should it conclude?
+  choices:
+    - Push the `)` and continue
+    - The string is unbalanced
+    - Ignore the character
+    - The string is balanced so far
+  answer: 1
+  explanation: >-
+    A closer with nothing open can never be matched. Calling `back()` here would be undefined behaviour.
+- id: stacks:monotonic-cost
+  type: complexity-pick
+  prompt: What is the total time of the monotonic-stack "next greater element" loop over $n$ values?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n * height)]
+  answer: 0
+  explanation: >-
+    Every index is pushed once and popped at most once, so all inner-loop iterations together are at most $n$.
+- id: stacks:which-structure
+  type: mcq
+  prompt: Which task is naturally LIFO?
+  choices:
+    - Serving customers in arrival order
+    - Undoing edits in a text editor
+    - Printing documents in the order they were sent
+    - Breadth-first search
+  answer: 1
+  explanation: >-
+    Undo reverses the most recent edit first. The others are first-in, first-out, which is a queue.

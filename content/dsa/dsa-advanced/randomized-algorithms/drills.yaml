@@ -1,0 +1,86 @@
+- id: randomized-algorithms:las-vegas
+  type: mcq
+  prompt: Randomized quicksort is which kind of randomized algorithm?
+  choices:
+    - Monte Carlo - it may sort incorrectly
+    - Las Vegas - always correct, with a random running time
+    - Neither
+    - Both
+  answer: 1
+  explanation: >-
+    The pivot choice affects only speed; the output is always sorted.
+- id: randomized-algorithms:biased-shuffle
+  type: mcq
+  prompt: Why is "swap every position with a random index from 0 to n−1" a biased shuffle?
+  choices:
+    - It is too slow
+    - It has n^n equally likely choice sequences, which can't spread evenly over n! permutations
+    - It never moves the first element
+    - It needs a fixed seed
+  answer: 1
+  explanation: >-
+    For n = 3, 27 sequences map to 6 permutations, so some permutations must be more likely.
+- id: randomized-algorithms:reservoir
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In reservoir sampling of one item, the i-th item (1-based) replaces the kept item with probability ___.
+  blanks: [['1/i', '1 / i']]
+  explanation: >-
+    That makes every item's final probability exactly 1/n.
+- id: randomized-algorithms:predict
+  type: predict-output
+  prompt: This enumerates every permutation of 4 items. What does it print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> p = {0, 1, 2, 3};
+        int perms = 0, fixedPoints = 0, noneFixed = 0;
+        do {
+            perms++;
+            int f = 0;
+            for (int i = 0; i < 4; i++) if (p[i] == i) f++;
+            fixedPoints += f;
+            if (f == 0) noneFixed++;
+        } while (std::next_permutation(p.begin(), p.end()));
+        std::cout << perms << ' ' << fixedPoints << ' ' << noneFixed << "\n";
+    }
+  answer: "24 24 9\n"
+  explanation: >-
+    There are 24 permutations with 24 fixed points in total: an average of exactly 1, as linearity of expectation
+    predicts (each position is fixed in 1/4 of them). 9 permutations fix nothing.
+- id: randomized-algorithms:monte-carlo
+  type: mcq
+  prompt: How do you make a Monte Carlo test with error probability 1/4 more reliable?
+  choices:
+    - Run it once more slowly
+    - Repeat it independently; k runs that all agree have error probability about (1/4)^k
+    - Use a fixed seed
+    - It can't be improved
+  answer: 1
+  explanation: >-
+    Independent repetitions multiply the failure probabilities.
+- id: randomized-algorithms:rand-mod
+  type: mcq
+  prompt: Why prefer `uniform_int_distribution` with `mt19937` over `rand() % n`?
+  choices:
+    - It is shorter to write
+    - rand() has a small range and % n introduces bias; distributions are uniform
+    - rand() is not allowed in C++
+    - It is always faster
+  answer: 1
+  explanation: >-
+    Unless the range of rand() is a multiple of n, some remainders occur more often.
+- id: randomized-algorithms:hash-seed
+  type: mcq
+  prompt: What does choosing a hash function at random protect against?
+  choices:
+    - Memory leaks
+    - Adversarial inputs crafted to collide under a known hash function
+    - Integer overflow
+    - Duplicate keys
+  answer: 1
+  explanation: >-
+    An attacker can't target a function they don't know, so collisions stay rare in expectation.

@@ -1,0 +1,36 @@
+- name: example 1
+  args: [10]
+  expected: 4
+  hidden: false
+- name: example 2
+  args: [3]
+  expected: 0
+  hidden: false
+- name: example 3
+  args: [30]
+  expected: 10
+  hidden: false
+- name: n is 1
+  args: [1]
+  expected: 0
+  hidden: true
+- name: n is 4
+  args: [4]
+  expected: 1
+  hidden: true
+- name: hundred
+  args: [100]
+  expected: 34
+  hidden: true
+- name: ten thousand
+  args: [10000]
+  expected: 2625
+  hidden: true
+- name: two hundred thousand
+  args: [200000]
+  expected: 45230
+  hidden: true
+- name: million
+  args: [1000000]
+  expected: 210035
+  hidden: true

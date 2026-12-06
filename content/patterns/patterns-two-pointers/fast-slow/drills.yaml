@@ -1,0 +1,66 @@
+- id: fast-slow:must-cycle
+  type: mcq
+  prompt: Why must repeatedly applying `next` over values 0..n-1 eventually repeat a value?
+  choices:
+    - Because next is sorted
+    - There are only n possible values, so by the pigeonhole principle a value must recur within n + 1 steps
+    - Because the walk is random
+    - It doesn't have to
+  answer: 1
+  explanation: >-
+    After n + 1 steps, n + 1 values have been visited from a set of size n, so one repeats, and from then on the walk
+    loops.
+- id: fast-slow:meet
+  type: mcq
+  prompt: Once both pointers are inside the cycle, why must they meet?
+  choices:
+    - Fast moves backwards
+    - The gap between them shrinks by one every step
+    - They start at the same node
+    - The cycle has even length
+  answer: 1
+  explanation: >-
+    Fast gains exactly one step on slow per iteration, so the gap reaches zero within one lap.
+- id: fast-slow:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> next = {1, 2, 3, 4, 5, 3};
+        int start = 0, slow = start, fast = start;
+        do { slow = next[slow]; fast = next[next[fast]]; } while (slow != fast);
+        int tail = 0;
+        slow = start;
+        while (slow != fast) { slow = next[slow]; fast = next[fast]; tail++; }
+        int len = 1;
+        for (int x = next[slow]; x != slow; x = next[x]) len++;
+        std::cout << slow << ' ' << tail << ' ' << len << "\n";
+    }
+  answer: "3 3 3\n"
+  explanation: >-
+    The walk is 0 → 1 → 2 → 3 → 4 → 5 → 3: the cycle 3, 4, 5 starts at index 3, after a tail of 3 steps, and has length 3.
+- id: fast-slow:phase2
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In phase 2, one pointer restarts at the start and both move ___ step(s) at a time until they meet at the cycle entrance.
+  blanks: [['1', one]]
+  explanation: >-
+    Moving in step from the start and from the meeting point brings them together exactly at the cycle's first node.
+- id: fast-slow:space
+  type: complexity-pick
+  prompt: What extra space does Floyd's cycle detection use?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(cycle length)]
+  answer: 0
+  explanation: >-
+    Two indices (and a counter), instead of a set of every visited value.
+- id: fast-slow:middle
+  type: mcq
+  prompt: Besides cycles, what classic question do fast and slow pointers answer on a linked list?
+  choices: [Its maximum value, Its middle node, Whether it is sorted, Its length in O(1)]
+  answer: 1
+  explanation: >-
+    When fast reaches the end, slow has walked half as far: the middle.

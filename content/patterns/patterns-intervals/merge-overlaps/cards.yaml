@@ -1,0 +1,21 @@
+- id: merge-overlaps:code
+  type: code-recall
+  front: Merge intervals (vector<vector<int>> iv), merging ones that overlap or touch.
+  back: |
+    sort(iv.begin(), iv.end());
+    for (auto& x : iv) {
+        if (!out.empty() && x[0] <= out.back()[1]) out.back()[1] = max(out.back()[1], x[1]);
+        else out.push_back(x);
+    }
+- id: merge-overlaps:nested
+  type: cloze
+  text: Extend the block with {{max(curEnd, end)}} so nested intervals don't shrink it.
+- id: merge-overlaps:covered
+  type: basic
+  front: How do you compute the total length covered by a set of intervals?
+  back: Merge them, then sum end − start over the disjoint merged blocks.
+- id: merge-overlaps:cost-card
+  type: complexity-recall
+  front: Merging n intervals.
+  time: O(n log n)
+  space: O(n)

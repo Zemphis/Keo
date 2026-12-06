@@ -1,0 +1,24 @@
+- id: queues-deques:fifo-card
+  type: cloze
+  text: A queue is {{first in, first out (FIFO)}}; a stack is last in, first out.
+- id: queues-deques:bfs-card
+  type: basic
+  front: Why does BFS use a queue?
+  back: It processes nodes in discovery order, which is layer by layer, so each node is reached by a shortest path.
+- id: queues-deques:monotonic-deque
+  type: code-recall
+  front: Sliding-window maximum with a deque of indices (window size k).
+  back: |
+    while (!dq.empty() && a[dq.back()] <= a[i]) dq.pop_back();
+    dq.push_back(i);
+    if (dq.front() <= i - k) dq.pop_front();
+    if (i >= k - 1) out.push_back(a[dq.front()]);
+- id: queues-deques:window-max-cost
+  type: complexity-recall
+  front: The maximum of every window of size k in an array of n, using a monotonic deque.
+  time: O(n)
+  space: O(k)
+- id: queues-deques:two-stacks-card
+  type: basic
+  front: How do you build a queue from two stacks?
+  back: Push onto "in". To pop, if "out" is empty move everything from "in" to "out", then pop "out". O(1) amortized.

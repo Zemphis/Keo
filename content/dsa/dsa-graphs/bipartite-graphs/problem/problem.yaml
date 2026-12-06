@@ -1,0 +1,18 @@
+id: two-shifts
+title: Two shifts
+difficulty: medium
+tags: [graph-traversal, bipartite]
+signature:
+  function: canSplit
+  returns: bool
+  params:
+    - { name: n, type: int }
+    - { name: conflicts, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Model volunteers as vertices and each conflict as an edge. What property of the graph means a valid split exists?
+  - The split exists exactly when the graph can be coloured with two colours so every edge joins different colours.
+  - Build adjacency lists. For every uncoloured volunteer, colour it 0 and BFS, giving each uncoloured neighbour the
+    opposite colour. If a neighbour already has the same colour as the current volunteer, return false.

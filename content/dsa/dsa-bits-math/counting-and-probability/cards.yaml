@@ -1,0 +1,23 @@
+- id: counting-and-probability:formulas
+  type: basic
+  front: Count of subsets, full orderings, and unordered k-choices from n items?
+  back: 2^n subsets, n! orderings, C(n, k) = n! / (k! (n − k)!) choices.
+- id: counting-and-probability:choose-code
+  type: code-recall
+  front: Compute C(n, k) without overflowing intermediate factorials.
+  back: |
+    k = min(k, n - k);
+    long long r = 1;
+    for (int i = 1; i <= k; i++) r = r * (n - k + i) / i;
+- id: counting-and-probability:complement-card
+  type: cloze
+  text: P(at least one) = {{1 − P(none)}}.
+- id: counting-and-probability:linearity-card
+  type: basic
+  front: What is linearity of expectation, and why is it powerful?
+  back: E[X + Y] = E[X] + E[Y] even when X and Y are dependent, so you can sum the probabilities of simple indicator
+    events.
+- id: counting-and-probability:pigeonhole-card
+  type: basic
+  front: State the pigeonhole principle.
+  back: If more than n items are placed into n boxes, at least one box holds two or more items.

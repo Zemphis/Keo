@@ -1,0 +1,23 @@
+id: layover-limit
+title: Layover limit
+difficulty: hard
+tags: [shortest-path]
+signature:
+  function: cheapestTrip
+  returns: long long
+  params:
+    - { name: n, type: int }
+    - { name: flights, type: vector<vector<int>> }
+    - { name: from, type: int }
+    - { name: to, type: int }
+    - { name: maxStops, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The cheapest route might use too many layovers. A search that keeps only the cheapest price per city can discard the
+    route you actually need.
+  - Track cheapest prices by number of flights used. With at most maxStops layovers you may take at most maxStops + 1
+    flights.
+  - Run maxStops + 1 rounds of Bellman-Ford. Each round relaxes every flight from a copy of the previous round's prices, so
+    round r allows at most r flights. Return the price at `to`, or -1 if it's still unreachable.

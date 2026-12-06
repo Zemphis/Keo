@@ -1,0 +1,28 @@
+- id: matrices:row-first
+  type: cloze
+  text: In a vector<vector<int>> grid, grid.size() is the number of {{rows}} and grid[0].size() the number of
+    {{columns}}.
+- id: matrices:directions
+  type: code-recall
+  front: Loop over the four neighbours of (r, c) using direction arrays.
+  back: |
+    int dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1};
+    for (int d = 0; d < 4; d++) {
+        int nr = r + dr[d], nc = c + dc[d];
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) { /* visit */ }
+    }
+- id: matrices:rotate-square
+  type: basic
+  front: How do you rotate a square matrix 90° clockwise in place?
+  back: Transpose it (swap m[i][j] with m[j][i] for j > i), then reverse each row.
+- id: matrices:non-square
+  type: basic
+  front: Why can't you transpose a 2 × 5 matrix in place in the same vector<vector<int>>?
+  back: The result is 5 × 2, a different shape, so you must allocate a new matrix.
+- id: matrices:mapping-tip
+  type: basic
+  front: How do you work out the coordinate formula for a grid transformation?
+  back: Transform a tiny labelled grid by hand and read off where a few cells (e.g. the corners) end up.
+- id: matrices:rotation-period
+  type: cloze
+  text: Rotating a matrix k times by 90° is the same as rotating it {{k mod 4}} times.

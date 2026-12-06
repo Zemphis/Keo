@@ -1,0 +1,21 @@
+- id: first-redundant:redundant-card
+  type: cloze
+  text: An arriving edge is redundant (closes a cycle) exactly when {{its endpoints already have the same root}}.
+- id: first-redundant:all-connected
+  type: basic
+  front: How do you find the first moment all n elements are connected as links arrive?
+  back: Start a group counter at n, decrement on each successful union, and report when it first reaches 1.
+- id: first-redundant:code
+  type: code-recall
+  front: Return the index of the first edge that closes a cycle (or -1).
+  back: |
+    for (int i = 0; i < (int)edges.size(); i++) {
+        int a = find(edges[i][0]), b = find(edges[i][1]);
+        if (a == b) return i;
+        parent[a] = b;
+    }
+    return -1;
+- id: first-redundant:edge-cases
+  type: basic
+  front: What edge cases does "when does everything become connected?" need?
+  back: n = 1 (connected before any link) and never becoming connected (links run out first).

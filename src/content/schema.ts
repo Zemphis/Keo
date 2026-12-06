@@ -37,6 +37,10 @@ export const SyllabusLesson = z.strictObject({
   /** What the lesson must cover. Fed to the generator. */
   brief: z.string().min(1),
   prerequisites: z.array(Slug).default([]),
+  /** Coding lessons only: the problem's required difficulty. The build checks problem.yaml matches. */
+  difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
+  /** Coding lessons only: tags the problem must carry (e.g. its interview pattern). */
+  tags: z.array(Slug).optional(),
 });
 
 export const SyllabusUnit = z.strictObject({

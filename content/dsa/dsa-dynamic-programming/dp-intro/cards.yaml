@@ -1,0 +1,27 @@
+- id: dp-intro:two-properties
+  type: basic
+  front: What two properties signal a dynamic programming problem?
+  back: Optimal substructure (answers built from sub-answers) and overlapping subproblems (the same sub-answers needed
+    repeatedly).
+- id: dp-intro:four-questions
+  type: basic
+  front: Four questions to design a DP?
+  back: What the state means (one sentence), the transition, the base case, and the answer location plus fill order.
+- id: dp-intro:memo-vs-tab
+  type: basic
+  front: Memoization vs tabulation?
+  back: Memoization - top-down recursion with a cache. Tabulation - fill a table bottom-up in dependency order, no
+    recursion.
+- id: dp-intro:stairs-code
+  type: code-recall
+  front: Count ways to climb n stairs with steps of 1 or 2 (bottom-up).
+  back: |
+    vector<long long> dp(n + 1, 0);
+    dp[0] = 1;
+    for (int i = 1; i <= n; i++) {
+        dp[i] = dp[i - 1];
+        if (i >= 2) dp[i] += dp[i - 2];
+    }
+- id: dp-intro:count-vs-opt
+  type: cloze
+  text: Counting DPs {{add}} over the choices; optimisation DPs take the {{min or max}}.

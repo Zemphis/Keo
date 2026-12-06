@@ -1,0 +1,50 @@
+- id: normalization:update-anomaly
+  type: mcq
+  prompt: A trainer's phone number is stored in every booking row. What goes wrong when it changes?
+  choices:
+    - Insert anomaly
+    - Update anomaly - some rows may keep the old number
+    - Nothing
+    - Delete anomaly
+  answer: 1
+  explanation: >-
+    The same fact is stored many times, so updating it means updating every copy.
+- id: normalization:1nf
+  type: mcq
+  prompt: A column holds "Spin, Yoga, Pilates". Which normal form is broken?
+  choices: [1NF, 2NF, 3NF, None]
+  answer: 0
+  explanation: >-
+    1NF requires one value per cell; the list should be separate rows.
+- id: normalization:2nf
+  type: mcq
+  prompt: A table keyed by (student_id, course_id) also stores student_name. Which normal form is broken?
+  choices: [1NF, 2NF, 3NF, None]
+  answer: 1
+  explanation: >-
+    student_name depends on only part of the composite key.
+- id: normalization:3nf
+  type: mcq
+  prompt: employees(id, dept_id, dept_name). Which normal form is broken?
+  choices: [1NF, 2NF, 3NF, None]
+  answer: 2
+  explanation: >-
+    dept_name depends on dept_id, a non-key column, rather than directly on the key.
+- id: normalization:mnemonic
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Every non-key column depends on the key, the whole key, and nothing but the ___.
+  blanks: [[key]]
+  explanation: >-
+    The three parts correspond roughly to 1NF, 2NF and 3NF.
+- id: normalization:denorm
+  type: mcq
+  prompt: When is denormalizing a reasonable choice?
+  choices:
+    - Always, it is faster
+    - When a hot read path is slowed by joins and some staleness or extra write work is acceptable
+    - When data is written far more often than read
+    - Never
+  answer: 1
+  explanation: >-
+    Copies speed up reads but must be kept consistent on every write.

@@ -1,0 +1,28 @@
+- id: backtracking:template-card
+  type: basic
+  front: What are the three steps of backtracking for each choice?
+  back: Choose (apply it to the state), explore (recurse), un-choose (undo it).
+- id: backtracking:combo-code
+  type: code-recall
+  front: Generate all size-k combinations of 0..n-1 with backtracking.
+  back: |
+    void combos(int start) {
+        if ((int)cur.size() == k) { out.push_back(cur); return; }
+        for (int i = start; i < n; i++) {
+            cur.push_back(i); combos(i + 1); cur.pop_back();
+        }
+    }
+- id: backtracking:shapes
+  type: basic
+  front: How do subsets, combinations and permutations differ as backtracking shapes?
+  back: Subsets - include or skip each element. Combinations - loop from a start index. Permutations - try every unused
+    element at each position.
+- id: backtracking:prune-card
+  type: cloze
+  text: Pruning at the {{choice}} rather than at the leaf discards a whole subtree of candidates at once.
+- id: backtracking:subsets-cost
+  type: complexity-recall
+  front: Generate all subsets of n elements (copying each into the output).
+  time: O(2^n * n)
+  space: O(n)
+  explanation: Space excludes the output; the recursion is n deep.

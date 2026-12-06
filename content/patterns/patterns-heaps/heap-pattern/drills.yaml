@@ -1,0 +1,67 @@
+- id: heap-pattern:size-k
+  type: mcq
+  prompt: To keep the k largest values of a stream, which heap do you use?
+  choices: [A max-heap of all values, A min-heap of size k, A max-heap of size k, A sorted vector]
+  answer: 1
+  explanation: >-
+    The min-heap's top is the smallest of the current top k, exactly the one to evict when a larger value arrives.
+- id: heap-pattern:merge-cost
+  type: complexity-pick
+  prompt: Merging k sorted lists with N elements in total using a heap costs what?
+  measure: time
+  choices: [O(N), O(N log k), O(N log N), O(N k)]
+  answer: 1
+  explanation: >-
+    Every element is pushed and popped once on a heap that never holds more than k entries.
+- id: heap-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <tuple>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> rows = {{1, 4, 9}, {2, 3}, {5}};
+        using T = std::tuple<int, int, int>;
+        std::priority_queue<T, std::vector<T>, std::greater<T>> pq;
+        for (int r = 0; r < (int)rows.size(); r++) pq.push({rows[r][0], r, 0});
+        while (!pq.empty()) {
+            auto [v, r, i] = pq.top(); pq.pop();
+            std::cout << v << ' ';
+            if (i + 1 < (int)rows[r].size()) pq.push({rows[r][i + 1], r, i + 1});
+        }
+        std::cout << "\n";
+    }
+  answer: "1 2 3 4 5 9 \n"
+  explanation: >-
+    The heap always holds the current head of each row, so values come out in sorted order.
+- id: heap-pattern:median
+  type: mcq
+  prompt: In the two-heap median structure, what does each heap hold?
+  choices:
+    - Both hold all values
+    - A max-heap holds the smaller half and a min-heap the larger half
+    - A min-heap holds the smaller half and a max-heap the larger half
+    - One holds odd values, the other even
+  answer: 1
+  explanation: >-
+    The tops of the two heaps are then the middle values.
+- id: heap-pattern:lazy
+  type: fill-blank
+  prompt: Fill in the blank.
+  text:
+    Since priority_queue can't remove arbitrary elements, a common workaround is ___ deletion - discarding stale entries
+    when they reach the top.
+  blanks: [[lazy]]
+  explanation: >-
+    Record which entries are stale and pop them only when they surface.
+- id: heap-pattern:not-heap
+  type: mcq
+  prompt: You need, repeatedly, the smallest stored value that is at least x, with insertions and deletions. What fits best?
+  choices: [A min-heap, A max-heap, std::set (or multiset), A stack]
+  answer: 2
+  explanation: >-
+    Heaps only expose the top; a balanced tree answers lower_bound queries and supports deletions.

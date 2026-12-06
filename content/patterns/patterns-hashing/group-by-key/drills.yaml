@@ -1,0 +1,72 @@
+- id: group-by-key:invalid-key
+  type: mcq
+  prompt: Why is "the sum of the letters' codes" a bad key for grouping anagrams?
+  choices:
+    - It is too slow
+    - Different words can have the same sum, so unrelated words would be grouped
+    - Anagrams have different sums
+    - Sums can't be hashed
+  answer: 1
+  explanation: >-
+    "ad" and "bc" have equal sums but aren't anagrams. A key must separate non-equivalent items.
+- id: group-by-key:mask
+  type: mcq
+  prompt: Which words share a key when the key is the bitmask of letters present?
+  choices: ['"abc" and "abd"', '"aabb" and "ab"', '"ab" and "abc"', '"a" and "b"']
+  answer: 1
+  explanation: >-
+    Both use exactly the letters a and b; repeated letters don't change the mask.
+- id: group-by-key:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <unordered_map>
+    #include <vector>
+
+    int main() {
+        std::vector<std::string> words = {"loop", "lip", "pool", "pill", "polo"};
+        std::unordered_map<int, int> groupOf;
+        std::vector<std::vector<std::string>> groups;
+        for (const std::string& w : words) {
+            int mask = 0;
+            for (char c : w) mask |= 1 << (c - 'a');
+            if (!groupOf.count(mask)) { groupOf[mask] = groups.size(); groups.push_back({}); }
+            groups[groupOf[mask]].push_back(w);
+        }
+        for (auto& g : groups) {
+            for (auto& w : g) std::cout << w << ' ';
+            std::cout << "| ";
+        }
+        std::cout << "\n";
+    }
+  answer: "loop pool polo | lip pill | \n"
+  explanation: >-
+    loop, pool and polo use {l, o, p}; lip and pill use {i, l, p}. Groups appear in order of their first word.
+- id: group-by-key:order
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Storing each key's group ___ in the hash map keeps the groups in order of first appearance.
+  blanks: [[index, position]]
+  explanation: >-
+    New groups are appended to a vector, so their indices follow first appearance; iterating the map would not.
+- id: group-by-key:shift-key
+  type: mcq
+  prompt: '"abc", "bcd" and "xyz" should be grouped (each is a constant shift of the others). What key works?'
+  choices:
+    - The sorted letters
+    - The differences between consecutive letters (mod 26)
+    - The first letter
+    - The length
+  answer: 1
+  explanation: >-
+    Shifting every letter by the same amount keeps the gaps between consecutive letters unchanged.
+- id: group-by-key:cost
+  type: complexity-pick
+  prompt: Grouping n words of length up to L by a letter bitmask costs what on average?
+  measure: time
+  choices: [O(n), O(n L), O(n L log L), O(n^2 L)]
+  answer: 1
+  explanation: >-
+    Each mask takes $O(L)$ to build; hash map operations are $O(1)$ on average.

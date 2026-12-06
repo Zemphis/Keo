@@ -1,0 +1,63 @@
+- id: binary-numbers:convert
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The binary number 10110 equals ___ in decimal.
+  blanks: [['22']]
+  explanation: >-
+    16 + 4 + 2 = 22.
+- id: binary-numbers:ops-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int a = 12, b = 10;
+        std::cout << (a & b) << ' ' << (a | b) << ' ' << (a ^ b) << ' ' << (~a) << ' ' << (3 << 2) << "\n";
+    }
+  answer: "8 14 6 -13 12\n"
+  explanation: >-
+    1100 & 1010 = 1000, | = 1110, ^ = 0110. ~12 is −13 because ~x = −x − 1. 3 << 2 is 3 × 4.
+- id: binary-numbers:negate
+  type: mcq
+  prompt: How is −x formed from x in two's complement?
+  choices:
+    - Flip the sign bit only
+    - Invert every bit, then add 1
+    - Shift left by one
+    - Subtract x from 2^31
+  answer: 1
+  explanation: >-
+    Inverting all bits gives −x − 1, so adding 1 gives −x.
+- id: binary-numbers:minus-one
+  type: mcq
+  prompt: What does −1 look like in a 32-bit two's-complement int?
+  choices: [The sign bit only, All 32 bits set to 1, All bits 0, Only the lowest bit set]
+  answer: 1
+  explanation: >-
+    Negating 1: invert 000…001 to 111…110 and add 1, giving 111…111.
+- id: binary-numbers:shift-bug
+  type: mcq
+  prompt: You need the value $2^{40}$. Which expression is correct?
+  choices: [1 << 40, 1LL << 40, 2 ^ 40, (int)1 << 40]
+  answer: 1
+  explanation: >-
+    `1` is a 32-bit int, so shifting it by 40 is undefined. `1LL` is 64-bit. `^` is XOR, not a power.
+- id: binary-numbers:precedence
+  type: mcq
+  prompt: 'What does `if (x & 1 == 0)` actually test?'
+  choices:
+    - Whether x is even
+    - x & (1 == 0), which is x & 0, always false
+    - Whether x is odd
+    - It doesn't compile
+  answer: 1
+  explanation: >-
+    `==` binds tighter than `&`. Write `(x & 1) == 0` to test for even numbers.
+- id: binary-numbers:range
+  type: mcq
+  prompt: Which value cannot be negated in a 32-bit int without overflow?
+  choices: ['0', '-1', 'INT_MAX', 'INT_MIN']
+  answer: 3
+  explanation: >-
+    The range is $-2^{31}$ to $2^{31} - 1$, so $2^{31}$ (the negation of INT_MIN) doesn't fit.

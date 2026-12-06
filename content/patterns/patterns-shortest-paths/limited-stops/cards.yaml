@@ -1,0 +1,23 @@
+- id: limited-stops:rounds-code
+  type: code-recall
+  front: Cheapest costs from s using at most K edges (Bellman-Ford rounds).
+  back: |
+    for (int r = 0; r < K; r++) {
+        vector<long long> next = dist;
+        for (auto& e : edges)
+            if (dist[e[0]] < INF && dist[e[0]] + e[2] < next[e[1]])
+                next[e[1]] = dist[e[0]] + e[2];
+        dist.swap(next);
+    }
+- id: limited-stops:invariant
+  type: cloze
+  text: After round r of copy-based Bellman-Ford, dist[v] is the cheapest cost using {{at most r edges}}.
+- id: limited-stops:state-alt
+  type: basic
+  front: What is the Dijkstra alternative for paths with an edge limit?
+  back:
+    Run Dijkstra over states (node, edges used), with edges (u, j) → (v, j + 1) for j < k; take the best over all j at
+    the target.
+- id: limited-stops:translate
+  type: cloze
+  text: At most k stops means at most {{k + 1}} edges.

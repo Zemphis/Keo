@@ -1,0 +1,82 @@
+- id: graph-traversal-pattern:nodes
+  type: mcq
+  prompt: '"Transform one 4-letter word into another, changing one letter at a time, using only dictionary words. Fewest steps?" What are the nodes?'
+  choices: [Letters, Dictionary words, Positions 0 to 3, Pairs of letters]
+  answer: 1
+  explanation: >-
+    Words are nodes; an edge joins words differing in exactly one letter. BFS gives the fewest steps.
+- id: graph-traversal-pattern:multi
+  type: mcq
+  prompt: Distances from every cell to its nearest hospital, with 50 hospitals. What's the efficient approach?
+  choices:
+    - Run BFS from each hospital and take the minimum
+    - One BFS with all hospitals in the queue at distance 0
+    - DFS from each cell
+    - Sort the hospitals
+  answer: 1
+  explanation: >-
+    Multi-source BFS expands from all hospitals at once; each cell is first reached from its nearest one.
+- id: graph-traversal-pattern:state
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: When you may break through up to k walls, the BFS state is (row, column, walls ___).
+  blanks: [[left, remaining, broken, used]]
+  explanation: >-
+    Reaching the same cell with more breaks left is a different, possibly better, state.
+- id: graph-traversal-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <queue>
+    #include <string>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<std::string> g = {"S..", ".#.", "..S"};
+        int R = 3, C = 3;
+        std::vector<std::vector<int>> d(R, std::vector<int>(C, -1));
+        std::queue<std::pair<int, int>> q;
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < C; c++)
+                if (g[r][c] == 'S') { d[r][c] = 0; q.push({r, c}); }
+        int dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1}, far = 0;
+        while (!q.empty()) {
+            auto [r, c] = q.front(); q.pop();
+            far = std::max(far, d[r][c]);
+            for (int k = 0; k < 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr < 0 || nc < 0 || nr >= R || nc >= C || g[nr][nc] == '#' || d[nr][nc] != -1) continue;
+                d[nr][nc] = d[r][c] + 1;
+                q.push({nr, nc});
+            }
+        }
+        std::cout << far << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    The two sources sit in opposite corners. The far corners (0, 2) and (2, 0) are two steps from either source.
+- id: graph-traversal-pattern:visited
+  type: mcq
+  prompt: Why mark a cell visited when it is pushed rather than when it is popped?
+  choices:
+    - It uses less code
+    - Otherwise several neighbours can push the same cell before it is popped
+    - Popping is slower
+    - It changes the distances
+  answer: 1
+  explanation: >-
+    Marking on push guarantees each cell is queued once.
+- id: graph-traversal-pattern:weights
+  type: mcq
+  prompt: Moves cost different amounts (stairs cost 3, corridors cost 1). Is plain BFS enough for the cheapest route?
+  choices:
+    - Yes, always
+    - No; BFS minimises the number of moves, not their total cost - use Dijkstra
+    - Only on grids
+    - Only with DFS
+  answer: 1
+  explanation: >-
+    BFS assumes every edge costs the same.

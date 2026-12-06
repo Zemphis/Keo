@@ -1,0 +1,23 @@
+- id: offline-queries:recipe
+  type: basic
+  front: How do you answer many "connected using edges of weight <= w?" queries efficiently?
+  back:
+    Sort edges by weight and queries by w (keeping original indices); sweep queries upward, uniting all edges up to w,
+    then answer with find(u) == find(v).
+- id: offline-queries:offline-card
+  type: cloze
+  text: Offline queries are known {{in advance}}, so they may be answered in any order.
+- id: offline-queries:sweep-code
+  type: code-recall
+  front: Before answering query qi (threshold queries[qi][2]), add all edges up to its threshold.
+  back: |
+    while (e < edges.size() && edges[e][2] <= queries[qi][2]) {
+        unite(edges[e][0], edges[e][1]);
+        e++;
+    }
+    answer[qi] = find(queries[qi][0]) == find(queries[qi][1]);
+- id: offline-queries:cost-card
+  type: complexity-recall
+  front: Offline threshold connectivity with E edges and Q queries.
+  time: O((E + Q) log(E + Q))
+  space: O(V + E + Q)

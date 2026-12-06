@@ -5,8 +5,14 @@
 # - Ids are permanent: user progress is keyed by them. Never rename one that has shipped.
 # - kind: concept = notes + drills + cards; coding = also a C++ problem; theory = no code to run.
 # - brief: what the lesson must cover. The generator (npm run generate) writes the draft from it.
+# - difficulty / tags (coding lessons only, optional): the problem must have this difficulty and carry these tags.
+#   The Interview Patterns track uses them to tag every problem with its pattern.
+#
+# Coverage is planned from Kleinberg & Tardos (Algorithm Design), Bhargava (Grokking Algorithms) and McDowell
+# (Cracking the Coding Interview). Lessons are written from the briefs only: no book text, examples or problems.
 
 tracks:
+  # =============================================================================================================
   - id: dsa
     title: DSA Fundamentals
     description: The data structures and algorithms every coding interview builds on.
@@ -21,20 +27,53 @@ tracks:
               What Big-O measures and why constants and lower-order terms are dropped. The common classes
               O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n) with a C++ example of each. Counting loops,
               nested loops, and loops that halve. Best/worst/average case in plain terms.
+          - id: asymptotic-bounds
+            title: Big-Omega, Big-Theta and growth rates
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              O as an upper bound, Omega as a lower bound, Theta as a tight bound, each with a one-line
+              intuitive definition (there exist c and n0) and an example; why interviewers say "O" when they
+              mean a tight bound. Ranking functions by growth: log n < sqrt(n) < n < n log n < n^2 < 2^n < n!,
+              and that log bases differ only by a constant. Polynomial vs exponential time as the line between
+              "efficient" and "hopeless" for large n. Adding vs multiplying runtimes (sequential loops vs nested
+              loops over different inputs: O(a + b) vs O(a * b)), and keeping two input sizes separate instead of
+              collapsing them into one n. Drills: rank functions, spot the tight bound, a-and-b loops.
           - id: space-complexity
             title: Space complexity
             kind: concept
             prerequisites: [big-o]
             brief: >
-              Auxiliary vs total space, the call stack as memory (recursion depth), in-place algorithms,
-              and the time/space trade-off (e.g. a hash set to avoid a nested loop).
+              Auxiliary vs total space and which one interviewers usually mean. Memory used by containers you
+              allocate, by copies (passing a vector by value, substr in a loop), and by the call stack: recursion
+              depth is space, so a recursive function over n levels is O(n) space even if it allocates nothing.
+              In-place algorithms and what "O(1) extra space" allows (a few variables, modifying the input). The
+              time/space trade-off with a worked example (a hash set to replace a nested loop; precomputing a
+              table). Drills that ask for space separately from time, including a recursive one.
           - id: amortized-analysis
             title: Amortized analysis
             kind: concept
             prerequisites: [big-o]
             brief: >
-              Why std::vector::push_back is O(1) amortized: capacity doubling, the aggregate method,
-              and when amortized bounds matter (latency-sensitive code). Reserve.
+              Why std::vector::push_back is O(1) amortized: capacity doubling, the copies summing to under 2n
+              (aggregate method, shown as a short sum), and why growing by a constant amount instead would make
+              n pushes O(n^2). Amortized is a guarantee over a sequence, not an average over random inputs; one
+              push can still be O(n), which matters for latency-sensitive code. reserve() to avoid
+              reallocations. A second example: a two-pointer or stack loop where an inner while loop is O(n) in
+              total because each element is pushed and popped once. Predict-output drill printing capacity is
+              not allowed (capacity growth is implementation-defined); use size or counts instead.
+          - id: complexity-from-constraints
+            title: Reading complexity from constraints
+            kind: concept
+            prerequisites: [asymptotic-bounds, space-complexity]
+            brief: >
+              The practical skill of turning a problem's input limits into a target complexity: a machine does
+              roughly 10^8 simple operations per second, so n <= 10 suggests O(n!) or O(2^n * n), n <= 20 O(2^n),
+              n <= 500 O(n^3), n <= 5000 O(n^2), n <= 10^5-10^6 O(n log n) or O(n), larger needs O(log n) or
+              O(1). Powers of two to know (2^10 ~ 10^3, 2^20 ~ 10^6, 2^30 ~ 10^9, 2^32) and integer limits
+              (int up to about 2.1 * 10^9; when to use long long). The "best conceivable runtime": you must at
+              least read the input, which bounds how fast any solution can be. Memory limits in the same way
+              (10^8 ints is 400 MB). Drills: pick the target complexity for given constraints, spot overflow.
 
       - id: dsa-arrays
         title: Arrays & Hashing
@@ -54,13 +93,42 @@ tracks:
               std::unordered_map / unordered_set: average O(1) operations, how hashing and buckets work,
               worst case, counting frequencies, "have I seen this before" lookups, and when std::map
               (ordered, O(log n)) is the better choice. Problem: an original problem solved with a hash-map lookup in one pass (easy).
+          - id: hashing-internals
+            title: How hash tables work
+            kind: concept
+            prerequisites: [hash-maps]
+            brief: >
+              Inside a hash table: a hash function maps a key to a bucket index; what makes a good hash function
+              (deterministic, spreads keys evenly, fast). Collisions and the two ways to handle them: separate
+              chaining (std::unordered_map's approach) and open addressing (linear probing, tombstones on
+              delete). Load factor, rehashing when it gets too high, and why that keeps operations O(1) on
+              average (amortized, like vector growth). The O(n) worst case when many keys collide, including
+              adversarial inputs. Hashing a pair or a struct in C++ (a custom hash, or encoding two ints into one
+              long long). Why iteration order of unordered_map is unspecified, so output must not depend on it.
           - id: prefix-sums
             title: Prefix sums
             kind: coding
+            difficulty: medium
+            prerequisites: [arrays-basics, hash-maps]
+            brief: >
+              Building a prefix-sum array, O(1) range-sum queries, the off-by-one convention (prefix[0] = 0, so the
+              sum of [l, r] is prefix[r + 1] - prefix[l]), and using long long when sums can overflow int. Then
+              combining prefix sums with a hash map: a subarray [l, r] has sum k exactly when
+              prefix[r + 1] - prefix[l] = k, so counting earlier prefixes equal to prefix[r + 1] - k counts
+              subarrays in one pass, and this works with negative numbers where a sliding window does not. Brief
+              mention of 2-D prefix sums for rectangle queries. Problem: count subarrays meeting a sum condition
+              using prefix sums plus a hash map (medium), with negatives in the input.
+          - id: matrices
+            title: 2-D arrays and matrices
+            kind: coding
+            difficulty: easy
             prerequisites: [arrays-basics]
             brief: >
-              Building a prefix-sum array, O(1) range-sum queries, the off-by-one convention (prefix[0] = 0),
-              and combining prefix sums with a hash map to count subarrays with a target sum. Problem (medium).
+              vector<vector<int>> in practice: rows and columns, n x m vs square, bounds checks, the four (or
+              eight) neighbor directions with dr/dc arrays, row-major traversal, and transforming a matrix:
+              transpose, reverse rows, rotate by 90 degrees (in place for square matrices as transpose + reverse),
+              and spiral order with shrinking boundaries. Problem: an original grid transformation or traversal
+              returning a new matrix or a list (easy).
 
       - id: dsa-two-pointers
         title: Two Pointers & Sliding Window
@@ -96,7 +164,8 @@ tracks:
             prerequisites: [stacks]
             brief: >
               std::queue and std::deque, FIFO processing, the monotonic deque for sliding-window maximum,
-              and why queues underpin BFS.
+              and why queues underpin BFS. Building a queue from two stacks and why each element moves at most
+              twice (amortized O(1)).
 
       - id: dsa-linked-lists
         title: Linked Lists
@@ -108,78 +177,17 @@ tracks:
             brief: >
               Singly and doubly linked lists, pointer manipulation (insert, delete, reverse), dummy head nodes,
               fast/slow pointers for cycle detection and middle node. Costs vs arrays and cache behavior.
-
-      - id: dsa-binary-search
-        title: Binary Search
-        lessons:
-          - id: binary-search
-            title: Binary search
-            kind: coding
-            prerequisites: [big-o]
-            brief: >
-              Searching a sorted array, the lo/hi invariant, avoiding infinite loops and overflow, lower_bound /
-              upper_bound, and binary search on the answer (monotonic predicate). Problem (medium).
-
-      - id: dsa-trees
-        title: Trees
-        lessons:
-          - id: binary-trees
-            title: Binary trees
+          - id: linked-list-techniques
+            title: Linked list techniques
             kind: concept
             prerequisites: [linked-lists]
             brief: >
-              Tree vocabulary, recursive traversals (pre/in/post-order), level-order with a queue, height and
-              depth, and thinking recursively about subtrees.
-          - id: binary-search-trees
-            title: Binary search trees
-            kind: concept
-            prerequisites: [binary-trees, binary-search]
-            brief: >
-              The BST property, search/insert/delete, in-order traversal yields sorted order, balanced vs
-              degenerate trees, and std::set / std::map as balanced BSTs.
-
-      - id: dsa-heaps
-        title: Heaps
-        lessons:
-          - id: heaps
-            title: Heaps and priority queues
-            kind: coding
-            prerequisites: [binary-trees]
-            brief: >
-              Binary heap as an array, sift up/down, O(log n) push/pop, std::priority_queue (max-heap by default,
-              min-heap with greater<>), top-k patterns. Problem: k-th largest style selection (medium).
-
-      - id: dsa-graphs
-        title: Graphs
-        lessons:
-          - id: graph-basics
-            title: Graph representations
-            kind: concept
-            prerequisites: [hash-maps]
-            brief: >
-              Vertices and edges, directed vs undirected, weighted, adjacency list vs matrix trade-offs,
-              grids as implicit graphs.
-          - id: bfs-dfs
-            title: BFS and DFS
-            kind: coding
-            prerequisites: [graph-basics, queues-deques]
-            brief: >
-              Breadth-first and depth-first search, visited sets, shortest paths in unweighted graphs, connected
-              components, iterative vs recursive DFS. Problem: count regions in a grid (medium).
-          - id: topological-sort
-            title: Topological sort
-            kind: coding
-            prerequisites: [bfs-dfs]
-            brief: >
-              DAGs, Kahn's algorithm with in-degrees, DFS post-order, and detecting cycles. Problem: order tasks
-              with dependencies (medium).
-          - id: union-find
-            title: Union-find
-            kind: coding
-            prerequisites: [graph-basics]
-            brief: >
-              Disjoint-set union with path compression and union by rank/size, near-constant amortized cost,
-              uses in connectivity and Kruskal. Problem (medium).
+              The techniques interview list problems reuse: reversing a whole list and a sublist, merging two
+              sorted lists with a dummy head, splitting a list in half with the runner (fast/slow) technique,
+              finding the k-th node from the end with two pointers k apart, detecting where two lists intersect,
+              and recursive solutions and their O(n) stack cost. Deleting a node when you only have a pointer to
+              it. Each technique with a short C++ snippet using a ListNode struct; predict-output drills build a
+              small list and print it.
 
       - id: dsa-recursion
         title: Recursion & Backtracking
@@ -199,23 +207,226 @@ tracks:
               Choose / explore / un-choose, generating subsets, permutations and combinations, pruning.
               Problem: generate all valid combinations under a constraint (medium).
 
-      - id: dsa-dynamic-programming
-        title: Dynamic Programming
+      - id: dsa-sorting
+        title: Sorting & Divide and Conquer
         lessons:
-          - id: dp-intro
-            title: Intro to dynamic programming
-            kind: coding
-            prerequisites: [recursion]
+          - id: elementary-sorts
+            title: Selection and insertion sort
+            kind: concept
+            prerequisites: [big-o]
             brief: >
-              Overlapping subproblems and optimal substructure, memoization vs tabulation, defining the state
-              and transition, 1-D DP. Problem: count ways to reach a target (easy/medium).
-          - id: dp-2d
-            title: 2-D dynamic programming
+              Selection sort (repeatedly pick the smallest remaining) and insertion sort (grow a sorted prefix),
+              each with a C++ implementation and its O(n^2) cost; why insertion sort is fast on nearly sorted
+              input and small arrays (real sort implementations switch to it). Stability (equal keys keep their
+              order) and in-place sorting as properties to know for every sort. Bubble sort only as a mention.
+          - id: merge-sort
+            title: Merge sort
             kind: coding
-            prerequisites: [dp-intro]
+            difficulty: medium
+            prerequisites: [recursion, elementary-sorts]
             brief: >
-              Grid paths, sequences compared pairwise (LCS-style), space optimization to one row.
-              Problem (medium).
+              Divide and conquer: split, solve halves recursively, combine. Merge sort step by step, merging two
+              sorted halves with two pointers, O(n log n) from the recursion tree (log n levels of O(n) work),
+              O(n) extra space, stable. Piggy-backing extra work on the merge step: while merging you can count
+              pairs that cross the two halves (e.g. pairs out of order) in linear time, giving O(n log n) instead
+              of O(n^2). Problem: count cross pairs satisfying an order condition during merge sort (medium),
+              with a long long result.
+          - id: recurrences
+            title: Solving recurrences
+            kind: concept
+            prerequisites: [merge-sort]
+            brief: >
+              Writing the running time of a recursive algorithm as a recurrence, and three light ways to solve
+              it: unrolling, the recursion tree (sum per level times number of levels), and the master theorem
+              stated informally for T(n) = a T(n/b) + O(n^d) with its three cases (which side of the tree
+              dominates). Examples: binary search T(n) = T(n/2) + O(1), merge sort 2T(n/2) + O(n), naive
+              recursive Fibonacci (exponential), and T(n) = 2T(n/2) + O(1) = O(n). Interview-level, no formal
+              proofs.
+          - id: quicksort
+            title: Quicksort
+            kind: concept
+            prerequisites: [merge-sort]
+            brief: >
+              Pick a pivot, partition into smaller and larger, recurse. Lomuto partition in C++ with its loop
+              invariant explained in words. Average O(n log n) vs worst case O(n^2) on already sorted input with
+              a bad pivot rule, and why a random pivot makes the worst case extremely unlikely. In place but not
+              stable; O(log n) expected stack depth. Merge sort vs quicksort trade-offs, and that std::sort is an
+              introsort (quicksort + heapsort fallback + insertion sort).
+          - id: quickselect
+            title: Quickselect
+            kind: coding
+            difficulty: medium
+            prerequisites: [quicksort]
+            brief: >
+              Finding the k-th smallest element without sorting: partition, then recurse into only the side that
+              contains index k. Expected O(n) (the sum n + n/2 + n/4 ...) with a random pivot, O(n^2) worst case.
+              Compare with sorting (O(n log n)) and with a size-k heap (O(n log k)), and std::nth_element.
+              Problem: an original selection problem where quickselect (or nth_element) gives the expected
+              linear-time solution (medium).
+          - id: sorting-in-cpp
+            title: Sorting in C++
+            kind: coding
+            difficulty: easy
+            prerequisites: [elementary-sorts]
+            brief: >
+              std::sort, std::stable_sort and partial_sort; custom comparators as lambdas; sorting by several keys
+              (std::tie or comparing tuples); sorting indices instead of values; the strict weak ordering rule (a
+              comparator must return false for equal elements: using <= is undefined behavior). Sorting as a first
+              step that unlocks two pointers, binary search or greedy. Problem: order records by a multi-key rule
+              (easy).
+          - id: non-comparison-sorts
+            title: Counting sort and radix sort
+            kind: concept
+            prerequisites: [sorting-in-cpp]
+            brief: >
+              Why comparison sorts need about n log n comparisons (a decision tree with n! leaves, stated
+              informally). Beating that when keys are small integers: counting sort O(n + k), radix sort by digits
+              using a stable counting sort per digit, bucket sort for uniformly spread values. When each one
+              applies and what it costs in memory.
+
+      - id: dsa-binary-search
+        title: Binary Search
+        lessons:
+          - id: binary-search
+            title: Binary search
+            kind: coding
+            difficulty: easy
+            prerequisites: [big-o]
+            brief: >
+              Searching a sorted array, the lo/hi invariant (state exactly what lo and hi mean), half-open vs
+              closed ranges, avoiding infinite loops and overflow (lo + (hi - lo) / 2), and std::lower_bound /
+              upper_bound and what they return. Finding the first or last position satisfying a condition.
+              Problem: a boundary search on sorted data (easy).
+          - id: binary-search-answer
+            title: Binary search on the answer
+            kind: coding
+            difficulty: medium
+            prerequisites: [binary-search]
+            brief: >
+              When the answer is a number and a check "can we do it with value x?" is monotonic (false...false
+              true...true), binary search over the answer range with a greedy check. Choosing lo and hi, the
+              "first true" template, and the cost O(check * log(range)). Searching over doubles with a fixed
+              number of iterations. Problem: minimize a maximum (or maximize a minimum) with a greedy feasibility
+              check (medium).
+
+      - id: dsa-trees
+        title: Trees
+        lessons:
+          - id: binary-trees
+            title: Binary trees
+            kind: concept
+            prerequisites: [linked-lists, recursion]
+            brief: >
+              Tree vocabulary, recursive traversals (pre/in/post-order), level-order with a queue, height and
+              depth, and thinking recursively about subtrees. Full, complete and perfect trees.
+          - id: tree-traversals
+            title: Tree traversals in practice
+            kind: coding
+            difficulty: medium
+            prerequisites: [binary-trees, queues-deques]
+            brief: >
+              Writing traversals both recursively and iteratively (an explicit stack for pre-order and in-order,
+              a queue for level order), and representing a tree with index arrays: left[i] and right[i] give the
+              children of node i (-1 for none), node 0 is the root, plus a vals array. Problem: a traversal-based
+              question on a tree given as vals/left/right arrays (medium), e.g. a per-level or per-depth result.
+          - id: binary-search-trees
+            title: Binary search trees
+            kind: concept
+            prerequisites: [binary-trees, binary-search]
+            brief: >
+              The BST property, search/insert/delete, in-order traversal yields sorted order, balanced vs
+              degenerate trees, and std::set / std::map as balanced BSTs. Validating a BST with min/max bounds
+              (and why checking only parent-child pairs is wrong).
+          - id: balanced-trees
+            title: Balanced trees
+            kind: concept
+            prerequisites: [binary-search-trees]
+            brief: >
+              Why balance matters (height log n vs n), rotations as the tool that rebalances while keeping the BST
+              property, AVL trees (height difference at most 1) and red-black trees (colour rules that keep the
+              height under 2 log n) at the level of "what invariant, what it guarantees", not full insertion
+              cases. What std::set/std::map guarantee and the extras they give: lower_bound, ordered iteration,
+              predecessor/successor.
+
+      - id: dsa-heaps
+        title: Heaps
+        lessons:
+          - id: heaps
+            title: Heaps and priority queues
+            kind: coding
+            prerequisites: [binary-trees]
+            brief: >
+              Binary heap as an array, sift up/down, O(log n) push/pop, std::priority_queue (max-heap by default,
+              min-heap with greater<>), top-k patterns. Building a heap in O(n). Problem: k-th largest style
+              selection (medium).
+
+      - id: dsa-tries
+        title: Tries
+        lessons:
+          - id: tries
+            title: Tries
+            kind: coding
+            difficulty: medium
+            prerequisites: [binary-trees, hash-maps]
+            brief: >
+              Prefix trees, node layout (array of 26 vs map of children; storing nodes in a vector and using
+              indices instead of pointers), insert/search/startsWith in O(length), counting words with a prefix,
+              memory cost, and use in autocomplete and word search. Problem: answer prefix queries over a word
+              list with a trie (medium).
+
+      - id: dsa-graphs
+        title: Graphs
+        lessons:
+          - id: graph-basics
+            title: Graph representations
+            kind: concept
+            prerequisites: [hash-maps]
+            brief: >
+              Vertices and edges, directed vs undirected, weighted, adjacency list vs matrix trade-offs,
+              grids as implicit graphs. Building an adjacency list from an edge list in C++. Degree, paths,
+              cycles, connected, trees as connected acyclic graphs with n - 1 edges.
+          - id: bfs-dfs
+            title: BFS and DFS
+            kind: coding
+            prerequisites: [graph-basics, queues-deques]
+            brief: >
+              Breadth-first and depth-first search, visited sets, shortest paths in unweighted graphs, connected
+              components, iterative vs recursive DFS. Why BFS finds shortest paths (it explores in layers of
+              equal distance). Problem: count regions in a grid (medium).
+          - id: bipartite-graphs
+            title: Bipartite graphs
+            kind: coding
+            difficulty: medium
+            prerequisites: [bfs-dfs]
+            brief: >
+              A graph is bipartite when its vertices split into two sides with every edge crossing; equivalently
+              it has no odd cycle. Testing it by 2-colouring with BFS or DFS, and handling disconnected graphs.
+              Where it shows up: splitting into two groups with conflicts, scheduling in two shifts. Problem:
+              decide whether a conflict graph given as an edge list can be split into two groups, or return a
+              valid split (medium).
+          - id: topological-sort
+            title: Topological sort
+            kind: coding
+            prerequisites: [bfs-dfs]
+            brief: >
+              DAGs, Kahn's algorithm with in-degrees, DFS post-order, and detecting cycles. Why every DAG has a
+              node with in-degree 0. Problem: order tasks with dependencies (medium).
+          - id: directed-connectivity
+            title: Strongly connected components
+            kind: concept
+            prerequisites: [topological-sort]
+            brief: >
+              Reachability in directed graphs, strongly connected components (every node reaches every other),
+              testing strong connectivity with one search on the graph and one on the reversed graph, Kosaraju's
+              algorithm at the level of its two passes, and the condensation graph being a DAG. Interview uses:
+              "can every service reach every other", grouping mutually dependent modules.
+          - id: union-find
+            title: Union-find
+            kind: coding
+            prerequisites: [graph-basics]
+            brief: >
+              Disjoint-set union with path compression and union by rank/size, near-constant amortized cost,
+              uses in connectivity and Kruskal. Problem (medium).
 
       - id: dsa-greedy-intervals
         title: Greedy & Intervals
@@ -225,52 +436,1202 @@ tracks:
             kind: concept
             prerequisites: [big-o]
             brief: >
-              The greedy choice property, exchange arguments, when greedy fails (counterexamples), and classic
-              examples like activity selection.
+              The greedy choice property, when greedy fails (counterexamples, e.g. coin systems), and two light
+              ways to argue a greedy is right: "greedy stays ahead" (after every step the greedy solution is at
+              least as good as any other) and the exchange argument (swap an optimal solution's choice for the
+              greedy one without making it worse). Activity selection (earliest finish time first) as the worked
+              example, with why earliest start or shortest duration fail.
           - id: intervals
             title: Intervals
             kind: coding
             prerequisites: [greedy]
             brief: >
               Sorting by start or end, merging overlapping intervals, counting overlaps with a sweep line.
-              Problem: merge or count intervals (medium).
-
-      - id: dsa-tries
-        title: Tries
-        lessons:
-          - id: tries
-            title: Tries
-            kind: concept
-            prerequisites: [binary-trees, hash-maps]
+              Open vs closed endpoints and how they change the overlap test. Problem: merge or count intervals
+              (medium).
+          - id: scheduling-deadlines
+            title: Scheduling with deadlines
+            kind: coding
+            difficulty: medium
+            prerequisites: [greedy, sorting-in-cpp]
             brief: >
-              Prefix trees, node layout (array of 26 vs map of children), insert/search/startsWith, memory
-              cost, and use in autocomplete and word search.
+              Greedy scheduling where jobs have durations and deadlines: ordering by earliest deadline minimises
+              the maximum lateness, explained with an exchange argument (swapping two adjacent jobs that are out
+              of deadline order never helps). Contrast with goals where that order is wrong. Problem: an original
+              scheduling task solved by sorting by deadline and one pass (medium).
+          - id: huffman-coding
+            title: Huffman coding
+            kind: concept
+            prerequisites: [greedy, heaps]
+            brief: >
+              Prefix-free codes, why frequent symbols should get short codes, building the Huffman tree by
+              repeatedly merging the two least frequent nodes with a min-heap, the total cost as the sum of
+              merged weights, and the "merge the two smallest" greedy as a general pattern (e.g. minimum cost to
+              combine piles). Predict-output drill computing a merge cost with priority_queue.
 
+      - id: dsa-weighted-graphs
+        title: Weighted Graphs
+        lessons:
+          - id: dijkstra
+            title: Dijkstra's algorithm
+            kind: coding
+            difficulty: medium
+            prerequisites: [bfs-dfs, heaps]
+            brief: >
+              Shortest paths with non-negative weights: the greedy idea (the closest unfinished node's distance is
+              final), the priority-queue implementation with (distance, node) pairs and skipping stale entries,
+              O((V + E) log V), and rebuilding a path from parent pointers. Why one negative edge breaks it.
+              Problem: shortest travel cost on a weighted graph given as an edge list (medium), returning -1 for
+              unreachable targets and using long long distances.
+          - id: negative-weights
+            title: Negative weights and Bellman-Ford
+            kind: concept
+            prerequisites: [dijkstra]
+            brief: >
+              Bellman-Ford: relax every edge V - 1 times, why that is enough (a shortest path has at most V - 1
+              edges), O(V E) cost, and detecting a negative cycle with one more round. Limiting a path to at most
+              k edges by running k rounds on a copy of the distances. Floyd-Warshall for all pairs in O(V^3) with
+              its triple loop (k outermost). A table of which shortest-path algorithm to use when (BFS, 0-1 BFS,
+              Dijkstra, Bellman-Ford, Floyd-Warshall).
+          - id: minimum-spanning-trees
+            title: Minimum spanning trees
+            kind: coding
+            difficulty: medium
+            prerequisites: [union-find, greedy]
+            brief: >
+              The cheapest set of edges connecting every vertex. The cut property in words (the cheapest edge
+              crossing any split of the vertices is safe to take). Kruskal (sort edges, add with union-find unless
+              it makes a cycle) and Prim (grow from one vertex with a heap), with costs. Using an MST for
+              clustering (removing the most expensive edges). Problem: minimum total cost to connect sites, or
+              -1 if impossible (medium).
+
+      - id: dsa-dynamic-programming
+        title: Dynamic Programming
+        lessons:
+          - id: dp-intro
+            title: Intro to dynamic programming
+            kind: coding
+            prerequisites: [recursion]
+            brief: >
+              Overlapping subproblems and optimal substructure, memoization vs tabulation, defining the state
+              and transition, 1-D DP. Start from a plain recursive solution, add a memo, then turn it into a
+              table. Problem: count ways to reach a target (easy/medium).
+          - id: dp-knapsack
+            title: Knapsack problems
+            kind: coding
+            difficulty: medium
+            prerequisites: [dp-intro]
+            brief: >
+              0/1 knapsack: best value within a capacity, the table dp[i][w] over items and capacities, filling it
+              row by row, reading off which items were chosen, and compressing to one row by looping capacity
+              downward. Unbounded knapsack (loop capacity upward) and the subset-sum feasibility variant. Why
+              this is O(n * W) and therefore pseudo-polynomial. Problem: an original budget/capacity selection
+              problem (medium).
+          - id: dp-2d
+            title: 2-D dynamic programming
+            kind: coding
+            prerequisites: [dp-intro]
+            brief: >
+              Grid paths, sequences compared pairwise (LCS-style), space optimization to one row.
+              Problem (medium).
+          - id: dp-strings
+            title: Edit distance and sequence alignment
+            kind: coding
+            difficulty: hard
+            prerequisites: [dp-2d]
+            brief: >
+              Aligning two strings: the state dp[i][j] = cost to align the first i and first j characters, the
+              three moves (match/substitute, insert, delete), base cases with an empty prefix, and filling order.
+              Generalising to custom costs per operation. Longest common substring vs longest common subsequence
+              and how their tables differ. Recovering the alignment by walking back through the table. Problem:
+              an original alignment cost problem with non-uniform costs (hard).
+          - id: weighted-interval-scheduling
+            title: Weighted interval scheduling
+            kind: coding
+            difficulty: hard
+            prerequisites: [dp-intro, intervals, binary-search]
+            brief: >
+              Choosing non-overlapping intervals to maximise total weight, where greedy fails. Sort by end time;
+              for each interval either skip it (dp[i-1]) or take it plus the best answer ending before it starts
+              (found with binary search), giving O(n log n). Shows how DP fixes problems greedy can't, and how a
+              binary search finds the previous compatible state. Problem: an original booking/profit problem
+              (hard), long long totals.
+
+      - id: dsa-bits-math
+        title: Bit Manipulation & Math
+        lessons:
+          - id: binary-numbers
+            title: Binary and two's complement
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              Binary representation, converting to and from decimal, the bitwise operators & | ^ ~ << >> with
+              truth tables, two's complement for negative numbers (invert and add one; why -1 is all ones),
+              signed vs unsigned shifts and why right-shifting a negative int is implementation-defined before
+              C++20, overflow, and 1 << 31 / 1LL << 40 pitfalls. Predict-output drills with small bit operations.
+          - id: bit-tricks
+            title: Bit tricks
+            kind: coding
+            difficulty: easy
+            prerequisites: [binary-numbers]
+            brief: >
+              The standard bit tasks: get, set, clear and toggle bit i; x & (x - 1) clears the lowest set bit
+              (power-of-two test, counting bits); x & -x isolates it; __builtin_popcount and std::popcount; XOR
+              properties (a ^ a = 0, order doesn't matter) for finding an unpaired value; masks as small sets
+              and looping over all subsets of n items with a mask from 0 to 2^n - 1. Problem: an original
+              bit-level counting or XOR task (easy).
+          - id: primes-and-gcd
+            title: Primes, GCD and modular arithmetic
+            kind: coding
+            difficulty: medium
+            prerequisites: [big-o]
+            brief: >
+              Trial division up to sqrt(n), the Sieve of Eratosthenes in O(n log log n), prime factorisation,
+              GCD with Euclid's algorithm (and why it is O(log)), LCM without overflow (a / gcd * b), modular
+              arithmetic with a large prime modulus (add, multiply with long long, never divide directly), and
+              fast exponentiation by squaring. Problem: an original counting problem answered modulo 1e9+7 or
+              using a sieve (medium).
+          - id: counting-and-probability
+            title: Counting and probability
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              The counting interviews ask for: product rule, permutations n!, combinations n choose k (and
+              computing it without overflow), the number of subsets 2^n, pigeonhole principle. Probability
+              basics: independent events (multiply), mutually exclusive events (add), complements ("at least one"
+              = 1 - none), expected value and linearity of expectation with a worked example. Brain-teaser style
+              reasoning: work small cases, find a pattern.
+
+      - id: dsa-intractability
+        title: Hard Problems
+        lessons:
+          - id: p-and-np
+            title: P, NP and NP-completeness
+            kind: theory
+            prerequisites: [asymptotic-bounds]
+            brief: >
+              Decision problems; P as problems solvable in polynomial time; NP as problems whose "yes" answers can
+              be checked in polynomial time given a certificate (with a sudoku or subset-sum example); P vs NP
+              as an open question. Reductions in plain words (if B solves A, A is no harder than B) and what
+              NP-complete and NP-hard mean. Why it matters in an interview: recognising that a problem is
+              NP-hard tells you to stop looking for a fast exact algorithm and to talk about constraints,
+              exponential search for small n, or approximations.
+          - id: np-complete-problems
+            title: Recognising NP-complete problems
+            kind: theory
+            prerequisites: [p-and-np]
+            brief: >
+              A field guide to the classic NP-complete problems and their disguises: SAT/3-SAT, independent set,
+              vertex cover, set cover, travelling salesperson, Hamiltonian path, graph colouring, subset sum and
+              partition, knapsack (and why its DP is only pseudo-polynomial). Signs a problem may be one: "all
+              orderings", "every subset", covering with the fewest sets, and the warning that small changes can
+              make a hard problem easy (shortest path vs longest path, 2-colouring vs 3-colouring, 2-SAT vs 3-SAT).
+          - id: coping-with-hardness
+            title: Coping with hard problems
+            kind: concept
+            prerequisites: [np-complete-problems, backtracking, dp-intro]
+            brief: >
+              What to do when the problem is NP-hard: exploit small n (backtracking with pruning, meet in the
+              middle, bitmask DP such as Held-Karp for TSP in O(2^n n^2)), exploit structure (the problem may be
+              easy on trees or with small numbers), approximate (greedy set cover, the 2-approximation for vertex
+              cover by taking both ends of uncovered edges), or use heuristics and local search (hill climbing,
+              simulated annealing at a high level) with no guarantee. Predict-output drill with a tiny bitmask DP.
+
+      - id: dsa-advanced
+        title: Advanced Topics
+        lessons:
+          - id: stable-matching
+            title: Stable matching
+            kind: concept
+            prerequisites: [greedy]
+            brief: >
+              Matching two groups with preference lists so no pair would both rather be with each other (an
+              instability). The propose-and-reject algorithm (Gale-Shapley): free proposers propose in order of
+              preference, receivers keep the best offer so far. Why it ends after at most n^2 proposals and why
+              the result is stable (light argument), and that it favours the proposing side. Real uses (residency
+              matching, assigning students to schools).
+          - id: network-flow
+            title: Network flow
+            kind: concept
+            prerequisites: [bfs-dfs]
+            brief: >
+              Flow networks with capacities, a source and a sink; the maximum flow problem; residual graphs and
+              augmenting paths (Ford-Fulkerson, and Edmonds-Karp using BFS for O(V E^2)); the max-flow min-cut
+              theorem stated in words. Modelling problems as flow: bipartite matching (source to left, right to
+              sink, capacity 1), edge-disjoint paths. Interview level: recognise when a problem is a matching or
+              flow problem; implementing flow is rarely asked.
+          - id: randomized-algorithms
+            title: Randomized algorithms
+            kind: concept
+            prerequisites: [quickselect, hashing-internals]
+            brief: >
+              Las Vegas (always correct, random running time, e.g. randomized quicksort) vs Monte Carlo (fixed
+              time, may be wrong with small probability). Expected value as the analysis tool. Practical
+              randomized techniques: shuffling with Fisher-Yates (and why the naive swap-with-any-index shuffle is
+              biased), reservoir sampling to pick k items from a stream of unknown length, random hashing to
+              avoid adversarial collisions. Use std::mt19937 with a fixed seed when results must be reproducible.
+          - id: string-matching
+            title: String matching with rolling hashes
+            kind: coding
+            difficulty: medium
+            prerequisites: [hashing-internals, primes-and-gcd, sliding-window]
+            brief: >
+              Finding a pattern in a text: the naive O(n m) scan, then Rabin-Karp with a polynomial rolling hash
+              updated in O(1) per shift (remove the outgoing character, multiply, add the incoming one, all modulo
+              a large prime), verifying on hash match to rule out collisions, and expected O(n + m). Mention KMP
+              as the deterministic linear alternative. Problem: an original substring search or repeated-substring
+              task using a rolling hash (medium).
+
+  # =============================================================================================================
   - id: patterns
     title: Interview Patterns
     description: Recognising which technique a problem needs, with original practice problems.
     units:
+      - id: patterns-approach
+        title: Solving Interview Problems
+        lessons:
+          - id: problem-solving-framework
+            title: A framework for coding interviews
+            kind: concept
+            prerequisites: [big-o]
+            brief: >
+              A step-by-step process for a coding interview: listen for every detail (each one is usually there
+              for a reason, e.g. "sorted"), draw a large, non-special example, state a brute force and its cost
+              out loud, optimise, walk through the approach before coding, implement cleanly (modular helpers,
+              good names, handle errors), then test. What interviewers evaluate (problem solving, communication,
+              code quality, testing) and how to think aloud and use hints. Drills on choosing the next step in a
+              described situation.
+          - id: optimization-techniques
+            title: Optimising a solution
+            kind: concept
+            prerequisites: [problem-solving-framework, hash-maps]
+            brief: >
+              Concrete ways to improve a brute force: look for bottlenecks, unnecessary work and duplicated work;
+              solve the example by hand and notice what your brain does; simplify the problem then generalise;
+              build from the base case; brainstorm data structures (hash map, heap, sorted order, prefix sums);
+              precompute; trade space for time. The best conceivable runtime (you must at least read the input)
+              as a target that tells you when to stop. Each idea with a short before/after example in C++.
+          - id: testing-your-code
+            title: Testing your solution
+            kind: concept
+            prerequisites: [problem-solving-framework]
+            brief: >
+              How to test in an interview without running code: read the code line by line as a reviewer, check
+              hot spots (loop bounds, off-by-one, base cases of recursion, integer overflow, empty containers,
+              iterator invalidation), then trace a small but non-trivial example, then edge cases (empty input,
+              one element, all equal, negatives, maximum sizes). Fixing a bug by understanding it, not by patching
+              symptoms. Predict-output drills that contain a subtle bug to find.
+          - id: behavioral-interviews
+            title: Behavioral interviews
+            kind: theory
+            brief: >
+              Preparing stories: a grid of your main projects against common themes (challenge, mistake or
+              failure, conflict, leadership, what you'd do differently). Structuring an answer as situation,
+              action, result, keeping the focus on what you did. Answering "tell me about yourself", "what is
+              your weakness" and "why this company", talking about technical projects at the right depth, and
+              questions to ask the interviewer. Drills on picking the stronger answer; cards for the structure.
+
       - id: patterns-two-pointers
         title: Two Pointers
         lessons:
-          - id: opposite-ends
-            title: Opposite ends
-            kind: coding
+          - id: two-pointers-pattern
+            title: Recognising two pointers
+            kind: concept
             prerequisites: [two-pointers]
             brief: >
-              Spotting problems where pointers at both ends of sorted data can move inward. Problem (medium).
+              Cues that a problem wants two pointers: sorted input (or input you may sort), pairs or triples with
+              a target, in-place rearranging with O(1) extra space, palindromes, merging two sorted sequences, and
+              cycles in sequences where each value points to a next one. The three variants (opposite ends, same
+              direction read/write, fast/slow) with a template each, and the reason each step safely discards
+              candidates. Drills: given a problem description, pick the variant or say two pointers doesn't fit.
+          - id: opposite-ends
+            title: Pairs from opposite ends
+            kind: coding
+            difficulty: easy
+            tags: [two-pointers]
+            prerequisites: [two-pointers-pattern]
+            brief: >
+              Pointers at both ends of sorted data moving inward based on a comparison. Problem: an original pair
+              question on sorted data or a symmetric check (easy).
           - id: fast-slow
             title: Fast and slow pointers
-            kind: concept
-            prerequisites: [linked-lists]
+            kind: coding
+            difficulty: medium
+            tags: [two-pointers, fast-slow]
+            prerequisites: [two-pointers-pattern, linked-lists]
             brief: >
-              Floyd's cycle detection, finding the cycle start, middle of a list, and "happy number"-style
-              implicit sequences.
+              Floyd's cycle detection on implicit sequences: when every value maps to a next value (a next[]
+              array, or a function of the number), the sequence must eventually cycle; the tortoise and hare meet
+              inside the cycle, and resetting one pointer to the start finds the cycle's entry. Finding the cycle
+              length. O(1) extra space vs a visited set. Problem: given a next[] array (a functional graph) and a
+              start, report where the walk enters a cycle or its length (medium).
+          - id: sorted-triples
+            title: Fixing one, sweeping two
+            kind: coding
+            difficulty: hard
+            tags: [two-pointers]
+            prerequisites: [opposite-ends, sorting-in-cpp]
+            brief: >
+              Sort, fix the first element, and sweep the rest with two pointers to get O(n^2) instead of O(n^3);
+              skipping duplicates so each distinct answer is counted once; counting all pairs at once when the
+              condition is an inequality (if a[l] + a[r] < t then every r' in (l, r] works too). Problem: an
+              original counting question over triples with an inequality or duplicates to handle (hard),
+              n up to ~2000, long long count.
 
+      - id: patterns-sliding-window
+        title: Sliding Window
+        lessons:
+          - id: sliding-window-pattern
+            title: Recognising sliding window
+            kind: concept
+            prerequisites: [sliding-window]
+            brief: >
+              Cues: a contiguous subarray or substring, and a question about the longest, shortest or number of
+              windows meeting a condition. The condition must be monotone (growing a valid window can only break
+              it, or shrinking can only fix it), which is why non-negative values matter for sum conditions and
+              why negative numbers send you to prefix sums instead. Fixed-size vs variable-size windows, the
+              expand-right / shrink-left template, what state to keep (running sum, count map, number of distinct
+              keys), and counting windows: every valid window ending at r adds (r - l + 1), and "exactly K" =
+              atMost(K) - atMost(K - 1). Drills: does a window apply here, and which kind.
+          - id: fixed-window
+            title: Fixed-size windows
+            kind: coding
+            difficulty: easy
+            tags: [sliding-window]
+            prerequisites: [sliding-window-pattern]
+            brief: >
+              A window of exactly k elements slides one step at a time: add the incoming element, remove the
+              outgoing one, update the best answer, for O(n) instead of O(n k). Problem: an original question
+              about the best or the number of qualifying windows of a fixed length (easy).
+          - id: shortest-window
+            title: Shortest valid window
+            kind: coding
+            difficulty: medium
+            tags: [sliding-window, hash-map]
+            prerequisites: [sliding-window-pattern]
+            brief: >
+              Variable-size window minimising length: expand right until the window is valid, then shrink left
+              as long as it stays valid, recording the length each time. Tracking "how many requirements are
+              met" so the validity check is O(1) instead of scanning the count map. Problem: an original
+              covering requirement over a string or array (e.g. the window must contain enough of each required
+              item), return the shortest length or 0/-1 if none (medium).
+          - id: exactly-k-windows
+            title: Counting windows with exactly K
+            kind: coding
+            difficulty: hard
+            tags: [sliding-window, hash-map]
+            prerequisites: [shortest-window]
+            brief: >
+              Counting subarrays where a quantity is exactly K (distinct values, odd numbers, a character class)
+              by computing atMost(K) - atMost(K - 1), each a variable window that adds r - l + 1 per right end.
+              Why a direct "exactly K" window is hard to shrink correctly. Problem: an original count of
+              subarrays or substrings with exactly K of something (hard), with a long long answer and inputs up
+              to ~2000 elements per test.
+
+      - id: patterns-hashing
+        title: Hashing
+        lessons:
+          - id: hashing-pattern
+            title: Recognising hash map problems
+            kind: concept
+            prerequisites: [hash-maps, prefix-sums]
+            brief: >
+              The four shapes of hash map problems: "have I seen X (or its complement) before", counting
+              frequencies, grouping items by a canonical key (sorted letters, a count signature, a normalised
+              form), and prefix sums stored in a map to count or locate subarrays. How to design the key, the
+              cost of building keys, and when an array of 26 or a sorted vector beats a hash map. Drills: name
+              the key you would use.
+          - id: complement-lookup
+            title: Complement lookups
+            kind: coding
+            difficulty: easy
+            tags: [hash-map]
+            prerequisites: [hashing-pattern]
+            brief: >
+              One pass that, for each element, asks the map whether its partner (complement, reverse, target
+              minus value) appeared earlier, then records the element. Order of check-then-insert to avoid
+              matching an element with itself. Problem: an original partner-finding task (easy).
+          - id: group-by-key
+            title: Grouping by a canonical key
+            kind: coding
+            difficulty: medium
+            tags: [hash-map]
+            prerequisites: [hashing-pattern]
+            brief: >
+              Mapping each item to a canonical key so that equivalent items collide on purpose. Problem: an
+              original grouping task over strings or small vectors; the output must be deterministic (e.g. each
+              group in input order and groups ordered by first appearance, or use unordered compare) (medium).
+          - id: prefix-sum-counting
+            title: Prefix sums with a hash map
+            kind: coding
+            difficulty: hard
+            tags: [hash-map, prefix-sum]
+            prerequisites: [hashing-pattern]
+            brief: >
+              Counting or finding subarrays by storing prefix states in a map: prefix sums modulo k (handling
+              negative remainders in C++), balance counters (+1/-1) for "equal numbers of A and B", and storing
+              the first index of each prefix for the longest such subarray. Problem: an original longest or count
+              question solved with a prefix-state map (hard).
+
+      - id: patterns-binary-search
+        title: Binary Search
+        lessons:
+          - id: binary-search-pattern
+            title: Recognising binary search
+            kind: concept
+            prerequisites: [binary-search-answer]
+            brief: >
+              Cues beyond "sorted array": a monotonic yes/no question over indices or values, "minimum possible
+              maximum", a large answer range with a cheap feasibility check, rotated or partially sorted data,
+              searching a peak. The single "find the first true" template and how every binary search problem
+              reduces to defining the predicate. Drills: write the predicate for a described problem.
+          - id: boundary-search
+            title: Finding a boundary
+            kind: coding
+            difficulty: easy
+            tags: [binary-search]
+            prerequisites: [binary-search-pattern]
+            brief: >
+              Finding the first index where a condition turns true on sorted or monotonic data, with careful
+              handling of "never true" and "always true". Problem: an original first/last occurrence or threshold
+              question (easy).
+          - id: rotated-search
+            title: Searching rotated data
+            kind: coding
+            difficulty: medium
+            tags: [binary-search]
+            prerequisites: [boundary-search]
+            brief: >
+              Binary search when a sorted array has been rotated: at each step one half is sorted, so decide which
+              half can contain the target by comparing with its ends; finding the rotation point as a boundary
+              search. Problem: an original search in rotated sorted data with distinct values (medium).
+          - id: minimize-maximum
+            title: Minimising the maximum
+            kind: coding
+            difficulty: hard
+            tags: [binary-search, greedy]
+            prerequisites: [rotated-search]
+            brief: >
+              Binary search on the answer combined with a greedy check: "can every part stay under x?" is
+              monotonic in x. Choosing bounds (largest single item to the total), the greedy check, and long long
+              overflow in sums. Problem: an original partitioning or allocation task minimising the largest load
+              (hard).
+
+      - id: patterns-monotonic-stack
+        title: Monotonic Stack
+        lessons:
+          - id: monotonic-stack-pattern
+            title: Recognising monotonic stacks
+            kind: concept
+            prerequisites: [stacks]
+            brief: >
+              Cues: "next greater/smaller element", "how far until", spans, and sums over all subarrays of a min
+              or max. Keeping a stack of indices whose values are increasing (or decreasing), popping while the
+              new element breaks the order, and the amortized O(n) argument (each index pushed and popped once).
+              Previous vs next, strict vs non-strict comparisons and why mixing them avoids double counting.
+              Drills: trace the stack for a short array.
+          - id: next-greater
+            title: Next greater element
+            kind: coding
+            difficulty: easy
+            tags: [monotonic-stack]
+            prerequisites: [monotonic-stack-pattern]
+            brief: >
+              For each position, find the distance to (or value of) the next element that is larger, with a
+              monotonic stack of indices. Problem: an original "how long until" question (easy).
+          - id: span-counting
+            title: Spans and circular arrays
+            kind: coding
+            difficulty: medium
+            tags: [monotonic-stack]
+            prerequisites: [next-greater]
+            brief: >
+              Previous-greater spans and next-greater on a circular array (iterate twice, indices modulo n).
+              Problem: an original span or circular next-greater question (medium).
+          - id: subarray-contributions
+            title: Contribution of each element
+            kind: coding
+            difficulty: hard
+            tags: [monotonic-stack]
+            prerequisites: [span-counting]
+            brief: >
+              Instead of enumerating all O(n^2) subarrays, count for each element how many subarrays it is the
+              minimum (or maximum) of: left span times right span, found with previous-smaller and next-smaller
+              stacks, with one side strict to break ties. Also the largest rectangle under a histogram as the
+              same idea. Problem: an original sum-over-all-subarrays or largest-area question (hard), long long.
+
+      - id: patterns-intervals
+        title: Intervals
+        lessons:
+          - id: intervals-pattern
+            title: Recognising interval problems
+            kind: concept
+            prerequisites: [intervals]
+            brief: >
+              Cues: meetings, bookings, ranges, time spans. The toolkit: sort by start to merge, sort by end to
+              pick the most non-overlapping, the overlap test (a.start < b.end && b.start < a.end, adjusted for
+              closed ends), sweep line with +1/-1 events for "how many at once", and a min-heap of end times for
+              rooms. Drills: which sort key and which tool for a described problem.
+          - id: merge-overlaps
+            title: Merging intervals
+            kind: coding
+            difficulty: easy
+            tags: [intervals]
+            prerequisites: [intervals-pattern]
+            brief: >
+              Sort by start and merge each interval into the last one when they overlap. Problem: an original
+              merging or total-covered-length task with intervals as vector<vector<int>> (easy).
+          - id: peak-overlap
+            title: Sweep lines
+            kind: coding
+            difficulty: medium
+            tags: [intervals, sweep-line]
+            prerequisites: [merge-overlaps]
+            brief: >
+              Turn intervals into start (+1) and end (-1) events, sort them (ends before starts at the same time
+              when intervals are half-open), and track the running count. Problem: an original "maximum at once"
+              or "rooms needed" question (medium).
+          - id: interval-cover
+            title: Covering a range
+            kind: coding
+            difficulty: hard
+            tags: [intervals, greedy]
+            prerequisites: [peak-overlap]
+            brief: >
+              Greedy covering: to cover [0, T] with the fewest intervals, repeatedly pick, among intervals starting
+              at or before the covered end, the one reaching farthest; detect gaps that make it impossible.
+              Problem: an original fewest-pieces-to-cover task returning -1 when impossible (hard).
+
+      - id: patterns-heaps
+        title: Heaps
+        lessons:
+          - id: heap-pattern
+            title: Recognising heap problems
+            kind: concept
+            prerequisites: [heaps]
+            brief: >
+              Cues: top k, k-th largest, "repeatedly take the smallest", merging k sorted sources, running median,
+              scheduling by earliest finish. A size-k heap for top k in O(n log k), k-way merge with (value, source)
+              pairs, two heaps (max-heap of the lower half, min-heap of the upper half) for medians, and lazy
+              deletion when items expire. Drills: min-heap or max-heap, and of what size.
+          - id: top-k
+            title: Top k elements
+            kind: coding
+            difficulty: easy
+            tags: [heap]
+            prerequisites: [heap-pattern]
+            brief: >
+              Keep a min-heap of size k to find the k largest (or most frequent) items. Problem: an original top-k
+              question with a deterministic tie-break rule stated in the problem (easy).
+          - id: k-way-merge
+            title: Merging k sorted lists
+            kind: coding
+            difficulty: medium
+            tags: [heap]
+            prerequisites: [top-k]
+            brief: >
+              A min-heap holding the current head of each sorted source, popping the smallest and pushing the next
+              from the same source, O(N log k). Problem: an original merge or k-th smallest across sorted rows
+              given as vector<vector<int>> (medium).
+          - id: two-heaps
+            title: Two heaps for medians
+            kind: coding
+            difficulty: hard
+            tags: [heap]
+            prerequisites: [k-way-merge]
+            brief: >
+              Maintaining the median of a changing collection with a max-heap and a min-heap kept balanced, and
+              removing elements that leave a window with lazy deletion (a count map of pending removals). Problem:
+              an original running or sliding-window median question returning vector<double> (hard).
+
+      - id: patterns-trees
+        title: Trees
+        lessons:
+          - id: tree-pattern
+            title: Recognising tree techniques
+            kind: concept
+            prerequisites: [tree-traversals]
+            brief: >
+              Choosing the traversal: top-down (pass information to children, e.g. depth or a running path) vs
+              bottom-up (children return a summary, e.g. height, and the parent combines), level order with a
+              queue for anything per-level, in-order for BSTs. Keeping a global best while returning a different
+              value up (path problems). Trees given as vals/left/right index arrays (-1 for none, root 0) as Keo's
+              problems use. Drills: top-down or bottom-up for a described problem.
+          - id: tree-depth
+            title: Bottom-up tree recursion
+            kind: coding
+            difficulty: easy
+            tags: [tree]
+            prerequisites: [tree-pattern]
+            brief: >
+              A recursive function that returns a value computed from its children (height, size, a sum). Problem:
+              an original question answered with one bottom-up pass over a tree given as vals/left/right arrays
+              (easy).
+          - id: level-order
+            title: Level-order problems
+            kind: coding
+            difficulty: medium
+            tags: [tree, bfs]
+            prerequisites: [tree-depth]
+            brief: >
+              BFS by levels (process queue.size() nodes per round) to compute per-level results. Problem: an
+              original per-level question on a tree given as vals/left/right arrays (medium).
+          - id: tree-paths
+            title: Path problems in trees
+            kind: coding
+            difficulty: hard
+            tags: [tree, dfs]
+            prerequisites: [level-order]
+            brief: >
+              A path may bend at any node: each call returns the best path going down from it (which a parent can
+              extend) while updating a global best for paths bending at this node. Negative values and when to
+              drop a branch. Problem: an original best-path question on a tree given as vals/left/right arrays
+              (hard).
+
+      - id: patterns-graphs
+        title: Graph Traversal
+        lessons:
+          - id: graph-traversal-pattern
+            title: Recognising graph traversal
+            kind: concept
+            prerequisites: [bfs-dfs]
+            brief: >
+              Cues that a problem is a graph even if it never says "graph": grids, word transformations, states
+              of a puzzle, people and relationships. BFS for fewest steps, DFS or BFS for reachability and
+              components, multi-source BFS (start with every source in the queue), and BFS over states (node plus
+              extra information such as keys held). Marking visited when pushing, not when popping. Drills: what
+              are the nodes and edges here?
+          - id: flood-fill
+            title: Flood fill
+            kind: coding
+            difficulty: easy
+            tags: [graph-traversal, dfs]
+            prerequisites: [graph-traversal-pattern]
+            brief: >
+              DFS or BFS from a cell over equal neighbours to measure or relabel a region. Problem: an original
+              grid region question with the grid as vector<string> (easy).
+          - id: multi-source-bfs
+            title: Multi-source BFS
+            kind: coding
+            difficulty: medium
+            tags: [graph-traversal, bfs]
+            prerequisites: [flood-fill]
+            brief: >
+              BFS that starts from all sources at once to find each cell's distance to the nearest source, or the
+              time for something to spread everywhere. Problem: an original spreading or nearest-distance grid
+              question (medium).
+          - id: state-space-bfs
+            title: BFS over states
+            kind: coding
+            difficulty: hard
+            tags: [graph-traversal, bfs]
+            prerequisites: [multi-source-bfs]
+            brief: >
+              When position alone isn't enough, the BFS node becomes (position, extra state), e.g. walls you may
+              still break or keys collected as a bitmask, with a visited array over the full state. Problem: an
+              original grid shortest-path question with an extra state dimension (hard).
+
+      - id: patterns-topological-sort
+        title: Topological Sort
+        lessons:
+          - id: topological-pattern
+            title: Recognising dependency problems
+            kind: concept
+            prerequisites: [topological-sort]
+            brief: >
+              Cues: prerequisites, build orders, "before/after" constraints, deriving an order from sorted
+              examples. Kahn's algorithm as the default (it detects cycles by counting processed nodes), a min-heap
+              instead of a queue for the lexicographically smallest order, and DP along a topological order for
+              longest paths and earliest finish times in a DAG. Drills: is there a valid order, and what is it.
+          - id: can-finish
+            title: Detecting cycles in dependencies
+            kind: coding
+            difficulty: easy
+            tags: [topological-sort]
+            prerequisites: [topological-pattern]
+            brief: >
+              Decide whether all tasks can be done given prerequisite pairs, with Kahn's algorithm. Problem: an
+              original dependency feasibility question with edges as vector<vector<int>> (easy).
+          - id: build-order
+            title: Producing an order
+            kind: coding
+            difficulty: medium
+            tags: [topological-sort, heap]
+            prerequisites: [can-finish]
+            brief: >
+              Return a valid order, the smallest in lexicographic order so the answer is unique (min-heap instead
+              of queue), or an empty list if there is a cycle. Problem: an original ordering task (medium).
+          - id: critical-path
+            title: Longest paths in a DAG
+            kind: coding
+            difficulty: hard
+            tags: [topological-sort, dp]
+            prerequisites: [build-order]
+            brief: >
+              Earliest finish times when tasks have durations and run in parallel as soon as their prerequisites
+              finish: process in topological order, finish[v] = duration[v] + max over prerequisites. Problem: an
+              original project-timing question, -1 if the dependencies have a cycle (hard), long long times.
+
+      - id: patterns-union-find
+        title: Union-Find
+        lessons:
+          - id: union-find-pattern
+            title: Recognising union-find problems
+            kind: concept
+            prerequisites: [union-find]
+            brief: >
+              Cues: groups that merge over time, "are these connected", counting components as edges arrive,
+              the first edge that creates a cycle, merging records that share an attribute (map attributes to ids
+              first), and offline queries answered by sorting edges and queries by weight. When BFS/DFS is
+              simpler (a static graph, one query). Drills: union-find or BFS for a described problem.
+          - id: count-groups
+            title: Counting groups
+            kind: coding
+            difficulty: easy
+            tags: [union-find]
+            prerequisites: [union-find-pattern]
+            brief: >
+              Count connected groups after a list of unions, decrementing the count on each successful union.
+              Problem: an original grouping question (easy).
+          - id: first-redundant
+            title: The edge that closes a cycle
+            kind: coding
+            difficulty: medium
+            tags: [union-find]
+            prerequisites: [count-groups]
+            brief: >
+              Process edges in order and report the first one whose endpoints are already connected, or the first
+              moment everything is connected. Problem: an original incremental connectivity question (medium).
+          - id: offline-queries
+            title: Offline connectivity queries
+            kind: coding
+            difficulty: hard
+            tags: [union-find, sorting]
+            prerequisites: [first-redundant]
+            brief: >
+              Answer many "are u and v connected using only edges of weight at most w?" queries by sorting edges
+              and queries by weight and adding edges as the threshold grows, remembering each query's original
+              index. Problem: an original threshold-query task returning vector<bool> (hard).
+
+      - id: patterns-shortest-paths
+        title: Shortest Paths
+        lessons:
+          - id: shortest-path-pattern
+            title: Choosing a shortest-path algorithm
+            kind: concept
+            prerequisites: [dijkstra]
+            brief: >
+              Matching the problem to the algorithm: unweighted (BFS), weights 0 or 1 (0-1 BFS with a deque),
+              non-negative weights (Dijkstra), negative weights or "at most k edges" (Bellman-Ford rounds), all
+              pairs on small graphs (Floyd-Warshall). Shortest paths over states (node plus fuel, stops used,
+              parity). Drills: pick the algorithm.
+          - id: fewest-hops
+            title: Fewest hops
+            kind: coding
+            difficulty: easy
+            tags: [shortest-path, bfs]
+            prerequisites: [shortest-path-pattern]
+            brief: >
+              BFS from the source on an unweighted graph given as an edge list. Problem: an original
+              fewest-connections or fewest-moves question, -1 if unreachable (easy).
+          - id: weighted-routes
+            title: Cheapest routes
+            kind: coding
+            difficulty: medium
+            tags: [shortest-path, dijkstra]
+            prerequisites: [fewest-hops]
+            brief: >
+              Dijkstra from one source to all nodes, then answer a question using all distances (e.g. the time
+              for a signal to reach everyone, or the node minimising the worst distance). Problem: original
+              (medium), long long distances.
+          - id: limited-stops
+            title: Paths with limits
+            kind: coding
+            difficulty: hard
+            tags: [shortest-path]
+            prerequisites: [weighted-routes]
+            brief: >
+              Cheapest path using at most k edges (Bellman-Ford rounds over a copy of the distances), or Dijkstra
+              over (node, used) states. Why plain Dijkstra on nodes alone gives wrong answers here. Problem: an
+              original constrained-route question (hard).
+
+      - id: patterns-backtracking
+        title: Backtracking
+        lessons:
+          - id: backtracking-pattern
+            title: Recognising backtracking
+            kind: concept
+            prerequisites: [backtracking]
+            brief: >
+              Cues: "all", "every", "generate", "count arrangements", small n (around 10-20), constraint puzzles.
+              The choose/explore/un-choose template, the three shapes (subsets: include or skip; combinations:
+              start index; permutations: used array), pruning early, skipping duplicates after sorting, and
+              producing output in a deterministic order. Estimating the cost from the branching factor and depth.
+              Drills: which shape, and what prunes.
+          - id: subset-generation
+            title: Generating subsets
+            kind: coding
+            difficulty: easy
+            tags: [backtracking]
+            prerequisites: [backtracking-pattern]
+            brief: >
+              Include/skip recursion over n <= 15 items to list or count subsets meeting a condition. Problem:
+              original, output in a stated deterministic order or compared unordered (easy).
+          - id: combinations-with-duplicates
+            title: Combinations with duplicates
+            kind: coding
+            difficulty: medium
+            tags: [backtracking]
+            prerequisites: [subset-generation]
+            brief: >
+              Combinations that hit a target where the input has repeated values: sort, use a start index, and
+              skip equal values at the same depth so each combination appears once; prune when the remaining sum
+              can't work. Problem: original (medium).
+          - id: constraint-placement
+            title: Placing pieces under constraints
+            kind: coding
+            difficulty: hard
+            tags: [backtracking]
+            prerequisites: [combinations-with-duplicates]
+            brief: >
+              Placing items on a board or into slots one at a time while maintaining constraint sets (used rows,
+              columns, diagonals, or capacities) for O(1) validity checks, and counting all valid placements.
+              Problem: an original counting-arrangements puzzle with n up to about 10 (hard).
+
+      - id: patterns-dp-1d
+        title: 1-D Dynamic Programming
+        lessons:
+          - id: dp-pattern
+            title: Recognising dynamic programming
+            kind: concept
+            prerequisites: [dp-knapsack]
+            brief: >
+              Cues: count the ways, minimum/maximum cost, "is it possible", choices at each step whose effects
+              overlap, and constraints too large for brute force but small enough for a table. A recipe: define the
+              state in one sentence, write the transition, base cases, order of evaluation, answer location. The
+              1-D families: linear (take or skip), unbounded knapsack (coins), 0/1 knapsack (loop capacity down),
+              longest increasing subsequence. Drills: write the state for a described problem.
+          - id: take-or-skip
+            title: Take or skip
+            kind: coding
+            difficulty: easy
+            tags: [dp]
+            prerequisites: [dp-pattern]
+            brief: >
+              dp[i] = best of taking item i (with what that forbids) or skipping it. Problem: an original
+              non-adjacent selection or similar linear choice problem (easy).
+          - id: unbounded-choices
+            title: Unlimited choices
+            kind: coding
+            difficulty: medium
+            tags: [dp, knapsack]
+            prerequisites: [take-or-skip]
+            brief: >
+              Unbounded knapsack: minimum pieces or number of ways to reach a total with unlimited copies of each
+              size, and how loop order decides whether order matters (combinations vs sequences). Problem: original
+              (medium), answers modulo 1e9+7 if counts get large.
+          - id: increasing-subsequences
+            title: Longest increasing subsequence
+            kind: coding
+            difficulty: hard
+            tags: [dp, binary-search]
+            prerequisites: [unbounded-choices]
+            brief: >
+              The O(n^2) DP and the O(n log n) method keeping the smallest tail for each length with lower_bound.
+              Sorting pairs first to reduce a 2-D nesting question to LIS (and the tie-break trick of sorting the
+              second key descending). Problem: an original nesting or chain question (hard), n up to ~2000.
+
+      - id: patterns-dp-2d
+        title: 2-D Dynamic Programming
+        lessons:
+          - id: dp-2d-pattern
+            title: Recognising 2-D DP
+            kind: concept
+            prerequisites: [dp-2d]
+            brief: >
+              Three families: grids (dp[r][c] from the cell above and to the left), two sequences (dp[i][j] over
+              prefixes of each), and intervals (dp[l][r] over a range, filled by increasing length). Plus adding a
+              dimension for an extra limit (k transactions, remaining budget). Rolling arrays to save memory.
+              Drills: which family and what the indices mean.
+          - id: grid-paths
+            title: Grid paths
+            kind: coding
+            difficulty: easy
+            tags: [dp]
+            prerequisites: [dp-2d-pattern]
+            brief: >
+              Minimum cost or number of paths moving right/down through a grid, with blocked cells. Problem:
+              original (easy).
+          - id: two-sequences
+            title: Comparing two sequences
+            kind: coding
+            difficulty: medium
+            tags: [dp, strings]
+            prerequisites: [grid-paths]
+            brief: >
+              dp[i][j] over prefixes of two strings or arrays (common subsequence, interleaving, matching with
+              rules). Problem: original (medium).
+          - id: interval-dp
+            title: Interval DP
+            kind: coding
+            difficulty: hard
+            tags: [dp]
+            prerequisites: [two-sequences]
+            brief: >
+              dp[l][r] = best cost for the range [l, r], trying every split point k, filled by increasing length,
+              O(n^3) for n up to ~100; prefix sums for range costs. Problem: an original optimal-merging or
+              optimal-cutting question (hard).
+
+      - id: patterns-greedy
+        title: Greedy
+        lessons:
+          - id: greedy-pattern
+            title: Recognising greedy problems
+            kind: concept
+            prerequisites: [greedy]
+            brief: >
+              Cues: a choice that is locally safe and never needs revisiting; problems that become obvious after
+              sorting; "minimum number of" with a reach or capacity. How to gain confidence quickly: try to break
+              it with a small counterexample, sketch an exchange argument, and fall back to DP when a counterexample
+              exists. Heap-assisted greedy (choose the best available option so far). Drills: greedy or DP, with a
+              counterexample where greedy fails.
+          - id: sort-and-match
+            title: Sort and match
+            kind: coding
+            difficulty: easy
+            tags: [greedy, sorting]
+            prerequisites: [greedy-pattern]
+            brief: >
+              Sort both sides and pair them with two pointers so the smallest sufficient item satisfies each need.
+              Problem: an original assignment question (easy).
+          - id: farthest-reach
+            title: Farthest reach
+            kind: coding
+            difficulty: medium
+            tags: [greedy]
+            prerequisites: [sort-and-match]
+            brief: >
+              Track the farthest point reachable so far to decide reachability, and count the fewest jumps by
+              treating each jump as a BFS level over ranges. Problem: original (medium).
+          - id: heap-greedy
+            title: Greedy with a heap
+            kind: coding
+            difficulty: hard
+            tags: [greedy, heap]
+            prerequisites: [farthest-reach]
+            brief: >
+              Walk through items in one order (time, distance, deadline) and keep the options seen so far in a
+              heap, taking the best one only when forced or swapping out a worse earlier choice. Problem: an
+              original scheduling or refuelling-style question (hard).
+
+      - id: patterns-bits
+        title: Bit Manipulation
+        lessons:
+          - id: bit-pattern
+            title: Recognising bit tricks
+            kind: concept
+            prerequisites: [bit-tricks]
+            brief: >
+              Cues: "appears once while others appear twice", sets of at most ~20 items, toggling states,
+              powers of two, comparing letter sets of words. XOR cancellation, masks as sets (union |, intersection
+              &, membership), counting bits per position, enumerating subsets, and bitmask DP over subsets when
+              n <= 20. Drills: predict the result of short bit expressions.
+          - id: xor-tricks
+            title: XOR tricks
+            kind: coding
+            difficulty: easy
+            tags: [bit-manipulation]
+            prerequisites: [bit-pattern]
+            brief: >
+              XOR all values so pairs cancel, and its variations (a missing number, a value seen an odd number of
+              times). Problem: original, O(1) extra space (easy).
+          - id: masks-as-sets
+            title: Masks as sets
+            kind: coding
+            difficulty: medium
+            tags: [bit-manipulation]
+            prerequisites: [xor-tricks]
+            brief: >
+              Encode each word or item's features as a bitmask so that set comparisons become a single AND.
+              Problem: an original pairwise comparison question over up to ~1000 items (medium).
+          - id: bitmask-dp
+            title: Bitmask DP
+            kind: coding
+            difficulty: hard
+            tags: [bit-manipulation, dp]
+            prerequisites: [masks-as-sets, dp-intro]
+            brief: >
+              dp[mask] (or dp[mask][last]) over subsets for assignment or ordering problems with n <= 16:
+              iterating masks in increasing order, adding one item at a time, O(2^n * n) or O(2^n * n^2). Problem:
+              an original assignment or visiting-order cost question (hard).
+
+  # =============================================================================================================
   - id: systems
-    title: System Design
-    description: CS theory and the building blocks of scalable systems.
+    title: System Design & CS Theory
+    description: CS theory, C++ internals and the building blocks of scalable systems.
     units:
+      - id: systems-os
+        title: Operating Systems
+        lessons:
+          - id: processes-and-threads
+            title: Processes and threads
+            kind: theory
+            brief: >
+              A process (own address space, resources) vs a thread (shares the address space, own stack and
+              registers), what a context switch costs and why threads switch more cheaply, user vs kernel mode
+              and system calls, process states (running, ready, blocked), and how the scheduler shares CPUs
+              (time slices, preemption). Common interview questions: process vs thread, what happens on fork,
+              why use threads at all.
+          - id: memory-management
+            title: Memory and virtual memory
+            kind: theory
+            brief: >
+              The stack (function frames, automatic, fast, limited size) vs the heap (dynamic, explicit, can
+              fragment), with what a stack overflow is. Virtual memory: each process sees its own address space,
+              pages mapped to frames by page tables, the TLB, page faults and swapping, and why it gives isolation
+              and lets programs use more memory than RAM. The memory hierarchy and rough latencies (registers, L1,
+              L2/L3, RAM, SSD, network) and what cache locality means for code.
+          - id: io-and-files
+            title: I/O and file systems
+            kind: theory
+            brief: >
+              Files as byte streams, file descriptors, buffering (why many tiny writes are slow, flushing),
+              blocking vs non-blocking I/O, multiplexing many connections with one thread (select/epoll idea,
+              event loops), and durability basics (fsync, why a write isn't on disk yet). How this explains the
+              design of web servers and databases.
+
+      - id: systems-concurrency
+        title: Concurrency
+        lessons:
+          - id: threads-and-races
+            title: Threads and race conditions
+            kind: theory
+            prerequisites: [processes-and-threads]
+            brief: >
+              Running work concurrently with std::thread (shown in code, not run), concurrency vs parallelism, a
+              data race on a shared counter and why counter++ is not atomic (read, add, write), critical
+              sections, and how races show up as rare, hard-to-reproduce bugs. std::atomic for simple counters.
+              Interview questions: what is a race condition, is this code thread-safe.
+          - id: locks-and-synchronization
+            title: Locks and synchronization
+            kind: theory
+            prerequisites: [threads-and-races]
+            brief: >
+              Mutexes with std::lock_guard / std::unique_lock (RAII so the lock is released on every path),
+              condition variables to wait for a condition (always in a loop because of spurious wakeups),
+              semaphores, read-write locks, and the costs of locking (contention, lock granularity). Code shown
+              as snippets only.
+          - id: deadlock
+            title: Deadlock
+            kind: theory
+            prerequisites: [locks-and-synchronization]
+            brief: >
+              The four conditions for deadlock (mutual exclusion, hold and wait, no preemption, circular wait)
+              and preventing it by breaking one: a global lock order, acquiring all locks at once (std::scoped_lock),
+              timeouts. Livelock and starvation. The dining philosophers as the standard illustration, with an
+              ordering-based fix. Detecting a deadlock as a cycle in a wait-for graph.
+          - id: concurrency-patterns
+            title: Concurrency patterns
+            kind: theory
+            prerequisites: [deadlock]
+            brief: >
+              Producer-consumer with a bounded blocking queue, thread pools and task queues, futures/promises for
+              results, immutable data and message passing to avoid shared state, and thread-safe lazy
+              initialization (std::call_once, function-local statics). How these ideas scale up to services
+              (queues between services). Interview question shapes: design a thread-safe class, print in order
+              from several threads.
+
+      - id: systems-networking
+        title: Networking
+        lessons:
+          - id: network-layers
+            title: How the internet is layered
+            kind: theory
+            brief: >
+              The layers that matter in practice (link, IP, transport, application), IP addresses and ports,
+              routing at a high level, NAT, packets and why they can be lost, reordered or duplicated. Bandwidth
+              vs latency vs throughput, and round-trip time.
+          - id: tcp-and-udp
+            title: TCP and UDP
+            kind: theory
+            prerequisites: [network-layers]
+            brief: >
+              TCP's guarantees (reliable, ordered byte stream) and how it gets them: the three-way handshake,
+              sequence numbers and acknowledgements, retransmission, flow control and congestion control at a high
+              level, head-of-line blocking. UDP as fire-and-forget datagrams and when it is the better choice
+              (real-time media, games, DNS). Connection costs and why keep-alive and connection pooling matter.
+          - id: http-and-apis
+            title: HTTP and APIs
+            kind: theory
+            prerequisites: [tcp-and-udp]
+            brief: >
+              HTTP requests and responses, methods and which are safe or idempotent, status code families,
+              headers, cookies and statelessness, TLS/HTTPS at the level of what it protects. REST resource design,
+              pagination, versioning, and alternatives (gRPC, WebSockets for server push, long polling).
+              HTTP/1.1 vs HTTP/2 multiplexing vs HTTP/3 over QUIC in one paragraph.
+          - id: dns-and-a-request
+            title: What happens when you load a page
+            kind: theory
+            prerequisites: [http-and-apis]
+            brief: >
+              The classic walkthrough: DNS resolution (caches, resolvers, root/TLD/authoritative servers, TTLs),
+              TCP and TLS handshakes, the HTTP request through load balancers and servers, the response, and the
+              browser rendering and fetching sub-resources. Where each step can be cached or fail, and where CDNs
+              fit.
+
+      - id: systems-databases
+        title: Databases
+        lessons:
+          - id: sql-basics
+            title: Relational databases and SQL
+            kind: theory
+            brief: >
+              Tables, rows, primary and foreign keys, and the SQL interviews ask for: SELECT with WHERE, ORDER BY,
+              GROUP BY with aggregates and HAVING, and joins (inner, left, and what a cross join does) shown with
+              small example tables and their results. Subqueries vs joins. Drills: what does this query return.
+          - id: normalization
+            title: Normalization and denormalization
+            kind: theory
+            prerequisites: [sql-basics]
+            brief: >
+              Why duplicated data causes update anomalies; first, second and third normal form in plain terms with
+              one running example; denormalization (copying data to avoid joins) as a deliberate trade for faster
+              reads at scale, and how to keep copies consistent.
+          - id: indexes
+            title: Indexes
+            kind: theory
+            prerequisites: [sql-basics]
+            brief: >
+              What an index is (a B-tree or hash structure from column values to rows), why lookups go from O(n)
+              to O(log n), composite indexes and the leftmost-prefix rule, covering indexes, and the costs: slower
+              writes, more storage. When an index is not used (functions on the column, low selectivity,
+              leading wildcard). Reading a slow query and choosing an index.
+          - id: transactions
+            title: Transactions and isolation
+            kind: theory
+            prerequisites: [sql-basics]
+            brief: >
+              ACID explained one letter at a time; isolation levels (read uncommitted, read committed, repeatable
+              read, serializable) and the anomalies each allows (dirty reads, non-repeatable reads, phantoms,
+              lost updates); locking vs MVCC at a high level; optimistic concurrency with version columns.
+          - id: data-modeling
+            title: Designing a schema
+            kind: theory
+            prerequisites: [normalization, indexes]
+            brief: >
+              Turning requirements into tables: entities and relationships (one-to-many with a foreign key,
+              many-to-many with a join table), choosing keys, modelling a small domain step by step (an original
+              example such as a course platform), then what changes when it must handle huge volume (partitioning
+              by a key, denormalized read models, archiving).
+          - id: nosql
+            title: NoSQL data stores
+            kind: theory
+            prerequisites: [data-modeling]
+            brief: >
+              Key-value, document, wide-column and graph databases: the data model of each, an example use case,
+              and what you give up (joins, multi-row transactions, ad-hoc queries). Choosing SQL vs NoSQL in a
+              design interview by access patterns rather than fashion.
+
       - id: systems-caching
         title: Caching
         lessons:
@@ -278,5 +1639,276 @@ tracks:
             title: Cache basics
             kind: theory
             brief: >
-              Why caches work (locality), hit rate, eviction policies (LRU, LFU, FIFO), write-through vs
-              write-back vs write-around, cache invalidation and TTLs, and where caches sit in a web stack.
+              Why caches work (temporal and spatial locality, skewed access where a few keys get most reads), hit
+              rate and why a small improvement in it matters (average latency = hit rate x cache latency + miss
+              rate x backend latency, with a worked number example), where caches sit in a web stack (browser,
+              CDN, reverse proxy, application in-process, distributed cache such as Redis or Memcached, database
+              buffer pool), and what is worth caching (read-heavy, expensive to compute, tolerant of slight
+              staleness) vs what isn't.
+          - id: eviction-policies
+            title: Eviction policies
+            kind: concept
+            prerequisites: [cache-basics, hash-maps, linked-lists]
+            brief: >
+              What to throw out when the cache is full: FIFO, LRU, LFU and random, with a short trace of each on
+              the same access sequence and the workloads where each wins or fails (a scan that flushes LRU, LFU
+              holding on to once-hot keys). How LRU gets O(1) get and put: a hash map from key to a node in a
+              doubly linked list ordered by recency (std::list plus unordered_map of iterators, with splice to move
+              a node to the front), shown in C++. Approximate LRU in real systems (sampling) and TTL-based expiry.
+              Predict-output drill tracing a small LRU cache implemented with std::list and unordered_map.
+          - id: caching-strategies
+            title: Caching strategies and invalidation
+            kind: theory
+            prerequisites: [eviction-policies]
+            brief: >
+              How the cache and the database stay in step: cache-aside (lazy loading), read-through,
+              write-through, write-back (write-behind) and write-around, each with its read/write path, its
+              consistency and durability trade-offs, and when to choose it. Invalidation: TTLs, deleting vs
+              updating on write and the race that makes "update cache then database" unsafe, versioned keys.
+              Failure modes: the thundering herd/cache stampede (request coalescing, locks, jittered TTLs), hot
+              keys, cold starts after a restart, and caching negative results.
+          - id: cdns-and-http-caching
+            title: CDNs and HTTP caching
+            kind: theory
+            prerequisites: [caching-strategies]
+            brief: >
+              Caching at the edge: what a CDN does (points of presence near users, caching static and some
+              dynamic content, shielding the origin), pull vs push CDNs, and HTTP cache headers (Cache-Control
+              max-age, no-cache vs no-store, ETag and conditional requests returning 304, immutable versioned
+              asset URLs so caches never need purging). How to answer "how would you make this page load fast for
+              users worldwide".
+
+      - id: systems-scaling
+        title: Scaling Building Blocks
+        lessons:
+          - id: estimation
+            title: Back-of-the-envelope estimation
+            kind: theory
+            brief: >
+              Estimating load and storage in a design interview: daily active users to requests per second
+              (a day is about 10^5 seconds), peak vs average, storage per item times items per day times
+              retention, bandwidth, and rounding with powers of ten and two. Latency numbers worth knowing
+              (memory vs SSD vs network round trips) and using them to decide whether something fits on one
+              machine. Worked original example.
+          - id: scaling-basics
+            title: Vertical and horizontal scaling
+            kind: theory
+            prerequisites: [estimation]
+            brief: >
+              Scaling up (bigger machine) vs out (more machines), why stateless application servers make scaling
+              out easy and where the state goes instead (database, cache, object storage, sticky sessions as a
+              last resort), single points of failure, and redundancy. Availability in nines and what each nine
+              means in downtime per year.
+          - id: load-balancing
+            title: Load balancing
+            kind: theory
+            prerequisites: [scaling-basics]
+            brief: >
+              What a load balancer does, layer 4 vs layer 7, algorithms (round robin, least connections,
+              hashing), health checks, removing failed servers, avoiding the balancer as a single point of
+              failure, and DNS/geographic load balancing.
+          - id: replication
+            title: Replication
+            kind: theory
+            prerequisites: [scaling-basics]
+            brief: >
+              Copying data to several machines for availability and read scaling: leader-follower replication,
+              synchronous vs asynchronous replicas and what can be lost on failover, replication lag and
+              read-your-writes problems, multi-leader and leaderless setups (quorums, R + W > N) at a high level.
+          - id: sharding
+            title: Sharding and consistent hashing
+            kind: theory
+            prerequisites: [replication]
+            brief: >
+              Splitting data across machines: range vs hash vs directory-based partitioning, choosing a shard key,
+              hot spots and skew, cross-shard queries and joins, rebalancing, and consistent hashing (a ring with
+              virtual nodes so adding a machine moves only about 1/n of the keys).
+          - id: consistency-and-cap
+            title: Consistency and the CAP theorem
+            kind: theory
+            prerequisites: [sharding]
+            brief: >
+              Strong vs eventual consistency with concrete examples, the CAP theorem stated correctly (during a
+              network partition you choose consistency or availability), PACELC (latency vs consistency when
+              there is no partition), and how to pick per feature (bank balance vs like count). Idempotency and
+              retries in a world of partial failures.
+          - id: message-queues
+            title: Message queues and async processing
+            kind: theory
+            prerequisites: [scaling-basics]
+            brief: >
+              Decoupling slow work from requests with a queue and workers, pub/sub vs work queues, delivery
+              guarantees (at most once, at least once, effectively once with idempotent consumers), ordering
+              within partitions, back-pressure, dead-letter queues, and batch processing with MapReduce as the
+              classic model (map, shuffle, reduce) for huge offline jobs.
+          - id: rate-limiting
+            title: Rate limiting
+            kind: theory
+            prerequisites: [load-balancing]
+            brief: >
+              Why and where to limit (per user, per IP, per API key, at the gateway), algorithms (fixed window,
+              sliding window log, sliding window counter, token bucket, leaky bucket) with their accuracy and
+              memory trade-offs, distributed counters in a shared store, and returning 429 with Retry-After.
+
+      - id: systems-design-interviews
+        title: System Design Interviews
+        lessons:
+          - id: design-interview-framework
+            title: How to run a system design interview
+            kind: theory
+            prerequisites: [estimation]
+            brief: >
+              A repeatable structure: clarify scope and requirements (functional and non-functional), estimate,
+              sketch the API and data model, draw the high-level components, go deep on the hardest parts,
+              identify bottlenecks and failure points, and discuss trade-offs. Making assumptions explicit,
+              driving the conversation, and what interviewers look for at different levels.
+          - id: design-url-shortener
+            title: 'Walkthrough: a link shortener'
+            kind: theory
+            prerequisites: [design-interview-framework, sharding, cache-basics]
+            brief: >
+              A full walkthrough following the framework: requirements, estimates, generating short codes (hash vs
+              counter with base-62 encoding vs pre-generated keys, collisions), the redirect path (301 vs 302 and
+              analytics), read-heavy caching, storage and sharding, and abuse prevention.
+          - id: design-news-feed
+            title: 'Walkthrough: a social feed'
+            kind: theory
+            prerequisites: [design-interview-framework, message-queues, caching-strategies]
+            brief: >
+              Posting and reading a home feed: fan-out on write vs fan-out on read and the hybrid for accounts with
+              huge followings, feed storage and caching, ranking at a high level, pagination with cursors, and
+              media in object storage behind a CDN.
+          - id: design-chat
+            title: 'Walkthrough: a chat service'
+            kind: theory
+            prerequisites: [design-interview-framework, http-and-apis, message-queues]
+            brief: >
+              One-to-one and group messaging: persistent connections (WebSockets) and connection servers,
+              delivering to online and offline users, message ordering and ids, storage for message history,
+              presence, delivery and read receipts, and scaling group fan-out.
+          - id: design-web-crawler
+            title: 'Walkthrough: a web crawler'
+            kind: theory
+            prerequisites: [design-interview-framework, message-queues]
+            brief: >
+              Crawling at scale: the URL frontier with priority and per-host politeness, DNS caching, fetching and
+              parsing, detecting duplicate URLs (normalisation, Bloom filters) and duplicate content (hashes),
+              avoiding crawler traps and cycles, distributing work across machines, and recrawl scheduling.
+          - id: design-typeahead
+            title: 'Walkthrough: search autocomplete'
+            kind: theory
+            prerequisites: [design-interview-framework, tries]
+            brief: >
+              Suggesting completions as the user types: a trie with top-k completions stored at each node,
+              building it offline from query logs and updating periodically, sharding by prefix, caching popular
+              prefixes at the edge, client-side debouncing, and latency targets.
+          - id: design-key-value-store
+            title: 'Walkthrough: a distributed key-value store'
+            kind: theory
+            prerequisites: [design-interview-framework, consistency-and-cap]
+            brief: >
+              Putting the building blocks together: partitioning with consistent hashing, replication with
+              quorums, tunable consistency, handling failures (hinted handoff, anti-entropy with Merkle trees at a
+              high level), conflict resolution (last-write-wins vs version vectors), and the storage engine
+              (write-ahead log, memtable, SSTables) in one paragraph.
+
+      - id: systems-ood
+        title: Object-Oriented Design
+        lessons:
+          - id: ood-principles
+            title: Object-oriented principles
+            kind: concept
+            brief: >
+              Encapsulation, inheritance and polymorphism in C++ (virtual functions), composition over
+              inheritance and why, and the SOLID principles each with a short before/after C++ example. Designing
+              to interfaces (abstract base classes). Predict-output drill on virtual dispatch.
+          - id: design-patterns
+            title: Design patterns
+            kind: concept
+            prerequisites: [ood-principles]
+            brief: >
+              The patterns that come up in interviews, each with the problem it solves, a minimal C++ sketch and
+              when not to use it: singleton (and why it is often a smell), factory, strategy, observer, decorator,
+              adapter, and builder. Predict-output drill using strategy or observer.
+          - id: ood-interviews
+            title: Object-oriented design interviews
+            kind: theory
+            prerequisites: [design-patterns]
+            brief: >
+              How to approach "design the classes for X": clarify the scope (who uses it and how), identify the
+              core objects, their relationships and responsibilities, the key actions, then refine with
+              patterns. Keeping it small and extensible, talking through trade-offs, and common mistakes (god
+              classes, deep inheritance, exposing internals). A short original example.
+          - id: ood-elevator
+            title: 'Walkthrough: an elevator system'
+            kind: theory
+            prerequisites: [ood-interviews]
+            brief: >
+              Classes for a building's elevators: Elevator, Request, Controller with a pluggable scheduling
+              strategy, state per elevator (direction, door, floor), handling requests from inside and outside the
+              car, and extending to several elevators and priority modes. A class sketch with key method
+              signatures in C++.
+          - id: ood-booking
+            title: 'Walkthrough: a reservation system'
+            kind: theory
+            prerequisites: [ood-interviews, locks-and-synchronization]
+            brief: >
+              Classes for reserving seats in a venue: Venue, Event, Seat, Hold, Booking, Payment, with seat holds
+              that expire, preventing double booking when two users pick the same seat (locking or optimistic
+              versions), and pricing tiers. A class sketch with key method signatures in C++.
+
+      - id: systems-cpp
+        title: C++ Internals
+        lessons:
+          - id: pointers-and-references
+            title: Pointers and references
+            kind: concept
+            brief: >
+              Pointers vs references (rebinding, null, syntax), const in its positions (pointer to const, const
+              pointer, const references for parameters), pass by value vs reference vs pointer and their costs,
+              pointer arithmetic over arrays, dangling pointers and references to locals, and nullptr. Predict-
+              output drills.
+          - id: raii-and-smart-pointers
+            title: RAII and smart pointers
+            kind: concept
+            prerequisites: [pointers-and-references]
+            brief: >
+              new/delete and what goes wrong (leaks, double delete), RAII: tie a resource to an object's lifetime so
+              the destructor releases it, std::unique_ptr (sole ownership, move-only), std::shared_ptr (reference
+              counting, cost, cycles) and std::weak_ptr to break cycles, make_unique/make_shared. Constructor and
+              destructor order. Predict-output drills printing from constructors and destructors (no exceptions;
+              the app's compiler runs with -fno-exceptions).
+          - id: virtual-functions
+            title: Virtual functions and vtables
+            kind: concept
+            prerequisites: [raii-and-smart-pointers]
+            brief: >
+              How dynamic dispatch works (a vtable per class, a vptr per object), the cost, why a base class with
+              virtual functions needs a virtual destructor, object slicing when copying a derived object into a
+              base, pure virtual functions and abstract classes, override and final. Predict-output drills.
+          - id: copy-and-move
+            title: Copy and move semantics
+            kind: concept
+            prerequisites: [raii-and-smart-pointers]
+            brief: >
+              Copy constructor and assignment, shallow vs deep copy, the rule of three/five/zero, rvalues and
+              std::move (a cast, not a move), move constructors that steal resources, return value optimization,
+              and when std::move on a return hurts. Predict-output drills counting copies and moves.
+          - id: templates
+            title: Templates
+            kind: concept
+            prerequisites: [pointers-and-references]
+            brief: >
+              Function and class templates, type deduction, how instantiation generates code per type (and the
+              compile-time and code-size cost), templates vs virtual functions as two kinds of polymorphism,
+              constraints with C++20 concepts in one example, and reading template error messages.
+          - id: stl-internals
+            title: How the STL containers work
+            kind: concept
+            prerequisites: [templates, amortized-analysis, hashing-internals]
+            brief: >
+              What each container is underneath and what that means: vector (contiguous, growth, iterator
+              invalidation on reallocation), deque (blocks), list (nodes, stable iterators), map/set (red-black
+              tree), unordered_map (buckets of nodes, rehashing invalidates iterators), priority_queue (heap on a
+              vector), string (small string optimization). A table of operation costs and invalidation rules.
+              Predict-output drills (no iterator use after invalidation in the code itself).

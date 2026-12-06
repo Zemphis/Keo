@@ -1,0 +1,85 @@
+- id: dp-strings:levenshtein
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With unit costs, the edit distance from "kitten" to "sitting" is ___.
+  blanks: [['3', three]]
+  explanation: >-
+    Substitute k → s, substitute e → i, and insert g at the end.
+- id: dp-strings:base
+  type: mcq
+  prompt: What is `dp[i][0]` in the edit-distance table with deletion cost `del`?
+  choices: ['0', 'i * del', 'i * ins', 'infinity']
+  answer: 1
+  explanation: >-
+    Turning i characters into the empty string means deleting all of them.
+- id: dp-strings:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    int edit(const std::string& a, const std::string& b, int ins, int del, int sub) {
+        int n = a.size(), m = b.size();
+        std::vector<std::vector<int>> dp(n + 1, std::vector<int>(m + 1));
+        for (int i = 0; i <= n; i++) dp[i][0] = i * del;
+        for (int j = 0; j <= m; j++) dp[0][j] = j * ins;
+        for (int i = 1; i <= n; i++)
+            for (int j = 1; j <= m; j++) {
+                int same = (a[i - 1] == b[j - 1]) ? 0 : sub;
+                dp[i][j] = std::min({dp[i - 1][j] + del, dp[i][j - 1] + ins, dp[i - 1][j - 1] + same});
+            }
+        return dp[n][m];
+    }
+
+    int main() {
+        std::cout << edit("flaw", "lawn", 1, 1, 1) << ' ' << edit("ab", "cd", 1, 1, 5) << "\n";
+    }
+  answer: "2 4\n"
+  explanation: >-
+    flaw → lawn deletes f and inserts n. For ab → cd, substituting costs 5 each, so deleting both and inserting both (4)
+    is cheaper.
+- id: dp-strings:diagonal
+  type: mcq
+  prompt: Which move in the table corresponds to substituting `a[i-1]` with `b[j-1]`?
+  choices:
+    - 'From dp[i-1][j] (up)'
+    - 'From dp[i][j-1] (left)'
+    - 'From dp[i-1][j-1] (diagonal)'
+    - 'From dp[i][j] itself'
+  answer: 2
+  explanation: >-
+    A substitution (or a free match) consumes one character from each string.
+- id: dp-strings:substring
+  type: mcq
+  prompt: In the longest common **substring** DP, what happens to dp[i][j] when `a[i-1] != b[j-1]`?
+  choices:
+    - It copies the larger neighbour
+    - It resets to 0, because the contiguous run is broken
+    - It copies the diagonal
+    - It becomes -1
+  answer: 1
+  explanation: >-
+    `dp[i][j]` is the run ending exactly here, so a mismatch ends it. The answer is the largest value anywhere in the
+    table.
+- id: dp-strings:cost
+  type: complexity-pick
+  prompt: What is the time to compute the edit distance of strings of lengths n and m?
+  measure: time
+  choices: [O(n + m), O(n m), O(n m log n), O(2^n)]
+  answer: 1
+  explanation: >-
+    One constant-time computation per table cell.
+- id: dp-strings:cheap-ops
+  type: mcq
+  prompt: Insert and delete cost 1, substitute costs 10. How does the cheapest edit handle a mismatched character?
+  choices:
+    - It always substitutes
+    - It deletes it and inserts the right one (cost 2)
+    - It cannot handle it
+    - It leaves it unchanged
+  answer: 1
+  explanation: >-
+    The DP takes the minimum over all options; delete plus insert is cheaper than one expensive substitution.

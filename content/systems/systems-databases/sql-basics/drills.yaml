@@ -1,0 +1,63 @@
+- id: sql-basics:where-having
+  type: mcq
+  prompt: Which clause filters groups after aggregation?
+  choices: [WHERE, HAVING, ORDER BY, LIMIT]
+  answer: 1
+  explanation: >-
+    WHERE filters individual rows before grouping; HAVING filters the groups.
+- id: sql-basics:inner-count
+  type: mcq
+  prompt: 'Using the lesson''s tables, how many rows does "SELECT * FROM orders o JOIN products p ON p.id = o.product_id" return?'
+  choices: ['2', '3', '4', '16']
+  answer: 1
+  explanation: >-
+    Orders 10, 11 and 12 match a product; order 13 refers to product 9, which doesn't exist.
+- id: sql-basics:never-ordered
+  type: mcq
+  prompt: Which query finds products that have never been ordered?
+  choices:
+    - SELECT name FROM products JOIN orders ON orders.product_id = products.id
+    - SELECT p.name FROM products p LEFT JOIN orders o ON o.product_id = p.id WHERE o.id IS NULL
+    - SELECT name FROM products WHERE id = NULL
+    - SELECT name FROM products CROSS JOIN orders
+  answer: 1
+  explanation: >-
+    The left join keeps every product; unmatched ones have NULL order columns.
+- id: sql-basics:group-result
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: SELECT MAX(price) FROM products WHERE category = 'bread' returns ___.
+  blanks: [['6']]
+  explanation: >-
+    The bread prices are 6 and 5.
+- id: sql-basics:cross
+  type: mcq
+  prompt: A query joins a 50-row table with a 200-row table but forgets the join condition. How many rows come back?
+  choices: ['50', '200', '250', '10000']
+  answer: 3
+  explanation: >-
+    Without a condition every row pairs with every row: 50 × 200.
+- id: sql-basics:null
+  type: mcq
+  prompt: Why does WHERE manager_id = NULL return no rows?
+  choices:
+    - NULL columns can't be queried
+    - Comparing anything with NULL gives unknown, never true; use IS NULL
+    - It's a syntax error
+    - NULL equals zero
+  answer: 1
+  explanation: >-
+    SQL uses three-valued logic; only IS NULL tests for missing values.
+- id: sql-basics:order
+  type: order-lines
+  prompt: Order these clauses by when they are logically evaluated.
+  language: text
+  lines:
+    - FROM / JOIN
+    - WHERE
+    - GROUP BY
+    - HAVING
+    - SELECT
+    - ORDER BY
+  explanation: >-
+    Rows are gathered and filtered, then grouped and filtered again, then projected and sorted.

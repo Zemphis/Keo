@@ -1,0 +1,20 @@
+- id: bitmask-dp:when
+  type: basic
+  front: When does bitmask DP apply?
+  back: When n is at most about 16 to 20 and the future depends only on which items are already used (plus perhaps the last one).
+- id: bitmask-dp:assign
+  type: code-recall
+  front: The assignment DP transition over masks.
+  back: |
+    int k = __builtin_popcount(mask);
+    for (int j = 0; j < n; j++)
+        if (!(mask >> j & 1))
+            dp[mask | 1 << j] = min(dp[mask | 1 << j], dp[mask] + cost[k][j]);
+- id: bitmask-dp:tsp
+  type: cloze
+  text: For best-order tours the state is {{dp[mask][last]}}, giving O(2^n · n^2) time.
+- id: bitmask-dp:cost-card
+  type: complexity-recall
+  front: Assignment DP over masks for n workers and n jobs.
+  time: O(2^n * n)
+  space: O(2^n)

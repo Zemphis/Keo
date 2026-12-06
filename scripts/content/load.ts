@@ -114,10 +114,14 @@ export function loadSyllabus(paths: ContentPaths): LoadedSyllabus {
       }
     }
   }
-  for (const [id, place] of places)
+  for (const [id, place] of places) {
     for (const pre of place.lesson.prerequisites)
       if (!places.has(pre))
         issues.push({ file: rel(paths, file), message: `lesson ${id}: unknown prerequisite "${pre}"` });
+    const { kind, difficulty, tags } = place.lesson;
+    if (kind !== 'coding' && (difficulty || tags))
+      issues.push({ file: rel(paths, file), message: `lesson ${id}: difficulty and tags are for coding lessons` });
+  }
   return { syllabus: parsed.data, places, issues };
 }
 
@@ -286,6 +290,20 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
       message: `${place.lesson.kind} lessons must not have a problem (kind is set in syllabus.yaml)`,
     });
   if (place.lesson.kind === 'coding' && hasProblemDir) problem = loadProblem(paths, f('problem'), knownLessons, issues);
+  if (problem) {
+    const { difficulty, tags = [] } = place.lesson;
+    if (difficulty && problem.difficulty !== difficulty)
+      issues.push({
+        file: r('problem/problem.yaml'),
+        message: `difficulty is ${problem.difficulty} but syllabus.yaml asks for ${difficulty}`,
+      });
+    const missing = tags.filter((t) => !problem!.tags.includes(t));
+    if (missing.length)
+      issues.push({
+        file: r('problem/problem.yaml'),
+        message: `tags must include ${missing.join(', ')} (syllabus.yaml)`,
+      });
+  }
 
   if (issues.length) return { lesson: null, issues };
   return {

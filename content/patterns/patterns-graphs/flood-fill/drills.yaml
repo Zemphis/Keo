@@ -1,0 +1,75 @@
+- id: flood-fill:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<std::string> g = {"..#", "#..", "..."};
+        int R = 3, C = 3, dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1};
+        std::vector<std::vector<bool>> seen(R, std::vector<bool>(C, false));
+        std::vector<std::pair<int, int>> st = {{0, 0}};
+        seen[0][0] = true;
+        int size = 0;
+        while (!st.empty()) {
+            auto [r, c] = st.back(); st.pop_back();
+            size++;
+            for (int k = 0; k < 4; k++) {
+                int nr = r + dr[k], nc = c + dc[k];
+                if (nr < 0 || nr >= R || nc < 0 || nc >= C || seen[nr][nc] || g[nr][nc] == '#') continue;
+                seen[nr][nc] = true;
+                st.push_back({nr, nc});
+            }
+        }
+        std::cout << size << "\n";
+    }
+  answer: "7\n"
+  explanation: >-
+    All seven '.' cells are connected: (0, 0) → (0, 1) → (1, 1) → the rest.
+- id: flood-fill:bounds
+  type: mcq
+  prompt: Why check the bounds before reading g[nr][nc]?
+  choices:
+    - To save time
+    - Reading outside the grid is undefined behaviour
+    - The compiler requires it
+    - To count walls
+  answer: 1
+  explanation: >-
+    Neighbours of edge cells fall outside the grid; their indices must never be used.
+- id: flood-fill:start-blocked
+  type: mcq
+  prompt: The starting cell is a wall. What should flood fill return for the region size?
+  choices: ['1', '0', 'The size of the nearest region', '-1']
+  answer: 1
+  explanation: >-
+    A blocked start belongs to no open region. Check before pushing it.
+- id: flood-fill:recursion
+  type: mcq
+  prompt: Why prefer an explicit stack over recursive DFS for flood fill on a 300 × 300 grid?
+  choices:
+    - Recursion is slower in Big-O
+    - A winding region can make the recursion tens of thousands of calls deep and overflow the stack
+    - Stacks use less memory than grids
+    - Recursion can't handle grids
+  answer: 1
+  explanation: >-
+    Same complexity, but recursion depth can reach the number of cells.
+- id: flood-fill:count
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To count islands, run flood fill from every unvisited land cell and count the number of ___.
+  blanks: [[starts, fills, searches, runs]]
+  explanation: >-
+    Each fill marks one whole island, so each new start is a new island.
+- id: flood-fill:cost
+  type: complexity-pick
+  prompt: What is the time of flood fill on an $R \times C$ grid?
+  measure: time
+  choices: [O(R + C), O(R * C), O((R * C)^2), O(R * C log(R * C))]
+  answer: 1
+  explanation: >-
+    Each cell is pushed at most once and has at most 4 neighbours.

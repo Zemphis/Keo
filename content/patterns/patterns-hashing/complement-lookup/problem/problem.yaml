@@ -1,0 +1,19 @@
+id: split-the-bill
+title: Split the bill
+difficulty: easy
+tags: [hash-map]
+signature:
+  function: countBudgetPairs
+  returns: long long
+  params:
+    - { name: prices, type: vector<int> }
+    - { name: budget, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - For a dish costing p, exactly one price completes the budget. How could you know quickly how many earlier dishes have
+    that price?
+  - Scan the menu once, keeping a hash map from price to how many dishes with that price you've seen so far.
+  - For each price p, add count[budget - p] (computed in long long) to the answer, then increment count[p]. Use long long
+    for the answer.

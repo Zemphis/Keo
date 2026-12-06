@@ -1,0 +1,53 @@
+- id: deadlock:conditions
+  type: mcq
+  prompt: Which is NOT one of the four conditions for deadlock?
+  choices: [Mutual exclusion, Hold and wait, Circular wait, Preemptive scheduling of threads]
+  answer: 3
+  explanation: >-
+    The condition is "no preemption" of resources; thread scheduling is unrelated.
+- id: deadlock:order
+  type: mcq
+  prompt: Which condition does a global lock ordering break?
+  choices: [Mutual exclusion, Hold and wait, No preemption, Circular wait]
+  answer: 3
+  explanation: >-
+    If everyone acquires in the same order, no cycle of waiting can form.
+- id: deadlock:scoped
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: std::___ locks several mutexes at once without deadlocking, regardless of the order they are listed.
+  blanks: [[scoped_lock]]
+  explanation: >-
+    It uses a deadlock-avoidance algorithm internally.
+- id: deadlock:livelock
+  type: mcq
+  prompt: Two threads repeatedly release their lock and retry at exactly the same moment, never progressing. What is this?
+  choices: [Deadlock, Livelock, Starvation, A data race]
+  answer: 1
+  explanation: >-
+    They are active but make no progress; random back-off breaks the symmetry.
+- id: deadlock:philosophers
+  type: mcq
+  prompt: In the dining philosophers, which rule prevents deadlock?
+  choices:
+    - Everyone takes the left fork first
+    - Everyone takes the lower-numbered fork first
+    - Everyone takes the right fork first
+    - Philosophers eat in a random order
+  answer: 1
+  explanation: >-
+    One philosopher then reaches across the cycle in the other direction, so the circular wait can't close.
+- id: deadlock:graph
+  type: mcq
+  prompt: How is a deadlock recognised in a wait-for graph?
+  choices: [A node with no edges, A cycle, A very long path, Two edges into one node]
+  answer: 1
+  explanation: >-
+    Each thread in the cycle waits for the next one.
+- id: deadlock:starvation
+  type: mcq
+  prompt: A writer never gets a read-write lock because readers keep arriving. What is this?
+  choices: [Deadlock, Livelock, Starvation, A race condition]
+  answer: 2
+  explanation: >-
+    The writer is ready but always loses; writer-preferring or fair locks fix it.

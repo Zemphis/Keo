@@ -1,0 +1,68 @@
+- id: elementary-sorts:selection-cases
+  type: mcq
+  prompt: How many comparisons does selection sort make on an already sorted array of $n$ elements?
+  choices: [About n, About n log n, About n^2 / 2, Zero]
+  answer: 2
+  explanation: >-
+    Selection sort always scans the whole remaining part to find the minimum, whatever the order. It is not adaptive.
+- id: elementary-sorts:insertion-best
+  type: complexity-pick
+  prompt: What is insertion sort's time on input that is already sorted?
+  measure: time
+  choices: [O(1), O(n), O(n log n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Each new element is already larger than everything before it, so the inner loop stops immediately.
+- id: elementary-sorts:predict
+  type: predict-output
+  prompt: This prints the array after each step of insertion sort. What does it print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {4, 1, 3, 2};
+        for (int i = 1; i < (int)a.size(); i++) {
+            int x = a[i], j = i - 1;
+            while (j >= 0 && a[j] > x) { a[j + 1] = a[j]; j--; }
+            a[j + 1] = x;
+            for (int v : a) std::cout << v;
+            std::cout << ' ';
+        }
+        std::cout << "\n";
+    }
+  answer: "1432 1342 1234 \n"
+  explanation: >-
+    Step 1 inserts 1 before 4; step 2 inserts 3 between 1 and 4; step 3 inserts 2 between 1 and 3.
+- id: elementary-sorts:stable
+  type: mcq
+  prompt: Which sort is **not** stable?
+  choices: [Insertion sort, Selection sort, Merge sort, Bubble sort]
+  answer: 1
+  explanation: >-
+    Selection sort swaps the minimum into place across long distances, which can move an element past an equal one.
+- id: elementary-sorts:inversions
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Insertion sort runs in O(n + I) time, where I is the number of ___ in the input.
+  blanks: [[inversions, inversion]]
+  explanation: >-
+    Each shift fixes exactly one out-of-order pair, so the total shifting equals the number of inversions.
+- id: elementary-sorts:why-std-uses
+  type: mcq
+  prompt: Why do real library sorts switch to insertion sort for small pieces?
+  choices:
+    - It is stable
+    - Its low overhead beats O(n log n) algorithms on very small arrays
+    - It uses less memory than quicksort
+    - It is the only sort that works on small arrays
+  answer: 1
+  explanation: >-
+    For around a dozen elements, constant factors dominate, and insertion sort's simple loop is faster.
+- id: elementary-sorts:swaps
+  type: mcq
+  prompt: Which sort performs at most $n - 1$ swaps on any input?
+  choices: [Insertion sort, Bubble sort, Selection sort, None of them]
+  answer: 2
+  explanation: >-
+    Selection sort does exactly one swap per position. Insertion and bubble sort can move elements $O(n^2)$ times.

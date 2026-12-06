@@ -1,0 +1,15 @@
+- id: tree-pattern:guide
+  type: basic
+  front: Tree technique by question shape - ancestors' context, subtree facts, bending paths, per level, BST order?
+  back: Top-down parameters; bottom-up returns; return downward best + global best; BFS by levels; in-order traversal.
+- id: tree-pattern:return-record
+  type: cloze
+  text: For bending paths, {{return}} the best downward path and {{record}} the best path through the node in a global.
+- id: tree-pattern:repr
+  type: basic
+  front: How do Keo's problems represent a binary tree?
+  back: vals[i] with left[i] and right[i] child indices (−1 for none); node 0 is the root; an empty tree has empty vectors.
+- id: tree-pattern:top-down-card
+  type: basic
+  front: When should information flow top-down in a tree recursion?
+  back: When a node needs context from its ancestors - depth, path sum so far, allowed value range, maximum on the path.

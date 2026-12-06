@@ -1,0 +1,89 @@
+- id: topological-sort:exists
+  type: mcq
+  prompt: When does a directed graph have a topological order?
+  choices:
+    - Always
+    - Exactly when it has no directed cycle
+    - Only when it is a tree
+    - Only when every vertex has in-degree at most 1
+  answer: 1
+  explanation: >-
+    A cycle would require a task to come before itself. Every DAG has at least one valid order.
+- id: topological-sort:kahn-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        int n = 5;
+        std::vector<std::vector<int>> edges = {{0, 2}, {1, 2}, {2, 3}, {1, 4}};
+        std::vector<std::vector<int>> adj(n);
+        std::vector<int> indeg(n, 0);
+        for (auto& e : edges) { adj[e[0]].push_back(e[1]); indeg[e[1]]++; }
+        std::queue<int> q;
+        for (int v = 0; v < n; v++) if (indeg[v] == 0) q.push(v);
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            std::cout << u << ' ';
+            for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
+        }
+        std::cout << "\n";
+    }
+  answer: "0 1 2 4 3 \n"
+  explanation: >-
+    0 and 1 start with in-degree 0. Removing 1 frees both 2 (its last prerequisite) and 4; 2 was pushed first, so it
+    comes out first and then frees 3.
+- id: topological-sort:cycle
+  type: mcq
+  prompt: How does Kahn's algorithm detect a cycle?
+  choices:
+    - A vertex is pushed twice
+    - Fewer than n vertices are output when the queue empties
+    - The queue never empties
+    - An in-degree becomes negative
+  answer: 1
+  explanation: >-
+    Vertices on a cycle always keep at least one incoming edge from another cycle vertex, so they never reach in-degree
+    0.
+- id: topological-sort:rounds
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With dependencies 0→1, 1→2, 0→3, processing Kahn's queue in parallel rounds takes ___ rounds.
+  blanks: [['3', three]]
+  explanation: >-
+    {0}, then {1, 3}, then {2}. The longest chain 0 → 1 → 2 has three tasks.
+- id: topological-sort:dfs-order
+  type: mcq
+  prompt: In DFS-based topological sort, which list gives a valid order?
+  choices:
+    - Vertices in the order DFS first visits them
+    - Vertices in reverse order of when they finish
+    - Vertices sorted by out-degree
+    - Vertices in the order they finish
+  answer: 1
+  explanation: >-
+    A vertex finishes only after everything reachable from it, so reversing finish order puts each vertex before its
+    descendants.
+- id: topological-sort:three-states
+  type: mcq
+  prompt: Why does DFS cycle detection need an "in progress" state in addition to "visited"?
+  choices:
+    - To save memory
+    - Reaching a finished vertex is fine, but reaching one still on the current path means a cycle
+    - DFS can't otherwise terminate
+    - To count components
+  answer: 1
+  explanation: >-
+    In a directed graph, an edge to a vertex finished on another branch is harmless; an edge back to an ancestor on the
+    current path closes a cycle.
+- id: topological-sort:cost
+  type: complexity-pick
+  prompt: What is the time of Kahn's algorithm?
+  measure: time
+  choices: [O(V + E), O(V log V), O(V * E), O(V^2)]
+  answer: 0
+  explanation: >-
+    Each vertex is queued once and each edge decrements one in-degree once.

@@ -1,0 +1,19 @@
+id: two-prime-codes
+title: Two-prime codes
+difficulty: medium
+tags: [math, sieve]
+signature:
+  function: countTwoPrime
+  returns: int
+  params:
+    - { name: n, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Testing and factorising each number separately is too slow for n = 10^6. Can you compute something for all numbers at
+    once?
+  - Build a sieve of smallest prime factors up to n. Then each number factorises quickly by dividing by its smallest
+    prime factor repeatedly.
+  - For each x from 2 to n, count prime factors with multiplicity using spf (stop once the count exceeds 2), and count the
+    numbers where it is exactly 2. Alternatively, x qualifies when x / spf[x] is prime.

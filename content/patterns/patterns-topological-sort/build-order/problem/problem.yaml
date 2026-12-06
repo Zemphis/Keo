@@ -1,0 +1,19 @@
+id: assembly-line
+title: Assembly line
+difficulty: medium
+tags: [topological-sort, heap]
+signature:
+  function: assemblyOrder
+  returns: vector<int>
+  params:
+    - { name: n, type: int }
+    - { name: rules, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - A part can be installed once every part it needs is installed. Which parts can go first?
+  - Use Kahn's algorithm, and when several parts are available, always install the smallest-numbered one. A min-heap keeps
+    the available parts ordered.
+  - Push all parts with in-degree 0 into a min-heap; pop the smallest, append it, and push parts whose in-degree drops to 0.
+    If fewer than n parts are installed, return an empty list.

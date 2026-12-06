@@ -1,0 +1,31 @@
+- id: sliding-window-pattern:cues
+  type: basic
+  front: What three things suggest a sliding-window solution?
+  back: A contiguous subarray or substring; a longest/shortest/count question; and a condition that is monotone in
+    the window size.
+- id: sliding-window-pattern:negatives-card
+  type: cloze
+  text: Sum-based windows need {{non-negative values}}; otherwise use prefix sums.
+- id: sliding-window-pattern:template
+  type: code-recall
+  front: The variable-size window loop for "longest valid window".
+  back: |
+    int l = 0;
+    for (int r = 0; r < n; r++) {
+        add(a[r]);
+        while (!valid()) remove(a[l++]);
+        best = max(best, r - l + 1);
+    }
+- id: sliding-window-pattern:counting
+  type: basic
+  front: How do you count all valid windows with a sliding window?
+  back: For each right end r, after shrinking, add r − l + 1 (every start from l to r is valid).
+- id: sliding-window-pattern:exactly-k
+  type: cloze
+  text: exactly(K) = {{atMost(K) − atMost(K − 1)}}
+- id: sliding-window-pattern:cost
+  type: complexity-recall
+  front: A variable sliding window over n elements with O(1) add, remove and validity checks.
+  time: O(n)
+  space: O(1)
+  explanation: Each index enters and leaves the window once. A count map adds O(distinct values) space.

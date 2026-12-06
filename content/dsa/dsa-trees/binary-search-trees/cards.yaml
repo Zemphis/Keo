@@ -1,0 +1,24 @@
+- id: binary-search-trees:property
+  type: basic
+  front: What is the BST property?
+  back: For every node, all values in its left subtree are smaller and all values in its right subtree are larger.
+- id: binary-search-trees:validate-code
+  type: code-recall
+  front: Check that a tree is a valid BST using bounds.
+  back: |
+    bool valid(TreeNode* t, long long lo, long long hi) {
+        if (!t) return true;
+        if (t->val <= lo || t->val >= hi) return false;
+        return valid(t->left, lo, t->val) && valid(t->right, t->val, hi);
+    }
+- id: binary-search-trees:delete-two
+  type: basic
+  front: How do you delete a BST node that has two children?
+  back: Replace its value with its in-order successor (leftmost node of the right subtree), then delete that successor.
+- id: binary-search-trees:inorder-sorted
+  type: cloze
+  text: An in-order traversal of a BST visits the values in {{sorted (increasing) order}}.
+- id: binary-search-trees:cost
+  type: basic
+  front: Cost of BST search/insert/delete, and when it degrades?
+  back: O(h) - O(log n) when balanced, O(n) when the tree is a chain (e.g. after sorted insertions).

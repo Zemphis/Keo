@@ -1,0 +1,60 @@
+- id: boundary-search:never
+  type: mcq
+  prompt: The first-true search uses lo = 0, hi = n. What does it return if the condition is never true?
+  choices: ['-1', '0', 'n', 'n - 1']
+  answer: 2
+  explanation: >-
+    hi starts at n and lo climbs to it; n means "one past the end", i.e. not found.
+- id: boundary-search:last-true
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For a true...true false...false condition, the last true index equals the first false index minus ___.
+  blanks: [['1', one]]
+  explanation: >-
+    The boundary sits between the last true and the first false.
+- id: boundary-search:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> level = {90, 75, 75, 60, 40};    // non-increasing
+        int L = 70, lo = 0, hi = level.size();
+        while (lo < hi) {                                  // first index with level < L
+            int mid = lo + (hi - lo) / 2;
+            if (level[mid] < L) hi = mid;
+            else lo = mid + 1;
+        }
+        std::cout << lo - 1 << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    The first level below 70 is 60 at index 3, so the last level at or above 70 is at index 2.
+- id: boundary-search:direction
+  type: mcq
+  prompt: On **increasing** data, what shape does the condition `a[i] <= x` have?
+  choices:
+    - false...false true...true
+    - true...true false...false
+    - alternating
+    - always true
+  answer: 1
+  explanation: >-
+    Small values satisfy it first, then larger values stop satisfying it.
+- id: boundary-search:library
+  type: mcq
+  prompt: On increasing data, which call gives the first index with a[i] > x?
+  choices: [lower_bound(x), upper_bound(x), find(x), binary_search(x)]
+  answer: 1
+  explanation: >-
+    upper_bound finds the first element strictly greater; lower_bound the first greater or equal.
+- id: boundary-search:cost
+  type: complexity-pick
+  prompt: What is the time of a boundary search over $n$ monotonic values?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 1
+  explanation: >-
+    Each step halves the range.

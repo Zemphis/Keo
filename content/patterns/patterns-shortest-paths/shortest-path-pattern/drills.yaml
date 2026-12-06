@@ -1,0 +1,71 @@
+- id: shortest-path-pattern:pick-nonneg
+  type: mcq
+  prompt: Roads have travel times between 1 and 1000 minutes. Fastest route from one town to another?
+  choices: [BFS, Dijkstra, Bellman-Ford, Floyd-Warshall]
+  answer: 1
+  explanation: >-
+    Non-negative weights from one source: Dijkstra. BFS would count roads, not minutes.
+- id: shortest-path-pattern:zero-one
+  type: mcq
+  prompt: Some moves are free and others cost 1. Which algorithm runs in O(V + E)?
+  choices: [Dijkstra, 0-1 BFS with a deque, Bellman-Ford, DFS]
+  answer: 1
+  explanation: >-
+    Free moves go to the front of the deque and paid moves to the back, keeping it ordered by distance.
+- id: shortest-path-pattern:stops
+  type: mcq
+  prompt: Why is plain Dijkstra on nodes wrong for "cheapest route with at most k stops"?
+  choices:
+    - Dijkstra can't handle positive weights
+    - It keeps only the cheapest arrival at each node, which may have used too many stops when a pricier one would still fit
+    - It is too slow
+    - It ignores direction
+  answer: 1
+  explanation: >-
+    The number of stops used is part of the state; ignoring it discards routes that are feasible.
+- id: shortest-path-pattern:broadcast
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The time for a broadcast from one node to reach every node is the ___ of the shortest distances from that node.
+  blanks: [[maximum, max]]
+  explanation: >-
+    The last node to receive it is the one farthest away.
+- id: shortest-path-pattern:predict
+  type: predict-output
+  prompt: This runs 0-1 BFS on a small graph. What does it print?
+  code: |
+    #include <deque>
+    #include <iostream>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        int n = 4;
+        std::vector<std::vector<std::pair<int, int>>> adj(n);   // {to, cost 0 or 1}
+        auto add = [&](int a, int b, int w) { adj[a].push_back({b, w}); };
+        add(0, 1, 1); add(0, 2, 0); add(2, 1, 0); add(1, 3, 1); add(2, 3, 1);
+        std::vector<int> dist(n, 1000000);
+        std::deque<int> dq;
+        dist[0] = 0;
+        dq.push_back(0);
+        while (!dq.empty()) {
+            int u = dq.front(); dq.pop_front();
+            for (auto [v, w] : adj[u])
+                if (dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    if (w == 0) dq.push_front(v); else dq.push_back(v);
+                }
+        }
+        for (int d : dist) std::cout << d << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 0 0 1 \n"
+  explanation: >-
+    0 → 2 → 1 uses two free edges, so both 1 and 2 are at distance 0; reaching 3 costs one paid edge.
+- id: shortest-path-pattern:negative
+  type: mcq
+  prompt: Some edges have negative costs (refunds) but there is no negative cycle. One source. Which algorithm?
+  choices: [Dijkstra, Bellman-Ford, BFS, 0-1 BFS]
+  answer: 1
+  explanation: >-
+    Dijkstra's greedy finalisation fails with negative edges; Bellman-Ford handles them in O(VE).

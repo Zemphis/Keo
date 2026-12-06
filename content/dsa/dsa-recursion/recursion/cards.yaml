@@ -1,0 +1,24 @@
+- id: recursion:two-parts
+  type: basic
+  front: What two parts does every recursive function need?
+  back: A base case answered directly, and a recursive case that makes progress toward the base case.
+- id: recursion:space-card
+  type: cloze
+  text: A recursion that goes d calls deep uses {{O(d)}} stack space.
+- id: recursion:leap
+  type: basic
+  front: What is the "leap of faith" when writing a recursive case?
+  back: Assume the call on the smaller input returns the correct answer, and only work out how to build your answer
+    from it.
+- id: recursion:tree-method
+  type: basic
+  front: How do you find the running time of a recursive function with a recursion tree?
+  back: Draw each call as a node with its recursive calls as children and add up the work done at every node.
+- id: recursion:tail-card
+  type: cloze
+  text: C++ {{does not guarantee}} tail-call optimisation, so deep tail recursion can still overflow the stack.
+- id: recursion:fib-card
+  type: complexity-recall
+  front: Naive recursive Fibonacci, fib(n) = fib(n - 1) + fib(n - 2).
+  time: O(2^n)
+  space: O(n)

@@ -1,0 +1,28 @@
+- id: stacks:lifo-card
+  type: cloze
+  text: A stack is {{last in, first out (LIFO)}}; push, pop and top are all O(1).
+- id: stacks:bracket-rule
+  type: basic
+  front: How does a stack check that brackets are balanced?
+  back: Push openers; on a closer, the stack must be non-empty and its top must be the matching opener (pop it). At the
+    end the stack must be empty.
+- id: stacks:postfix-rule
+  type: basic
+  front: How do you evaluate a postfix expression with a stack?
+  back: Push numbers; on an operator pop the right operand, then the left, apply, and push the result. The answer is
+    the last value left.
+- id: stacks:next-greater
+  type: code-recall
+  front: For each index, record the next greater value (or -1) using a monotonic stack of indices.
+  back: |
+    vector<int> next(n, -1), st;
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && a[st.back()] < a[i]) {
+            next[st.back()] = a[i];
+            st.pop_back();
+        }
+        st.push_back(i);
+    }
+- id: stacks:empty-ub
+  type: cloze
+  text: Calling top() or pop() on an empty std::stack is {{undefined behaviour}}; check empty() first.

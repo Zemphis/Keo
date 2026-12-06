@@ -1,0 +1,94 @@
+- id: raii-and-smart-pointers:order
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+
+    struct Noisy {
+        std::string name;
+        explicit Noisy(std::string n) : name(n) { std::cout << "+" << name << " "; }
+        ~Noisy() { std::cout << "-" << name << " "; }
+    };
+
+    struct Pair {
+        Noisy first{"a"};
+        Noisy second{"b"};
+    };
+
+    int main() {
+        Noisy x("x");
+        {
+            Pair p;
+            Noisy y("y");
+        }
+        std::cout << "| ";
+    }
+  answer: '+x +a +b +y -y -b -a | -x '
+  explanation: >-
+    Members are built in declaration order (a, b), then y. Leaving the block destroys in reverse (y, then the Pair's b and a). x is
+    destroyed when main ends, after "| ".
+- id: raii-and-smart-pointers:shared
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <memory>
+
+    struct Res {
+        ~Res() { std::cout << "freed "; }
+    };
+
+    int main() {
+        auto a = std::make_shared<Res>();
+        std::cout << a.use_count() << " ";
+        {
+            auto b = a;
+            std::cout << a.use_count() << " ";
+        }
+        std::cout << a.use_count() << " ";
+        std::weak_ptr<Res> w = a;
+        std::cout << a.use_count() << " ";
+        a.reset();
+        std::cout << (w.lock() ? "alive" : "gone") << "\n";
+    }
+  answer: "1 2 1 1 freed gone\n"
+  explanation: >-
+    The copy b raises the count to 2 until its scope ends. A weak_ptr doesn't count. reset drops the last owner, so the object is
+    freed and lock() returns null.
+- id: raii-and-smart-pointers:unique-copy
+  type: mcq
+  prompt: What happens with auto q = p; when p is a std::unique_ptr?
+  choices:
+    - Both own the object
+    - A compile error - unique_ptr is move-only
+    - The object is copied
+    - p becomes null
+  answer: 1
+  explanation: >-
+    Use std::move(p) to transfer ownership explicitly.
+- id: raii-and-smart-pointers:cycle
+  type: mcq
+  prompt: Parent holds shared_ptr<Child> and Child holds shared_ptr<Parent>. What happens when all outside pointers are gone?
+  choices:
+    - Both are freed
+    - Neither is freed - each keeps the other's count at 1
+    - Only the child is freed
+    - The program crashes
+  answer: 1
+  explanation: >-
+    Make the back-pointer a weak_ptr.
+- id: raii-and-smart-pointers:default
+  type: mcq
+  prompt: A factory function creates a heap object that the caller will own alone. What should it return?
+  choices: [A raw pointer, std::unique_ptr, std::shared_ptr, std::weak_ptr]
+  answer: 1
+  explanation: >-
+    Sole ownership with no overhead; the caller can convert to shared_ptr if needed.
+- id: raii-and-smart-pointers:raii-fill
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: RAII releases a resource in the object's ___, which runs on every path out of its scope.
+  blanks: [[destructor]]
+  explanation: >-
+    Early returns can't skip it.

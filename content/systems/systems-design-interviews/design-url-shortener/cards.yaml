@@ -1,0 +1,17 @@
+- id: design-url-shortener:codes
+  type: basic
+  front: Four ways to generate short codes.
+  back:
+    Truncated hash (handle collisions), global counter + base-62 (bottleneck, guessable), counter ranges per server (scramble
+    ids), pre-generated random keys.
+- id: design-url-shortener:301-302
+  type: basic
+  front: 301 vs 302 for a shortener?
+  back: 301 is cached by browsers (less load, no analytics, can't change target); 302 sends every click through the service.
+- id: design-url-shortener:read-path
+  type: basic
+  front: The redirect read path.
+  back: Load balancer → app server → cache lookup by code → database on a miss → redirect; click event to a queue.
+- id: design-url-shortener:capacity
+  type: cloze
+  text: Seven base-62 characters give about {{3.5 trillion}} codes.

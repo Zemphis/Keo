@@ -1,0 +1,22 @@
+- id: fast-slow:phases
+  type: basic
+  front: The three phases of Floyd's algorithm on a next-pointer walk?
+  back: 1) slow +1, fast +2 until they meet. 2) restart one at the start, both +1 until they meet at the cycle entrance.
+    3) walk once around the cycle to measure its length.
+- id: fast-slow:detect-code
+  type: code-recall
+  front: Phase 1 of Floyd's cycle detection on an array next[] from start.
+  back: |
+    int slow = start, fast = start;
+    do {
+        slow = next[slow];
+        fast = next[next[fast]];
+    } while (slow != fast);
+- id: fast-slow:rho
+  type: cloze
+  text: A walk that follows next pointers over a finite set forms a {{tail}} leading into a {{cycle}}.
+- id: fast-slow:cost-card
+  type: complexity-recall
+  front: Floyd's algorithm on a walk with tail μ and cycle λ.
+  time: O(μ + λ)
+  space: O(1)

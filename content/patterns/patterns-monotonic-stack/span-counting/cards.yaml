@@ -1,0 +1,26 @@
+- id: span-counting:span-code
+  type: code-recall
+  front: Span of each day (consecutive days ending at i with values <= a[i]).
+  back: |
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && a[st.back()] <= a[i]) st.pop_back();
+        span[i] = i - (st.empty() ? -1 : st.back());
+        st.push_back(i);
+    }
+- id: span-counting:circular-code
+  type: code-recall
+  front: Circular next strictly greater index for every element.
+  back: |
+    for (int k = 0; k < 2 * n; k++) {
+        int i = k % n;
+        while (!st.empty() && a[st.back()] < a[i]) { nxt[st.back()] = i; st.pop_back(); }
+        if (k < n) st.push_back(i);
+    }
+- id: span-counting:prev-vs-next
+  type: cloze
+  text: For previous-greater queries, read the answer from {{the top after popping}}; for next-greater, assign it to
+    {{the popped elements}}.
+- id: span-counting:leftover-card
+  type: basic
+  front: After two laps of circular next-greater, which elements remain unanswered?
+  back: Those equal to the maximum of the whole circle - no strictly greater value exists anywhere.

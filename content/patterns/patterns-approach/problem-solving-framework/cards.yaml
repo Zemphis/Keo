@@ -1,0 +1,19 @@
+- id: problem-solving-framework:steps
+  type: basic
+  front: What are the seven steps of the interview problem-solving framework?
+  back: Listen, example, brute force, optimise, walk through, implement, test.
+- id: problem-solving-framework:criteria
+  type: basic
+  front: What four things do interviewers usually evaluate?
+  back: Problem solving, communication, code quality and testing.
+- id: problem-solving-framework:good-example
+  type: cloze
+  text: A good example is {{specific}}, {{large enough}}, and {{not a special case}}.
+- id: problem-solving-framework:details
+  type: basic
+  front: What should an unused detail in the problem statement (e.g. "sorted") make you think?
+  back: That it probably enables a better algorithm, such as binary search or two pointers.
+- id: problem-solving-framework:hints
+  type: basic
+  front: How should you treat an interviewer's hint?
+  back: As information - work out why it helps and use it, while continuing to think aloud.

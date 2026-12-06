@@ -1,0 +1,21 @@
+- id: templates:instantiation
+  type: basic
+  front: What is template instantiation?
+  back: The compiler generating a separate, type-specific copy of the template's code for each set of template arguments used.
+- id: templates:static-dynamic
+  type: basic
+  front: Templates vs virtual functions?
+  back:
+    Templates - compile-time choice, inlinable, one type per instantiation. Virtual - run-time choice, indirect calls, mixed types
+    through a base pointer.
+- id: templates:headers
+  type: cloze
+  text: Template definitions usually live in {{headers}}, because every file that instantiates them needs the full code.
+- id: templates:generic
+  type: code-recall
+  front: A function template returning the larger of two values of the same type.
+  back: |
+    template <typename T>
+    const T& bigger(const T& a, const T& b) {
+        return a < b ? b : a;
+    }

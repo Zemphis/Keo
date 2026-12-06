@@ -1,0 +1,81 @@
+- id: merge-sort:levels
+  type: mcq
+  prompt: Why is merge sort $O(n \log n)$?
+  choices:
+    - Each merge is O(log n) and there are n merges
+    - There are about log n levels of recursion and each level merges n elements in total
+    - It compares each pair once
+    - It uses a heap
+  answer: 1
+  explanation: >-
+    Halving gives $\log_2 n$ levels; the merges on one level together touch every element once.
+- id: merge-sort:merge-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> left = {1, 4, 7}, right = {2, 3, 9};
+        std::vector<int> out;
+        int i = 0, j = 0, crosses = 0;
+        while (i < 3 && j < 3) {
+            if (left[i] <= right[j]) out.push_back(left[i++]);
+            else { out.push_back(right[j++]); crosses += 3 - i; }
+        }
+        while (i < 3) out.push_back(left[i++]);
+        while (j < 3) out.push_back(right[j++]);
+        for (int x : out) std::cout << x;
+        std::cout << ' ' << crosses << "\n";
+    }
+  answer: "123479 4\n"
+  explanation: >-
+    The merged order is 1 2 3 4 7 9. When 2 and 3 are placed, the left elements 4 and 7 are still waiting, so each adds
+    2 inversions: 4 in total ((4, 2), (7, 2), (4, 3), (7, 3)).
+- id: merge-sort:stable
+  type: mcq
+  prompt: Which comparison in the merge keeps merge sort stable?
+  choices:
+    - Take from the left half when left <= right
+    - Take from the left half when left < right
+    - Take from the right half when values are equal
+    - Stability doesn't depend on the comparison
+  answer: 0
+  explanation: >-
+    On ties, taking the left element first keeps equal elements in their original order.
+- id: merge-sort:space
+  type: complexity-pick
+  prompt: What extra space does array merge sort use?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 2
+  explanation: >-
+    The merge needs a temporary buffer of the same size; the recursion adds only $O(\log n)$.
+- id: merge-sort:inversions
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The array [4, 3, 2, 1] has ___ inversions.
+  blanks: [['6', six]]
+  explanation: >-
+    Every pair is out of order: $\binom{4}{2} = 6$.
+- id: merge-sort:cross-pairs
+  type: mcq
+  prompt: During the merge of two halves, what is true of every pair (x from the left half, y from the right half)?
+  choices:
+    - x is smaller than y
+    - x came before y in the original array
+    - x and y are adjacent
+    - x and y are equal
+  answer: 1
+  explanation: >-
+    The left half holds the earlier positions. That is why cross pairs with an order condition (i < j) can be counted
+    during the merge.
+- id: merge-sort:best-case
+  type: complexity-pick
+  prompt: What is merge sort's time on input that is already sorted?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(log n)]
+  answer: 1
+  explanation: >-
+    The splits ignore the values, so the same $\log n$ levels of merging happen on every input.

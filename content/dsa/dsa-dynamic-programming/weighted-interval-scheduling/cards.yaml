@@ -1,0 +1,22 @@
+- id: weighted-interval-scheduling:recurrence
+  type: basic
+  front: Weighted interval scheduling recurrence?
+  back: Sort by end; dp[i] = max(dp[i−1], dp[p(i)] + v_i), where p(i) is the number of intervals ending by start_i.
+- id: weighted-interval-scheduling:why-not-greedy
+  type: basic
+  front: Why does greedy fail for weighted interval scheduling?
+  back: Taking an interval blocks others whose combined value may be larger; no fixed order (by end, by value) is always
+    right.
+- id: weighted-interval-scheduling:p-code
+  type: code-recall
+  front: Compute p for interval i (sorted by end, ends in a vector, half-open intervals).
+  back: |
+    int p = upper_bound(ends.begin(), ends.end(), start_i) - ends.begin();
+- id: weighted-interval-scheduling:complexity
+  type: complexity-recall
+  front: Weighted interval scheduling with sorting and binary search.
+  time: O(n log n)
+  space: O(n)
+- id: weighted-interval-scheduling:pattern
+  type: cloze
+  text: When data is sorted, {{binary search}} can find the previous compatible DP state in O(log n).

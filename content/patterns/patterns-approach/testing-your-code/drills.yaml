@@ -1,0 +1,84 @@
+- id: testing-your-code:bug-predict
+  type: predict-output
+  prompt: >-
+    This function should return the sum of the last k elements of a vector. It has a bug. What does the program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int sumLast(const std::vector<int>& a, int k) {
+        int total = 0;
+        for (int i = (int)a.size() - k + 1; i < (int)a.size(); i++) total += a[i];
+        return total;
+    }
+
+    int main() {
+        std::vector<int> a = {4, 1, 7, 3, 5};
+        std::cout << sumLast(a, 2) << ' ' << sumLast(a, 5) << "\n";
+    }
+  answer: "5 16\n"
+  explanation: >-
+    The loop starts one element too late (`- k + 1` instead of `- k`), so it sums k − 1 elements: only 5 for k = 2
+    (should be 8) and 1 + 7 + 3 + 5 = 16 for k = 5 (should be 20). Tracing a small example exposes it immediately.
+- id: testing-your-code:first-step
+  type: mcq
+  prompt: You've just finished writing your solution. What should you do first?
+  choices:
+    - Announce that you're done
+    - Read through the code line by line, like a code reviewer
+    - Rewrite it more cleverly
+    - Test the largest possible input
+  answer: 1
+  explanation: >-
+    A quick read catches typos and wrong operators before you spend time tracing.
+- id: testing-your-code:hot-spot
+  type: mcq
+  prompt: Which line is a classic hot spot for bugs?
+  choices:
+    - '#include <vector>'
+    - 'for (int i = 0; i <= n; i++) total += a[i];'
+    - 'std::vector<int> result;'
+    - 'return result;'
+  answer: 1
+  explanation: >-
+    `<= n` reads `a[n]`, one past the end. Loop bounds deserve a deliberate check.
+- id: testing-your-code:different-example
+  type: mcq
+  prompt: Why trace a different example from the one you used to design the algorithm?
+  choices:
+    - It is faster
+    - Code can accidentally fit the design example; a fresh one is more likely to expose bugs
+    - Interviewers forbid reusing examples
+    - The first example is always wrong
+  answer: 1
+  explanation: >-
+    You built the logic around the first example, so it is the case least likely to reveal mistakes.
+- id: testing-your-code:fix
+  type: mcq
+  prompt: A trace shows the wrong answer. What should you do next?
+  choices:
+    - Change an index by one and try again
+    - Find out exactly why it's wrong, then fix the cause and re-test
+    - Start over with a new algorithm
+    - Ignore it if the main case works
+  answer: 1
+  explanation: >-
+    Random tweaks can mask the bug for this input and break others; interviewers value deliberate debugging.
+- id: testing-your-code:edge
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A running minimum should start at the first element or at INT_MAX, not at ___.
+  blanks: [['0', zero]]
+  explanation: >-
+    Starting at 0 gives a wrong answer whenever every value is positive.
+- id: testing-your-code:overflow
+  type: mcq
+  prompt: Which edge case is easiest to miss when reading C++ code?
+  choices:
+    - Integer overflow in sums or products of large values
+    - Syntax errors
+    - Missing semicolons
+    - Comments that are too long
+  answer: 0
+  explanation: >-
+    Overflow produces no error, just a wrong value on large inputs, so it needs a deliberate check.

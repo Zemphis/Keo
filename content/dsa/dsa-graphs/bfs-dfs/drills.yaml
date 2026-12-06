@@ -1,0 +1,79 @@
+- id: bfs-dfs:shortest
+  type: mcq
+  prompt: Which search finds the fewest edges from a start vertex in an unweighted graph?
+  choices: [DFS, BFS, Both always, Neither]
+  answer: 1
+  explanation: >-
+    BFS processes vertices in order of distance, so a vertex is first reached through a shortest path. DFS can reach it
+    through a long detour first.
+- id: bfs-dfs:cost
+  type: complexity-pick
+  prompt: What is the time of BFS on a graph stored as adjacency lists?
+  measure: time
+  choices: [O(V), O(E), O(V + E), O(V * E)]
+  answer: 2
+  explanation: >-
+    Every vertex is dequeued once and every adjacency list scanned once.
+- id: bfs-dfs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> adj = {{1, 2}, {0, 3}, {0, 3}, {1, 2, 4}, {3}, {}};
+        std::vector<int> dist(adj.size(), -1);
+        std::queue<int> q;
+        dist[0] = 0;
+        q.push(0);
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            for (int v : adj[u])
+                if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }
+        }
+        for (int d : dist) std::cout << d << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 1 1 2 3 -1 \n"
+  explanation: >-
+    1 and 2 are one step from 0, 3 is two steps, 4 three steps, and 5 has no edges, so it stays −1.
+- id: bfs-dfs:mark-when
+  type: mcq
+  prompt: When should BFS mark a vertex as visited?
+  choices:
+    - When it is popped from the queue
+    - When it is pushed onto the queue
+    - After all its neighbours are processed
+    - Never; BFS doesn't need it
+  answer: 1
+  explanation: >-
+    Marking on push ensures each vertex enters the queue once, even if several neighbours discover it.
+- id: bfs-dfs:components
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To count connected components, start a search from every vertex that is not yet ___ and count how many searches
+    you start.
+  blanks: [[visited, seen]]
+  explanation: >-
+    Each search marks its whole component, so later starts are exactly the first vertices of new components.
+- id: bfs-dfs:deep
+  type: mcq
+  prompt: A graph is a single path of $10^6$ vertices. Why might recursive DFS fail?
+  choices:
+    - DFS can't handle paths
+    - The recursion goes a million calls deep and can overflow the stack
+    - It visits vertices twice
+    - It needs a priority queue
+  answer: 1
+  explanation: >-
+    Each recursive call adds a stack frame. Use BFS or an explicit stack for very deep graphs.
+- id: bfs-dfs:grid-cost
+  type: complexity-pick
+  prompt: What is the time of flood fill on an $R \times C$ grid with 4-directional moves?
+  measure: time
+  choices: [O(R + C), O(R * C), O((R * C)^2), O(R * C * log(R * C))]
+  answer: 1
+  explanation: >-
+    Each cell is visited once and has at most 4 neighbours, so $V$ and $E$ are both $O(RC)$.

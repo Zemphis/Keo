@@ -1,0 +1,58 @@
+- id: network-layers:port
+  type: mcq
+  prompt: Which layer uses port numbers to deliver data to the right program?
+  choices: [Link, Network (IP), Transport, Application]
+  answer: 2
+  explanation: >-
+    IP gets the packet to the machine; TCP or UDP ports pick the program.
+- id: network-layers:order
+  type: order-lines
+  prompt: Order the layers from the top (closest to the program) to the bottom.
+  language: text
+  lines:
+    - Application (HTTP)
+    - Transport (TCP)
+    - Network (IP)
+    - Link (Ethernet)
+  explanation: >-
+    Each layer is carried inside the one below it.
+- id: network-layers:nat
+  type: mcq
+  prompt: Why is it hard to connect directly to a laptop on a home network from the internet?
+  choices:
+    - Laptops have no IP address
+    - The home router's NAT has no mapping for unsolicited incoming connections
+    - TCP forbids it
+    - DNS blocks it
+  answer: 1
+  explanation: >-
+    NAT creates mappings for outgoing traffic; incoming traffic has nowhere to go without one.
+- id: network-layers:unreliable
+  type: mcq
+  prompt: Which can happen to IP packets?
+  choices:
+    - Only loss
+    - Loss, reordering and duplication
+    - Nothing - IP guarantees delivery
+    - Only reordering
+  answer: 1
+  explanation: >-
+    IP is best effort; TCP adds ordering and retransmission on top.
+- id: network-layers:rtt
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Light in fibre covers about 1000 km in 5 ms, so a 4000 km one-way path has a round-trip time of at least ___ ms.
+  blanks: [['40']]
+  explanation: >-
+    8000 km in total at 5 ms per 1000 km.
+- id: network-layers:chatty
+  type: mcq
+  prompt: A protocol waits for a reply before every one of its 20 small steps. What helps most?
+  choices:
+    - A faster link with more bandwidth
+    - Fewer round trips, by batching steps or pipelining
+    - Larger packets
+    - A different port
+  answer: 1
+  explanation: >-
+    With small messages the time is about 20 × RTT; bandwidth barely matters.

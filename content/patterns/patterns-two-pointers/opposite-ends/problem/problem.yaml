@@ -1,0 +1,19 @@
+id: matched-weights
+title: Matched weights
+difficulty: easy
+tags: [two-pointers]
+signature:
+  function: closestPairGap
+  returns: long long
+  params:
+    - { name: weights, type: vector<int> }
+    - { name: target, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The weights are sorted. If the lightest and heaviest remaining weights together are too light, can the lightest one
+    be part of a better pair?
+  - Put one pointer at each end. Record how far their sum is from the target, then move the left pointer if the sum is too
+    small and the right one otherwise.
+  - Keep best = the smallest |weights[l] + weights[r] - target| seen, computed in long long; stop when the pointers meet.

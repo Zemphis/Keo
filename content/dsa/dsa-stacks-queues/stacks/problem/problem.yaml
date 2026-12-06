@@ -1,0 +1,19 @@
+id: cargo-log
+title: Cargo log
+difficulty: medium
+tags: [stack]
+signature:
+  function: finalLoad
+  returns: long long
+  params:
+    - { name: commands, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Undo always reverses the most recent load that is still in effect, and redo the most recently undone one. Which data
+    structure gives you "most recent" for free?
+  - Use two stacks, one of loads in effect and one of undone loads. Think about what a brand-new load must do to the
+    undone stack.
+  - On "load X" push X onto the done stack, add it to the total, and clear the undone stack. On "undo", if done is
+    non-empty, move its top to undone and subtract it. On "redo", if undone is non-empty, move its top back and add it.

@@ -1,0 +1,22 @@
+id: relay-squads
+title: Relay squads
+difficulty: medium
+tags: [backtracking, recursion]
+signature:
+  function: pickSquads
+  returns: vector<vector<int>>
+  params:
+    - { name: skill, type: vector<int> }
+    - { name: k, type: int }
+    - { name: target, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - This is a combination search over runner positions. If you always pick positions in increasing order, how do you
+    guarantee two picks are never neighbours?
+  - Backtrack with a start index. After picking position i, the next pick must start at i + 2. Keep the running total
+    and the number picked.
+  - choose(start, remaining, sum) - if remaining == 0, record cur when sum == target. Otherwise for i from start to n - 1,
+    push i, recurse with start i + 2, remaining - 1, sum + skill[i], then pop. Stop the loop early when there are not
+    enough positions left.

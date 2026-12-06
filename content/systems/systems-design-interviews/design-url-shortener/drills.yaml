@@ -1,0 +1,58 @@
+- id: design-url-shortener:space
+  type: mcq
+  prompt: About how many codes do 7 base-62 characters allow?
+  choices: [About 62 million, About 3.5 billion, About 3.5 trillion, About 62 trillion]
+  answer: 2
+  explanation: >-
+    62^7 ≈ 3.5 × 10^12.
+- id: design-url-shortener:redirect
+  type: mcq
+  prompt: Why would a shortener choose 302 over 301?
+  choices:
+    - 302 is faster for browsers
+    - Browsers cache 301s, so later clicks skip the service and can't be counted or redirected elsewhere
+    - 301 isn't supported by browsers
+    - 302 is permanent
+  answer: 1
+  explanation: >-
+    302 keeps every click flowing through the service.
+- id: design-url-shortener:counter
+  type: mcq
+  prompt: What is the main drawback of a single global counter for generating codes?
+  choices:
+    - Collisions
+    - It is a bottleneck and single point of failure, and codes are guessable
+    - Codes are too long
+    - It needs hashing
+  answer: 1
+  explanation: >-
+    Counter ranges per server plus scrambling address both.
+- id: design-url-shortener:hash
+  type: mcq
+  prompt: Codes are the first 7 characters of a hash of the URL. What must the service handle?
+  choices:
+    - Nothing, hashes are unique
+    - Collisions between different URLs with the same prefix
+    - Slow redirects
+    - Expired certificates
+  answer: 1
+  explanation: >-
+    Truncated hashes collide; check on insert and retry with a salt.
+- id: design-url-shortener:analytics
+  type: mcq
+  prompt: How should click counts be recorded without slowing redirects?
+  choices:
+    - Update the database row on every click
+    - Publish click events to a queue and aggregate them in batches
+    - Count in the browser
+    - Skip analytics
+  answer: 1
+  explanation: >-
+    The redirect stays fast even if the analytics pipeline lags.
+- id: design-url-shortener:ratio
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With 20 new links per second and 100 redirects per link, the average redirect rate is ___ per second.
+  blanks: [['2000', '2,000']]
+  explanation: >-
+    20 × 100 = 2,000; peaks are several times higher.

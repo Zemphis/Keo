@@ -1,0 +1,58 @@
+- id: design-chat:transport
+  type: mcq
+  prompt: Which connection type is the standard choice for real-time chat?
+  choices: [Polling every 5 seconds, WebSockets, Email, Plain HTTP request-response]
+  answer: 1
+  explanation: >-
+    A persistent two-way connection lets the server push messages immediately.
+- id: design-chat:registry
+  type: mcq
+  prompt: How does the chat service know where to send a message for Bob?
+  choices:
+    - Broadcast it to every connection server
+    - Look up Bob's connection server in a session registry
+    - Bob polls every server
+    - DNS
+  answer: 1
+  explanation: >-
+    Connection servers register which users they hold.
+- id: design-chat:order
+  type: mcq
+  prompt: What is the most reliable way to order messages within a conversation?
+  choices:
+    - Each client's local clock
+    - A per-conversation sequence number assigned by the service that owns the conversation
+    - Message length
+    - Arrival order at any server
+  answer: 1
+  explanation: >-
+    Clocks drift; a single owner per conversation gives a total order.
+- id: design-chat:store-first
+  type: order-lines
+  prompt: Order the steps of handling a sent message.
+  language: text
+  lines:
+    - Assign a sequence number and store the message
+    - Acknowledge to the sender
+    - Look up recipients' connection servers
+    - Push to online recipients or notify offline ones
+  explanation: >-
+    Storing before acknowledging guarantees nothing acknowledged is lost.
+- id: design-chat:storage
+  type: mcq
+  prompt: Which storage layout fits "latest 50 messages in conversation X"?
+  choices:
+    - A relational table with no indexes
+    - A wide-column store partitioned by conversation id and clustered by sequence number
+    - A graph database
+    - A CDN
+  answer: 1
+  explanation: >-
+    Each read is one sequential scan within one partition.
+- id: design-chat:dedupe
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To avoid duplicates when a client retries a send, each message carries a client-generated ___.
+  blanks: [[id, ID, message id]]
+  explanation: >-
+    The server ignores a repeat of an id it has already stored.

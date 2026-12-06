@@ -1,0 +1,81 @@
+- id: dp-knapsack:greedy-fails
+  type: mcq
+  prompt: 'Capacity 10. Items: (cost 6, value 30), (5, 20), (5, 20). What does greedy by value per cost choose, and what is optimal?'
+  choices:
+    - Greedy 30, optimal 30
+    - Greedy 30, optimal 40
+    - Greedy 40, optimal 40
+    - Greedy 20, optimal 40
+  answer: 1
+  explanation: >-
+    The first item has the best ratio (5 per unit) and then nothing else fits. The two cost-5 items together give 40.
+- id: dp-knapsack:transition
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For item i with cost c and value v, dp[i][w] = max(dp[i-1][w], ___) when w >= c.
+  blanks: [['dp[i-1][w-c] + v', 'dp[i-1][w - c] + v', 'v + dp[i-1][w-c]']]
+  explanation: >-
+    Taking the item leaves capacity w − c for the earlier items and adds its value.
+- id: dp-knapsack:direction
+  type: mcq
+  prompt: In the one-row 0/1 knapsack, why does the capacity loop run downward?
+  choices:
+    - It is faster
+    - So dp[w - cost] still holds the previous item's value and each item is used at most once
+    - To handle negative costs
+    - So the answer ends up in dp[0]
+  answer: 1
+  explanation: >-
+    Looping upward would let an item build on a value that already includes it, which is the unbounded version.
+- id: dp-knapsack:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> cost = {2, 3, 4}, value = {3, 4, 5};
+        int W = 5;
+        std::vector<int> once(W + 1, 0), many(W + 1, 0);
+        for (int i = 0; i < 3; i++) {
+            for (int w = W; w >= cost[i]; w--) once[w] = std::max(once[w], once[w - cost[i]] + value[i]);
+            for (int w = cost[i]; w <= W; w++) many[w] = std::max(many[w], many[w - cost[i]] + value[i]);
+        }
+        std::cout << once[W] << ' ' << many[W] << "\n";
+    }
+  answer: "7 7\n"
+  explanation: >-
+    Once: items 1 and 2 (cost 5, value 7). Unbounded: two copies of item 1 cost 4 for value 6, and 2 + 3 still gives 7,
+    so repeats don't help here.
+- id: dp-knapsack:pseudo
+  type: mcq
+  prompt: Why is the $O(nW)$ knapsack DP called pseudo-polynomial?
+  choices:
+    - It uses floating point
+    - Its cost depends on the numeric value W, which can be exponential in the number of digits of the input
+    - It only works for small n
+    - It is randomised
+  answer: 1
+  explanation: >-
+    A capacity of $10^{12}$ is a short number but would need a trillion table columns.
+- id: dp-knapsack:subset-sum
+  type: mcq
+  prompt: Which problem is a boolean knapsack?
+  choices:
+    - Shortest path in a graph
+    - Can some subset of the numbers sum to exactly T?
+    - Sort the numbers
+    - Find the median
+  answer: 1
+  explanation: >-
+    `can[t]` says whether sum t is reachable; each number is an item with cost equal to its value.
+- id: dp-knapsack:cost
+  type: complexity-pick
+  prompt: What extra space does the one-row 0/1 knapsack use for capacity W?
+  measure: space
+  choices: [O(1), O(n), O(W), O(nW)]
+  answer: 2
+  explanation: >-
+    One array of W + 1 entries replaces the full $n \times W$ table.

@@ -1,0 +1,19 @@
+- id: normalization:anomalies
+  type: basic
+  front: The three anomalies caused by redundant data?
+  back:
+    Update (copies disagree), insert (can't record a fact without an unrelated one), delete (removing a row loses another
+    fact).
+- id: normalization:forms
+  type: basic
+  front: 1NF, 2NF, 3NF in one line each.
+  back:
+    1NF - one value per cell. 2NF - no column depends on part of a composite key. 3NF - no column depends on another non-key
+    column.
+- id: normalization:denorm-card
+  type: cloze
+  text: Denormalization trades {{faster reads}} for extra write work and the risk of stale copies.
+- id: normalization:sync
+  type: basic
+  front: Three ways to keep denormalized copies consistent.
+  back: Update them in the same transaction, update asynchronously from events, or rebuild them periodically.

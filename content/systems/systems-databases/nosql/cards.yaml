@@ -1,0 +1,17 @@
+- id: nosql:families
+  type: basic
+  front: The four NoSQL families and one use case each.
+  back:
+    Key-value (sessions), document (product catalogue), wide-column (time series, message history), graph (social or fraud
+    networks).
+- id: nosql:tradeoffs
+  type: basic
+  front: What do NoSQL stores typically give up?
+  back: General joins, transactions across many rows, ad-hoc queries, and sometimes strong consistency.
+- id: nosql:choose
+  type: cloze
+  text: Choose a data store by its {{access patterns}}, not by fashion.
+- id: nosql:embed
+  type: basic
+  front: Embed vs reference in a document store?
+  back: Embed related data read together (one fetch, but copies); reference by id when it's shared or large (separate fetches).

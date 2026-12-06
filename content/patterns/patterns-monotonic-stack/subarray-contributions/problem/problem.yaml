@@ -1,0 +1,19 @@
+id: volatility-total
+title: Volatility total
+difficulty: hard
+tags: [monotonic-stack]
+signature:
+  function: totalVolatility
+  returns: long long
+  params:
+    - { name: prices, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The total of (max - min) over all periods equals (total of maxima) minus (total of minima). Can you compute each total
+    without listing every period?
+  - Count, for each day, in how many periods it is the maximum (and the minimum). That count is (choices of start) ×
+    (choices of end), bounded by the nearest larger (or smaller) prices on each side.
+  - Use monotonic stacks for previous-greater (strict) and next-greater-or-equal boundaries, and likewise for smaller.
+    Add prices[i] × (i - prev) × (next - i) for maxima and subtract the same for minima, all in long long.

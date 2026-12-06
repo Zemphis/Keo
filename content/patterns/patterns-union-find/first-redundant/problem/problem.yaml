@@ -1,0 +1,19 @@
+id: power-grid
+title: Power grid
+difficulty: medium
+tags: [union-find]
+signature:
+  function: cablesNeeded
+  returns: int
+  params:
+    - { name: n, type: int }
+    - { name: cables, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The grid becomes fully connected at the moment the number of separate groups of villages first drops to one.
+  - Lay cables in order with union-find and keep a counter of groups starting at n; a cable decreases it only when its
+    villages were in different groups.
+  - Return 0 if n is 1. Otherwise, when the counter first reaches 1, return how many cables have been laid (i + 1). Return
+    -1 if the cables run out first.

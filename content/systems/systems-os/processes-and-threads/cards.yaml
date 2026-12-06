@@ -1,0 +1,19 @@
+- id: processes-and-threads:vs
+  type: basic
+  front: Process vs thread in one sentence each.
+  back: A process owns an address space and resources; a thread is a path of execution inside it with its own stack and
+    registers, sharing the process's memory.
+- id: processes-and-threads:states-card
+  type: cloze
+  text: The three main thread states are {{running}}, {{ready}} and {{blocked}}.
+- id: processes-and-threads:syscall-card
+  type: basic
+  front: What is a system call?
+  back: A controlled entry into the kernel (kernel mode) to do privileged work such as I/O, on behalf of user-mode code.
+- id: processes-and-threads:cow
+  type: cloze
+  text: After fork, parent and child share memory pages {{copy-on-write}}, copying a page only when one of them writes it.
+- id: processes-and-threads:switch-card
+  type: basic
+  front: Why are process switches more expensive than thread switches?
+  back: They also swap the memory mappings, which invalidates the TLB and leaves caches colder.

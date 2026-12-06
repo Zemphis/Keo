@@ -1,0 +1,23 @@
+- id: cache-basics:locality
+  type: basic
+  front: What are temporal and spatial locality?
+  back: Temporal - recently used data is used again soon. Spatial - data near recently used data is used next.
+- id: cache-basics:formula
+  type: cloze
+  text: Average latency = {{hit rate × cache latency}} + {{miss rate × source latency}}.
+- id: cache-basics:misses-dominate
+  type: basic
+  front: Why does raising the hit rate from 90% to 99% matter so much?
+  back: Misses dominate the cost. Source traffic drops from 10% to 1% of requests, a 10× reduction in load.
+- id: cache-basics:in-process-vs-distributed
+  type: basic
+  front: In-process cache vs distributed cache (Redis/Memcached) - one trade-off each.
+  back: In-process is fastest but per-server (copies disagree, lost on restart); distributed is shared and scalable
+    but costs a network hop.
+- id: cache-basics:what-to-cache
+  type: basic
+  front: What makes data a good caching candidate?
+  back: Read far more than written, expensive to produce, and tolerant of slight staleness.
+- id: cache-basics:skew
+  type: cloze
+  text: Caches pay off because real workloads are {{skewed}}, with a small fraction of keys getting most of the reads.

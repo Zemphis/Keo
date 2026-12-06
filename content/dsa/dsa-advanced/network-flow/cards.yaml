@@ -1,0 +1,21 @@
+- id: network-flow:constraints
+  type: basic
+  front: What two constraints must a flow satisfy?
+  back: Capacity (0 ≤ flow ≤ capacity on every edge) and conservation (in = out at every vertex except source and sink).
+- id: network-flow:ford-fulkerson
+  type: basic
+  front: How does Ford-Fulkerson find a maximum flow?
+  back: Repeatedly find an s-t path in the residual graph and push its bottleneck capacity, until no such path exists.
+- id: network-flow:mfmc
+  type: cloze
+  text: Maximum flow value = {{minimum s-t cut capacity}}.
+- id: network-flow:matching-model
+  type: basic
+  front: How do you model bipartite matching as max flow?
+  back: Source → each left vertex (capacity 1), left → right for allowed pairs (capacity 1), each right vertex → sink
+    (capacity 1).
+- id: network-flow:ek-cost
+  type: complexity-recall
+  front: Edmonds-Karp maximum flow (BFS augmenting paths).
+  time: O(V E^2)
+  space: O(V + E)

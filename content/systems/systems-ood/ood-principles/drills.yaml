@@ -1,0 +1,71 @@
+- id: ood-principles:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct Animal {
+        virtual void speak() const { std::cout << "..."; }
+        void name() const { std::cout << "animal"; }
+        virtual ~Animal() = default;
+    };
+
+    struct Dog : Animal {
+        void speak() const override { std::cout << "woof"; }
+        void name() const { std::cout << "dog"; }
+    };
+
+    int main() {
+        Dog d;
+        const Animal& a = d;
+        a.speak();
+        std::cout << " ";
+        a.name();
+        std::cout << "\n";
+    }
+  answer: "woof animal\n"
+  explanation: >-
+    speak is virtual, so the Dog version runs; name isn't, so the call is resolved by the reference's static type, Animal.
+- id: ood-principles:srp
+  type: mcq
+  prompt: An Invoice class calculates totals, renders a PDF and saves to the database. Which principle does it break?
+  choices: [Single responsibility, Liskov substitution, Interface segregation, None]
+  answer: 0
+  explanation: >-
+    It has three reasons to change: tax rules, layout and storage.
+- id: ood-principles:ocp
+  type: mcq
+  prompt: Each new payment type requires editing a switch statement in checkout code. Which principle suggests a fix?
+  choices: [Open/closed, Interface segregation, Encapsulation, Dependency inversion only]
+  answer: 0
+  explanation: >-
+    A PaymentMethod interface lets new types be added as new classes without touching checkout.
+- id: ood-principles:dip
+  type: mcq
+  prompt: OrderService constructs a concrete database class inside itself. How does dependency inversion change this?
+  choices:
+    - Make the database a global
+    - Pass an abstract repository interface into OrderService's constructor
+    - Inherit OrderService from the database
+    - Copy the database code into OrderService
+  answer: 1
+  explanation: >-
+    High-level code depends on an abstraction; tests can pass a fake.
+- id: ood-principles:virtual-dtor
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A base class meant to be deleted through a base pointer needs a ___ destructor.
+  blanks: [[virtual]]
+  explanation: >-
+    Otherwise only the base destructor runs, which is undefined behaviour.
+- id: ood-principles:composition
+  type: mcq
+  prompt: Why prefer composition over inheritance for reusing behaviour?
+  choices:
+    - Composition is always faster
+    - It avoids tight coupling to a base class and lets behaviour be swapped
+    - Inheritance is not supported in C++
+    - Composition removes the need for classes
+  answer: 1
+  explanation: >-
+    Objects have parts that can change independently, instead of rigid hierarchies.

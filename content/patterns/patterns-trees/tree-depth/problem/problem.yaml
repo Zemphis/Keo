@@ -1,0 +1,20 @@
+id: richest-branch
+title: Richest branch
+difficulty: easy
+tags: [tree, dfs]
+signature:
+  function: richestBranch
+  returns: long long
+  params:
+    - { name: vals, type: vector<int> }
+    - { name: left, type: vector<int> }
+    - { name: right, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - A branch's total depends on the totals of its two sub-branches. Which traversal order computes children before
+    parents?
+  - Write a recursive function returning the total of a node's subtree - its value plus both children's totals.
+  - Inside that function, also update a global best with each subtree's total (start best at LLONG_MIN, since totals can be
+    negative). Return best.

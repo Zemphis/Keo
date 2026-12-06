@@ -1,0 +1,58 @@
+- id: bit-tricks:power-of-two
+  type: mcq
+  prompt: For x > 0, which test is true exactly when x is a power of two?
+  choices: ['(x & (x - 1)) == 0', '(x | (x - 1)) == 0', '(x ^ 1) == 0', 'x % 2 == 0']
+  answer: 0
+  explanation: >-
+    A power of two has a single set bit, and `x & (x - 1)` removes the lowest set bit, leaving 0.
+- id: bit-tricks:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        unsigned x = 44;                       // 101100
+        std::cout << (x & (x - 1)) << ' ' << (x & -x) << ' ' << __builtin_popcount(x) << ' '
+                  << ((x >> 3) & 1) << ' ' << (x ^ (1u << 0)) << "\n";
+    }
+  answer: "40 4 3 1 45\n"
+  explanation: >-
+    Clearing the lowest set bit of 101100 gives 101000 (40); that bit is worth 4; there are 3 set bits; bit 3 is set;
+    toggling bit 0 gives 45.
+- id: bit-tricks:xor-single
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: XOR-ing all of [4, 1, 2, 1, 2] gives ___.
+  blanks: [['4']]
+  explanation: >-
+    The pairs of 1s and 2s cancel, leaving the unpaired 4.
+- id: bit-tricks:clear
+  type: mcq
+  prompt: Which expression clears bit i of x?
+  choices: ['x | (1 << i)', 'x & ~(1 << i)', 'x ^ ~(1 << i)', 'x & (1 << i)']
+  answer: 1
+  explanation: >-
+    `~(1 << i)` has every bit set except bit i, so AND keeps everything else and zeroes bit i.
+- id: bit-tricks:subsets
+  type: complexity-pick
+  prompt: Looping over all masks of n items and summing each subset bit by bit. What is the time?
+  measure: time
+  choices: [O(n), O(n^2), O(2^n * n), O(n!)]
+  answer: 2
+  explanation: >-
+    There are $2^n$ masks, and each is examined bit by bit in $O(n)$.
+- id: bit-tricks:parity
+  type: mcq
+  prompt: If a has 3 set bits and b has 4, what is the parity of popcount(a ^ b)?
+  choices: [Even, Odd, It depends on which bits overlap, Always zero]
+  answer: 1
+  explanation: >-
+    Bits set in both cancel in pairs, which removes an even number from the total 7, so the parity stays odd.
+- id: bit-tricks:mask-union
+  type: mcq
+  prompt: Sets are stored as masks a and b. Which expression is their intersection?
+  choices: ['a | b', 'a & b', 'a ^ b', '~a']
+  answer: 1
+  explanation: >-
+    An item is in both sets when its bit is set in both masks.

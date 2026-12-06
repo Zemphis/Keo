@@ -1,0 +1,54 @@
+- id: consistency-and-cap:cap
+  type: mcq
+  prompt: Which statement of the CAP theorem is accurate?
+  choices:
+    - Every system must permanently drop one of C, A or P
+    - During a network partition, a system must choose between consistency and availability
+    - Consistency and availability are never possible together
+    - Partitions can be avoided with good hardware
+  answer: 1
+  explanation: >-
+    Partitions happen; the trade-off applies while one is in progress.
+- id: consistency-and-cap:feature
+  type: mcq
+  prompt: Which feature most needs strong consistency?
+  choices:
+    - A video's view counter
+    - Reserving the last seat on a flight
+    - A news feed's ordering
+    - Search suggestions
+  answer: 1
+  explanation: >-
+    A stale read could sell the same seat twice; the others tolerate brief staleness.
+- id: consistency-and-cap:pacelc
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: PACELC says that even without a partition, a system trades consistency against ___.
+  blanks: [[latency]]
+  explanation: >-
+    Coordinating replicas for strong consistency adds delay to every request.
+- id: consistency-and-cap:ap
+  type: mcq
+  prompt: A shopping cart keeps accepting additions on both sides of a partition and merges the carts afterwards. Which choice is this?
+  choices: [CP, AP, CA, Neither]
+  answer: 1
+  explanation: >-
+    It stays available and resolves the divergence later.
+- id: consistency-and-cap:idempotent
+  type: mcq
+  prompt: Which operation is naturally idempotent?
+  choices:
+    - Add 10 to the balance
+    - Append a comment
+    - Set the order status to "shipped"
+    - Send an email
+  answer: 2
+  explanation: >-
+    Repeating it leaves the same state; the others change something each time.
+- id: consistency-and-cap:ryw
+  type: mcq
+  prompt: A user posts a comment and immediately reloads but doesn't see it. Which guarantee was missing?
+  choices: [Monotonic reads, Read-your-writes, Linearizable writes, Partition tolerance]
+  answer: 1
+  explanation: >-
+    Users should always see their own changes, even if others see them later.

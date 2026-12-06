@@ -1,0 +1,77 @@
+- id: balanced-trees:why
+  type: mcq
+  prompt: What problem do self-balancing trees solve?
+  choices:
+    - BSTs can't store duplicates
+    - A plain BST can become a chain, making operations O(n)
+    - BSTs use too much memory
+    - BSTs can't be traversed in order
+  answer: 1
+  explanation: >-
+    Balancing keeps the height $O(\log n)$ regardless of the insertion order.
+- id: balanced-trees:rotation-order
+  type: mcq
+  prompt: What does a rotation preserve?
+  choices:
+    - The height of every node
+    - The in-order sequence, so the tree stays a valid BST
+    - The root
+    - The number of leaves
+  answer: 1
+  explanation: >-
+    A rotation only relinks a parent, a child and one subtree; in-order order is unchanged.
+- id: balanced-trees:avl-rule
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In an AVL tree, the heights of every node's two subtrees differ by at most ___.
+  blanks: [['1', one]]
+  explanation: >-
+    When an update breaks this, rotations restore it on the way back up.
+- id: balanced-trees:std-map
+  type: mcq
+  prompt: Which structure do typical `std::map` implementations use?
+  choices: [A hash table, A red-black tree, A sorted vector, A skip list]
+  answer: 1
+  explanation: >-
+    Red-black trees give $O(\log n)$ guarantees with relatively cheap updates.
+- id: balanced-trees:set-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <iterator>
+    #include <set>
+
+    int main() {
+        std::set<int> s = {40, 10, 30, 20};
+        std::cout << *s.begin() << ' ' << *std::prev(s.end()) << ' ';
+        std::cout << *s.lower_bound(25) << ' ' << *s.upper_bound(30) << ' ';
+        std::multiset<int> m = {5, 5, 5, 7};
+        m.erase(m.find(5));
+        std::cout << m.count(5) << "\n";
+    }
+  answer: "10 40 30 40 2\n"
+  explanation: >-
+    A set iterates in sorted order: min 10, max 40. The first value >= 25 is 30 and the first value > 30 is 40. Erasing
+    through an iterator removes one copy of 5, leaving 2.
+- id: balanced-trees:height-rb
+  type: mcq
+  prompt: What do red-black rules guarantee about the height?
+  choices:
+    - Exactly log2 n
+    - At most about 2 log2 n
+    - At most n / 2
+    - Nothing; they only colour nodes
+  answer: 1
+  explanation: >-
+    Every root-to-leaf path has the same number of black nodes and no two reds in a row, so the longest path is at most
+    twice the shortest.
+- id: balanced-trees:when-set
+  type: mcq
+  prompt: >-
+    Values are inserted and removed over time, and you repeatedly need the value closest to a query x. Which structure
+    fits best?
+  choices: [std::priority_queue, std::set, std::unordered_set, An unsorted vector]
+  answer: 1
+  explanation: >-
+    `lower_bound` and its predecessor give the nearest values in $O(\log n)$, with $O(\log n)$ inserts and erases.

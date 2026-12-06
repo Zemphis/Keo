@@ -1,0 +1,20 @@
+id: toll-roads
+title: Toll roads
+difficulty: medium
+tags: [shortest-path, dijkstra]
+signature:
+  function: cheapestRoute
+  returns: long long
+  params:
+    - { name: n, type: int }
+    - { name: roads, type: vector<vector<int>> }
+    - { name: src, type: int }
+    - { name: dst, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Tolls are never negative, and you want the cheapest total from one starting point. Which classic algorithm fits?
+  - Build adjacency lists of (to, toll) and run Dijkstra from src with long long distances.
+  - Use a min-heap of {distance, town}; skip popped entries whose distance is larger than the recorded one; relax every
+    road out of the popped town. Return dist[dst], or -1 if it was never reached.

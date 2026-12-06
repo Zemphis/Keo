@@ -1,0 +1,23 @@
+- id: bipartite-graphs:definition
+  type: basic
+  front: What makes a graph bipartite?
+  back: Its vertices split into two groups with every edge between the groups; equivalently it is two-colourable and
+    has no odd cycle.
+- id: bipartite-graphs:test-code
+  type: code-recall
+  front: Inside a BFS, the colouring step for neighbour v of u (color = -1 means uncoloured).
+  back: |
+    if (color[v] == -1) { color[v] = 1 - color[u]; q.push(v); }
+    else if (color[v] == color[u]) return false;
+- id: bipartite-graphs:every-component
+  type: cloze
+  text: Start a colouring search from {{every uncoloured vertex}}, because the graph may be disconnected.
+- id: bipartite-graphs:examples
+  type: basic
+  front: Bipartite or not - a tree, an even cycle, a triangle, a grid graph?
+  back: Tree yes, even cycle yes, triangle no, grid yes (chessboard colouring).
+- id: bipartite-graphs:cost-card
+  type: complexity-recall
+  front: Checking whether a graph is bipartite with BFS colouring.
+  time: O(V + E)
+  space: O(V)

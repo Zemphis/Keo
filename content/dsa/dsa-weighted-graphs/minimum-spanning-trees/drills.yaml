@@ -1,0 +1,88 @@
+- id: minimum-spanning-trees:edges
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A spanning tree of a connected graph with V vertices has exactly ___ edges.
+  blanks: [['V - 1', 'V-1', 'v - 1', 'v-1']]
+  explanation: >-
+    It must connect all V vertices without a cycle, which is exactly what a tree with V − 1 edges does.
+- id: minimum-spanning-trees:cut
+  type: mcq
+  prompt: What does the cut property say?
+  choices:
+    - The most expensive edge is never in an MST
+    - For any split of the vertices, the cheapest edge crossing it is in some MST
+    - Every MST contains the cheapest edge of each vertex's neighbours only
+    - MSTs are unique
+  answer: 1
+  explanation: >-
+    Kruskal and Prim both only add edges justified by this property.
+- id: minimum-spanning-trees:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <numeric>
+    #include <vector>
+
+    std::vector<int> parent;
+    int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
+
+    int main() {
+        int n = 4;
+        std::vector<std::vector<int>> edges = {{0, 1, 1}, {1, 2, 4}, {0, 2, 3}, {2, 3, 2}, {1, 3, 5}};
+        std::sort(edges.begin(), edges.end(), [](auto& a, auto& b) { return a[2] < b[2]; });
+        parent.resize(n);
+        std::iota(parent.begin(), parent.end(), 0);
+        long long total = 0;
+        for (auto& e : edges) {
+            int a = find(e[0]), b = find(e[1]);
+            if (a != b) { parent[a] = b; total += e[2]; std::cout << e[2] << ' '; }
+        }
+        std::cout << "= " << total << "\n";
+    }
+  answer: "1 2 3 = 6\n"
+  explanation: >-
+    In weight order: 1 (0-1) joins, 2 (2-3) joins, 3 (0-2) joins the two pieces, and 4 and 5 would close cycles.
+- id: minimum-spanning-trees:kruskal-check
+  type: mcq
+  prompt: In Kruskal's algorithm, how do you know an edge would create a cycle?
+  choices:
+    - Its weight is larger than the previous edge
+    - Its endpoints already have the same union-find root
+    - One endpoint has degree 2
+    - It is the last edge
+  answer: 1
+  explanation: >-
+    Same root means the endpoints are already connected by chosen edges, so adding this one closes a cycle.
+- id: minimum-spanning-trees:not-shortest
+  type: mcq
+  prompt: Is the path between two vertices in an MST always their shortest path in the graph?
+  choices:
+    - Yes, always
+    - No; the MST minimises total weight, not individual distances
+    - Only for adjacent vertices
+    - Only when weights are distinct
+  answer: 1
+  explanation: >-
+    Example: a triangle with weights 2, 2, 3. The MST drops the 3-edge, so those two vertices are 4 apart in the tree but
+    3 apart in the graph.
+- id: minimum-spanning-trees:cost
+  type: complexity-pick
+  prompt: What is the running time of Kruskal's algorithm with union-find?
+  measure: time
+  choices: [O(V + E), O(E log E), O(V * E), O(V^2)]
+  answer: 1
+  explanation: >-
+    Sorting the edges dominates; the union-find operations are nearly constant each.
+- id: minimum-spanning-trees:cluster
+  type: mcq
+  prompt: How can an MST split points into k clusters with the largest minimum separation?
+  choices:
+    - Keep only the k cheapest edges
+    - Remove the k − 1 most expensive MST edges
+    - Run Dijkstra k times
+    - Sort vertices by degree
+  answer: 1
+  explanation: >-
+    Removing the k − 1 heaviest edges leaves k components, and the gaps between them are as large as possible.

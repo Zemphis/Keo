@@ -1,0 +1,61 @@
+- id: next-greater:trace
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> t = {30, 28, 31, 29, 33};     // daily temperatures
+        int n = t.size();
+        std::vector<int> wait(n, 0), st;
+        for (int i = 0; i < n; i++) {
+            while (!st.empty() && t[st.back()] < t[i]) { wait[st.back()] = i - st.back(); st.pop_back(); }
+            st.push_back(i);
+        }
+        for (int w : wait) std::cout << w << ' ';
+        std::cout << "\n";
+    }
+  answer: "2 1 2 1 0 \n"
+  explanation: >-
+    31 answers 28 (1 day) and 30 (2 days); 33 answers 29 (1 day) and 31 (2 days); nothing is warmer than 33.
+- id: next-greater:order
+  type: mcq
+  prompt: In the next-greater loop, how are the waiting values ordered from bottom to top?
+  choices: [Increasing, Decreasing (or non-increasing), Random, Sorted by index descending]
+  answer: 1
+  explanation: >-
+    Any larger later value would have popped the smaller earlier ones, so what remains decreases upward.
+- id: next-greater:leftover
+  type: mcq
+  prompt: What do the indices still on the stack after the loop mean?
+  choices:
+    - They were never processed
+    - They have no greater element to their right
+    - They are the largest values
+    - The loop has a bug
+  answer: 1
+  explanation: >-
+    Nothing later beat them, so their answer is the default (−1 or 0).
+- id: next-greater:smaller
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For the next strictly smaller element, pop while a[top] ___ a[i].
+  blanks: [['>']]
+  explanation: >-
+    A new value answers every waiting value that is larger than it.
+- id: next-greater:cost
+  type: complexity-pick
+  prompt: What extra space does the next-greater stack need in the worst case?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 2
+  explanation: >-
+    On a strictly decreasing array every index waits on the stack until the end.
+- id: next-greater:distance
+  type: mcq
+  prompt: The question asks "how many days until a warmer day". What do you record when index j is popped by i?
+  choices: ['a[i]', 'i', 'i - j', 'j']
+  answer: 2
+  explanation: >-
+    The distance in days between the waiting day and the day that answers it.

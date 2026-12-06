@@ -96,4 +96,23 @@ describe('buildContent', () => {
     edit('syllabus.yaml', (s) => s.replace('kind: coding', 'kind: concept'));
     expect(messages()).toEqual([expect.stringContaining('concept lessons must not have a problem')]);
   });
+
+  it("checks the problem's difficulty and tags against the syllabus", () => {
+    const ask = (extra: string) =>
+      edit('syllabus.yaml', (s) => s.replace('brief: A coding lesson.', `brief: A coding lesson.\n${extra}`));
+    ask('            difficulty: easy\n            tags: [arrays]');
+    expect(messages()).toEqual([]);
+    edit('syllabus.yaml', (s) => s.replace('difficulty: easy', 'difficulty: hard').replace('[arrays]', '[arrays, dp]'));
+    expect(messages()).toEqual([
+      expect.stringContaining('difficulty is easy but syllabus.yaml asks for hard'),
+      expect.stringContaining('tags must include dp'),
+    ]);
+  });
+
+  it('allows difficulty and tags only on coding lessons', () => {
+    edit('syllabus.yaml', (s) =>
+      s.replace('brief: A concept lesson.', 'brief: A concept lesson.\n            tags: [x]'),
+    );
+    expect(messages()).toEqual([expect.stringContaining('lesson alpha: difficulty and tags are for coding lessons')]);
+  });
 });

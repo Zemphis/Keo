@@ -1,0 +1,22 @@
+- id: backtracking-pattern:cues-card
+  type: basic
+  front: What cues suggest backtracking?
+  back: Words like all, every, generate or count the arrangements, and constraint puzzles - with small inputs (around 10-20).
+- id: backtracking-pattern:shapes-card
+  type: basic
+  front: The backtracking shapes and their leaf counts?
+  back: Subsets 2^n (include/skip), combinations C(n, k) (start index), permutations n! (used array), placements (one
+    decision per slot).
+- id: backtracking-pattern:dedupe
+  type: code-recall
+  front: Skip duplicate values at the same depth in a sorted combinations search.
+  back: |
+    for (int i = start; i < n; i++) {
+        if (i > start && a[i] == a[i - 1]) continue;
+        cur.push_back(a[i]); go(i + 1); cur.pop_back();
+    }
+- id: backtracking-pattern:prune-card
+  type: basic
+  front: Name three pruning techniques for backtracking.
+  back: Feasibility checks on partial solutions, bounds (not enough left to succeed), O(1) constraint sets; also try the
+    most constrained choice first.

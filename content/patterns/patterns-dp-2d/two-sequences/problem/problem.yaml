@@ -1,0 +1,19 @@
+id: merged-playlists
+title: Merged playlists
+difficulty: medium
+tags: [dp, strings]
+signature:
+  function: countMerges
+  returns: int
+  params:
+    - { name: first, type: string }
+    - { name: second, type: string }
+    - { name: merged, type: string }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - After placing i songs from first and j from second, exactly i + j songs of merged are accounted for.
+  - Let ways[i][j] count the ways to build merged[0..i+j) from the first i songs of first and the first j of second.
+  - The song at merged[i+j-1] came either from first (if it equals first[i-1]) or from second (if it equals second[j-1]); add
+    both cases, modulo 1e9+7. Return 0 straight away if the lengths don't add up.

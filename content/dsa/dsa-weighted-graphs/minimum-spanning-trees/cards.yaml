@@ -1,0 +1,20 @@
+- id: minimum-spanning-trees:def
+  type: basic
+  front: What is a minimum spanning tree?
+  back: A set of V − 1 edges connecting all vertices of an undirected graph, without cycles, with minimum total weight.
+- id: minimum-spanning-trees:cut-card
+  type: cloze
+  text: Cut property - the {{cheapest edge crossing any cut}} of the vertices belongs to some MST.
+- id: minimum-spanning-trees:kruskal-card
+  type: basic
+  front: How does Kruskal's algorithm work?
+  back: Sort edges by weight; add each edge unless its endpoints are already connected (union-find); stop at V − 1 edges.
+- id: minimum-spanning-trees:prim-card
+  type: basic
+  front: How does Prim's algorithm work?
+  back: Grow one tree from a start vertex, repeatedly adding the cheapest edge from the tree to an outside vertex (min-heap).
+- id: minimum-spanning-trees:cost-card
+  type: complexity-recall
+  front: Kruskal's MST with sorting and union-find.
+  time: O(E log E)
+  space: O(V + E)

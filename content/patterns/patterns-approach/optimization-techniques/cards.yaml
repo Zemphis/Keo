@@ -1,0 +1,21 @@
+- id: optimization-techniques:bud
+  type: basic
+  front: Three things to look for in a brute force when optimising?
+  back: Bottlenecks, unnecessary work and duplicated work.
+- id: optimization-techniques:by-hand-card
+  type: basic
+  front: How can solving an example by hand help you optimise?
+  back: Use a big example; whatever shortcut you naturally take (instead of brute force) often is the efficient
+    algorithm.
+- id: optimization-techniques:bcr-card
+  type: basic
+  front: What is the best conceivable runtime, and how do you use it?
+  back: The fastest any solution could be (e.g. O(n) when every input must be read). Once you reach it, stop optimising
+    time.
+- id: optimization-techniques:lookup-loop
+  type: cloze
+  text: An inner loop that only searches for one value is a {{lookup}}; replace it with a hash set or map.
+- id: optimization-techniques:toolbox
+  type: basic
+  front: Which data structure for - seen-before checks, repeated min/max, range sums, most recent unmatched item?
+  back: Hash map/set; heap; prefix sums; stack.

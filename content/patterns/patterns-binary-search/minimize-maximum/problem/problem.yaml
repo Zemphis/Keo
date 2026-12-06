@@ -1,0 +1,21 @@
+id: conveyor-crates
+title: Conveyor crates
+difficulty: hard
+tags: [binary-search, greedy]
+signature:
+  function: minHeaviestTruck
+  returns: long long
+  params:
+    - { name: weights, type: vector<int> }
+    - { name: trucks, type: int }
+    - { name: maxCrates, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - If you guess a weight limit, can you quickly check whether the crates fit into the trucks? Does a larger limit ever
+    make it harder?
+  - Binary search the limit. To check a limit, load crates in order, starting a new truck when the next crate would exceed
+    the weight limit or the truck already holds maxCrates crates.
+  - Search between 0 and the total weight (long long). The check fails if a single crate exceeds the limit or more than
+    `trucks` trucks are needed. The smallest passing limit is the answer.

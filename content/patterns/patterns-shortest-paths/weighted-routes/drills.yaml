@@ -1,0 +1,68 @@
+- id: weighted-routes:broadcast
+  type: mcq
+  prompt: How long does a signal from the source take to reach every node?
+  choices:
+    - The sum of all shortest distances
+    - The maximum shortest distance (or impossible if any node is unreachable)
+    - The minimum shortest distance
+    - The number of edges
+  answer: 1
+  explanation: >-
+    All nodes receive it in parallel; the last one to receive it is the farthest.
+- id: weighted-routes:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <climits>
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        int n = 5;
+        std::vector<std::vector<std::pair<int, int>>> adj(n);
+        int links[4][3] = {{0, 1, 2}, {0, 2, 9}, {1, 2, 3}, {2, 3, 1}};
+        for (auto& l : links) adj[l[0]].push_back({l[1], l[2]});
+        std::vector<long long> dist(n, LLONG_MAX);
+        std::priority_queue<std::pair<long long, int>, std::vector<std::pair<long long, int>>, std::greater<>> pq;
+        dist[0] = 0;
+        pq.push({0, 0});
+        while (!pq.empty()) {
+            auto [d, u] = pq.top(); pq.pop();
+            if (d > dist[u]) continue;
+            for (auto [v, w] : adj[u])
+                if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }
+        }
+        for (long long d : dist) std::cout << (d == LLONG_MAX ? -1 : d) << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 2 5 6 -1 \n"
+  explanation: >-
+    0 → 1 costs 2; 0 → 1 → 2 costs 5 (cheaper than the direct 9); 3 is one more; node 4 has no incoming links.
+- id: weighted-routes:direction
+  type: mcq
+  prompt: Links are one-way. How many adjacency entries does each link add?
+  choices: ['One', 'Two', 'Zero', 'It depends on the weight']
+  answer: 0
+  explanation: >-
+    Only u → v. Adding v → u would allow travel against the link's direction.
+- id: weighted-routes:overflow
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Never add an edge weight to the unreachable sentinel LLONG_MAX, or the sum will ___.
+  blanks: [[overflow]]
+  explanation: >-
+    Dijkstra only relaxes from popped nodes, which are reachable; extra arithmetic on distances should check the sentinel.
+- id: weighted-routes:once
+  type: mcq
+  prompt: You need the cheapest cost from one source to 1000 different targets. What's efficient?
+  choices:
+    - 1000 Dijkstra runs, one per target
+    - One Dijkstra run, then read the 1000 distances
+    - Floyd-Warshall
+    - BFS
+  answer: 1
+  explanation: >-
+    Single-source Dijkstra computes distances to every node at once.

@@ -1,0 +1,27 @@
+- id: dijkstra:loop
+  type: code-recall
+  front: The main loop of Dijkstra with a min-heap of {dist, vertex} and stale-entry skipping.
+  back: |
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj[u])
+            if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; pq.push({dist[v], v}); }
+    }
+- id: dijkstra:why-final
+  type: basic
+  front: Why is the closest unfinished vertex's distance final in Dijkstra?
+  back: Any other path to it leaves the finished set through an unfinished vertex that is already at least as far, and
+    non-negative edges can't make it cheaper.
+- id: dijkstra:cost-card
+  type: complexity-recall
+  front: Dijkstra's algorithm with a binary heap.
+  time: O((V + E) log V)
+  space: O(V + E)
+- id: dijkstra:negative-card
+  type: cloze
+  text: Dijkstra fails with {{negative edge weights}}; use Bellman-Ford instead.
+- id: dijkstra:path
+  type: basic
+  front: How do you recover the actual shortest path after Dijkstra?
+  back: Record parent[v] = u whenever dist[v] improves through u, then follow parents back from the target and reverse.

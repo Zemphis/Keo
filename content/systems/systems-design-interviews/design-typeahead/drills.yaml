@@ -1,0 +1,62 @@
+- id: design-typeahead:topk
+  type: mcq
+  prompt: Why does each trie node store its own top-k completions?
+  choices:
+    - To save memory
+    - So a request needs only a walk to the prefix's node, not a search of its huge subtree
+    - Tries can't store words
+    - To support deletions
+  answer: 1
+  explanation: >-
+    Precomputation makes lookups O(prefix length).
+- id: design-typeahead:update
+  type: mcq
+  prompt: How is the suggestion data usually kept up to date?
+  choices:
+    - Update every ancestor's top-k list on every search in real time
+    - Log queries, aggregate counts in periodic batch jobs, rebuild and swap the structure
+    - Never update it
+    - Ask users to submit suggestions
+  answer: 1
+  explanation: >-
+    Batch rebuilds avoid a flood of writes; a streaming job can add fast-moving trends.
+- id: design-typeahead:debounce
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Waiting for a short pause in typing before sending a request is called ___.
+  blanks: [[debouncing, debounce]]
+  explanation: >-
+    It cuts the number of requests without hurting the experience.
+- id: design-typeahead:stale
+  type: mcq
+  prompt: A slow response for "ca" arrives after the response for "cak". What should the client do?
+  choices:
+    - Show the "ca" results
+    - Ignore it, since a newer prefix has already been answered
+    - Merge both lists
+    - Retry both requests
+  answer: 1
+  explanation: >-
+    Only results for the current input should be displayed.
+- id: design-typeahead:shard
+  type: mcq
+  prompt: Sharding the trie by first letter gives very uneven load. Why, and what helps?
+  choices:
+    - Letters are random; nothing helps
+    - Some letters start far more queries; assign prefix ranges by measured load
+    - Tries can't be sharded
+    - Use more letters per node
+  answer: 1
+  explanation: >-
+    Balance by traffic, not by alphabet.
+- id: design-typeahead:cache
+  type: mcq
+  prompt: Which responses benefit most from CDN caching?
+  choices:
+    - Personalised suggestions
+    - Suggestions for short, popular prefixes, identical for everyone
+    - Login requests
+    - Query logs
+  answer: 1
+  explanation: >-
+    They are requested constantly and change slowly.

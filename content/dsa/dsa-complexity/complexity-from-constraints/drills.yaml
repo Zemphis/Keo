@@ -1,0 +1,87 @@
+- id: complexity-from-constraints:ops-per-second
+  type: mcq
+  prompt: Roughly how many simple operations per second should you assume for compiled C++?
+  choices: ['10^4', '10^6', '10^8', '10^12']
+  answer: 2
+  explanation: >-
+    About $10^8$ is the usual rule of thumb. It is only accurate to within a factor of a few, which is enough to
+    choose between complexity classes.
+- id: complexity-from-constraints:n-1e5
+  type: mcq
+  prompt: The constraints say $1 \le n \le 10^5$. Which target complexity fits?
+  choices: [O(n^3), O(n^2), O(n log n), O(2^n)]
+  answer: 2
+  explanation: >-
+    $n^2 = 10^{10}$ operations is far too slow. $n \log n \approx 1.7 \times 10^6$ runs instantly.
+- id: complexity-from-constraints:n-20
+  type: mcq
+  prompt: The constraints say $n \le 20$. What does that suggest?
+  choices:
+    - An O(n) solution must exist
+    - An exponential solution over subsets is probably intended
+    - The input must be sorted
+    - Recursion is not allowed
+  answer: 1
+  explanation: >-
+    $2^{20} \approx 10^6$, so trying every subset (or a bitmask DP) fits easily. Small limits are usually a hint that
+    exponential time is expected.
+- id: complexity-from-constraints:log-billion
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Binary search over 10^9 possible values takes about ___ steps.
+  blanks: [['30', thirty]]
+  explanation: >-
+    $2^{30} \approx 10^9$, so $\log_2 10^9 \approx 30$. Each step halves the range.
+- id: complexity-from-constraints:overflow
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int a = 100000;
+        long long ok = (long long)a * a;
+        long long pairs = (long long)a * (a - 1) / 2;
+        std::cout << ok << ' ' << pairs << "\n";
+    }
+  answer: "10000000000 4999950000\n"
+  explanation: >-
+    Casting `a` to `long long` before multiplying makes the whole product 64-bit. $10^5 \times 10^5 = 10^{10}$ and
+    $10^5 \times 99999 / 2 = 4999950000$; both exceed the `int` limit of about $2.1 \times 10^9$.
+- id: complexity-from-constraints:needs-long-long
+  type: mcq
+  prompt: Which result needs `long long` instead of `int`?
+  choices:
+    - The maximum of 10^5 values each at most 10^9
+    - The sum of 10^5 values each at most 10^9
+    - The index of an element in an array of 10^6
+    - The count of distinct values among 10^5 numbers
+  answer: 1
+  explanation: >-
+    The sum can reach $10^{14}$. A maximum never exceeds the largest value ($10^9$ fits in an int), and indices and
+    counts here stay below $10^6$.
+- id: complexity-from-constraints:bcr
+  type: mcq
+  prompt: >-
+    You need the largest gap between consecutive values of an unsorted array of $n$ numbers and your solution is
+    $O(n)$. What does the best conceivable runtime tell you?
+  choices:
+    - You can still reach O(log n)
+    - O(n) is optimal, because every value must be read
+    - O(1) is possible with hashing
+    - Sorting would make it faster
+  answer: 1
+  explanation: >-
+    Any value could change the answer, so every correct solution reads all $n$ of them. $O(n)$ already matches that
+    lower bound.
+- id: complexity-from-constraints:memory
+  type: mcq
+  prompt: Which table fits comfortably in a 256 MB memory limit?
+  choices:
+    - 10^5 by 10^5 ints
+    - 10^4 by 10^4 long longs
+    - 5000 by 5000 ints
+    - 10^6 by 1000 ints
+  answer: 2
+  explanation: >-
+    $5000^2 \times 4$ bytes is 100 MB. The others need 40 GB, 800 MB and 4 GB.

@@ -1,0 +1,18 @@
+id: letter-families
+title: Letter families
+difficulty: medium
+tags: [hash-map, bit-manipulation]
+signature:
+  function: letterFamilies
+  returns: vector<vector<string>>
+  params:
+    - { name: words, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Two words are in the same family exactly when they contain the same letters, ignoring how often. What single value
+    captures "which letters appear"?
+  - Use a 26-bit mask with bit c set when letter c appears. Words with equal masks belong together.
+  - Keep a hash map from mask to the index of its family. For each word, create a new family the first time its mask
+    appears, then append the word to its family. Families are then in order of first appearance.

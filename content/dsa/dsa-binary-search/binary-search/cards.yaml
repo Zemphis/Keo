@@ -1,0 +1,26 @@
+- id: binary-search:lower-code
+  type: code-recall
+  front: Return the first index i with a[i] >= x in sorted a (or n if none), without the library.
+  back: |
+    int lo = 0, hi = n;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] >= x) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+- id: binary-search:lb-ub
+  type: basic
+  front: What do lower_bound and upper_bound return?
+  back: lower_bound - first element >= x. upper_bound - first element > x. Their difference counts the copies of x.
+- id: binary-search:mid
+  type: cloze
+  text: Compute the midpoint as {{lo + (hi - lo) / 2}} to avoid overflow.
+- id: binary-search:monotonic
+  type: basic
+  front: What property makes a condition binary-searchable?
+  back: It is monotonic - false for a prefix and true for the rest (or the reverse).
+- id: binary-search:range-count
+  type: code-recall
+  front: Count values in [L, R] in a sorted vector a with the standard library.
+  back: |
+    upper_bound(a.begin(), a.end(), R) - lower_bound(a.begin(), a.end(), L)

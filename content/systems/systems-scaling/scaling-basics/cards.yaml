@@ -1,0 +1,19 @@
+- id: scaling-basics:up-out
+  type: basic
+  front: Vertical vs horizontal scaling?
+  back:
+    Vertical - a bigger machine, simple but limited and a single point of failure. Horizontal - more machines, needs stateless
+    design, scales further and tolerates failures.
+- id: scaling-basics:state-homes
+  type: basic
+  front: Where does state go when app servers are stateless?
+  back:
+    Databases for business data, a distributed cache or tokens for sessions, object storage for files, queues for background
+    work.
+- id: scaling-basics:nines-card
+  type: cloze
+  text: 99.99% availability allows about {{53 minutes}} of downtime per year.
+- id: scaling-basics:series
+  type: basic
+  front: How do availabilities combine in series and in parallel?
+  back: Series - multiply (worse than each). Parallel redundancy - 1 minus the product of failure rates (better than each).

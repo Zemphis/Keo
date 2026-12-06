@@ -1,0 +1,23 @@
+- id: asymptotic-bounds:three-bounds
+  type: basic
+  front: What do O, Ω and Θ each say about how f(n) grows compared with g(n)?
+  back: O is an upper bound (no faster than g), Ω a lower bound (at least as fast), Θ a tight bound (both).
+- id: asymptotic-bounds:interview-o
+  type: cloze
+  text: In interviews "O(...)" usually means the {{tight bound (Θ)}}, so give the tightest bound you can justify.
+- id: asymptotic-bounds:ranking
+  type: basic
+  front: Rank log n, n!, n log n, sqrt(n), 2^n, n^2 from slowest- to fastest-growing.
+  back: log n < sqrt(n) < n log n < n^2 < 2^n < n!
+- id: asymptotic-bounds:bases
+  type: cloze
+  text: Logarithm bases {{don't matter}} in Big-O, but exponent bases {{do}}, e.g. 3^n is not O(2^n).
+- id: asymptotic-bounds:add-multiply
+  type: basic
+  front: When do runtimes of two inputs add, and when do they multiply?
+  back: Work done one step after another adds (O(a + b)); work done for each step of an outer loop multiplies
+    (O(a * b)).
+- id: asymptotic-bounds:efficient
+  type: cloze
+  text: '{{Polynomial}} time is the usual working definition of an efficient algorithm; {{exponential}} time only
+    works for small n.'

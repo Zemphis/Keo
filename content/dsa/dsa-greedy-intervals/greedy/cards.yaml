@@ -1,0 +1,25 @@
+- id: greedy:property
+  type: basic
+  front: When is a greedy algorithm correct?
+  back: When the locally best choice is always part of some optimal solution and what remains is a smaller instance of
+    the same problem.
+- id: greedy:counterexample
+  type: basic
+  front: Give a coin system where "largest coin first" fails.
+  back: Coins {1, 3, 4}, amount 6 - greedy uses 4 + 1 + 1, optimal is 3 + 3.
+- id: greedy:activity-code
+  type: code-recall
+  front: Maximum number of non-overlapping meetings (pairs {start, end}, end exclusive).
+  back: |
+    sort(m.begin(), m.end(), [](auto& a, auto& b) { return a.second < b.second; });
+    int count = 0, freeAt = INT_MIN;
+    for (auto& [s, e] : m)
+        if (s >= freeAt) { count++; freeAt = e; }
+- id: greedy:arguments
+  type: basic
+  front: Name the two standard ways to argue a greedy algorithm is optimal.
+  back: Greedy stays ahead (never behind any other solution step by step) and the exchange argument (swap in the greedy
+    choice without loss).
+- id: greedy:activity-rule-card
+  type: cloze
+  text: For maximum non-overlapping intervals, sort by {{end time}} and take each interval that fits.

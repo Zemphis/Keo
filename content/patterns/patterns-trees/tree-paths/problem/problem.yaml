@@ -1,0 +1,22 @@
+id: zigzag-trail
+title: Zigzag trail
+difficulty: hard
+tags: [tree, dfs]
+signature:
+  function: longestZigzag
+  returns: int
+  params:
+    - { name: vals, type: vector<int> }
+    - { name: left, type: vector<int> }
+    - { name: right, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The best trail may bend at any node and need not pass through the root. What can a node pass up to its parent, and
+    what should it just record?
+  - For each node compute the longest valid trail going down from it. A child's trail can be used only if the child's value
+    has the opposite parity. The best trail bending at the node joins the two longest usable child trails.
+  - Process nodes children-first (post-order). down[u] = 1 + max over usable children of down[child]; best = max(best, 1 +
+    the two largest usable down values). Always process every child, even ones you can't use. Watch the parity of negative
+    values.

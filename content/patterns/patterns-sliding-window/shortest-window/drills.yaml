@@ -1,0 +1,91 @@
+- id: shortest-window:loop-shape
+  type: mcq
+  prompt: In the shortest-valid-window loop, when do you shrink the left edge?
+  choices:
+    - While the window is invalid
+    - While the window is valid, recording the length each time
+    - Only when the window reaches size k
+    - Never; only the right edge moves
+  answer: 1
+  explanation: >-
+    For the shortest window you squeeze a valid window as small as it can go. Shrinking while invalid is the
+    "longest" loop.
+- id: shortest-window:record-first
+  type: mcq
+  prompt: Inside `while (valid())`, what is the right order?
+  choices:
+    - Remove a[l], increment l, then record r - l + 1
+    - Record r - l + 1, then remove a[l] and increment l
+    - Record r - l, then remove a[l]
+    - Only record after the loop ends
+  answer: 1
+  explanation: >-
+    The window is known to be valid at the top of the loop, so record it first. Removing first can measure a window
+    that is no longer valid.
+- id: shortest-window:met-counter
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The window is valid exactly when the number of requirements met equals the number of types whose need is
+    greater than ___.
+  blanks: [['0', zero]]
+  explanation: >-
+    Types with zero need are always satisfied, so only positive needs are counted as requirements.
+- id: shortest-window:threshold
+  type: mcq
+  prompt: >-
+    Each stall adds `amount` units (possibly more than 1). Which test correctly increments `met` when type `t`
+    becomes satisfied?
+  choices:
+    - if (have[t] == need[t]) met++;
+    - if (!before && have[t] >= need[t]) met++;   // before = satisfied before adding
+    - if (have[t] > 0) met++;
+    - met++ every time
+  answer: 1
+  explanation: >-
+    A large amount can jump past `need[t]` without ever equalling it, so test whether it went from unsatisfied to
+    satisfied.
+- id: shortest-window:predict
+  type: predict-output
+  prompt: This finds the shortest window containing at least two 1s. What does it print?
+  code: |
+    #include <climits>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {1, 0, 0, 1, 1, 0, 1};
+        int ones = 0, l = 0, best = INT_MAX;
+        for (int r = 0; r < (int)a.size(); r++) {
+            ones += a[r];
+            while (ones >= 2) {
+                if (r - l + 1 < best) best = r - l + 1;
+                ones -= a[l++];
+            }
+        }
+        std::cout << best << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    The first valid window is [1, 0, 0, 1] (length 4). Later the window [1, 1] at indices 3–4 is valid with length
+    2, which nothing beats.
+- id: shortest-window:cost
+  type: complexity-pick
+  prompt: What is the time complexity of the shortest-window scan over $n$ stalls and $m$ types with the `met` counter?
+  measure: time
+  choices: [O(n + m), O(n * m), O(n log n), O(n^2)]
+  answer: 0
+  explanation: >-
+    Each index is added and removed at most once with $O(1)$ work; setting up the count arrays is $O(m)$. Rechecking
+    every type each step would be $O(n \cdot m)$.
+- id: shortest-window:none
+  type: mcq
+  prompt: The loop finishes and `best` is still `INT_MAX`. What does that mean?
+  choices:
+    - The shortest window has length INT_MAX
+    - No window was ever valid
+    - The input was empty
+    - The answer is n
+  answer: 1
+  explanation: >-
+    `best` only changes when a valid window is seen. Translate the sentinel into whatever the problem says to return
+    for "impossible".

@@ -1,0 +1,32 @@
+- id: shortest-window:template
+  type: code-recall
+  front: The loop for the shortest window that satisfies a requirement.
+  back: |
+    for (int r = 0; r < n; r++) {
+        add(r);
+        while (valid()) {
+            best = min(best, r - l + 1);
+            remove(l++);
+        }
+    }
+- id: shortest-window:vs-longest
+  type: basic
+  front: How does the shortest-window loop differ from the longest-window loop?
+  back: Shortest shrinks while valid and records inside the loop; longest shrinks while invalid and records after it.
+- id: shortest-window:met
+  type: cloze
+  text: Keep a counter of requirements met and update it only when a count {{crosses its threshold}}, so checking
+    validity is O(1).
+- id: shortest-window:weighted
+  type: basic
+  front: Why compare "satisfied before" with "satisfied after" instead of testing have == need?
+  back: When items add more than one unit, a count can jump past the need without ever equalling it.
+- id: shortest-window:monotone
+  type: cloze
+  text: A requirement like "contains at least…" stays met when the window {{grows}}, which is why both pointers only
+    move right.
+- id: shortest-window:cost-card
+  type: complexity-recall
+  front: Shortest window meeting per-type requirements, n elements and m types, with a met counter.
+  time: O(n + m)
+  space: O(m)

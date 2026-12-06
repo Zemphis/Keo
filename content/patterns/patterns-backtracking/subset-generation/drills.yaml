@@ -1,0 +1,54 @@
+- id: subset-generation:count
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A set of 10 items has ___ non-empty subsets.
+  blanks: [['1023']]
+  explanation: >-
+    $2^{10} = 1024$ subsets, minus the empty one.
+- id: subset-generation:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 1, 4, 2};
+        int n = a.size(), count = 0;
+        for (int mask = 1; mask < (1 << n); mask++) {
+            int sum = 0;
+            for (int i = 0; i < n; i++)
+                if (mask & (1 << i)) sum += a[i];
+            if (sum >= 5 && sum <= 6) count++;
+        }
+        std::cout << count << "\n";
+    }
+  answer: "4\n"
+  explanation: >-
+    The subsets are {3, 2}, {1, 4}, {4, 2} and {3, 1, 2}: sums 5, 5, 6 and 6.
+- id: subset-generation:prune-negative
+  type: mcq
+  prompt: Values can be negative. Can you stop exploring when the running sum exceeds the upper bound?
+  choices:
+    - Yes, always
+    - No; a later negative value could bring the sum back into range
+    - Only for the first item
+    - Only if the bound is positive
+  answer: 1
+  explanation: >-
+    That pruning is only valid when every remaining value is non-negative.
+- id: subset-generation:cost
+  type: complexity-pick
+  prompt: What is the time of bitmask enumeration that sums each subset from scratch?
+  measure: time
+  choices: [O(2^n), O(2^n * n), O(n^2), O(n!)]
+  answer: 1
+  explanation: >-
+    $2^n$ masks, each scanned bit by bit.
+- id: subset-generation:equal
+  type: mcq
+  prompt: Items are [5, 5]. How many non-empty subsets have sum 5?
+  choices: ['1', '2', '3', '0']
+  answer: 1
+  explanation: >-
+    {first 5} and {second 5} are different subsets of items, even though their values are equal.

@@ -1,0 +1,46 @@
+- id: nosql:sessions
+  type: mcq
+  prompt: User sessions are always read and written by session id. Which family fits best?
+  choices: [Graph, Key-value, Relational with many joins, Wide-column with range scans]
+  answer: 1
+  explanation: >-
+    Every access is a single-key get or put.
+- id: nosql:catalogue
+  type: mcq
+  prompt: Products have very different attributes by category and are always loaded whole. Which family fits best?
+  choices: [Document, Graph, Key-value with opaque blobs only, A single wide relational table]
+  answer: 0
+  explanation: >-
+    Documents hold nested, varying fields and are read in one fetch.
+- id: nosql:fraud
+  type: mcq
+  prompt: '"Find accounts within three money transfers of a flagged account." Which family fits best?'
+  choices: [Key-value, Document, Wide-column, Graph]
+  answer: 3
+  explanation: >-
+    Multi-hop traversals are what graph stores are built for.
+- id: nosql:give-up
+  type: mcq
+  prompt: What do most NoSQL stores give up compared with relational databases?
+  choices:
+    - Fast reads by key
+    - General joins and transactions across many rows
+    - Storing data on disk
+    - Horizontal scaling
+  answer: 1
+  explanation: >-
+    Many limit transactions to one key or partition and leave joins to the application.
+- id: nosql:wide
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In a wide-column store, the ___ key decides which machine holds a row, and the clustering key sorts rows within it.
+  blanks: [[partition]]
+  explanation: >-
+    Queries that name one partition key are served by one partition.
+- id: nosql:payments
+  type: mcq
+  prompt: An order must atomically reserve stock, record a payment and create a shipment. Which store is the safest default?
+  choices: [A relational database, A key-value cache, A graph database, A CDN]
+  answer: 0
+  explanation: >-
+    Multi-entity transactions with constraints are the relational model's strength.

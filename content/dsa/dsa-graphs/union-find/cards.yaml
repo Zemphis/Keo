@@ -1,0 +1,34 @@
+- id: union-find:dsu-code
+  type: code-recall
+  front: find with path halving, and unite by size, for a DSU with parent and size vectors.
+  back: |
+    int find(int x) {
+        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+        return x;
+    }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (size[a] < size[b]) swap(a, b);
+        parent[b] = a; size[a] += size[b];
+        return true;
+    }
+- id: union-find:optimisations
+  type: basic
+  front: What two optimisations make union-find nearly constant time?
+  back: Union by size/rank (attach the smaller tree under the larger) and path compression (point visited nodes at the
+    root).
+- id: union-find:cost-card
+  type: complexity-recall
+  front: A union-find operation with path compression and union by size (amortized).
+  time: O(α(n))
+  space: O(n)
+  explanation: α is the inverse Ackermann function, at most 4 in practice.
+- id: union-find:cycle-card
+  type: cloze
+  text: When processing undirected edges, an edge whose endpoints already have the same root {{closes a cycle}}.
+- id: union-find:uses
+  type: basic
+  front: Name three common uses of union-find.
+  back: Connectivity as edges arrive, cycle detection in undirected graphs, Kruskal's MST (also grouping by shared
+    attributes).

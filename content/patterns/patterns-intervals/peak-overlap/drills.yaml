@@ -1,0 +1,55 @@
+- id: peak-overlap:ties
+  type: mcq
+  prompt: For half-open meetings, one ends at 10 and another starts at 10. Which event is processed first?
+  choices: [The start, The end, Either, Both are skipped]
+  answer: 1
+  explanation: >-
+    The meetings don't overlap, so the room must be freed before it is counted as used again.
+- id: peak-overlap:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> m = {{0, 30, 4}, {5, 10, 2}, {15, 20, 3}, {20, 25, 6}};
+        std::vector<std::pair<long long, long long>> ev;
+        for (auto& x : m) { ev.push_back({x[0], x[2]}); ev.push_back({x[1], -x[2]}); }
+        std::sort(ev.begin(), ev.end());
+        long long cur = 0, peak = 0;
+        for (auto& [t, d] : ev) { cur += d; peak = std::max(peak, cur); }
+        std::cout << peak << "\n";
+    }
+  answer: "10\n"
+  explanation: >-
+    During [20, 25) the 4-chair and 6-chair meetings overlap: 10. At time 20 the 3-chair meeting ends before the 6-chair one
+    starts.
+- id: peak-overlap:heap
+  type: mcq
+  prompt: In the min-heap alternative, what does the heap hold?
+  choices:
+    - Start times of all meetings
+    - End times of the meetings currently in progress
+    - Meeting lengths
+    - Room numbers
+  answer: 1
+  explanation: >-
+    Before adding a meeting, pop the end times that have passed; the heap size is the number of rooms in use.
+- id: peak-overlap:diff-array
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: When times are small integers, a ___ array with +w at starts and −w at ends, followed by prefix sums, avoids sorting.
+  blanks: [[difference]]
+  explanation: >-
+    Prefix sums of the difference array give the active total at every time step.
+- id: peak-overlap:cost
+  type: complexity-pick
+  prompt: What is the time of a sweep line over $n$ intervals?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(T) for the time range]
+  answer: 1
+  explanation: >-
+    Sorting the 2n events dominates.

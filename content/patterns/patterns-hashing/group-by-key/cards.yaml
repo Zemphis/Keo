@@ -1,0 +1,15 @@
+- id: group-by-key:template-card
+  type: basic
+  front: How do you group items by equivalence with a hash map?
+  back: Compute a canonical key per item; map key → group index (new key → new group); append the item to its group.
+- id: group-by-key:key-test
+  type: basic
+  front: What two properties must a grouping key have?
+  back: Equivalent items must get equal keys, and non-equivalent items must get different keys.
+- id: group-by-key:keys
+  type: basic
+  front: Keys for anagrams, same letter set, and constant-shift strings?
+  back: Sorted letters (or counts); a 26-bit letter mask; differences between consecutive letters mod 26.
+- id: group-by-key:order-card
+  type: cloze
+  text: Map each key to its group's {{index}} so groups stay in order of first appearance.

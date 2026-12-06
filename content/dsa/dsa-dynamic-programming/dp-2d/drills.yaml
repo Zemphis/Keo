@@ -1,0 +1,80 @@
+- id: dp-2d:grid-transition
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For right/down grid paths, dp[r][c] = dp[r-1][c] + ___.
+  blanks: [['dp[r][c-1]', 'dp[r][c - 1]']]
+  explanation: >-
+    The last move came either from the cell above or from the cell to the left.
+- id: dp-2d:lcs-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    int lcs(const std::string& a, const std::string& b) {
+        int n = a.size(), m = b.size();
+        std::vector<std::vector<int>> dp(n + 1, std::vector<int>(m + 1, 0));
+        for (int i = 1; i <= n; i++)
+            for (int j = 1; j <= m; j++)
+                dp[i][j] = (a[i - 1] == b[j - 1]) ? dp[i - 1][j - 1] + 1 : std::max(dp[i - 1][j], dp[i][j - 1]);
+        return dp[n][m];
+    }
+
+    int main() {
+        std::cout << lcs("kitten", "sitting") << ' ' << lcs("abc", "xyz") << ' ' << lcs("abc", "abc") << "\n";
+    }
+  answer: "4 0 3\n"
+  explanation: >-
+    "kitten" and "sitting" share "ittn" in order. "abc" and "xyz" share nothing; identical strings share themselves.
+- id: dp-2d:lcs-mismatch
+  type: mcq
+  prompt: In LCS, when `a[i-1] != b[j-1]`, what is `dp[i][j]`?
+  choices:
+    - dp[i-1][j-1]
+    - max(dp[i-1][j], dp[i][j-1])
+    - dp[i-1][j-1] + 1
+    - '0'
+  answer: 1
+  explanation: >-
+    At least one of the two last characters isn't in the common subsequence, so drop one and keep the better result.
+- id: dp-2d:extra-row
+  type: mcq
+  prompt: Why do string DPs usually use an `(n + 1) × (m + 1)` table?
+  choices:
+    - To avoid overflow
+    - Row 0 and column 0 represent empty prefixes, which removes special cases
+    - The last row stores the answer twice
+    - C++ requires it
+  answer: 1
+  explanation: >-
+    Indexing by prefix length gives the empty prefix a slot, so base cases sit in the table naturally.
+- id: dp-2d:space
+  type: complexity-pick
+  prompt: What space does LCS need if you keep only two rows, for strings of lengths n and m?
+  measure: space
+  choices: [O(1), O(m), O(n m), O(n + m)^2]
+  answer: 1
+  explanation: >-
+    Each row has m + 1 entries and only the previous row is read. Reconstructing the subsequence, however, needs the
+    full table.
+- id: dp-2d:paths-count
+  type: mcq
+  prompt: How many right/down paths cross an open grid of 2 rows and 4 columns, corner to corner?
+  choices: ['3', '4', '6', '8']
+  answer: 1
+  explanation: >-
+    You make 3 right moves and 1 down move; choosing when to go down gives $\binom{4}{1} = 4$ paths.
+- id: dp-2d:impossible
+  type: mcq
+  prompt: In a "maximum value path" grid DP with blocked cells, what goes wrong if blocked cells are stored as 0?
+  choices:
+    - Nothing
+    - A path could seem to pass through a blocked cell, since 0 looks like a reachable cell with no value
+    - The table becomes too large
+    - It runs slower
+  answer: 1
+  explanation: >-
+    Unreachable needs its own marker (like a very negative value) that is never extended.

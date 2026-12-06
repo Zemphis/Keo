@@ -1,0 +1,26 @@
+- id: hashing-internals:bucket-index
+  type: basic
+  front: How does a hash table decide which bucket a key goes in?
+  back: It computes hash(key) and takes it modulo the number of buckets.
+- id: hashing-internals:two-strategies
+  type: basic
+  front: Name the two main ways hash tables resolve collisions.
+  back: Separate chaining (a list per bucket, used by std::unordered_map) and open addressing (probe for another
+    slot, e.g. linear probing).
+- id: hashing-internals:tombstones
+  type: cloze
+  text: In open addressing, deleted slots become {{tombstones}} so lookups don't stop early.
+- id: hashing-internals:rehash
+  type: basic
+  front: What happens when a hash table's load factor gets too high, and why is it still O(1) amortized?
+  back: It allocates more buckets (about double) and reinserts every key. Geometric growth makes the total rehash
+    work O(n) over n inserts.
+- id: hashing-internals:worst-case
+  type: cloze
+  text: When many keys collide, hash table operations degrade to {{O(n)}}; adversarial keys can cause this on
+    purpose.
+- id: hashing-internals:pack-pair
+  type: code-recall
+  front: Pack two ints r and c into a single long long key for an unordered_set.
+  back: |
+    long long key = ((long long)r << 32) | (unsigned int)c;

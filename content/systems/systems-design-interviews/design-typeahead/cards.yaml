@@ -1,0 +1,15 @@
+- id: design-typeahead:structure
+  type: basic
+  front: The core data structure for autocomplete.
+  back: A trie (or prefix → list table) where each node stores its precomputed top-k completions.
+- id: design-typeahead:build
+  type: basic
+  front: How is the autocomplete data built?
+  back: Log queries, aggregate counts periodically (weighting recent ones), filter, build a new structure, swap atomically.
+- id: design-typeahead:client
+  type: basic
+  front: Two client-side techniques for autocomplete.
+  back: Debounce keystrokes, and ignore or cancel responses for outdated prefixes.
+- id: design-typeahead:lookup
+  type: cloze
+  text: With top-k stored per node, a suggestion lookup costs {{O(prefix length)}}.

@@ -1,0 +1,100 @@
+- id: hashing-internals:deterministic
+  type: mcq
+  prompt: Which property must every hash function have for a hash table to work at all?
+  choices:
+    - It never produces collisions
+    - It returns the same value for the same key every time
+    - It returns values smaller than the number of buckets
+    - It is cryptographically secure
+  answer: 1
+  explanation: >-
+    If a key hashed differently on lookup than on insert, the table would search the wrong bucket. Collisions are
+    unavoidable and handled separately; the modulo step takes care of the range.
+- id: hashing-internals:chaining
+  type: mcq
+  prompt: How does `std::unordered_map` handle collisions?
+  choices:
+    - Linear probing
+    - Separate chaining (a list of entries per bucket)
+    - It rejects the second key
+    - It stores colliding keys in a std::map
+  answer: 1
+  explanation: >-
+    The standard library uses buckets of linked nodes. That is also why references to its elements stay valid when
+    the table rehashes.
+- id: hashing-internals:probe
+  type: predict-output
+  prompt: This program inserts keys into a 7-slot table with linear probing. What does it print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> table(7, -1);
+        for (int key : {10, 3, 17, 24}) {
+            int i = key % 7;
+            while (table[i] != -1) i = (i + 1) % 7;
+            table[i] = key;
+            std::cout << i << ' ';
+        }
+        std::cout << "\n";
+    }
+  answer: "3 4 5 6 \n"
+  explanation: >-
+    All four keys are 3 mod 7. The first takes slot 3 and each later key probes forward to the next free slot, forming
+    a cluster in slots 3 to 6.
+- id: hashing-internals:tombstone
+  type: mcq
+  prompt: In open addressing, why is a deleted slot marked with a tombstone instead of being emptied?
+  choices:
+    - To save memory
+    - So lookups keep probing past it and still find keys placed further along
+    - Because the key can't be destroyed
+    - To make the load factor smaller
+  answer: 1
+  explanation: >-
+    A later key may have been placed after the deleted one by probing. An empty slot would stop the lookup early and
+    report that key as missing.
+- id: hashing-internals:load-factor
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The load factor of a hash table is the number of entries divided by the number of ___.
+  blanks: [[buckets, slots]]
+  explanation: >-
+    $\alpha = n / m$. When it passes the maximum load factor, the table adds buckets and rehashes to keep buckets
+    short.
+- id: hashing-internals:rehash-cost
+  type: complexity-pick
+  prompt: >-
+    A hash table doubles its buckets and rehashes when its load factor passes 1. What is the total time of $n$
+    insertions with a good hash function?
+  measure: time
+  choices: [O(n) on average, O(n log n), O(n^2), O(n) worst case for any keys]
+  answer: 0
+  explanation: >-
+    Each rehash is $O(\text{size})$, but sizes double, so the rehashing sums to $O(n)$, just like vector growth. The
+    bound is on average: colliding keys can still make it worse.
+- id: hashing-internals:pair-key
+  type: mcq
+  prompt: '`std::unordered_set<std::pair<int, int>> s;` does not compile. Which fix works?'
+  choices:
+    - Add #include <utility>
+    - Pack the pair into a long long key, or supply a hash functor
+    - Use std::unordered_set<int, int>
+    - Call s.reserve first
+  answer: 1
+  explanation: >-
+    The standard library has no `std::hash` for `std::pair`. Packing both ints into a 64-bit integer, writing your own
+    hash, or switching to `std::set` (which only needs `<`) all work.
+- id: hashing-internals:order
+  type: mcq
+  prompt: Your program prints the keys of an `unordered_map` in a loop. What can you rely on about the order?
+  choices:
+    - Insertion order
+    - Sorted order
+    - Nothing; it depends on hashes and bucket counts
+    - Reverse insertion order
+  answer: 2
+  explanation: >-
+    Iteration order is unspecified and can change after a rehash or with a different standard library. Sort the keys
+    or use `std::map` when order matters.

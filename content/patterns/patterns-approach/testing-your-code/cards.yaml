@@ -1,0 +1,20 @@
+- id: testing-your-code:routine
+  type: basic
+  front: What is the routine for testing code in an interview?
+  back: Read it as a reviewer, check hot spots, trace a small non-trivial example, run through edge cases, fix bugs at
+    their cause.
+- id: testing-your-code:hot-spots
+  type: basic
+  front: Name five bug hot spots to check.
+  back: Loop bounds, recursion base cases, integer overflow, empty containers, iterator invalidation (also initial
+    values, % and /).
+- id: testing-your-code:edge-cases
+  type: basic
+  front: Standard edge cases to consider?
+  back: Empty, single element, all equal, sorted or reversed, negatives and zero, extreme values, no answer.
+- id: testing-your-code:fix-cause
+  type: cloze
+  text: When a test fails, fix the {{cause}}, not the {{symptom}}, and re-test.
+- id: testing-your-code:fresh-example
+  type: cloze
+  text: Trace an example {{different}} from the one you designed the algorithm with.

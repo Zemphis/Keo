@@ -1,0 +1,60 @@
+- id: dp-2d-pattern:family-seq
+  type: mcq
+  prompt: '"Fewest insertions and deletions to turn one word into another." Which 2-D DP family?'
+  choices: [Grid, Two sequences, Intervals, None]
+  answer: 1
+  explanation: >-
+    dp[i][j] over prefixes of the two words, looking at their last characters.
+- id: dp-2d-pattern:family-interval
+  type: mcq
+  prompt: '"Minimum cost to merge adjacent piles into one, paying the merged size each time." Which family?'
+  choices: [Grid, Two sequences, Intervals, Take or skip]
+  answer: 2
+  explanation: >-
+    The cost of merging a range depends on where the final merge splits it.
+- id: dp-2d-pattern:order
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Interval DP fills dp[l][r] in order of increasing range ___.
+  blanks: [[length, size]]
+  explanation: >-
+    A range's transitions use strictly shorter ranges, which must be ready first.
+- id: dp-2d-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        int R = 3, C = 3;
+        std::vector<std::vector<long long>> dp(R, std::vector<long long>(C, 0));
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < C; c++) {
+                if (r == 0 || c == 0) { dp[r][c] = 1; continue; }
+                dp[r][c] = dp[r - 1][c] + dp[r][c - 1];
+            }
+        std::cout << dp[R - 1][C - 1] << "\n";
+    }
+  answer: "6\n"
+  explanation: >-
+    Right/down paths across a 3 × 3 grid: choose when to make the 2 down moves among 4 moves, C(4, 2) = 6.
+- id: dp-2d-pattern:limit
+  type: mcq
+  prompt: A 1-D problem adds "using at most k operations". How does the DP usually change?
+  choices:
+    - It becomes greedy
+    - Add an index for the number of operations used, dp[i][j]
+    - Sort the input
+    - Nothing changes
+  answer: 1
+  explanation: >-
+    The limit becomes part of the state; each transition uses one more unit or doesn't.
+- id: dp-2d-pattern:cost
+  type: complexity-pick
+  prompt: What is the typical time of interval DP over n elements with a split-point loop?
+  measure: time
+  choices: [O(n), O(n^2), O(n^3), O(2^n)]
+  answer: 2
+  explanation: >-
+    About n² ranges, each trying up to n split points.

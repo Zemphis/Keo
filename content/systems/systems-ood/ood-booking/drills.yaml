@@ -1,0 +1,62 @@
+- id: ood-booking:state
+  type: mcq
+  prompt: Where does "seat 14 is held" belong?
+  choices:
+    - In the Seat class, permanently
+    - In the event's per-seat status, since the same seat has different states for different events
+    - In the Venue
+    - In the PricingPolicy
+  answer: 1
+  explanation: >-
+    The physical seat is shared across events; its status is per event.
+- id: ood-booking:expiry
+  type: mcq
+  prompt: Why check a hold's validity when payment confirms, not only when the hold is created?
+  choices:
+    - Payments are slow
+    - The hold may have expired and the seats been taken by someone else in the meantime
+    - Holds never expire
+    - To recompute the price
+  answer: 1
+  explanation: >-
+    Late confirmations must fail rather than double-book.
+- id: ood-booking:race
+  type: mcq
+  prompt: Two customers try to hold seat 14 at the same instant. Which approach prevents both succeeding?
+  choices:
+    - Check availability, then write, with no synchronisation
+    - A conditional update that only changes rows still available, checking the number of rows changed
+    - Retrying both
+    - Caching the seat map
+  answer: 1
+  explanation: >-
+    The database applies the check and the write atomically.
+- id: ood-booking:lock-order
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: When locking several seats, always lock them in ascending ___ order to avoid deadlock.
+  blanks: [[id, seat id, seat]]
+  explanation: >-
+    A global lock order prevents circular waits.
+- id: ood-booking:all-or-nothing
+  type: mcq
+  prompt: A customer requests seats 5, 6 and 7, but 6 is taken. What should tryHold do?
+  choices:
+    - Hold 5 and 7
+    - Hold none of them
+    - Hold 6 anyway
+    - Hold all three
+  answer: 1
+  explanation: >-
+    Holds are all or nothing; the customer can choose again.
+- id: ood-booking:pricing
+  type: mcq
+  prompt: Why store the price in the hold?
+  choices:
+    - To save memory
+    - So the price can't change while the customer is paying
+    - Because PricingPolicy is slow
+    - It isn't necessary
+  answer: 1
+  explanation: >-
+    Dynamic pricing could otherwise change the total between selection and payment.

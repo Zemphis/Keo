@@ -1,0 +1,67 @@
+- id: two-pointers-pattern:which
+  type: mcq
+  prompt: '"Given a sorted list of prices, find two that add up closest to a budget." Which technique fits?'
+  choices: [Opposite-end two pointers, Fast and slow pointers, A stack, Prefix sums]
+  answer: 0
+  explanation: >-
+    Sorted data and a pair question: move the ends inward depending on whether the sum is too small or too large.
+- id: two-pointers-pattern:inplace
+  type: mcq
+  prompt: '"Remove every duplicate from a sorted array in place and return the new length." Which variant?'
+  choices: [Opposite ends, Read and write pointers in the same direction, Fast and slow, Binary search]
+  answer: 1
+  explanation: >-
+    The write pointer keeps the deduplicated prefix while the read pointer scans everything.
+- id: two-pointers-pattern:cycle
+  type: mcq
+  prompt: '"Each employee names one other employee as their mentor. Starting from Ada, following mentors, do we ever loop?" Which variant?'
+  choices: [Opposite ends, Read and write, Fast and slow pointers, Sliding window]
+  answer: 2
+  explanation: >-
+    Each person points to the next one, so the walk is a sequence that can cycle; Floyd's fast/slow pointers detect it.
+- id: two-pointers-pattern:not-fit
+  type: mcq
+  prompt: Which problem is **not** a good fit for two pointers?
+  choices:
+    - Count pairs in a sorted array with sum below 100
+    - Check whether a string is a palindrome
+    - Count subarrays with sum exactly 0 when values can be negative
+    - Merge two sorted arrays
+  answer: 2
+  explanation: >-
+    With negative values, the pointers can't tell which way to move. Prefix sums with a hash map handle it.
+- id: two-pointers-pattern:count-step
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: On sorted data, if a[l] + a[r] <= x then a[l] pairs validly with every index from l + 1 to r, which is ___ pairs.
+  blanks: [['r - l', 'r-l']]
+  explanation: >-
+    All partners between l + 1 and r are at most a[r], so they also satisfy the inequality.
+- id: two-pointers-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {1, 2, 4, 5, 7};
+        int x = 8, l = 0, r = (int)a.size() - 1;
+        long long count = 0;
+        while (l < r) {
+            if (a[l] + a[r] <= x) { count += r - l; l++; }
+            else r--;
+        }
+        std::cout << count << "\n";
+    }
+  answer: "6\n"
+  explanation: >-
+    The pairs with sum at most 8 are (1,2), (1,4), (1,5), (1,7), (2,4) and (2,5): six of them, counted in a single pass.
+- id: two-pointers-pattern:triples
+  type: complexity-pick
+  prompt: Counting triples by fixing the first element and running two pointers on the rest of a sorted array costs what?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n^3)]
+  answer: 2
+  explanation: >-
+    n choices of the first element, each followed by an $O(n)$ two-pointer pass.

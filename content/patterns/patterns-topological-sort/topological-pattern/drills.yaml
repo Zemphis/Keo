@@ -1,0 +1,79 @@
+- id: topological-pattern:cue
+  type: mcq
+  prompt: Which problem is a topological sort in disguise?
+  choices:
+    - Find the shortest route between two cities
+    - Install packages so each is installed after everything it depends on
+    - Count islands in a map
+    - Find the median of a stream
+  answer: 1
+  explanation: >-
+    Dependencies are directed edges; an install order is a topological order.
+- id: topological-pattern:smallest
+  type: mcq
+  prompt: How do you produce the lexicographically smallest valid order?
+  choices:
+    - Sort the final order
+    - Use a min-heap instead of a queue in Kahn's algorithm
+    - Run DFS from node 0
+    - Reverse the edges
+  answer: 1
+  explanation: >-
+    Among the currently available tasks, the min-heap always releases the smallest. Sorting a finished order may violate
+    dependencies.
+- id: topological-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        int n = 5;
+        std::vector<std::vector<int>> edges = {{3, 1}, {4, 1}, {1, 0}, {2, 0}};
+        std::vector<std::vector<int>> adj(n);
+        std::vector<int> indeg(n, 0);
+        for (auto& e : edges) { adj[e[0]].push_back(e[1]); indeg[e[1]]++; }
+        std::priority_queue<int, std::vector<int>, std::greater<int>> ready;
+        for (int v = 0; v < n; v++) if (indeg[v] == 0) ready.push(v);
+        while (!ready.empty()) {
+            int u = ready.top(); ready.pop();
+            std::cout << u << ' ';
+            for (int v : adj[u]) if (--indeg[v] == 0) ready.push(v);
+        }
+        std::cout << "\n";
+    }
+  answer: "2 3 4 1 0 \n"
+  explanation: >-
+    Initially 2, 3 and 4 are free; the min-heap releases 2, then 3, then 4 (which frees 1), then 1 (which frees 0), then 0.
+- id: topological-pattern:direction
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If the input says "b requires a", the edge in the dependency graph goes from ___ to b.
+  blanks: [[a]]
+  explanation: >-
+    Edges point from the prerequisite to what depends on it, so a must come first.
+- id: topological-pattern:longest
+  type: mcq
+  prompt: Tasks have durations and run in parallel once their prerequisites are done. How long does the project take?
+  choices:
+    - The sum of all durations
+    - The length of the longest path (in total duration) through the DAG, computed by DP in topological order
+    - The number of tasks
+    - The longest single task
+  answer: 1
+  explanation: >-
+    Each task can start only after its slowest prerequisite finishes; the critical path determines the total.
+- id: topological-pattern:cycle
+  type: mcq
+  prompt: Kahn's algorithm outputs 7 of 10 tasks and stops. What does that mean?
+  choices:
+    - The answer is the 7 tasks
+    - The remaining tasks are on or depend on a cycle, so no valid order exists
+    - Three tasks have no prerequisites
+    - The algorithm needs more iterations
+  answer: 1
+  explanation: >-
+    Tasks in a cycle never reach in-degree 0.

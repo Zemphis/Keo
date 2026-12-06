@@ -1,0 +1,74 @@
+- id: multi-source-bfs:seed
+  type: mcq
+  prompt: How does multi-source BFS start?
+  choices:
+    - BFS from the first source, then the second, and so on
+    - Every source is put in the queue at distance 0 before the loop
+    - From the cell farthest from all sources
+    - With DFS
+  answer: 1
+  explanation: >-
+    All sources expand in parallel, layer by layer.
+- id: multi-source-bfs:cost
+  type: complexity-pick
+  prompt: With S sources on an R × C grid, what does multi-source BFS cost?
+  measure: time
+  choices: [O(S), O(R * C), O(S * R * C), O((R * C)^2)]
+  answer: 1
+  explanation: >-
+    It is a single BFS; each cell is queued once.
+- id: multi-source-bfs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <queue>
+    #include <string>
+    #include <vector>
+
+    int main() {
+        std::string row = "S.....S..";
+        int n = row.size();
+        std::vector<int> dist(n, -1);
+        std::queue<int> q;
+        for (int i = 0; i < n; i++) if (row[i] == 'S') { dist[i] = 0; q.push(i); }
+        while (!q.empty()) {
+            int i = q.front(); q.pop();
+            for (int j : {i - 1, i + 1})
+                if (j >= 0 && j < n && dist[j] == -1) { dist[j] = dist[i] + 1; q.push(j); }
+        }
+        std::cout << *std::max_element(dist.begin(), dist.end()) << "\n";
+    }
+  answer: "3\n"
+  explanation: >-
+    Sources at 0 and 6. The cells at 3 are 3 steps from either; the last cell, 8, is 2 steps from the source at 6.
+- id: multi-source-bfs:why
+  type: mcq
+  prompt: Why is a cell's first-assigned distance its distance to the nearest source?
+  choices:
+    - Sources are sorted
+    - BFS processes cells in layers of increasing distance from the set of sources, as if from one super source
+    - Each source has its own queue
+    - It isn't guaranteed
+  answer: 1
+  explanation: >-
+    The first layer that reaches a cell is the smallest distance from any source.
+- id: multi-source-bfs:unreachable
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: After the BFS, a cell whose distance is still ___ can't be reached from any source.
+  blanks: [['-1']]
+  explanation: >-
+    It was never discovered, for example because walls enclose it.
+- id: multi-source-bfs:spread
+  type: mcq
+  prompt: '"Every minute the fire spreads to neighbouring dry cells. When is everything burning?" What is the answer in BFS terms?'
+  choices:
+    - The number of fire sources
+    - The largest distance from the nearest fire source over all dry cells (or −1 if some is unreachable)
+    - The grid's area
+    - The smallest distance
+  answer: 1
+  explanation: >-
+    Each BFS layer is one minute; the last cell to burn is the farthest from its nearest fire.

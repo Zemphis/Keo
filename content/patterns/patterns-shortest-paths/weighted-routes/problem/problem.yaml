@@ -1,0 +1,21 @@
+id: alert-relay
+title: Alert relay
+difficulty: medium
+tags: [shortest-path, dijkstra]
+signature:
+  function: alertTime
+  returns: long long
+  params:
+    - { name: n, type: int }
+    - { name: links, type: vector<vector<int>> }
+    - { name: source, type: int }
+    - { name: stations, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Each station receives the alert along its fastest route from the source, all at the same time. When has every listed
+    station received it?
+  - Run Dijkstra from the source (links are one-way) to get the earliest arrival time at every node.
+  - The answer is the largest arrival time among the listed stations, or -1 if any of them is unreachable. Use long long
+    distances.

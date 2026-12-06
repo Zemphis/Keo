@@ -1,0 +1,19 @@
+- id: prefix-sum-counting:principle
+  type: basic
+  front: What is the prefix-state principle for subarray questions?
+  back: A subarray (i, j] has the property exactly when the prefix states at i and j match; store earlier states in a
+    hash map.
+- id: prefix-sum-counting:what-to-store
+  type: basic
+  front: Count vs longest vs shortest - what does the state map store?
+  back: Counting - how many times each state was seen. Longest - its first index. Shortest - its last index.
+- id: prefix-sum-counting:mod-norm
+  type: cloze
+  text: Normalise remainders in C++ with {{((x % k) + k) % k}} so negative prefixes map to the right state.
+- id: prefix-sum-counting:balance
+  type: basic
+  front: How do you find balanced stretches (equal 0s and 1s) with prefix states?
+  back: Map 0 to −1 and 1 to +1; a stretch is balanced when the prefix balances at its two ends are equal.
+- id: prefix-sum-counting:seed-card
+  type: cloze
+  text: Seed the map with the {{empty prefix}} so stretches starting at index 0 are counted.

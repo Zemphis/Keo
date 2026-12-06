@@ -1,0 +1,26 @@
+- id: non-comparison-sorts:bound
+  type: cloze
+  text: Any comparison sort needs about {{n log n}} comparisons in the worst case, because log2(n!) ≈ n log n.
+- id: non-comparison-sorts:counting-code
+  type: code-recall
+  front: Counting sort for a vector a whose values are in [0, k).
+  back: |
+    vector<int> cnt(k, 0);
+    for (int x : a) cnt[x]++;
+    int pos = 0;
+    for (int v = 0; v < k; v++)
+        while (cnt[v]--) a[pos++] = v;
+- id: non-comparison-sorts:counting-complexity
+  type: complexity-recall
+  front: Counting sort of n integers in [0, k).
+  time: O(n + k)
+  space: O(k)
+- id: non-comparison-sorts:radix-card
+  type: basic
+  front: How does LSD radix sort work?
+  back: Sort by each digit from least to most significant, using a stable counting sort for every pass.
+- id: non-comparison-sorts:when
+  type: basic
+  front: When do counting, radix and bucket sort apply?
+  back: Counting - small integer key range. Radix - fixed-width integers or strings. Bucket - uniformly distributed
+    values.

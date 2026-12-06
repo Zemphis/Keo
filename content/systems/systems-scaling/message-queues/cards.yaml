@@ -1,0 +1,21 @@
+- id: message-queues:benefits
+  type: basic
+  front: Four benefits of putting a queue between services.
+  back: Lower user latency, decoupling, load levelling during spikes, resilience when consumers are down.
+- id: message-queues:guarantees
+  type: basic
+  front: At most once vs at least once vs effectively once.
+  back:
+    At most once - may lose, never duplicates. At least once - never loses, may duplicate. Effectively once - at least once
+    with idempotent consumers.
+- id: message-queues:ordering-card
+  type: cloze
+  text: Log-based queues keep order only {{within a partition}}, so partition by the entity key.
+- id: message-queues:work-vs-pubsub
+  type: basic
+  front: Work queue vs publish-subscribe?
+  back: Work queue - each message to one of many competing workers. Pub/sub - each message to every subscriber group.
+- id: message-queues:mr
+  type: basic
+  front: The three phases of MapReduce.
+  back: Map (emit key-value pairs), shuffle (group by key), reduce (combine values per key).

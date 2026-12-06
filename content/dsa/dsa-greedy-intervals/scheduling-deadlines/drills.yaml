@@ -1,0 +1,70 @@
+- id: scheduling-deadlines:rule
+  type: mcq
+  prompt: Which order minimises the maximum lateness on one machine?
+  choices: [Shortest job first, Longest job first, Earliest deadline first, Latest deadline first]
+  answer: 2
+  explanation: >-
+    An exchange argument shows that putting an earlier-deadline job first never increases the maximum lateness.
+- id: scheduling-deadlines:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<std::pair<int, int>> jobs = {{3, 4}, {2, 2}, {1, 6}};   // {duration, deadline}
+        std::sort(jobs.begin(), jobs.end(), [](auto& a, auto& b) { return a.second < b.second; });
+        long long t = 0, worst = 0;
+        for (auto& [d, dl] : jobs) {
+            t += d;
+            worst = std::max(worst, t - dl);
+        }
+        std::cout << t << ' ' << worst << "\n";
+    }
+  answer: "6 1\n"
+  explanation: >-
+    In deadline order the jobs finish at 2, 5 and 6. The second job (deadline 4) is late by 1, the worst lateness.
+- id: scheduling-deadlines:total
+  type: mcq
+  prompt: Which order minimises the **sum** of completion times?
+  choices: [Earliest deadline first, Shortest job first, Longest job first, Any order]
+  answer: 1
+  explanation: >-
+    Each job's duration delays every job after it, so short jobs should go first.
+- id: scheduling-deadlines:swap
+  type: mcq
+  prompt: >-
+    Adjacent jobs a then b with deadline(a) > deadline(b) are swapped. Why can't the maximum lateness grow?
+  choices:
+    - Both jobs finish earlier
+    - Other jobs are unaffected, b finishes earlier, and a now finishes when b did but has a later deadline
+    - The durations become equal
+    - Lateness is always zero after a swap
+  answer: 1
+  explanation: >-
+    a's new lateness is at most b's old lateness, and b's lateness can only drop.
+- id: scheduling-deadlines:durations
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For minimising the maximum lateness, the optimal order depends only on the jobs' ___.
+  blanks: [[deadlines, deadline]]
+  explanation: >-
+    Durations change the lateness values but not which order is best.
+- id: scheduling-deadlines:cost
+  type: complexity-pick
+  prompt: What does computing the minimum maximum lateness for $n$ jobs cost?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n!)]
+  answer: 1
+  explanation: >-
+    Sort by deadline, then one pass.
+- id: scheduling-deadlines:late-def
+  type: mcq
+  prompt: A job with deadline 5 finishes at time 3. What is its lateness?
+  choices: ['-2', '0', '2', '3']
+  answer: 1
+  explanation: >-
+    Lateness is `max(0, finish - deadline)`; finishing early counts as 0, not negative.

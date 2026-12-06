@@ -1,0 +1,61 @@
+- id: tcp-and-udp:handshake
+  type: order-lines
+  prompt: Put the TCP handshake messages in order.
+  language: text
+  lines:
+    - Client sends SYN
+    - Server sends SYN-ACK
+    - Client sends ACK
+  explanation: >-
+    One round trip passes before the client can send data.
+- id: tcp-and-udp:flow
+  type: mcq
+  prompt: What does TCP flow control protect?
+  choices:
+    - The network from congestion
+    - The receiver from being sent more than it can buffer
+    - Data from eavesdroppers
+    - The order of packets
+  answer: 1
+  explanation: >-
+    The receiver's advertised window caps unacknowledged data. Congestion control protects the network.
+- id: tcp-and-udp:hol
+  type: mcq
+  prompt: What is head-of-line blocking in TCP?
+  choices:
+    - A slow server blocks the line
+    - A lost segment delays delivery of all later data until it is retransmitted
+    - The first connection blocks others
+    - The handshake blocks data
+  answer: 1
+  explanation: >-
+    TCP delivers bytes strictly in order, so later bytes wait for the missing one.
+- id: tcp-and-udp:udp-use
+  type: mcq
+  prompt: Which application is the best fit for UDP?
+  choices: [Downloading a file, A bank API, A live video call, Database replication]
+  answer: 2
+  explanation: >-
+    A late video frame is useless; skipping it beats stalling. The others need every byte.
+- id: tcp-and-udp:stream
+  type: mcq
+  prompt: A sender writes two 50-byte messages over TCP. What might the receiver's first read return?
+  choices:
+    - Exactly the first 50 bytes, always
+    - Any amount, such as 30 bytes or all 100, because TCP has no message boundaries
+    - Only complete messages
+    - An error
+  answer: 1
+  explanation: >-
+    Applications frame their own messages, for example with a length prefix.
+- id: tcp-and-udp:reuse
+  type: mcq
+  prompt: Why do services keep connection pools to their database?
+  choices:
+    - Databases only accept one connection
+    - Opening a connection costs handshakes and a slow start; warm connections avoid both
+    - Pools encrypt data
+    - UDP requires it
+  answer: 1
+  explanation: >-
+    Reusing connections saves round trips on every request.

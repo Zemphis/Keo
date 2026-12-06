@@ -1,0 +1,21 @@
+- id: k-way-merge:loop
+  type: code-recall
+  front: Core loop of a k-way merge with a min-heap of (value, source, index).
+  back: |
+    while (!pq.empty()) {
+        auto [v, s, i] = pq.top(); pq.pop();
+        out.push_back(v);
+        if (i + 1 < (int)src[s].size()) pq.push({src[s][i + 1], s, i + 1});
+    }
+- id: k-way-merge:why
+  type: basic
+  front: Why does popping the heap's minimum produce sorted output in a k-way merge?
+  back: The heap holds each source's smallest remaining element, and the overall smallest remaining element is one of them.
+- id: k-way-merge:kth
+  type: cloze
+  text: To get the k-th smallest across sorted sources, run the merge and stop after {{k pops}}.
+- id: k-way-merge:cost-card
+  type: complexity-recall
+  front: k-way merge of N total elements with a heap.
+  time: O(N log k)
+  space: O(k)

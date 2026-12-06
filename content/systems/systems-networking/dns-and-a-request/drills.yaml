@@ -1,0 +1,59 @@
+- id: dns-and-a-request:order
+  type: order-lines
+  prompt: Order the steps of loading a page over HTTPS.
+  language: text
+  lines:
+    - Resolve the host name with DNS
+    - TCP handshake
+    - TLS handshake
+    - Send the HTTP request
+    - Render the HTML and fetch sub-resources
+  explanation: >-
+    The address must be known before connecting, and the secure channel before sending the request.
+- id: dns-and-a-request:hierarchy
+  type: mcq
+  prompt: On a full cache miss, which DNS server finally returns the address for shop.example.com?
+  choices: [A root server, The .com TLD server, The authoritative server for example.com, The browser]
+  answer: 2
+  explanation: >-
+    Root and TLD servers only point the resolver to the next server down.
+- id: dns-and-a-request:ttl
+  type: mcq
+  prompt: A team plans to move its site to new servers next week. What should they do with the DNS TTL beforehand?
+  choices:
+    - Raise it
+    - Lower it, so the change spreads quickly
+    - Delete the record
+    - Nothing, TTLs don't affect changes
+  answer: 1
+  explanation: >-
+    Caches hold old answers for up to the TTL; a short TTL means the switch takes effect quickly.
+- id: dns-and-a-request:tls
+  type: mcq
+  prompt: During the TLS handshake, what does the browser check?
+  choices:
+    - The server's IP is private
+    - The certificate is valid for the host name and signed by a trusted authority
+    - The page has no JavaScript
+    - The DNS TTL
+  answer: 1
+  explanation: >-
+    That is what stops an attacker from impersonating the site.
+- id: dns-and-a-request:udp
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: DNS queries usually travel over ___, because they are one small question and one small answer.
+  blanks: [[UDP, udp]]
+  explanation: >-
+    A TCP handshake would add a round trip; the client simply retries if a reply is lost.
+- id: dns-and-a-request:cdn
+  type: mcq
+  prompt: How does a CDN usually get users to a nearby edge server?
+  choices:
+    - Users choose manually
+    - DNS returns the address of an edge close to the user
+    - The origin redirects every request
+    - Browsers ping all servers
+  answer: 1
+  explanation: >-
+    Geo-aware DNS (or anycast addressing) routes users to a nearby point of presence.

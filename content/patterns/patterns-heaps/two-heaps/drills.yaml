@@ -1,0 +1,68 @@
+- id: two-heaps:sides
+  type: mcq
+  prompt: Which heap holds the smaller half of the values?
+  choices: [A min-heap, A max-heap, Either, Neither]
+  answer: 1
+  explanation: >-
+    A max-heap's top is the largest of the small values, which sits right next to the median.
+- id: two-heaps:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        std::priority_queue<int> low;
+        std::priority_queue<int, std::vector<int>, std::greater<int>> high;
+        for (int x : {5, 2, 9, 1}) {
+            if (low.empty() || x <= low.top()) low.push(x); else high.push(x);
+            if (low.size() > high.size() + 1) { high.push(low.top()); low.pop(); }
+            else if (high.size() > low.size()) { low.push(high.top()); high.pop(); }
+            if ((low.size() + high.size()) % 2) std::cout << low.top() << ' ';
+            else std::cout << ((double)low.top() + high.top()) / 2 << ' ';
+        }
+        std::cout << "\n";
+    }
+  answer: "5 3.5 5 3.5 \n"
+  explanation: >-
+    Medians of {5}, {2, 5}, {2, 5, 9} and {1, 2, 5, 9} are 5, 3.5, 5 and 3.5.
+- id: two-heaps:overflow
+  type: mcq
+  prompt: Why compute an even median as `((double)a + b) / 2` rather than `(a + b) / 2`?
+  choices:
+    - It is faster
+    - a + b can overflow int, and integer division would drop the .5
+    - doubles are required by priority_queue
+    - It isn't necessary
+  answer: 1
+  explanation: >-
+    Two values near INT_MAX overflow when added as ints, and 3 / 2 is 1 in integer arithmetic.
+- id: two-heaps:lazy
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With lazy deletion, a value marked for removal is actually popped only when it reaches the ___ of its heap.
+  blanks: [[top]]
+  explanation: >-
+    Only tops are ever read, so buried stale values are harmless until they surface.
+- id: two-heaps:sizes
+  type: mcq
+  prompt: With lazy deletion, which sizes should the rebalancing compare?
+  choices:
+    - heap.size() of each heap
+    - The logical sizes (live values only) tracked separately
+    - The window size only
+    - The number of pending deletions
+  answer: 1
+  explanation: >-
+    Physical sizes include stale values; balancing on them would put the median in the wrong place.
+- id: two-heaps:insert-cost
+  type: complexity-pick
+  prompt: What does inserting a value into the two-heap structure cost (no deletions)?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 1
+  explanation: >-
+    One push plus at most one move between heaps, each logarithmic.

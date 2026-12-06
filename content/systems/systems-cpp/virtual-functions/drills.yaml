@@ -1,0 +1,96 @@
+- id: virtual-functions:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct Base {
+        virtual char id() const { return 'B'; }
+        char plain() const { return 'b'; }
+        virtual ~Base() = default;
+    };
+
+    struct Derived : Base {
+        char id() const override { return 'D'; }
+        char plain() const { return 'd'; }
+    };
+
+    void show(const Base& x) { std::cout << x.id() << x.plain() << " "; }
+    void byValue(Base x) { std::cout << x.id() << " "; }
+
+    int main() {
+        Derived d;
+        show(d);
+        byValue(d);
+        Base* p = &d;
+        std::cout << p->id() << d.plain() << "\n";
+    }
+  answer: "Db B Dd\n"
+  explanation: >-
+    Through a reference, id dispatches to Derived but plain uses the static type Base. Passing by value slices to a Base. Calling
+    plain on d itself uses Derived's version.
+- id: virtual-functions:ctor
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct Base {
+        Base() { std::cout << name() << " "; }
+        virtual const char* name() const { return "base"; }
+        virtual ~Base() { std::cout << name() << " "; }
+    };
+
+    struct Leaf : Base {
+        Leaf() { std::cout << name() << " "; }
+        const char* name() const override { return "leaf"; }
+        ~Leaf() { std::cout << name() << " "; }
+    };
+
+    int main() {
+        Leaf l;
+        std::cout << "| ";
+    }
+  answer: 'base leaf | leaf base '
+  explanation: >-
+    Inside Base's constructor and destructor the object is only a Base, so virtual calls reach Base::name.
+- id: virtual-functions:dtor
+  type: mcq
+  prompt: Base has no virtual destructor. What happens on delete p, where p is a Base* to a Derived?
+  choices:
+    - Both destructors run
+    - Undefined behaviour - typically only Base's destructor runs
+    - A compile error
+    - Derived's destructor runs twice
+  answer: 1
+  explanation: >-
+    Give polymorphic bases a virtual destructor.
+- id: virtual-functions:vtable
+  type: mcq
+  prompt: Where is the vptr stored?
+  choices:
+    - Once per class, in the vtable
+    - In every object of a class with virtual functions
+    - On the stack of each call
+    - In a global registry
+  answer: 1
+  explanation: >-
+    Each object points to its class's vtable; the vtable itself is per class.
+- id: virtual-functions:override
+  type: mcq
+  prompt: Base declares virtual void run() const; Derived declares void run() override; (no const). What happens?
+  choices:
+    - It overrides normally
+    - A compile error, because the signature doesn't match any base virtual function
+    - It silently creates a new function
+    - Undefined behaviour
+  answer: 1
+  explanation: >-
+    Without override it would silently hide instead; override turns the mistake into an error.
+- id: virtual-functions:abstract
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A class with at least one pure virtual function (= 0) is ___ and can't be instantiated.
+  blanks: [[abstract]]
+  explanation: >-
+    Derived classes become concrete by overriding every pure virtual function.

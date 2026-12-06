@@ -1,0 +1,24 @@
+- id: dp-knapsack:one-row
+  type: code-recall
+  front: 0/1 knapsack with one row (cost[i], value[i], capacity W).
+  back: |
+    vector<int> dp(W + 1, 0);
+    for (int i = 0; i < n; i++)
+        for (int w = W; w >= cost[i]; w--)
+            dp[w] = max(dp[w], dp[w - cost[i]] + value[i]);
+- id: dp-knapsack:directions
+  type: basic
+  front: In one-row knapsack, which loop direction means "each item at most once" and which "any number of times"?
+  back: Capacity downward - at most once (0/1). Capacity upward - unlimited copies (unbounded).
+- id: dp-knapsack:state
+  type: cloze
+  text: In 0/1 knapsack, dp[i][w] is the best value using {{the first i items}} with total cost at most {{w}}.
+- id: dp-knapsack:pseudo-card
+  type: basic
+  front: Why is knapsack's O(nW) not truly polynomial?
+  back: W is a numeric value; its size in the input is only log W digits, so W can be exponentially large.
+- id: dp-knapsack:complexity
+  type: complexity-recall
+  front: 0/1 knapsack with n items and capacity W (one-row DP).
+  time: O(n W)
+  space: O(W)

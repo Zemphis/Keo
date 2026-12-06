@@ -1,0 +1,21 @@
+- id: copy-and-move:shallow-deep
+  type: basic
+  front: Shallow vs deep copy?
+  back: Shallow copies pointers (both objects share memory, double free); deep copies allocate and duplicate the pointed-to data.
+- id: copy-and-move:rules
+  type: basic
+  front: Rule of three, five and zero.
+  back:
+    Three - destructor, copy ctor, copy assignment together. Five - plus move ctor and move assignment. Zero - use RAII members so
+    none are needed.
+- id: copy-and-move:move-card
+  type: cloze
+  text: std::move is a {{cast to an rvalue reference}}; it doesn't move anything by itself.
+- id: copy-and-move:move-ctor
+  type: code-recall
+  front: A move constructor for a class owning int* data and size_t n.
+  back: |
+    Buffer(Buffer&& o) noexcept : n(o.n), data(o.data) {
+        o.data = nullptr;
+        o.n = 0;
+    }

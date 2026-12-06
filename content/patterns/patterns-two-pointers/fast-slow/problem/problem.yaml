@@ -1,0 +1,20 @@
+id: rumour-loop
+title: Rumour loop
+difficulty: medium
+tags: [two-pointers, fast-slow]
+signature:
+  function: rumourShape
+  returns: vector<int>
+  params:
+    - { name: tellsNext, type: vector<int> }
+    - { name: start, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Each person passes the rumour to exactly one person, so the rumour's path must eventually repeat. What shape does the
+    path have?
+  - The path is a tail followed by a cycle. Floyd's algorithm finds a meeting point inside the cycle with a slow and a fast
+    pointer.
+  - After slow and fast meet, restart one at start and move both one step at a time; the number of steps until they meet
+    is the tail length. Then walk around once from that node to count the cycle length. Return {tail, cycle}.

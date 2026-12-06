@@ -1,0 +1,30 @@
+- id: linked-list-techniques:merge-code
+  type: code-recall
+  front: Merge two sorted linked lists a and b using a dummy head.
+  back: |
+    ListNode dummy(0); ListNode* tail = &dummy;
+    while (a && b) {
+        if (a->val <= b->val) { tail->next = a; a = a->next; }
+        else { tail->next = b; b = b->next; }
+        tail = tail->next;
+    }
+    tail->next = a ? a : b;
+- id: linked-list-techniques:kth-card
+  type: basic
+  front: How do you find the k-th node from the end of a list in one pass?
+  back: Move a lead pointer k nodes ahead, then move lead and trail together until lead is null; trail is the answer.
+- id: linked-list-techniques:split-card
+  type: basic
+  front: How do you split a linked list into two halves?
+  back: Run slow/fast pointers (fast starting at head->next) so slow stops at the end of the first half, then cut with
+    slow->next = nullptr.
+- id: linked-list-techniques:intersect-card
+  type: cloze
+  text: To find where two lists intersect, walk p through A then B and q through B then A; they meet at {{the shared
+    node (or both reach null)}}.
+- id: linked-list-techniques:recursive-cost
+  type: complexity-recall
+  front: Reverse a singly linked list of n nodes recursively.
+  time: O(n)
+  space: O(n)
+  explanation: One stack frame per node; the iterative version uses O(1) space.

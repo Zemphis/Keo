@@ -1,0 +1,23 @@
+- id: subset-generation:recursion
+  type: code-recall
+  front: Include/skip recursion over items a, carrying a running sum.
+  back: |
+    void go(int i, long long sum) {
+        if (i == n) { /* examine sum */ return; }
+        go(i + 1, sum);          // skip a[i]
+        go(i + 1, sum + a[i]);   // take a[i]
+    }
+- id: subset-generation:mask
+  type: code-recall
+  front: Loop over all non-empty subsets of n items with bitmasks.
+  back: |
+    for (int mask = 1; mask < (1 << n); mask++)
+        for (int i = 0; i < n; i++)
+            if (mask & (1 << i)) { /* item i is in */ }
+- id: subset-generation:limit
+  type: cloze
+  text: Enumerating all 2^n subsets is practical up to about n = {{20}}.
+- id: subset-generation:prune-rule
+  type: basic
+  front: When is "stop if the sum is already too large" a valid pruning?
+  back: Only when every remaining value is non-negative, so the sum can't decrease again.

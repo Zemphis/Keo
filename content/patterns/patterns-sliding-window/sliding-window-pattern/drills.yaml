@@ -1,0 +1,98 @@
+- id: sliding-window-pattern:contiguous
+  type: mcq
+  prompt: Which problem is a sliding-window problem?
+  choices:
+    - Longest increasing subsequence of an array
+    - Longest substring containing at most two distinct letters
+    - Pick any k elements with the largest sum
+    - Count pairs of equal elements anywhere in the array
+  answer: 1
+  explanation: >-
+    It asks about a contiguous stretch, and adding letters can only increase the number of distinct letters, so the
+    condition is monotone. The others are about subsequences, subsets or arbitrary pairs.
+- id: sliding-window-pattern:negatives
+  type: mcq
+  prompt: '"Longest subarray with sum at most S" where values can be negative. What should you use?'
+  choices:
+    - A variable sliding window
+    - A fixed sliding window
+    - Prefix sums, since the window condition is no longer monotone
+    - Sort the array first
+  answer: 2
+  explanation: >-
+    A negative value can bring an over-budget window back under S, so the window can't decide when to shrink. Sorting
+    destroys contiguity.
+- id: sliding-window-pattern:fixed-cue
+  type: mcq
+  prompt: '"For every 7 consecutive days, report the total rainfall." Which window shape fits?'
+  choices: [Fixed size, Variable (longest), Variable (shortest), Not a window problem]
+  answer: 0
+  explanation: >-
+    The size is given. Add the new day and subtract the day that leaves, for $O(n)$ instead of $O(7n)$.
+- id: sliding-window-pattern:count-formula
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In a counting window, when the left edge is l and the right edge is r, the number of valid windows ending at
+    r is ___.
+  blanks: [[r - l + 1, r-l+1]]
+  explanation: >-
+    Every start from l to r gives a valid window, because shrinking a valid window keeps it valid: that is $r - l + 1$
+    windows.
+- id: sliding-window-pattern:exactly
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The number of subarrays with exactly K distinct values equals atMost(K) minus ___.
+  blanks: [[atMost(K - 1), atMost(K-1), atmost(k-1), atmost(k - 1)]]
+  explanation: >-
+    Subarrays with at most K distinct values are those with exactly K plus those with at most K - 1.
+- id: sliding-window-pattern:predict
+  type: predict-output
+  prompt: This counts subarrays with at most 1 distinct value. What does it print?
+  code: |
+    #include <iostream>
+    #include <map>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {2, 2, 3, 3, 3};
+        std::map<int, int> cnt;
+        int l = 0, distinct = 0;
+        long long total = 0;
+        for (int r = 0; r < (int)a.size(); r++) {
+            if (cnt[a[r]]++ == 0) distinct++;
+            while (distinct > 1)
+                if (--cnt[a[l++]] == 0) distinct--;
+            total += r - l + 1;
+        }
+        std::cout << total << "\n";
+    }
+  answer: "9\n"
+  explanation: >-
+    The run of two 2s contributes $1 + 2 = 3$ windows. When the first 3 arrives the window shrinks to start at index
+    2, and the run of three 3s contributes $1 + 2 + 3 = 6$. Total $3 + 6 = 9$.
+- id: sliding-window-pattern:threshold
+  type: mcq
+  prompt: >-
+    Your window tracks letter counts in an array of 26 and must know how many letters have count at least 1. What is
+    the $O(1)$ way?
+  choices:
+    - Scan all 26 counts after every step
+    - Keep a counter, incrementing it when a count goes 0 → 1 and decrementing when it goes 1 → 0
+    - Sort the window each time
+    - Use a std::set of the letters and call size()
+  answer: 1
+  explanation: >-
+    Only a threshold crossing changes the number of distinct letters, so update the counter exactly then. Scanning is
+    $O(26)$ per step, and a set adds a logarithmic cost.
+- id: sliding-window-pattern:subsequence
+  type: mcq
+  prompt: '"Longest subsequence (not necessarily contiguous) with sum at most S, values non-negative." Is this a window problem?'
+  choices:
+    - Yes, a variable window
+    - No; without contiguity, take the smallest values greedily after sorting
+    - Yes, a fixed window
+    - No; it needs backtracking
+  answer: 1
+  explanation: >-
+    A subsequence can skip elements, so windows don't model it. Taking the smallest values first maximises how many
+    fit under S.

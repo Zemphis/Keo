@@ -1,0 +1,18 @@
+- id: binary-numbers:twos
+  type: basic
+  front: How do you negate a number in two's complement?
+  back: Invert all the bits and add 1. Consequently ~x == −x − 1 and −1 is all ones.
+- id: binary-numbers:operators
+  type: basic
+  front: What does each bit of a & b, a | b and a ^ b equal?
+  back: AND - 1 if both are 1. OR - 1 if either is 1. XOR - 1 if they differ.
+- id: binary-numbers:shift-card
+  type: cloze
+  text: Use {{1LL << k}} for shifts of 31 or more, since 1 is a 32-bit int.
+- id: binary-numbers:overflow
+  type: basic
+  front: Signed vs unsigned overflow in C++?
+  back: Signed overflow is undefined behaviour; unsigned arithmetic wraps around modulo 2^bits.
+- id: binary-numbers:precedence-card
+  type: cloze
+  text: Bitwise & binds {{less tightly than ==}}, so write (x & 1) == 0, not x & 1 == 0.

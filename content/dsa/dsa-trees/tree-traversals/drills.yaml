@@ -1,0 +1,80 @@
+- id: tree-traversals:push-order
+  type: mcq
+  prompt: In iterative pre-order with a stack, why is the right child pushed before the left?
+  choices:
+    - Right children are more important
+    - So the left child is popped first, giving node-left-right order
+    - To make the stack smaller
+    - It doesn't matter
+  answer: 1
+  explanation: >-
+    A stack returns the most recent push first. Pushing right then left makes left come out next.
+- id: tree-traversals:predict-preorder
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> vals = {10, 20, 30, 40};
+        std::vector<int> left = {1, 3, -1, -1};
+        std::vector<int> right = {2, -1, -1, -1};
+        std::vector<int> st = {0};
+        while (!st.empty()) {
+            int u = st.back(); st.pop_back();
+            std::cout << vals[u] << ' ';
+            if (right[u] != -1) st.push_back(right[u]);
+            if (left[u] != -1) st.push_back(left[u]);
+        }
+        std::cout << "\n";
+    }
+  answer: "10 20 40 30 \n"
+  explanation: >-
+    Root 10 has children 20 (left) and 30 (right); 20 has left child 40. Pre-order visits 10, then the whole left
+    subtree (20, 40), then 30.
+- id: tree-traversals:no-child
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In the vals/left/right representation, a missing child is stored as ___.
+  blanks: [['-1']]
+  explanation: >-
+    `-1` is never a valid index, so it plays the role of `nullptr`.
+- id: tree-traversals:inorder-stack
+  type: mcq
+  prompt: What does the stack hold during iterative in-order traversal?
+  choices:
+    - Every node visited so far
+    - The ancestors whose left subtree is still being processed
+    - Only leaves
+    - The right children of the root
+  answer: 1
+  explanation: >-
+    A node is pushed on the way down-left and popped once its left subtree is done, so the stack never exceeds the
+    tree's height.
+- id: tree-traversals:bfs-or-dfs
+  type: mcq
+  prompt: You need the leftmost value on every level of a tree. Which traversal fits most directly?
+  choices: [Post-order DFS, Level order with a queue, In-order DFS, Reverse in-order]
+  answer: 1
+  explanation: >-
+    Processing one level per round, the first node popped in each round is the leftmost of that level.
+- id: tree-traversals:empty
+  type: mcq
+  prompt: What should a function do first when the tree is given as `vals`, `left`, `right` vectors?
+  choices:
+    - Push node 0 onto the queue
+    - Check whether vals is empty
+    - Sort vals
+    - Check whether left[0] is -1
+  answer: 1
+  explanation: >-
+    An empty tree has no node 0; reading `left[0]` would be out of bounds.
+- id: tree-traversals:cost
+  type: complexity-pick
+  prompt: What extra space does level-order traversal use on a perfect binary tree with $n$ nodes?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 2
+  explanation: >-
+    The last level holds about $n/2$ nodes, and they are all in the queue at once.

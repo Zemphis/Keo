@@ -1,0 +1,65 @@
+- id: limited-stops:stops-edges
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A route with at most k stops (intermediate cities) uses at most ___ flights.
+  blanks: [['k + 1', 'k+1']]
+  explanation: >-
+    Each stop sits between two flights, so k stops join k + 1 flights.
+- id: limited-stops:copy
+  type: mcq
+  prompt: Why does each Bellman-Ford round relax from a copy of the previous distances?
+  choices:
+    - To save memory
+    - So a round extends paths by at most one edge, keeping round r = "at most r edges"
+    - Because vectors can't be modified in loops
+    - To detect negative cycles
+  answer: 1
+  explanation: >-
+    Updating in place could chain several edges in one round and break the edge limit.
+- id: limited-stops:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    long long cheapest(int n, const std::vector<std::vector<int>>& f, int s, int t, int maxEdges) {
+        const long long INF = 1000000000000000LL;
+        std::vector<long long> dist(n, INF);
+        dist[s] = 0;
+        for (int r = 0; r < maxEdges; r++) {
+            std::vector<long long> next = dist;
+            for (auto& e : f)
+                if (dist[e[0]] < INF && dist[e[0]] + e[2] < next[e[1]]) next[e[1]] = dist[e[0]] + e[2];
+            dist.swap(next);
+        }
+        return dist[t] >= INF ? -1 : dist[t];
+    }
+
+    int main() {
+        std::vector<std::vector<int>> f = {{0, 1, 100}, {1, 2, 100}, {2, 3, 100}, {0, 3, 500}, {0, 2, 300}};
+        std::cout << cheapest(4, f, 0, 3, 1) << ' ' << cheapest(4, f, 0, 3, 2) << ' ' << cheapest(4, f, 0, 3, 3) << "\n";
+    }
+  answer: "500 400 300\n"
+  explanation: >-
+    With one flight only the direct 500 route works; two flights allow 0 → 2 → 3 for 400; three allow 0 → 1 → 2 → 3 for
+    300.
+- id: limited-stops:dijkstra-wrong
+  type: mcq
+  prompt: Why can plain Dijkstra give a wrong answer under a stop limit?
+  choices:
+    - It can't handle directed edges
+    - It keeps only the cheapest arrival per city, which may already have used too many stops
+    - It always uses too few stops
+    - It needs negative weights
+  answer: 1
+  explanation: >-
+    A pricier arrival with fewer stops might be the only one that can still continue within the limit.
+- id: limited-stops:cost
+  type: complexity-pick
+  prompt: What is the time of k rounds of Bellman-Ford relaxation over E edges?
+  measure: time
+  choices: [O(k + E), O(k E), O(E log E), O(k^2 E)]
+  answer: 1
+  explanation: >-
+    Each round scans every edge once (plus copying the distance array).

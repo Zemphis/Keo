@@ -1,0 +1,17 @@
+id: lit-shelf
+title: Lit shelf
+difficulty: easy
+tags: [intervals, sorting]
+signature:
+  function: litLength
+  returns: long long
+  params:
+    - { name: lamps, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Adding up each lamp's length counts overlapping light twice. What should you combine first?
+  - Sort the lamps by where their light starts and merge overlapping ranges into disjoint blocks.
+  - Keep a current block; extend its end with max when the next range starts inside it (or exactly at its end), otherwise
+    add the block's length to the total and start a new block. Use long long for the total.

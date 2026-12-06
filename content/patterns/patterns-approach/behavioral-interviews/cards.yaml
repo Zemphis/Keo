@@ -1,0 +1,20 @@
+- id: behavioral-interviews:sar
+  type: basic
+  front: What structure works for behavioral answers?
+  back: Situation (brief), Action (what you did and why - most of the answer), Result (outcome, ideally measurable, and
+    what you learned).
+- id: behavioral-interviews:story-grid
+  type: basic
+  front: How do you prepare stories for behavioral interviews?
+  back: Make a grid of three to five projects against themes (challenge, mistake, conflict, leadership, what you'd do
+    differently) and note a story for each cell.
+- id: behavioral-interviews:weakness-card
+  type: basic
+  front: How should you answer the weakness question?
+  back: Name a real weakness (not a disguised strength) and the concrete steps you take to manage or improve it.
+- id: behavioral-interviews:length
+  type: cloze
+  text: Aim for about {{two minutes}} per behavioral answer, then let the interviewer ask follow-ups.
+- id: behavioral-interviews:i-card
+  type: cloze
+  text: In behavioral answers say {{"I"}} rather than "we", so your own contribution is clear.

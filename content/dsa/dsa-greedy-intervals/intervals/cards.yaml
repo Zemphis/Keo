@@ -1,0 +1,25 @@
+- id: intervals:overlap-card
+  type: cloze
+  text: Half-open intervals [a0, a1) and [b0, b1) overlap exactly when {{a0 < b1 && b0 < a1}}.
+- id: intervals:merge-code
+  type: code-recall
+  front: Merge overlapping closed intervals after sorting by start.
+  back: |
+    for (auto& x : iv) {
+        if (!out.empty() && x[0] <= out.back()[1])
+            out.back()[1] = max(out.back()[1], x[1]);
+        else out.push_back(x);
+    }
+- id: intervals:sweep-card
+  type: basic
+  front: How does a sweep line count the maximum number of overlapping intervals?
+  back: Make +1 events at starts and −1 at ends, sort by time (ends first on ties for half-open), and track the running
+    sum's maximum.
+- id: intervals:sort-keys
+  type: basic
+  front: Interval problems - which sort key for merging, and which for max non-overlapping?
+  back: Merging - sort by start. Maximum non-overlapping - sort by end (greedy).
+- id: intervals:gaps
+  type: basic
+  front: How do you find the free time between a set of bookings?
+  back: Merge the bookings; the gaps between consecutive merged blocks (and before the first / after the last) are free.

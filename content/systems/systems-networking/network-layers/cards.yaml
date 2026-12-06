@@ -1,0 +1,17 @@
+- id: network-layers:layers
+  type: basic
+  front: The four practical network layers and what they address.
+  back: Application (URLs, hostnames), transport (ports), network/IP (IP addresses), link (MAC addresses).
+- id: network-layers:tuple
+  type: cloze
+  text: A TCP connection is identified by the 4-tuple {{source IP, source port, destination IP, destination port}}.
+- id: network-layers:nat-card
+  type: basic
+  front: What does NAT do?
+  back:
+    Lets many private devices share one public IPv4 address by rewriting outgoing addresses and ports and remembering the
+    mapping for replies.
+- id: network-layers:latency-bw
+  type: basic
+  front: Latency vs bandwidth?
+  back: Latency is how long data takes to arrive (bounded by distance); bandwidth is how much can be sent per second.

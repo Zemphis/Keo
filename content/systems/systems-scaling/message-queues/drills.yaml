@@ -1,0 +1,57 @@
+- id: message-queues:why
+  type: mcq
+  prompt: Sign-up sends a welcome email through a slow provider. Why put the email on a queue?
+  choices:
+    - Emails must be ordered
+    - The sign-up responds quickly, and the email is retried later if the provider is down
+    - Queues make emails smaller
+    - It removes the need for an email provider
+  answer: 1
+  explanation: >-
+    The slow, failure-prone step leaves the request path.
+- id: message-queues:pubsub
+  type: mcq
+  prompt: An "order placed" event must reach billing, the warehouse and analytics. Which model fits?
+  choices: [A single work queue, Publish-subscribe, Synchronous calls only, A cron job]
+  answer: 1
+  explanation: >-
+    Each subscriber group gets its own copy of every event.
+- id: message-queues:at-least-once
+  type: mcq
+  prompt: With at-least-once delivery, what must consumers handle?
+  choices:
+    - Lost messages
+    - Duplicate deliveries of the same message
+    - Encrypted messages
+    - Messages from the future
+  answer: 1
+  explanation: >-
+    A crash after processing but before acknowledging leads to redelivery; idempotency makes it safe.
+- id: message-queues:order
+  type: mcq
+  prompt: Updates to the same account must be processed in order, but different accounts can run in parallel. What do you do?
+  choices:
+    - Use one consumer for everything
+    - Partition messages by account id
+    - Sort messages by size
+    - Use at-most-once delivery
+  answer: 1
+  explanation: >-
+    Order is guaranteed within a partition; different partitions proceed in parallel.
+- id: message-queues:dlq
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Messages that keep failing after several retries are moved to a ___ queue.
+  blanks: [[dead-letter, dead letter]]
+  explanation: >-
+    That keeps one poison message from blocking the rest.
+- id: message-queues:mapreduce
+  type: order-lines
+  prompt: Order the MapReduce phases.
+  language: text
+  lines:
+    - Map - emit key-value pairs from each input chunk
+    - Shuffle - group pairs by key across machines
+    - Reduce - combine each key's values
+  explanation: >-
+    Grouping by key must happen before values can be combined per key.

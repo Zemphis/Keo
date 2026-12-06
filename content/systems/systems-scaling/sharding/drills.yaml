@@ -1,0 +1,54 @@
+- id: sharding:mod
+  type: mcq
+  prompt: Data is placed with hash(key) mod n. What happens when n grows from 4 to 5?
+  choices:
+    - About 1/5 of keys move
+    - Most keys (about 80%) move to a different shard
+    - No keys move
+    - Only new keys are affected
+  answer: 1
+  explanation: >-
+    Changing the modulus changes almost every result; consistent hashing avoids this.
+- id: sharding:consistent
+  type: mcq
+  prompt: With consistent hashing over n nodes, about what fraction of keys moves when one node is added?
+  choices: [All of them, Half, About 1/n, None]
+  answer: 2
+  explanation: >-
+    Only the keys between the new node and its predecessor on the ring move.
+- id: sharding:vnodes
+  type: mcq
+  prompt: What do virtual nodes improve?
+  choices:
+    - Encryption
+    - Balance - each machine owns many small ranges, so load evens out and a leaving machine's load spreads widely
+    - Query syntax
+    - Replication lag
+  answer: 1
+  explanation: >-
+    One point per machine can leave very uneven ranges.
+- id: sharding:key
+  type: mcq
+  prompt: Which is the worst range shard key for a high-volume event log?
+  choices: [A random event id, The event's timestamp, A user id, A hash of the device id]
+  answer: 1
+  explanation: >-
+    All current writes have the newest timestamps and land on one shard.
+- id: sharding:hot
+  type: mcq
+  prompt: One celebrity's post receives a huge share of all likes. How can you spread the writes?
+  choices:
+    - Move the post to the biggest server
+    - Split the counter into several sub-keys (post#0 to post#9) and sum them on read
+    - Shard by timestamp
+    - Disable likes
+  answer: 1
+  explanation: >-
+    Writes spread over several shards; reads combine a handful of values.
+- id: sharding:scatter
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A query without the shard key must ask every shard and merge the answers, called scatter-___.
+  blanks: [[gather]]
+  explanation: >-
+    It gets slower as shards are added; design so common queries include the shard key.

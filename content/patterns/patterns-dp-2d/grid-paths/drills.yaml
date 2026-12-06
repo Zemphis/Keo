@@ -1,0 +1,58 @@
+- id: grid-paths:diag
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With right, down and diagonal down-right moves, ways[r][c] = ways[r-1][c] + ways[r][c-1] + ways[___][___].
+  blanks: [['r-1', 'r - 1'], ['c-1', 'c - 1']]
+  explanation: >-
+    A diagonal step arrives from the cell up and to the left.
+- id: grid-paths:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    int main() {
+        std::vector<std::string> g = {"...", ".#.", "..."};
+        int R = 3, C = 3;
+        std::vector<std::vector<long long>> w(R, std::vector<long long>(C, 0));
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < C; c++) {
+                if (g[r][c] == '#') continue;
+                if (r == 0 && c == 0) { w[r][c] = 1; continue; }
+                if (r > 0) w[r][c] += w[r - 1][c];
+                if (c > 0) w[r][c] += w[r][c - 1];
+            }
+        std::cout << w[2][2] << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    The centre is blocked, so only the two paths around the edges remain: along the top then down, or down then along the
+    bottom.
+- id: grid-paths:blocked-start
+  type: mcq
+  prompt: The starting cell itself is blocked. What should the path count be?
+  choices: ['1', '0', 'The count ignoring the start', '-1']
+  answer: 1
+  explanation: >-
+    No path can begin on a blocked cell.
+- id: grid-paths:minimise
+  type: mcq
+  prompt: For a minimum-cost path, why can't blocked cells simply be 0?
+  choices:
+    - Zero is too large
+    - 0 would look like a cheap reachable cell; a sentinel such as infinity is needed
+    - Blocked cells must be negative
+    - It works fine
+  answer: 1
+  explanation: >-
+    In counting, 0 means "no paths", which is correct; in minimisation it would mean "free".
+- id: grid-paths:cost
+  type: complexity-pick
+  prompt: What is the time of the grid-path DP on an R × C grid with a constant number of move types?
+  measure: time
+  choices: [O(R + C), O(R * C), O((R * C)^2), O(2^(R + C))]
+  answer: 1
+  explanation: >-
+    Each cell is computed once from a constant number of neighbours.

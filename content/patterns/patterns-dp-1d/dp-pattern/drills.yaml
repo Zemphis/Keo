@@ -1,0 +1,69 @@
+- id: dp-pattern:cue
+  type: mcq
+  prompt: Which question most strongly suggests dynamic programming?
+  choices:
+    - Sort the names alphabetically
+    - In how many ways can you climb n stairs taking 1, 2 or 3 steps at a time?
+    - Find any path in a maze
+    - Reverse a string
+  answer: 1
+  explanation: >-
+    Counting ways built from overlapping choices is the classic DP shape: ways(n) = ways(n−1) + ways(n−2) + ways(n−3).
+- id: dp-pattern:family
+  type: mcq
+  prompt: '"Each item can be bought at most once; maximise value within a budget." Which family?'
+  choices: [Unbounded knapsack, 0/1 knapsack, Longest increasing subsequence, Take or skip with a gap]
+  answer: 1
+  explanation: >-
+    At most once under a capacity is 0/1 knapsack (loop the budget downward in the one-row version).
+- id: dp-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <climits>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> sizes = {1, 3, 4};
+        int n = 6;
+        std::vector<int> dp(n + 1, INT_MAX);
+        dp[0] = 0;
+        for (int w = 1; w <= n; w++)
+            for (int s : sizes)
+                if (s <= w && dp[w - s] != INT_MAX) dp[w] = std::min(dp[w], dp[w - s] + 1);
+        std::cout << dp[n] << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    6 = 3 + 3 uses two tiles. Greedily taking the 4 first would need 4 + 1 + 1, three tiles.
+- id: dp-pattern:state
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The first step of the DP recipe is to define the ___ in one precise sentence.
+  blanks: [[state]]
+  explanation: >-
+    The transition, base cases and answer all follow from what a state means.
+- id: dp-pattern:sentinel
+  type: mcq
+  prompt: In a minimisation DP, some totals are impossible to reach. How should they be handled?
+  choices:
+    - Store 0
+    - Store a sentinel like infinity and never extend from it
+    - Store -1 and add to it
+    - Skip the whole DP
+  answer: 1
+  explanation: >-
+    0 would look like a free solution; adding to −1 or overflowing infinity creates fake answers.
+- id: dp-pattern:greedy-first
+  type: mcq
+  prompt: Why try a small counterexample to greedy before writing a DP?
+  choices:
+    - Greedy is always wrong
+    - If greedy survives, it may be simpler; if it fails, the counterexample confirms DP is needed
+    - DP needs greedy first
+    - To find the base case
+  answer: 1
+  explanation: >-
+    Many problems look like DP but have a greedy solution, and vice versa.

@@ -1,0 +1,16 @@
+- id: subarray-contributions:formula
+  type: basic
+  front: Sum over all subarrays of the minimum, via contributions?
+  back: Sum over i of a[i] × (i − prevLess[i]) × (nextLessEq[i] − i), boundaries from monotonic stacks.
+- id: subarray-contributions:tie-rule
+  type: cloze
+  text: Use a {{strict}} comparison for one boundary and a {{non-strict}} one for the other so equal minima are counted once.
+- id: subarray-contributions:split
+  type: basic
+  front: How do you get the sum of (max − min) over all subarrays?
+  back: Compute the sum of maxima and the sum of minima separately by contributions and subtract.
+- id: subarray-contributions:histogram
+  type: basic
+  front: How do the same boundaries solve "largest rectangle in a histogram"?
+  back: Each bar's widest rectangle spans from after its previous smaller bar to before its next smaller bar; area =
+    height × (next − prev − 1); take the maximum.

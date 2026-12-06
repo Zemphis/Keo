@@ -1,0 +1,20 @@
+- id: sorted-triples:shape
+  type: basic
+  front: How do you handle triple questions on an array in O(n^2)?
+  back: Sort, fix the first element i, then run opposite-end pointers on indices after i.
+- id: sorted-triples:count-code
+  type: code-recall
+  front: For fixed i in sorted a, count pairs l < r after i with a[i] + a[l] + a[r] <= x.
+  back: |
+    int l = i + 1, r = n - 1;
+    while (l < r) {
+        if (a[i] + a[l] + a[r] <= x) { count += r - l; l++; }
+        else r--;
+    }
+- id: sorted-triples:range-card
+  type: cloze
+  text: Count sums within [lo, hi] as {{countAtMost(hi) − countAtMost(lo − 1)}}.
+- id: sorted-triples:skip
+  type: basic
+  front: When should a triple search skip equal values?
+  back: Only when the answer should list distinct value triples; not when counting index (position) triples.

@@ -1,0 +1,17 @@
+- id: dp-pattern:recipe
+  type: basic
+  front: The five-step recipe for writing a DP?
+  back: State (one sentence), transition (by the last decision), base cases, evaluation order, where the answer is.
+- id: dp-pattern:cues-card
+  type: basic
+  front: What cues suggest dynamic programming?
+  back:
+    Count the ways / minimise / maximise / is it possible, choices whose effects overlap, and constraints that allow a
+    table (often after greedy fails).
+- id: dp-pattern:families
+  type: basic
+  front: Name the common 1-D DP families.
+  back: Take or skip (spacing rules), counting steps, unbounded knapsack, 0/1 knapsack, longest increasing subsequence.
+- id: dp-pattern:direction
+  type: cloze
+  text: In one-row knapsack, loop the capacity {{downward}} for at-most-once items and {{upward}} for unlimited items.

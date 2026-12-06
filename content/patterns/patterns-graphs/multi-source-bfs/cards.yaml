@@ -1,0 +1,17 @@
+- id: multi-source-bfs:idea
+  type: basic
+  front: What is multi-source BFS?
+  back: A single BFS whose queue starts with every source at distance 0; it gives each cell's distance to its nearest
+    source.
+- id: multi-source-bfs:super
+  type: cloze
+  text: Multi-source BFS behaves like BFS from one {{super source}} joined to every real source by zero-length edges.
+- id: multi-source-bfs:cost-card
+  type: complexity-recall
+  front: Multi-source BFS on an R × C grid with any number of sources.
+  time: O(R * C)
+  space: O(R * C)
+- id: multi-source-bfs:answers
+  type: basic
+  front: After multi-source BFS, how do you answer "time for everything to be reached"?
+  back: Take the maximum distance over cells that must be reached; if any is still −1, it's unreachable.

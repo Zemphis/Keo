@@ -1,0 +1,17 @@
+- id: design-news-feed:fanout
+  type: basic
+  front: Fan-out on write vs fan-out on read.
+  back:
+    Write - push post ids into followers' feeds (cheap reads, writes scale with followers). Read - merge followed accounts' posts
+    at read time (cheap writes, slow reads).
+- id: design-news-feed:hybrid-card
+  type: cloze
+  text: The hybrid feed pushes for ordinary accounts and {{pulls for celebrity accounts}} at read time.
+- id: design-news-feed:hydrate
+  type: basic
+  front: How is a feed read served?
+  back: Read the precomputed list of post ids, merge in celebrity posts, rank, then hydrate ids into posts and authors via caches.
+- id: design-news-feed:inactive
+  type: basic
+  front: Why skip fan-out to inactive users?
+  back: Their feeds may never be read; rebuild on demand by pulling when they return.

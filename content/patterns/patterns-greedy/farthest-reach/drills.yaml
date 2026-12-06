@@ -1,0 +1,45 @@
+- id: farthest-reach:reachable
+  type: mcq
+  prompt: reach = [1, 2, 0, 0, 3]. Can you reach the last position (index 4)?
+  choices: ['Yes', 'No']
+  answer: 1
+  explanation: >-
+    The farthest point is 3 (from index 1); index 3 has reach 0, so index 4 is never reached.
+- id: farthest-reach:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> reach = {2, 4, 1, 1, 0, 2, 1};
+        int n = reach.size(), jumps = 0, end = 0, far = 0;
+        for (int i = 0; i < n - 1; i++) {
+            far = std::max(far, i + reach[i]);
+            if (i == end) {
+                jumps++;
+                end = far;
+            }
+        }
+        std::cout << jumps << " " << end << "\n";
+    }
+  answer: "3 7\n"
+  explanation: >-
+    Level 1 ends at 2, level 2 at 5 (from index 1), level 3 at 7 (from index 5), which covers the last index 6.
+- id: farthest-reach:stuck
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In the jump-counting loop, if a level ends at i and far ___ i, the end can't be reached.
+  blanks: [['<=', '==']]
+  explanation: >-
+    No position in the current level reaches past it, so the next level would be empty.
+- id: farthest-reach:cost
+  type: complexity-pick
+  prompt: What is the time of the range-BFS jump count over n positions?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n * max reach)]
+  answer: 0
+  explanation: >-
+    One left-to-right scan; each position is visited once.

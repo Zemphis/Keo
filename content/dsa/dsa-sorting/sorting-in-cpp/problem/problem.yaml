@@ -1,0 +1,19 @@
+id: leaderboard
+title: Leaderboard
+difficulty: easy
+tags: [sorting]
+signature:
+  function: rankPlayers
+  returns: vector<string>
+  params:
+    - { name: names, type: vector<string> }
+    - { name: scores, type: vector<int> }
+    - { name: ages, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The data is spread over three vectors. What could you sort instead of the vectors themselves?
+  - Sort the indices 0..n-1 with a comparator that looks up scores, ages and names.
+  - Compare scores first (higher first); if equal, ages (younger first); if equal, names (alphabetical). Then build the
+    result by reading names[idx[i]] in order.

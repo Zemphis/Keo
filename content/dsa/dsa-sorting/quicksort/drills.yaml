@@ -1,0 +1,78 @@
+- id: quicksort:pivot-final
+  type: mcq
+  prompt: After partitioning, what is true of the pivot?
+  choices:
+    - It is at index 0
+    - It is in its final sorted position
+    - It is the median
+    - It moves again in later calls
+  answer: 1
+  explanation: >-
+    Everything before it is smaller and everything after it is at least as large, so it is exactly where it belongs.
+- id: quicksort:partition-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 8, 2, 5, 4};
+        int lo = 0, hi = 4, pivot = a[hi], i = lo;
+        for (int j = lo; j < hi; j++)
+            if (a[j] < pivot) std::swap(a[i++], a[j]);
+        std::swap(a[i], a[hi]);
+        for (int x : a) std::cout << x;
+        std::cout << ' ' << i << "\n";
+    }
+  answer: "32458 2\n"
+  explanation: >-
+    3 and 2 are smaller than 4 and are swapped to the front, giving 3 2 8 5 4; then the pivot swaps with index 2:
+    3 2 4 5 8, with the pivot at index 2.
+- id: quicksort:worst
+  type: mcq
+  prompt: Quicksort always picks the last element as pivot. Which input triggers its $O(n^2)$ worst case?
+  choices: [Random data, An already sorted array, An array of distinct primes, A small array]
+  answer: 1
+  explanation: >-
+    The last element of a sorted array is the maximum, so every partition puts all other elements on one side.
+- id: quicksort:random-pivot
+  type: mcq
+  prompt: What does choosing the pivot at random guarantee?
+  choices:
+    - O(n log n) on every run
+    - O(n log n) expected time for every input
+    - Stability
+    - O(1) extra space
+  answer: 1
+  explanation: >-
+    The worst case is still possible but extremely unlikely, and no particular input is bad, because the randomness is
+    in the algorithm.
+- id: quicksort:recurrence-bad
+  type: complexity-pick
+  prompt: If every partition leaves one side empty, what is the total time?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 2
+  explanation: >-
+    $T(n) = T(n-1) + O(n)$, which unrolls to $O(n^2)$.
+- id: quicksort:introsort
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: std::sort is an introsort, which falls back to ___ when quicksort's recursion gets too deep.
+  blanks: [[heapsort, heap sort]]
+  explanation: >-
+    Switching to heapsort caps the worst case at $O(n \log n)$; insertion sort handles small ranges.
+- id: quicksort:stable
+  type: mcq
+  prompt: Which is true of quicksort?
+  choices:
+    - Stable and in place
+    - In place but not stable
+    - Stable but not in place
+    - Neither stable nor in place
+  answer: 1
+  explanation: >-
+    Partition swaps elements across long distances, which can reorder equal elements; it needs only $O(\log n)$
+    expected stack space.

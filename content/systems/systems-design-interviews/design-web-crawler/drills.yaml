@@ -1,0 +1,62 @@
+- id: design-web-crawler:bloom
+  type: mcq
+  prompt: Why use a Bloom filter for "have we seen this URL?"
+  choices:
+    - It never makes mistakes
+    - It uses a few bits per URL; occasional false positives only skip a few new URLs
+    - It stores page content
+    - It sorts URLs
+  answer: 1
+  explanation: >-
+    No false negatives, tiny memory; skipping a small fraction of pages is acceptable.
+- id: design-web-crawler:politeness
+  type: mcq
+  prompt: How does the frontier enforce politeness?
+  choices:
+    - Fetch every URL immediately
+    - One queue per host plus a schedule of the next allowed fetch time per host
+    - Random delays for every request
+    - Crawl only at night
+  answer: 1
+  explanation: >-
+    Each host gets at most one request at a time with a delay, while others proceed.
+- id: design-web-crawler:partition
+  type: mcq
+  prompt: How should URLs be partitioned across crawler machines?
+  choices:
+    - Randomly per URL
+    - By a hash of the host name
+    - By URL length
+    - By discovery time
+  answer: 1
+  explanation: >-
+    One machine per host keeps politeness and robots state local.
+- id: design-web-crawler:trap
+  type: mcq
+  prompt: A calendar page links to "next month" forever. What prevents an endless crawl?
+  choices:
+    - A content hash
+    - Limits on depth, URL length and pages per host
+    - DNS caching
+    - Bloom filters alone
+  answer: 1
+  explanation: >-
+    Each generated page is a new URL with new content, so dedup doesn't stop it; budgets do.
+- id: design-web-crawler:normalise
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Before deduplicating, URLs are ___ (lower-case host, drop fragments and default ports, strip tracking parameters).
+  blanks: [[normalised, normalized]]
+  explanation: >-
+    Otherwise trivially different spellings of one URL look new.
+- id: design-web-crawler:dns
+  type: mcq
+  prompt: Why do crawlers keep their own DNS cache?
+  choices:
+    - DNS is encrypted
+    - Lookups for millions of URLs would otherwise be slow and a bottleneck
+    - Websites require it
+    - It improves politeness
+  answer: 1
+  explanation: >-
+    Many URLs share hosts, so cached answers avoid repeated lookups.

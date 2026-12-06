@@ -1,0 +1,19 @@
+- id: data-modeling:steps
+  type: basic
+  front: Steps for sketching a schema in an interview.
+  back:
+    Find entities, find relationships, choose keys and columns, check the important queries against indexes, then discuss
+    scale (partitioning, read models, archiving).
+- id: data-modeling:rel-storage
+  type: cloze
+  text: One-to-many - a {{foreign key on the many side}}; many-to-many - a {{join table}}.
+- id: data-modeling:surrogate
+  type: basic
+  front: Surrogate vs natural key?
+  back:
+    A surrogate key is a generated id that never changes; a natural key is real-world data (email) that might, so keep it
+    UNIQUE rather than primary.
+- id: data-modeling:scale
+  type: basic
+  front: Three schema changes for huge volume.
+  back: Partition big tables by the dominant access key, add denormalized read models, archive cold data.

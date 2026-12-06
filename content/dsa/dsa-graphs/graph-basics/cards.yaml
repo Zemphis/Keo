@@ -1,0 +1,24 @@
+- id: graph-basics:three-reps
+  type: basic
+  front: Edge list, adjacency list, adjacency matrix - space of each?
+  back: O(E), O(V + E) and O(V^2).
+- id: graph-basics:build-adj
+  type: code-recall
+  front: Build an undirected adjacency list from an edge list.
+  back: |
+    vector<vector<int>> adj(n);
+    for (const auto& e : edges) {
+        adj[e[0]].push_back(e[1]);
+        adj[e[1]].push_back(e[0]);
+    }
+- id: graph-basics:when-matrix
+  type: basic
+  front: When is an adjacency matrix a good choice?
+  back: Small or dense graphs, frequent "is (u, v) an edge?" checks, or O(V^2)-O(V^3) algorithms like Floyd-Warshall.
+- id: graph-basics:tree-def
+  type: cloze
+  text: A tree is a {{connected}} graph with no {{cycles}}; it has n − 1 edges.
+- id: graph-basics:implicit-card
+  type: basic
+  front: What is an implicit graph?
+  back: A graph whose edges are generated on the fly (grid neighbours, puzzle moves) rather than stored.

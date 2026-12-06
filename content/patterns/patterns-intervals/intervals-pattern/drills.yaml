@@ -1,0 +1,68 @@
+- id: intervals-pattern:tool
+  type: mcq
+  prompt: '"How many meeting rooms does this schedule need?" Which tool fits?'
+  choices:
+    - Sort by end and keep greedily
+    - A sweep line over +1/−1 events (or a min-heap of end times)
+    - Merge overlapping intervals
+    - Binary search
+  answer: 1
+  explanation: >-
+    Rooms needed is the peak number of meetings in progress at once.
+- id: intervals-pattern:keep-most
+  type: mcq
+  prompt: To keep the largest number of non-overlapping intervals, sort by…
+  choices: [Start time, End time, Length, Start time descending]
+  answer: 1
+  explanation: >-
+    Keeping the one that ends earliest leaves the most room for the rest.
+- id: intervals-pattern:overlap
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Closed intervals [a, b] and [c, d] overlap exactly when a <= d and c ___ b.
+  blanks: [['<=']]
+  explanation: >-
+    For closed intervals, touching endpoints count as overlapping, so both comparisons are non-strict.
+- id: intervals-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <utility>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> iv = {{1, 5}, {2, 6}, {5, 8}, {7, 9}};   // half-open [s, e)
+        std::vector<std::pair<int, int>> ev;
+        for (auto& x : iv) { ev.push_back({x[0], 1}); ev.push_back({x[1], -1}); }
+        std::sort(ev.begin(), ev.end());           // at equal times, -1 sorts before +1
+        int cur = 0, peak = 0;
+        for (auto& [t, d] : ev) { cur += d; peak = std::max(peak, cur); }
+        std::cout << peak << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    At time 5, [1, 5) ends before [5, 8) starts, so at most two intervals are active at once.
+- id: intervals-pattern:cover
+  type: mcq
+  prompt: '"What is the fewest number of clips that together cover the whole match?" Which tool?'
+  choices:
+    - Sweep line counting
+    - Sort by start and repeatedly take the clip reaching farthest
+    - Sort by end and keep the most
+    - Merge then count blocks
+  answer: 1
+  explanation: >-
+    Greedy covering extends the covered prefix as far as possible with each chosen clip.
+- id: intervals-pattern:wrong-key
+  type: mcq
+  prompt: Why does sorting by start fail for "keep the most non-overlapping meetings"?
+  choices:
+    - Sorting by start is too slow
+    - A long meeting that starts first would be kept and block many short ones
+    - It works fine
+    - Start times can be equal
+  answer: 1
+  explanation: >-
+    The earliest-starting meeting may also end last; earliest end is the safe greedy choice.

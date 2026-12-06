@@ -1,0 +1,97 @@
+- id: exactly-k-windows:why-hard
+  type: mcq
+  prompt: Why can't a single sliding window directly count subarrays with **exactly** K distinct values?
+  choices:
+    - Hash maps can't count distinct values
+    - For a fixed right end the valid left ends form a middle range, not a prefix ending at r
+    - The answer doesn't fit in an int
+    - Windows must have a fixed size
+  answer: 1
+  explanation: >-
+    Shrinking can take a window from K distinct values down to K - 1, so valid starts sit between two boundaries.
+    One left pointer can only describe "everything from l to r".
+- id: exactly-k-windows:identity
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: exactly(K) = atMost(K) − ___
+  blanks: [[atMost(K - 1), atMost(K-1), atmost(k-1), atmost(k - 1)]]
+  explanation: >-
+    Windows with at most K split into those with exactly K and those with at most K − 1.
+- id: exactly-k-windows:k-zero
+  type: mcq
+  prompt: What should `atMost(-1)` return so that exactly(0) needs no special case?
+  choices: ['0', '-1', 'n', 'n(n+1)/2']
+  answer: 0
+  explanation: >-
+    No window has a negative count of anything. Then exactly(0) = atMost(0) − 0, which is correct.
+- id: exactly-k-windows:monotone
+  type: mcq
+  prompt: Which quantity is **not** monotone, so the atMost trick can't count windows where it equals K?
+  choices:
+    - Number of distinct values
+    - Number of values appearing at least twice
+    - Number of values appearing exactly once
+    - Number of even elements
+  answer: 2
+  explanation: >-
+    Adding a second copy of a value removes it from the "exactly once" set, so growing the window can lower the
+    quantity. The other three can only grow when an element is added.
+- id: exactly-k-windows:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <map>
+    #include <vector>
+
+    long long atMost(const std::vector<int>& a, int K) {
+        if (K < 0) return 0;
+        std::map<int, int> cnt;
+        int distinct = 0, l = 0;
+        long long total = 0;
+        for (int r = 0; r < (int)a.size(); r++) {
+            if (cnt[a[r]]++ == 0) distinct++;
+            while (distinct > K)
+                if (--cnt[a[l++]] == 0) distinct--;
+            total += r - l + 1;
+        }
+        return total;
+    }
+
+    int main() {
+        std::vector<int> a = {1, 2, 1, 2};
+        std::cout << atMost(a, 2) << ' ' << atMost(a, 1) << ' '
+                  << atMost(a, 2) - atMost(a, 1) << "\n";
+    }
+  answer: "10 4 6\n"
+  explanation: >-
+    All 10 subarrays have at most 2 distinct values; only the 4 single elements have at most 1 (no two neighbours
+    are equal). So 6 subarrays have exactly 2.
+- id: exactly-k-windows:threshold
+  type: mcq
+  prompt: >-
+    You track `rep`, the number of values with count at least 2. When adding `x`, when should `rep` increase?
+  choices:
+    - Whenever cnt[x] > 0 before adding
+    - When cnt[x] goes from 1 to 2
+    - When cnt[x] goes from 0 to 1
+    - Every time x is added
+  answer: 1
+  explanation: >-
+    Only the 1 → 2 transition makes x newly repeated. A third copy changes nothing, and a first copy isn't a repeat.
+- id: exactly-k-windows:cost
+  type: complexity-pick
+  prompt: What is the time complexity of exactly(K) computed as atMost(K) − atMost(K − 1) with a hash map?
+  measure: time
+  choices: [O(n) average, O(n log n), O(n * K), O(n^2)]
+  answer: 0
+  explanation: >-
+    Two linear scans, each adding and removing every element once with average $O(1)$ map operations. K doesn't
+    affect the cost.
+- id: exactly-k-windows:result-type
+  type: mcq
+  prompt: With $n = 10^5$, which type should hold the count of windows?
+  choices: [int, long long, short, unsigned char]
+  answer: 1
+  explanation: >-
+    There can be up to $n(n+1)/2 \approx 5 \times 10^9$ windows, beyond the `int` limit of about $2.1 \times 10^9$.

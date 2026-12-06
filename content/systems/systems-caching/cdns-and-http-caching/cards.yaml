@@ -1,0 +1,25 @@
+- id: cdns-and-http-caching:cdn-role
+  type: basic
+  front: What two main benefits does a CDN give?
+  back: Lower latency (content served from an edge near the user) and origin shielding (repeated requests are answered
+    at the edge).
+- id: cdns-and-http-caching:no-cache-vs-no-store
+  type: basic
+  front: no-cache vs no-store?
+  back: no-cache may store but must revalidate before reuse; no-store must not store at all.
+- id: cdns-and-http-caching:private-card
+  type: cloze
+  text: Cache-Control {{private}} lets the browser cache a response but keeps it out of shared caches like CDNs.
+- id: cdns-and-http-caching:etag-card
+  type: basic
+  front: How do ETags save bandwidth?
+  back: The client sends If-None-Match with the cached ETag; if unchanged, the server returns 304 Not Modified with no
+    body.
+- id: cdns-and-http-caching:hashed-assets
+  type: basic
+  front: What is the standard caching strategy for static assets?
+  back: Put a content hash in the file name and serve it with Cache-Control public, max-age of a year, immutable; keep
+    the HTML short-lived.
+- id: cdns-and-http-caching:pull-push-card
+  type: cloze
+  text: A {{pull}} CDN fetches from the origin on the first request; a {{push}} CDN is loaded ahead of time.

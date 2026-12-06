@@ -1,0 +1,20 @@
+id: badge-levels
+title: Badge levels
+difficulty: easy
+tags: [binary-search]
+signature:
+  function: countInRange
+  returns: int
+  params:
+    - { name: points, type: vector<int> }
+    - { name: lo, type: int }
+    - { name: hi, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The list is sorted, so the qualifying members form one contiguous block. What marks the start and the end of that
+    block?
+  - The block starts at the first value >= lo and ends just before the first value > hi. Both are boundary searches.
+  - Return (first index with points[i] > hi) - (first index with points[i] >= lo), using binary search or
+    upper_bound and lower_bound. Return 0 straight away if lo > hi.

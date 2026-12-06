@@ -1,0 +1,22 @@
+- id: tree-paths:technique
+  type: basic
+  front: How do you find the best path that may bend anywhere in a tree?
+  back: Each call returns the best downward path from the node and updates a global best with the path bending at it
+    (node plus the two best downward child paths).
+- id: tree-paths:diameter-code
+  type: code-recall
+  front: Longest path in a tree, in nodes (vals/left/right arrays).
+  back: |
+    int down(int u) {
+        if (u == -1) return 0;
+        int l = down(left[u]), r = down(right[u]);
+        best = max(best, 1 + l + r);
+        return 1 + max(l, r);
+    }
+- id: tree-paths:rule
+  type: cloze
+  text: When an edge breaks the path rule, use {{0}} for that child's contribution but still {{recurse into it}}.
+- id: tree-paths:sums
+  type: basic
+  front: Adjustments for maximum path sum with negative values?
+  back: Use max(0, childDown) for each child, and initialise the global best to a very negative value.

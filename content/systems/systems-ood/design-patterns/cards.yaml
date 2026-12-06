@@ -1,0 +1,21 @@
+- id: design-patterns:summary
+  type: basic
+  front: Strategy, observer and decorator - the problem each solves.
+  back:
+    Strategy - swappable algorithms. Observer - notify many listeners of changes. Decorator - stack extra behaviour behind the
+    same interface.
+- id: design-patterns:factory-builder
+  type: basic
+  front: Factory vs builder?
+  back: A factory decides which concrete class to create; a builder assembles one complex object step by step.
+- id: design-patterns:singleton-card
+  type: code-recall
+  front: A thread-safe singleton accessor in C++.
+  back: |
+    static Config& instance() {
+        static Config c;
+        return c;
+    }
+- id: design-patterns:when-not
+  type: cloze
+  text: Use a pattern only when {{its problem is actually present}}; otherwise it's just indirection.

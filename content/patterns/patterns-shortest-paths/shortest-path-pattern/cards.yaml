@@ -1,0 +1,17 @@
+- id: shortest-path-pattern:table
+  type: basic
+  front: Shortest-path algorithm by edge weights - equal; 0/1; non-negative; negative; all pairs small graph; DAG?
+  back: BFS; 0-1 BFS; Dijkstra; Bellman-Ford; Floyd-Warshall; DP in topological order.
+- id: shortest-path-pattern:zero-one-card
+  type: basic
+  front: How does 0-1 BFS work?
+  back: Use a deque; a node reached by a 0-cost edge goes to the front, by a 1-cost edge to the back. O(V + E).
+- id: shortest-path-pattern:state-card
+  type: cloze
+  text: With limits like "at most k stops", the search state must be {{(node, stops used)}}, not the node alone.
+- id: shortest-path-pattern:habits
+  type: basic
+  front: Three habits for shortest-path code?
+  back:
+    Check edge direction (add both for two-way), use long long distances, and return the problem's value for unreachable
+    nodes.

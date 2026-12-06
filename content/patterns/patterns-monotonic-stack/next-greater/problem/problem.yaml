@@ -1,0 +1,19 @@
+id: skyline-shadows
+title: Skyline shadows
+difficulty: easy
+tags: [monotonic-stack]
+signature:
+  function: nextShorter
+  returns: vector<int>
+  params:
+    - { name: heights, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Scanning right from every building is O(n^2). Which buildings are still waiting to see a shorter building when you reach
+    building i?
+  - Keep a stack of waiting indices whose heights increase from bottom to top. A new building answers every waiting building
+    taller than it.
+  - For each i, while the stack's top is taller than heights[i], set its answer to heights[i] and pop. Then push i. Buildings
+    left on the stack keep the answer -1.

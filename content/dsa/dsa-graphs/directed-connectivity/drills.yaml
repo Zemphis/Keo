@@ -1,0 +1,90 @@
+- id: directed-connectivity:definition
+  type: mcq
+  prompt: When are two vertices u and v strongly connected?
+  choices:
+    - When there is an edge between them
+    - When u reaches v and v reaches u
+    - When they have the same in-degree
+    - When they are in the same undirected component
+  answer: 1
+  explanation: >-
+    Strong connectivity needs directed paths both ways.
+- id: directed-connectivity:test
+  type: mcq
+  prompt: A search from s reaches every vertex. What second check proves the graph is strongly connected?
+  choices:
+    - Search from s again in the same graph
+    - Search from s in the reversed graph and check that it also reaches every vertex
+    - Check that every vertex has out-degree at least 1
+    - Count the edges
+  answer: 1
+  explanation: >-
+    Reaching v in the reversed graph means v reaches s in the original. Together, everything reaches s and s reaches
+    everything.
+- id: directed-connectivity:sccs
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The graph with edges 0→1, 1→2, 2→0, 2→3 has ___ strongly connected components.
+  blanks: [['2', two]]
+  explanation: >-
+    {0, 1, 2} form a cycle; 3 is reached but can't get back, so it is a component of its own.
+- id: directed-connectivity:condensation
+  type: mcq
+  prompt: What kind of graph do you get by collapsing every SCC into one vertex?
+  choices:
+    - A complete graph
+    - A DAG
+    - A tree
+    - An undirected graph
+  answer: 1
+  explanation: >-
+    A cycle between components would merge them into one component, so the condensation has no cycles.
+- id: directed-connectivity:predict
+  type: predict-output
+  prompt: This counts vertices reachable from 0 in a graph and in its reverse. What does it print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int reach(const std::vector<std::vector<int>>& adj, int s) {
+        std::vector<bool> seen(adj.size(), false);
+        std::vector<int> st = {s};
+        seen[s] = true;
+        int count = 0;
+        while (!st.empty()) {
+            int u = st.back(); st.pop_back();
+            count++;
+            for (int v : adj[u]) if (!seen[v]) { seen[v] = true; st.push_back(v); }
+        }
+        return count;
+    }
+
+    int main() {
+        std::vector<std::vector<int>> edges = {{0, 1}, {1, 2}, {2, 0}, {2, 3}};
+        std::vector<std::vector<int>> adj(4), rev(4);
+        for (auto& e : edges) { adj[e[0]].push_back(e[1]); rev[e[1]].push_back(e[0]); }
+        std::cout << reach(adj, 0) << ' ' << reach(rev, 0) << "\n";
+    }
+  answer: "4 3\n"
+  explanation: >-
+    From 0 every vertex is reachable, but in the reversed graph 3 is missing: 3 can't reach 0. So the graph is not
+    strongly connected.
+- id: directed-connectivity:kosaraju-cost
+  type: complexity-pick
+  prompt: What is the running time of Kosaraju's algorithm?
+  measure: time
+  choices: [O(V + E), O(V * E), O(V^2), O(E log V)]
+  answer: 0
+  explanation: >-
+    Two depth-first passes, one on the graph and one on its reverse, plus building the reverse.
+- id: directed-connectivity:use
+  type: mcq
+  prompt: Modules with circular imports must be compiled together, and groups compiled in dependency order. Which tools?
+  choices:
+    - BFS shortest paths
+    - SCCs to find the groups, then a topological sort of the condensation
+    - Union-find on the undirected graph
+    - Minimum spanning tree
+  answer: 1
+  explanation: >-
+    Each SCC is a set of mutually dependent modules; the condensation is a DAG, so it can be ordered.

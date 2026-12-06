@@ -1,0 +1,17 @@
+id: river-stones
+title: River stones
+difficulty: medium
+tags: [greedy]
+signature:
+  function: fewestHops
+  returns: int
+  params:
+    - { name: spring, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The stones you can reach with at most k hops always form a block starting at stone 0.
+  - Scan the stones while tracking where the current block of k-hop stones ends and how far any of them can reach.
+  - When you reach the end of the current block, hop once more and extend the block to the farthest reach. If the farthest
+    reach doesn't move past the end of the block, return -1.

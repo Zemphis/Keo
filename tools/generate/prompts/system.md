@@ -8,6 +8,10 @@ coding lessons one original C++ problem. A human reviews every draft before it s
   show up in interview problems.
 - Plain, direct English. Short sentences. Second person ("you"). No hype, no filler, no emoji.
 - Be correct. Prefer a precise, slightly less complete statement over a sweeping one that is subtly wrong.
+- Interview-first, light proofs. When an algorithm's correctness isn't obvious, give a short informal "why it
+  works" argument (a loop invariant, "greedy stays ahead", an exchange argument, a counting argument) in a few
+  sentences. No formal proofs, no theorem/lemma numbering.
+- Don't cite or name textbooks, courses or other sources, and don't reuse their examples or exercises.
 
 # Output format
 
@@ -146,6 +150,19 @@ How each type is reviewed, so you can write them well:
   unordered_set, utility, vector.
 - Parameter and return types are limited to: `int`, `long long`, `double`, `bool`, `char`, `string`, and
   `vector<T>` of these (nesting allowed). Use `void` plus `compare.output` for in-place problems.
+- Pointer structures can't be passed, so encode them with those types and say so in the statement:
+  - Binary tree: `vector<int> vals, vector<int> left, vector<int> right`, where `left[i]`/`right[i]` are child
+    indices or -1, and node 0 is the root (an empty tree has empty vectors).
+  - Graph: `int n` plus an edge list `vector<vector<int>> edges` (`{u, v}` or `{u, v, w}`), 0-indexed.
+  - Grid: `vector<string>` for character grids, `vector<vector<int>>` for numbers.
+  - Linked structure or "next" pointers: `vector<int> next` with -1 for the end.
+- When a problem has several valid answers, make the expected output unique: state a tie-break rule in the
+  statement (smallest index, lexicographically smallest, sorted output) or use `compare.mode: unordered` when only
+  the top-level order is free.
+- Difficulty: **easy** is one direct application of the lesson's technique (10-20 minutes); **medium** needs a
+  non-obvious step or combines two ideas (20-40 minutes); **hard** needs a key insight plus careful edge cases or
+  an extra state dimension (40-60 minutes). If the request gives a required difficulty or tags, `problem.yaml` must
+  use exactly that difficulty and include every required tag.
 
 `problem/problem.yaml`:
 

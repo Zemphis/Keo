@@ -1,0 +1,79 @@
+- id: recursion:base-case
+  type: mcq
+  prompt: What happens if a recursive function's base case can never be reached?
+  choices:
+    - It returns 0
+    - It keeps calling itself until the stack overflows
+    - The compiler rejects it
+    - It runs in O(1)
+  answer: 1
+  explanation: >-
+    Each call adds a stack frame. Without a reachable base case the frames pile up until the program crashes.
+- id: recursion:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    void countdown(int n) {
+        if (n == 0) {
+            std::cout << "go ";
+            return;
+        }
+        std::cout << n << ' ';
+        countdown(n - 1);
+        std::cout << n << ' ';
+    }
+
+    int main() {
+        countdown(2);
+        std::cout << "\n";
+    }
+  answer: "2 1 go 1 2 \n"
+  explanation: >-
+    Each call prints before and after its recursive call. The "after" prints happen as the stack unwinds, in reverse
+    order.
+- id: recursion:fib-time
+  type: complexity-pick
+  prompt: What is the time complexity of naive recursive Fibonacci, `fib(n - 1) + fib(n - 2)`?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 3
+  explanation: >-
+    Each call branches into two, so the recursion tree has exponentially many nodes (about $1.6^n$, which is
+    $O(2^n)$).
+- id: recursion:fib-space
+  type: complexity-pick
+  prompt: What is the space complexity of naive recursive Fibonacci?
+  measure: space
+  choices: [O(1), O(n), O(2^n), O(log n)]
+  answer: 1
+  explanation: >-
+    Only one path of the tree is on the stack at a time, and the deepest path has about $n$ calls.
+- id: recursion:halving
+  type: complexity-pick
+  prompt: A function does O(1) work and then calls itself once on `n / 2`. What is its time complexity?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 1
+  explanation: >-
+    The input halves each call, so there are about $\log_2 n$ calls in the chain.
+- id: recursion:tail
+  type: mcq
+  prompt: Does C++ guarantee that a tail-recursive function uses constant stack space?
+  choices:
+    - Yes, always
+    - No; compilers may optimise it, but the standard doesn't require it
+    - Only for functions returning int
+    - Only in debug builds
+  answer: 1
+  explanation: >-
+    Tail-call elimination is an optimisation, not a language guarantee in C++. Deep tail recursion can still
+    overflow, especially without optimisation.
+- id: recursion:sum-digits
+  type: fill-blank
+  prompt: Fill in the blank so the function returns the sum of the decimal digits of a non-negative n.
+  text: 'int digitSum(int n) { if (n < 10) return n; return n % 10 + ___; }'
+  blanks: [['digitSum(n / 10)', 'digitSum(n/10)']]
+  explanation: >-
+    The last digit is `n % 10`; the rest of the number is `n / 10`, a smaller instance of the same problem.

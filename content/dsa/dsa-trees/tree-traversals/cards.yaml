@@ -1,0 +1,37 @@
+- id: tree-traversals:index-arrays
+  type: basic
+  front: How is a binary tree stored with index arrays?
+  back: vals[i] is node i's value; left[i] and right[i] are child indices or -1; node 0 is the root; an empty tree has
+    empty vectors.
+- id: tree-traversals:iter-preorder
+  type: code-recall
+  front: Iterative pre-order over a non-empty tree stored as left/right index arrays.
+  back: |
+    vector<int> st = {0};
+    while (!st.empty()) {
+        int u = st.back(); st.pop_back();
+        visit(u);
+        if (right[u] != -1) st.push_back(right[u]);
+        if (left[u] != -1) st.push_back(left[u]);
+    }
+- id: tree-traversals:iter-inorder
+  type: code-recall
+  front: Iterative in-order over a tree stored as left/right index arrays (root 0).
+  back: |
+    vector<int> st; int u = 0;
+    while (u != -1 || !st.empty()) {
+        while (u != -1) { st.push_back(u); u = left[u]; }
+        u = st.back(); st.pop_back();
+        visit(u);
+        u = right[u];
+    }
+- id: tree-traversals:choose
+  type: basic
+  front: Which traversal for - per-level results, children-before-parent results, sorted BST order?
+  back: Level order (BFS); post-order DFS; in-order DFS.
+- id: tree-traversals:bfs-space
+  type: complexity-recall
+  front: Level-order traversal of a perfect binary tree with n nodes.
+  time: O(n)
+  space: O(n)
+  explanation: The widest level holds about n/2 nodes.

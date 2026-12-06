@@ -1,0 +1,15 @@
+- id: greedy-pattern:when
+  type: basic
+  front: When is greedy a good fit?
+  back: When a locally best choice is safe (some optimal solution makes it), often obvious after sorting by the right key.
+- id: greedy-pattern:check
+  type: basic
+  front: How do you quickly test a greedy idea?
+  back: Hunt for a counterexample on 2 to 4 items, then sketch an exchange argument; if a counterexample exists, use DP.
+- id: greedy-pattern:counter
+  type: cloze
+  text: Largest-coin-first fails for coins {1, 3, 4} and amount 6, using {{three}} coins instead of two.
+- id: greedy-pattern:heap-card
+  type: basic
+  front: What does a heap add to a greedy algorithm?
+  back: The ability to look up and revise the best or worst choice made so far in O(log n).

@@ -1,0 +1,21 @@
+- id: peak-overlap:sweep
+  type: code-recall
+  front: Peak total weight of overlapping half-open intervals {s, e, w} with a sweep line.
+  back: |
+    for (auto& m : iv) { ev.push_back({m[0], m[2]}); ev.push_back({m[1], -m[2]}); }
+    sort(ev.begin(), ev.end());
+    long long cur = 0, peak = 0;
+    for (auto& [t, d] : ev) { cur += d; peak = max(peak, cur); }
+- id: peak-overlap:tie-card
+  type: basic
+  front: How should equal-time events be ordered in a sweep line?
+  back: Half-open intervals - ends before starts. Closed intervals - starts before ends.
+- id: peak-overlap:heap-card
+  type: basic
+  front: How do you count rooms needed with a min-heap?
+  back: Sort by start; for each meeting pop all end times <= its start, push its end; the maximum heap size is the answer.
+- id: peak-overlap:cost-card
+  type: complexity-recall
+  front: Sweep line over n intervals (2n events).
+  time: O(n log n)
+  space: O(n)

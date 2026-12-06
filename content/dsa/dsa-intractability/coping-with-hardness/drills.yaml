@@ -1,0 +1,85 @@
+- id: coping-with-hardness:held-karp
+  type: complexity-pick
+  prompt: What is the time of the Held-Karp bitmask DP for TSP on $n$ cities?
+  measure: time
+  choices: [O(n!), O(2^n * n^2), O(n^3), O(n^2)]
+  answer: 1
+  explanation: >-
+    There are $2^n \cdot n$ states and each tries $n$ next cities.
+- id: coping-with-hardness:predict
+  type: predict-output
+  prompt: This bitmask DP finds the cheapest tour of 4 cities starting and ending at city 0. What does it print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        int n = 4;
+        int dist[4][4] = {{0, 1, 4, 2}, {1, 0, 2, 5}, {4, 2, 0, 3}, {2, 5, 3, 0}};
+        const long long INF = 1000000000;
+        std::vector<std::vector<long long>> dp(1 << n, std::vector<long long>(n, INF));
+        dp[1][0] = 0;
+        for (int mask = 1; mask < (1 << n); mask++)
+            for (int last = 0; last < n; last++) {
+                if (dp[mask][last] == INF) continue;
+                for (int next = 0; next < n; next++) {
+                    if (mask & (1 << next)) continue;
+                    int nm = mask | (1 << next);
+                    dp[nm][next] = std::min(dp[nm][next], dp[mask][last] + dist[last][next]);
+                }
+            }
+        long long best = INF;
+        for (int last = 1; last < n; last++) best = std::min(best, dp[(1 << n) - 1][last] + dist[last][0]);
+        std::cout << best << "\n";
+    }
+  answer: "8\n"
+  explanation: >-
+    The tour 0 → 1 → 2 → 3 → 0 costs 1 + 2 + 3 + 2 = 8, and no other order is cheaper.
+- id: coping-with-hardness:vc-approx
+  type: mcq
+  prompt: What guarantee does "take both endpoints of any uncovered edge" give for vertex cover?
+  choices:
+    - Optimal
+    - At most twice the optimal size
+    - At most log n times optimal
+    - No guarantee
+  answer: 1
+  explanation: >-
+    The chosen edges share no endpoints and the optimum needs one endpoint of each, so it is at least half the result.
+- id: coping-with-hardness:meet
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Meet in the middle splits n items into two halves and enumerates about 2 to the power ___ combinations per half.
+  blanks: [['n/2', 'n / 2', 'half of n']]
+  explanation: >-
+    For n = 40, that is about a million per half instead of a trillion in total.
+- id: coping-with-hardness:heuristic
+  type: mcq
+  prompt: How does simulated annealing differ from plain hill climbing?
+  choices:
+    - It is exact
+    - It sometimes accepts worse moves, less often over time, to escape local optima
+    - It never changes the solution
+    - It only works on trees
+  answer: 1
+  explanation: >-
+    Hill climbing stops at the first local optimum; annealing's occasional worse moves let it explore further.
+- id: coping-with-hardness:choose
+  type: mcq
+  prompt: A set cover instance has 10^5 sets, and you need a solution with a provable quality bound. What fits?
+  choices:
+    - Bitmask DP
+    - The greedy "most new elements" algorithm, within about ln n of optimal
+    - Brute force
+    - Simulated annealing
+  answer: 1
+  explanation: >-
+    Greedy set cover is fast and has a logarithmic approximation guarantee; annealing gives no guarantee.
+- id: coping-with-hardness:limits
+  type: mcq
+  prompt: Roughly which input size is the practical limit for a bitmask DP over subsets?
+  choices: [About 10, About 20, About 100, About 10^5]
+  answer: 1
+  explanation: >-
+    $2^{20} \approx 10^6$ subsets times a polynomial factor stays manageable; much beyond that it doesn't.

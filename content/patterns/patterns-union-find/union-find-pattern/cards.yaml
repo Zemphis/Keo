@@ -1,0 +1,26 @@
+- id: union-find-pattern:cues-card
+  type: basic
+  front: What cues suggest union-find?
+  back:
+    Connectivity that grows as edges arrive, grouping by shared attributes, undirected cycle detection, Kruskal, offline
+    threshold queries.
+- id: union-find-pattern:template
+  type: code-recall
+  front: find with path halving and unite by size (returning whether a merge happened).
+  back: |
+    int find(int x) { while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (sz[a] < sz[b]) swap(a, b);
+        parent[b] = a; sz[a] += sz[b]; return true;
+    }
+- id: union-find-pattern:offline-card
+  type: basic
+  front: How do you answer many "connected using edges of weight <= w?" queries?
+  back:
+    Sort edges and queries by weight; sweep upward, uniting edges up to each query's threshold; answer with find; store
+    answers at original indices.
+- id: union-find-pattern:limits
+  type: cloze
+  text: Union-find supports merging but not {{splitting}} groups.

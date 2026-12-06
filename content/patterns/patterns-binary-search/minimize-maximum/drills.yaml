@@ -1,0 +1,74 @@
+- id: minimize-maximum:monotone
+  type: mcq
+  prompt: Why can you binary search the cap in "minimise the largest part"?
+  choices:
+    - The items are sorted
+    - If every part fits under cap x, every part also fits under x + 1
+    - The number of parts is fixed
+    - Greedy is always optimal
+  answer: 1
+  explanation: >-
+    Feasibility only gets easier as the cap grows, a single false-to-true flip.
+- id: minimize-maximum:bounds
+  type: mcq
+  prompt: Which upper bound is always feasible when one part may hold everything?
+  choices: [The largest item, The total of all items, The average item, The number of items]
+  answer: 1
+  explanation: >-
+    A cap equal to the total lets a single part hold all items.
+- id: minimize-maximum:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    bool fits(const std::vector<int>& w, int maxParts, long long cap) {
+        int parts = 1;
+        long long load = 0;
+        for (int x : w) {
+            if (x > cap) return false;
+            if (load + x > cap) { parts++; load = 0; }
+            load += x;
+        }
+        return parts <= maxParts;
+    }
+
+    int main() {
+        std::vector<int> w = {5, 1, 4, 2};
+        long long lo = 0, hi = 12;
+        while (lo < hi) {
+            long long mid = lo + (hi - lo) / 2;
+            if (fits(w, 2, mid)) hi = mid; else lo = mid + 1;
+        }
+        std::cout << lo << "\n";
+    }
+  answer: "6\n"
+  explanation: >-
+    With cap 6 the greedy makes [5, 1] and [4, 2]; with cap 5 it needs [5], [1, 4], [2], three parts.
+- id: minimize-maximum:greedy
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The greedy check fills each part as ___ as the rules allow before starting a new one.
+  blanks: [[full, much]]
+  explanation: >-
+    Packing early parts fully never makes the remaining items harder to split.
+- id: minimize-maximum:extra-rule
+  type: mcq
+  prompt: Each part may also hold at most m items. How does the greedy check change?
+  choices:
+    - It can't handle that
+    - Start a new part when the load would exceed the cap or the part already has m items
+    - Only check the item count at the end
+    - Sort the items first
+  answer: 1
+  explanation: >-
+    Both limits only ever force a new part earlier, so filling as much as allowed is still optimal.
+- id: minimize-maximum:cost
+  type: complexity-pick
+  prompt: With $n$ items and totals up to $T$, what is the total time?
+  measure: time
+  choices: [O(n + T), O(n log T), O(T log n), O(n T)]
+  answer: 1
+  explanation: >-
+    About $\log_2 T$ iterations, each an $O(n)$ greedy pass.

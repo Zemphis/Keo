@@ -1,0 +1,27 @@
+- id: amortized-analysis:definition
+  type: basic
+  front: What does "O(1) amortized" mean?
+  back: Any sequence of n operations costs O(n) in total, so O(1) per operation on average over the sequence, even if
+    a single operation is slow.
+- id: amortized-analysis:doubling
+  type: cloze
+  text: Because a vector's capacity grows {{geometrically (e.g. doubling)}}, n push_back calls copy fewer than 2n
+    elements in total.
+- id: amortized-analysis:fixed-growth-cost
+  type: basic
+  front: What happens to n appends if an array grows by a fixed number of slots instead of doubling?
+  back: Total copying becomes O(n^2), so each append is O(n) on average.
+- id: amortized-analysis:vs-average
+  type: basic
+  front: How is amortized cost different from average-case cost?
+  back: Amortized bounds the total over every sequence of operations; average case is about random inputs and can
+    still be slow on bad ones.
+- id: amortized-analysis:reserve-card
+  type: cloze
+  text: Call {{reserve(n)}} when the final size is known, to avoid reallocations and latency spikes.
+- id: amortized-analysis:push-pop
+  type: complexity-recall
+  front: A loop over n elements where each element is pushed onto a stack once and popped at most once.
+  time: O(n)
+  space: O(n)
+  explanation: Total pops can't exceed total pushes, so the inner while loop is O(n) over the whole run.

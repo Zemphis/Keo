@@ -1,0 +1,19 @@
+- id: memory-management:stack-heap
+  type: basic
+  front: Stack vs heap - lifetime and cost.
+  back: Stack - automatic lifetime per function call, nearly free allocation, small. Heap - explicit lifetime, slower
+    allocation, large, can leak or fragment.
+- id: memory-management:vm
+  type: cloze
+  text: Virtual memory maps virtual {{pages}} to physical {{frames}} through a per-process page table.
+- id: memory-management:vm-benefits
+  type: basic
+  front: Four things virtual memory provides.
+  back: Isolation, more memory than RAM (swapping), shared pages (libraries), lazy allocation.
+- id: memory-management:latencies
+  type: basic
+  front: Rough latencies - L1, RAM, SSD, data-centre round trip.
+  back: About 1 ns, 100 ns, 100 µs, 0.5 ms.
+- id: memory-management:line
+  type: cloze
+  text: Caches move memory in lines of about {{64}} bytes, which is why sequential access is fast.

@@ -1,0 +1,20 @@
+id: level-spread
+title: Level spread
+difficulty: medium
+tags: [tree, bfs]
+signature:
+  function: levelSpread
+  returns: vector<int>
+  params:
+    - { name: vals, type: vector<int> }
+    - { name: left, type: vector<int> }
+    - { name: right, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - You need one number per depth. Which traversal naturally hands you the nodes one level at a time?
+  - Do a BFS from node 0, processing q.size() nodes per round, and track the minimum and maximum value in each round.
+  - For each round, start with min = max = the first node's value, update them over the round's nodes while pushing
+    their children, then append max - min to the answer. Return an empty list
+    for an empty tree.

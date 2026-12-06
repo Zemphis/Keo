@@ -1,0 +1,62 @@
+- id: design-news-feed:push-cost
+  type: mcq
+  prompt: What is the main cost of fan-out on write?
+  choices:
+    - Slow feed reads
+    - Each post costs one feed insert per follower, which explodes for accounts with huge followings
+    - Posts can't contain images
+    - It needs a CDN
+  answer: 1
+  explanation: >-
+    Writes scale with the follower count.
+- id: design-news-feed:hybrid
+  type: mcq
+  prompt: In the hybrid approach, how are posts from celebrity accounts handled?
+  choices:
+    - Pushed to every follower's feed
+    - Pulled at read time and merged into the precomputed feed
+    - Not shown
+    - Sent by email
+  answer: 1
+  explanation: >-
+    A few pulls per read are cheaper than millions of pushes per post.
+- id: design-news-feed:ids
+  type: mcq
+  prompt: Why do precomputed feeds store post ids rather than full posts?
+  choices:
+    - Ids are encrypted
+    - Ids are small, and edits or deletions then need no feed updates; full posts come from a post cache
+    - Posts can't be cached
+    - It's required by HTTP
+  answer: 1
+  explanation: >-
+    Hydration through a cache keeps feeds compact and posts consistent.
+- id: design-news-feed:cursor
+  type: mcq
+  prompt: Why paginate the feed with cursors instead of offsets?
+  choices:
+    - Cursors are shorter
+    - New posts at the top shift offsets, so pages would repeat or skip items
+    - Offsets are not allowed in REST
+    - Cursors encrypt the feed
+  answer: 1
+  explanation: >-
+    A cursor resumes after a specific item.
+- id: design-news-feed:async
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Fan-out to followers' feeds runs asynchronously from a message ___.
+  blanks: [[queue]]
+  explanation: >-
+    The post is saved and acknowledged; workers update feeds afterwards.
+- id: design-news-feed:media
+  type: mcq
+  prompt: Where should uploaded photos be stored and served from?
+  choices:
+    - Inside the posts table
+    - Object storage, served through a CDN
+    - The feed cache
+    - Each app server's disk
+  answer: 1
+  explanation: >-
+    Posts keep references; the CDN serves bytes close to users.

@@ -1,0 +1,28 @@
+- id: topological-sort:definition
+  type: basic
+  front: What is a topological order, and when does one exist?
+  back: An order where every vertex comes after all its prerequisites (u before v for every edge u → v); it exists
+    exactly when the graph is a DAG.
+- id: topological-sort:kahn-code
+  type: code-recall
+  front: The main loop of Kahn's algorithm.
+  back: |
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);
+        for (int v : adj[u])
+            if (--indeg[v] == 0) q.push(v);
+    }
+- id: topological-sort:kahn-cycle
+  type: cloze
+  text: In Kahn's algorithm, if the output has {{fewer than n vertices}}, the graph has a cycle.
+- id: topological-sort:rounds-card
+  type: basic
+  front: What does processing Kahn's queue in rounds tell you?
+  back: Each round is a set of tasks that can run in parallel; the number of rounds is the length of the longest
+    dependency chain.
+- id: topological-sort:indeg-zero
+  type: basic
+  front: Why does every DAG have a vertex with in-degree 0?
+  back: Walking backwards along incoming edges can't repeat a vertex (no cycles), so it must stop at a vertex with no
+    incoming edges.

@@ -1,0 +1,86 @@
+- id: cdns-and-http-caching:shield
+  type: mcq
+  prompt: A million users worldwide request the same image through a pull CDN. Roughly how many requests reach the origin?
+  choices:
+    - A million
+    - About one per edge location that receives requests
+    - Zero, ever
+    - Half a million
+  answer: 1
+  explanation: >-
+    Each edge fetches the image once and serves its cached copy afterwards, so the origin sees about one request per
+    edge (plus refreshes when the copy expires).
+- id: cdns-and-http-caching:no-cache
+  type: mcq
+  prompt: 'What does `Cache-Control: no-cache` mean?'
+  choices:
+    - The response must never be stored
+    - The response may be stored but must be revalidated with the server before each reuse
+    - The response is cached for one hour
+    - Only CDNs may cache it
+  answer: 1
+  explanation: >-
+    `no-cache` forces a check (often answered with a cheap 304). `no-store` is the directive that forbids storing.
+- id: cdns-and-http-caching:sensitive
+  type: mcq
+  prompt: Which header fits a page showing a user's bank statement?
+  choices:
+    - 'Cache-Control: public, max-age=3600'
+    - 'Cache-Control: no-store'
+    - 'Cache-Control: immutable'
+    - 'Cache-Control: s-maxage=60'
+  answer: 1
+  explanation: >-
+    Sensitive personal data should not be stored by the browser or any shared cache. The others allow caching, some
+    in shared caches.
+- id: cdns-and-http-caching:etag
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: When a client revalidates with If-None-Match and the content hasn't changed, the server replies with status
+    ___.
+  blanks: [['304', 304 Not Modified]]
+  explanation: >-
+    304 Not Modified has no body, so the client reuses its copy and the transfer is saved.
+- id: cdns-and-http-caching:versioned
+  type: mcq
+  prompt: Why can `app.3f9a2c.js` safely be cached for a year?
+  choices:
+    - JavaScript never changes
+    - A changed file gets a new hash in its name, so a new version is a new URL
+    - CDNs ignore max-age for scripts
+    - Browsers re-download scripts on every visit anyway
+  answer: 1
+  explanation: >-
+    The URL identifies one exact version of the content. Updates ship under new URLs, so old cached copies are
+    simply never requested again.
+- id: cdns-and-http-caching:pull-push
+  type: mcq
+  prompt: Which content best suits a push CDN?
+  choices:
+    - A blog with thousands of small, frequently changing pages
+    - Large video files that are published once and rarely change
+    - Personalised dashboards
+    - API responses that change every second
+  answer: 1
+  explanation: >-
+    Pushing large, stable files ahead of time avoids slow first-request misses. Frequently changing or personal
+    content is better pulled or not cached.
+- id: cdns-and-http-caching:private
+  type: mcq
+  prompt: A response is personalised but harmless to keep on the user's own device. Which directive keeps it out of CDNs?
+  choices: [public, private, s-maxage=600, immutable]
+  answer: 1
+  explanation: >-
+    `private` allows the browser cache but forbids shared caches, so one user's page is never served to another.
+- id: cdns-and-http-caching:limits
+  type: mcq
+  prompt: Users in Asia see slow responses on a personalised feed served from a US data centre. What helps most?
+  choices:
+    - A longer max-age on the feed
+    - Regional application servers with nearby read replicas
+    - A push CDN
+    - Renaming the feed URL with a hash
+  answer: 1
+  explanation: >-
+    A personalised, constantly changing feed can't be cached at the edge for everyone. Moving the computation and data
+    closer to users is what reduces latency.

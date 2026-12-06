@@ -1,0 +1,58 @@
+- id: scaling-basics:stateless
+  type: mcq
+  prompt: Why do stateless application servers make horizontal scaling easy?
+  choices:
+    - They use less CPU
+    - Any server can handle any request, so you add servers and a failed one loses nothing
+    - They never crash
+    - They don't need a database
+  answer: 1
+  explanation: >-
+    State lives in shared stores, so servers are interchangeable.
+- id: scaling-basics:uploads
+  type: mcq
+  prompt: Users upload profile photos to whichever server handles the request, saved on its local disk. What breaks when you add servers?
+  choices:
+    - Nothing
+    - Other servers can't find the photo; store it in shared object storage instead
+    - Uploads become faster
+    - The database fills up
+  answer: 1
+  explanation: >-
+    Local disk is server state; object storage makes the photo available to all.
+- id: scaling-basics:sticky
+  type: mcq
+  prompt: What is the main drawback of sticky sessions?
+  choices:
+    - They require HTTPS
+    - Load can become uneven, and a server crash loses its users' sessions
+    - They make requests slower
+    - They need a CDN
+  answer: 1
+  explanation: >-
+    Sessions in a shared store avoid both problems.
+- id: scaling-basics:nines
+  type: mcq
+  prompt: About how much downtime per year does 99.9% availability allow?
+  choices: [About 53 minutes, About 8.8 hours, About 3.65 days, About 5 minutes]
+  answer: 1
+  explanation: >-
+    0.1% of 8,760 hours is about 8.8 hours.
+- id: scaling-basics:parallel
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Two independent replicas, each available 99% of the time, either one sufficient, give about ___% availability.
+  blanks: [['99.99']]
+  explanation: >-
+    Both must fail together: 0.01 × 0.01 = 0.0001.
+- id: scaling-basics:spof
+  type: mcq
+  prompt: A design has three app servers behind one load balancer and one database. What are the single points of failure?
+  choices:
+    - The app servers
+    - The load balancer and the database
+    - Only the database
+    - None
+  answer: 1
+  explanation: >-
+    Losing either stops the whole system; add redundancy and failover for both.

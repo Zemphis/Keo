@@ -1,0 +1,94 @@
+- id: fixed-window:count
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: An array of n elements has ___ windows of size k.
+  blanks: [[n - k + 1, n-k+1]]
+  explanation: >-
+    Starts run from 0 to n - k, which is n - k + 1 positions. For n = 8 and k = 3 that is 6.
+- id: fixed-window:leaving
+  type: mcq
+  prompt: With the right end `r` driving the loop, which element leaves the window when `a[r]` enters?
+  choices: ['a[r - k]', 'a[r - k + 1]', 'a[r - 1]', 'a[k]']
+  answer: 0
+  explanation: >-
+    The new window is `[r - k + 1, r]`, so the element just before it, `a[r - k]`, has left. `a[r - k + 1]` is the
+    new first element and stays.
+- id: fixed-window:speedup
+  type: complexity-pick
+  prompt: What is the time complexity of reporting every window's sum with a running total?
+  measure: time
+  choices: [O(n), O(n * k), O(k), O(n log n)]
+  answer: 0
+  explanation: >-
+    Each step does one addition and at most one subtraction. Recomputing each window would be $O(n \cdot k)$.
+- id: fixed-window:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 1, 4, 1, 5};
+        int k = 3;
+        long long total = 0;
+        for (int r = 0; r < (int)a.size(); r++) {
+            total += a[r];
+            if (r >= k) total -= a[r - k];
+            if (r >= k - 1) std::cout << total << ' ';
+        }
+        std::cout << "\n";
+    }
+  answer: "8 6 10 \n"
+  explanation: >-
+    Windows [3, 1, 4], [1, 4, 1] and [4, 1, 5] sum to 8, 6 and 10. Output starts once the first window is complete at
+    `r = 2`.
+- id: fixed-window:order
+  type: order-lines
+  prompt: Put the loop in order so it records the largest sum of any k consecutive elements.
+  language: cpp
+  lines:
+    - 'for (int r = 0; r < n; r++) {'
+    - '    total += a[r];'
+    - '    if (r >= k) total -= a[r - k];'
+    - '    if (r >= k - 1) best = max(best, total);'
+    - '}'
+  explanation: >-
+    Add the incoming element, remove the outgoing one if the window is over size, then record only once the window
+    is full.
+- id: fixed-window:max-window
+  type: mcq
+  prompt: Why can't a plain running variable track the **maximum** of each window of size k?
+  choices:
+    - Maximums can't be compared
+    - When the maximum leaves, you don't know the next largest without rescanning
+    - It needs floating point
+    - Windows of size k have no maximum
+  answer: 1
+  explanation: >-
+    Sums can be undone by subtraction; a maximum can't. Tracking window maximums efficiently needs a monotonic
+    deque.
+- id: fixed-window:tie
+  type: mcq
+  prompt: You want the **earliest** window with the smallest sum. Which update is right?
+  choices:
+    - if (total <= best) { best = total; at = start; }
+    - if (total < best) { best = total; at = start; }
+    - if (total >= best) { best = total; at = start; }
+    - Always update at
+  answer: 1
+  explanation: >-
+    A strict comparison only replaces the answer on a real improvement, so the first window with the minimum stays.
+    `<=` would move the answer to the last tie.
+- id: fixed-window:average
+  type: mcq
+  prompt: How should you check "the window's average is at most T" for windows of size k without floating point?
+  choices:
+    - Check total <= T
+    - Check total * k <= T
+    - Check total <= T * k
+    - Check total / k <= T using integer division
+  answer: 2
+  explanation: >-
+    average ≤ T is the same as total ≤ T · k because k is positive. Integer division would round down and accept
+    windows whose average is slightly above T.

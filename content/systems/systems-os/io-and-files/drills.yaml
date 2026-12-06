@@ -1,0 +1,62 @@
+- id: io-and-files:fd
+  type: mcq
+  prompt: What is a file descriptor?
+  choices:
+    - The file's name on disk
+    - A small integer referring to an open file, pipe or socket in the process
+    - The file's size
+    - A pointer to the disk sector
+  answer: 1
+  explanation: >-
+    It indexes the process's table of open files; the same handle type covers sockets and pipes.
+- id: io-and-files:endl
+  type: mcq
+  prompt: Why does printing with std::endl in a tight loop run slowly?
+  choices:
+    - It prints two newlines
+    - It flushes the stream every time, forcing a system call per line
+    - It converts numbers to text
+    - It allocates memory
+  answer: 1
+  explanation: >-
+    "\n" lets the buffer fill and flush in large chunks.
+- id: io-and-files:event-loop
+  type: mcq
+  prompt: How does a single-threaded event loop serve thousands of connections?
+  choices:
+    - It handles one connection at a time until it closes
+    - It waits on all connections at once and only does work for the ones that are ready
+    - It creates a thread per connection behind the scenes
+    - It drops idle connections
+  answer: 1
+  explanation: >-
+    Multiplexing (epoll, kqueue) reports which descriptors are ready, so idle connections cost almost nothing.
+- id: io-and-files:weakness
+  type: mcq
+  prompt: What is the main weakness of a single-threaded event loop?
+  choices:
+    - It can't handle many connections
+    - A CPU-heavy handler blocks every other connection
+    - It needs one stack per connection
+    - It can't read files
+  answer: 1
+  explanation: >-
+    Heavy work goes to a worker pool so the loop stays responsive.
+- id: io-and-files:fsync
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: After write returns, data may still be only in the kernel's memory; ___ forces it onto the device.
+  blanks: [[fsync]]
+  explanation: >-
+    Databases call fsync on their log before acknowledging a commit.
+- id: io-and-files:group-commit
+  type: mcq
+  prompt: Why do databases use group commit?
+  choices:
+    - To make transactions smaller
+    - To share one slow fsync among many commits
+    - To avoid writing a log
+    - To compress data
+  answer: 1
+  explanation: >-
+    fsync takes milliseconds; amortising it across many commits raises throughput.

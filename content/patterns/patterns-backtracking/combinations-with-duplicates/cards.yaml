@@ -1,0 +1,19 @@
+- id: combinations-with-duplicates:template
+  type: code-recall
+  front: Loop body for unique combinations summing to a target (sorted values, each used at most once).
+  back: |
+    for (int i = start; i < n; i++) {
+        if (i > start && a[i] == a[i - 1]) continue;
+        if (a[i] > remaining) break;
+        cur.push_back(a[i]);
+        go(i + 1, remaining - a[i]);
+        cur.pop_back();
+    }
+- id: combinations-with-duplicates:why-start
+  type: basic
+  front: Why is the duplicate check i > start rather than i > 0?
+  back: The first choice at each depth must always be allowed, so a value can appear twice using two copies at different
+    depths.
+- id: combinations-with-duplicates:sort-first
+  type: cloze
+  text: Sorting the values first makes duplicates adjacent, enables the {{break}} pruning, and produces lexicographic output.

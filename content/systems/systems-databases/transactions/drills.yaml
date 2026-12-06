@@ -1,0 +1,61 @@
+- id: transactions:atomicity
+  type: mcq
+  prompt: A transfer debits account A, then the server crashes before crediting B. Which ACID property ensures A gets its money back?
+  choices: [Atomicity, Consistency, Isolation, Durability]
+  answer: 0
+  explanation: >-
+    The half-finished transaction is rolled back: all or nothing.
+- id: transactions:dirty
+  type: mcq
+  prompt: T1 reads a price T2 has written but not committed; T2 then rolls back. What is this anomaly?
+  choices: [Dirty read, Non-repeatable read, Phantom, Write skew]
+  answer: 0
+  explanation: >-
+    T1 saw data that never officially existed. Read committed prevents it.
+- id: transactions:phantom
+  type: mcq
+  prompt: A report counts orders over $100 twice in one transaction and gets 41, then 42, because a new order was committed. Which anomaly?
+  choices: [Dirty read, Lost update, Phantom, Atomicity failure]
+  answer: 2
+  explanation: >-
+    A new row appeared in the range between two identical queries.
+- id: transactions:serializable
+  type: mcq
+  prompt: What does serializable isolation guarantee?
+  choices:
+    - Transactions run on one thread
+    - The result equals some one-at-a-time order of the transactions
+    - Reads never wait
+    - Commits are faster
+  answer: 1
+  explanation: >-
+    It may still run transactions concurrently, but the outcome is as if they ran one after another.
+- id: transactions:optimistic
+  type: mcq
+  prompt: An UPDATE ... WHERE id = 7 AND version = 12 reports 0 rows updated. What does that mean?
+  choices:
+    - The row was deleted, always
+    - Someone else changed the row since it was read; reload and retry or report a conflict
+    - The database is down
+    - The update succeeded
+  answer: 1
+  explanation: >-
+    The version moved on, so this write would have overwritten another user's change.
+- id: transactions:mvcc
+  type: mcq
+  prompt: What is the main advantage of MVCC over pure locking?
+  choices:
+    - It uses less disk
+    - Readers and writers don't block each other; readers see a consistent snapshot
+    - It prevents every anomaly
+    - It removes the need for commits
+  answer: 1
+  explanation: >-
+    Writers create new versions; readers keep reading the snapshot they started with.
+- id: transactions:atomic-update
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To lock a row you've read until your transaction ends, use SELECT ... FOR ___.
+  blanks: [[UPDATE, update]]
+  explanation: >-
+    That is pessimistic locking; a second transaction trying the same waits.

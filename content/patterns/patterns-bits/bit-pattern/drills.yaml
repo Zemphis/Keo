@@ -1,0 +1,46 @@
+- id: bit-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int a = 12, b = 10;
+        std::cout << (a & b) << " " << (a | b) << " " << (a ^ b) << " " << (a & (a - 1)) << "\n";
+    }
+  answer: "8 14 6 8\n"
+  explanation: >-
+    12 = 1100 and 10 = 1010: AND 1000, OR 1110, XOR 0110. 12 & 11 = 1100 & 1011 = 1000.
+- id: bit-pattern:cue
+  type: mcq
+  prompt: '"Every sensor reading appears twice except one." Which trick fits?'
+  choices: ['Sort and scan', 'XOR all readings', 'Bitmask DP', 'Count bits modulo 3']
+  answer: 1
+  explanation: >-
+    Equal values cancel under XOR, leaving the single one, in O(1) space.
+- id: bit-pattern:share
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Two words with letter masks m1 and m2 share a letter exactly when (m1 ___ m2) != 0.
+  blanks: [['&']]
+  explanation: >-
+    The intersection of the two sets is non-empty.
+- id: bit-pattern:precedence
+  type: mcq
+  prompt: What does x & 1 == 0 compute in C++?
+  choices:
+    - Whether x is even
+    - x & (1 == 0), which is always 0
+    - Whether x is odd
+    - A compile error
+  answer: 1
+  explanation: >-
+    == binds tighter than &, so it becomes x & 0. Write (x & 1) == 0.
+- id: bit-pattern:subsets
+  type: complexity-pick
+  prompt: Looping over every mask of n bits and every submask of each, how many steps in total?
+  measure: time
+  choices: [O(2^n), O(n * 2^n), O(3^n), O(4^n)]
+  answer: 2
+  explanation: >-
+    Each item is outside the mask, in the mask but not the submask, or in both: 3 choices per item.

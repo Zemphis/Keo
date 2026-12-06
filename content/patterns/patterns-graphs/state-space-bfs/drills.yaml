@@ -1,0 +1,84 @@
+- id: state-space-bfs:state
+  type: mcq
+  prompt: Doors need keys of matching colour, and there are 4 key colours. What is the BFS state?
+  choices:
+    - (row, col)
+    - (row, col, bitmask of keys held)
+    - (row, col, number of doors opened)
+    - The list of cells visited
+  answer: 1
+  explanation: >-
+    Which keys you hold decides which doors you can pass; 4 colours fit in a 4-bit mask.
+- id: state-space-bfs:visited
+  type: mcq
+  prompt: Why is a visited set over cells alone wrong when you may break up to k walls?
+  choices:
+    - It uses too much memory
+    - A first arrival with fewer breaks left would block a later arrival that still has breaks to spare
+    - Cells can't be marked
+    - BFS doesn't need visited sets
+  answer: 1
+  explanation: >-
+    The two arrivals have different futures, so they are different nodes.
+- id: state-space-bfs:count
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A 20 × 20 grid with up to 5 wall breaks has 20 · 20 · ___ states.
+  blanks: [['6', six]]
+  explanation: >-
+    Breaks left can be 0, 1, 2, 3, 4 or 5: six values.
+- id: state-space-bfs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <array>
+    #include <iostream>
+    #include <queue>
+    #include <string>
+    #include <vector>
+
+    int solve(const std::string& line, int k) {
+        int n = line.size();
+        std::vector<std::vector<bool>> seen(n, std::vector<bool>(k + 1, false));
+        std::queue<std::array<int, 3>> q;          // position, breaks left, distance
+        q.push({0, k, 0});
+        seen[0][k] = true;
+        while (!q.empty()) {
+            auto [p, j, d] = q.front(); q.pop();
+            if (p == n - 1) return d;
+            for (int np : {p - 1, p + 1}) {
+                if (np < 0 || np >= n) continue;
+                int nj = j - (line[np] == '#' ? 1 : 0);
+                if (nj < 0 || seen[np][nj]) continue;
+                seen[np][nj] = true;
+                q.push({np, nj, d + 1});
+            }
+        }
+        return -1;
+    }
+
+    int main() {
+        std::cout << solve(".#.#.", 1) << ' ' << solve(".#.#.", 2) << "\n";
+    }
+  answer: "-1 4\n"
+  explanation: >-
+    Two walls block the corridor. With one break you can't pass both; with two, the walk takes 4 moves.
+- id: state-space-bfs:first-pop
+  type: mcq
+  prompt: When can the search stop?
+  choices:
+    - When the target is reached with all breaks unused
+    - The first time the target cell is popped, in any state
+    - After exploring every state
+    - When the queue size equals k
+  answer: 1
+  explanation: >-
+    All moves cost 1, so BFS pops states in order of distance; the first target state is the closest.
+- id: state-space-bfs:cost
+  type: complexity-pick
+  prompt: What is the time of BFS over (row, col, breaks left) on an R × C grid with up to k breaks?
+  measure: time
+  choices: [O(R * C), O(R * C * k), O(R * C * 2^k), O((R * C)^2)]
+  answer: 1
+  explanation: >-
+    There are $R \cdot C \cdot (k+1)$ states, each with 4 moves.

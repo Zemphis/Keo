@@ -1,0 +1,58 @@
+- id: design-key-value-store:quorum
+  type: mcq
+  prompt: With N = 3, which setting lets reads see the latest write while tolerating one node down for both reads and writes?
+  choices: ['W = 3, R = 1', 'W = 2, R = 2', 'W = 1, R = 1', 'W = 1, R = 2']
+  answer: 1
+  explanation: >-
+    R + W = 4 > 3, and each needs only two of three replicas.
+- id: design-key-value-store:hinted
+  type: mcq
+  prompt: A replica is briefly down during a write. What does hinted handoff do?
+  choices:
+    - Rejects the write
+    - Stores the write on another node with a note, handing it back when the replica recovers
+    - Deletes the key
+    - Waits until the replica returns
+  answer: 1
+  explanation: >-
+    That keeps writes available during temporary failures.
+- id: design-key-value-store:merkle
+  type: mcq
+  prompt: What are Merkle trees used for in anti-entropy?
+  choices:
+    - Encrypting values
+    - Finding differing key ranges between replicas while exchanging little data
+    - Routing requests
+    - Choosing leaders
+  answer: 1
+  explanation: >-
+    Matching hashes prune whole subtrees from the comparison.
+- id: design-key-value-store:lww
+  type: mcq
+  prompt: What is the main risk of last-write-wins?
+  choices:
+    - It is too slow
+    - Concurrent writes are silently discarded, and clock drift can pick the wrong winner
+    - It needs vector clocks
+    - It never converges
+  answer: 1
+  explanation: >-
+    Version vectors detect concurrency instead of hiding it.
+- id: design-key-value-store:storage-order
+  type: order-lines
+  prompt: Order what happens to a write in the log-structured storage engine.
+  language: text
+  lines:
+    - Append to the write-ahead log
+    - Insert into the in-memory memtable
+    - Flush the full memtable to an SSTable on disk
+    - Merge SSTables during compaction
+  explanation: >-
+    The log makes the write durable at once; sorting and merging happen later.
+- id: design-key-value-store:gossip
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Nodes learn membership and detect failures without a central coordinator using a ___ protocol.
+  blanks: [[gossip]]
+  explanation: >-
+    Each node periodically exchanges state with a few random peers, and information spreads quickly.

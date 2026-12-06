@@ -1,0 +1,95 @@
+- id: bipartite-graphs:triangle
+  type: mcq
+  prompt: Why is a triangle not bipartite?
+  choices:
+    - It has too few vertices
+    - It is a cycle of odd length, so two-colouring must fail
+    - It has no edges between groups
+    - It is directed
+  answer: 1
+  explanation: >-
+    Colour A black and B white; C is adjacent to both, so it can't take either colour.
+- id: bipartite-graphs:tree
+  type: mcq
+  prompt: Is every tree bipartite?
+  choices:
+    - Yes; colour each vertex by the parity of its depth
+    - No; only binary trees are
+    - Only if it has an even number of vertices
+    - Only if it is a path
+  answer: 0
+  explanation: >-
+    Every edge joins a vertex to its parent, whose depth differs by one, so the colours always differ.
+- id: bipartite-graphs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    bool bip(int n, const std::vector<std::vector<int>>& edges) {
+        std::vector<std::vector<int>> adj(n);
+        for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }
+        std::vector<int> color(n, -1);
+        for (int s = 0; s < n; s++) {
+            if (color[s] != -1) continue;
+            color[s] = 0;
+            std::queue<int> q;
+            q.push(s);
+            while (!q.empty()) {
+                int u = q.front(); q.pop();
+                for (int v : adj[u]) {
+                    if (color[v] == -1) { color[v] = 1 - color[u]; q.push(v); }
+                    else if (color[v] == color[u]) return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    int main() {
+        std::cout << bip(4, {{0, 1}, {1, 2}, {2, 3}, {3, 0}}) << ' '
+                  << bip(5, {{0, 1}, {2, 3}, {3, 4}, {4, 2}}) << "\n";
+    }
+  answer: "1 0\n"
+  explanation: >-
+    A 4-cycle is bipartite. The second graph has a separate triangle 2-3-4, found because the loop starts a search in
+    every component.
+- id: bipartite-graphs:components
+  type: mcq
+  prompt: Why does the bipartite check loop over every vertex instead of starting a single BFS at vertex 0?
+  choices:
+    - To make it faster
+    - The graph may be disconnected, and an odd cycle can hide in another component
+    - Vertex 0 might have no edges
+    - BFS only works from vertex 0
+  answer: 1
+  explanation: >-
+    One search only colours its own component. Every component must be checked.
+- id: bipartite-graphs:cost
+  type: complexity-pick
+  prompt: What does the BFS colouring test cost on a graph with $V$ vertices and $E$ edges?
+  measure: time
+  choices: [O(V + E), O(V * E), O(V^2), O(E log V)]
+  answer: 0
+  explanation: >-
+    It is a BFS over every component, visiting each vertex and edge a constant number of times.
+- id: bipartite-graphs:odd-cycle
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A graph is bipartite exactly when it has no cycle of ___ length.
+  blanks: [[odd]]
+  explanation: >-
+    Colours alternate around a cycle, so only even cycles can be coloured consistently.
+- id: bipartite-graphs:recognise
+  type: mcq
+  prompt: Which task is a bipartite check?
+  choices:
+    - Find the shortest route between two cities
+    - Split guests into two tables so no two guests who argue sit together
+    - Order tasks by their dependencies
+    - Find the most connected person
+  answer: 1
+  explanation: >-
+    Guests are vertices, arguments are edges, and the two tables are the two colours.

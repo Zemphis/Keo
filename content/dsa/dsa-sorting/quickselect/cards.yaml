@@ -1,0 +1,22 @@
+- id: quickselect:idea
+  type: basic
+  front: How does quickselect differ from quicksort?
+  back: After partitioning it continues into only the side that contains index k, instead of both sides.
+- id: quickselect:cost-card
+  type: complexity-recall
+  front: Quickselect with random pivots on n elements (expected).
+  time: O(n)
+  space: O(1)
+  explanation: Iterative version; O(n^2) in the worst case.
+- id: quickselect:geometric
+  type: cloze
+  text: Quickselect is O(n) expected because the work forms a {{geometric series}} n + cn + c^2 n + … with c < 1.
+- id: quickselect:nth-card
+  type: code-recall
+  front: Put the k-th smallest (0-based) element of vector a at position k with the standard library.
+  back: |
+    nth_element(a.begin(), a.begin() + k, a.end());
+- id: quickselect:options
+  type: basic
+  front: Three ways to find the k-th smallest of n values, with costs?
+  back: Sort (O(n log n)), size-k heap (O(n log k)), quickselect / nth_element (O(n) expected).

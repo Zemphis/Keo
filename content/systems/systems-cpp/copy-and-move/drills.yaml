@@ -1,0 +1,93 @@
+- id: copy-and-move:count
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <utility>
+    #include <vector>
+
+    struct Tracked {
+        Tracked() {}
+        Tracked(const Tracked&) { std::cout << "C"; }
+        Tracked(Tracked&&) noexcept { std::cout << "M"; }
+    };
+
+    Tracked make() { return Tracked(); }
+
+    int main() {
+        std::vector<Tracked> v;
+        v.reserve(10);
+        Tracked a;
+        v.push_back(a);
+        v.push_back(std::move(a));
+        v.push_back(Tracked());
+        Tracked b = make();
+        Tracked c = b;
+        std::cout << "\n";
+    }
+  answer: "CMMC\n"
+  explanation: >-
+    push_back(a) copies; push_back(std::move(a)) and push_back of a temporary move; make() returns a prvalue, so b is built in place
+    with no copy or move; c = b copies. reserve prevents reallocation moves.
+- id: copy-and-move:shallow
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    struct Holder {
+        std::vector<int> items;
+    };
+
+    int main() {
+        Holder a;
+        a.items = {1, 2, 3};
+        Holder b = a;
+        b.items.push_back(4);
+        Holder c = std::move(b);
+        std::cout << a.items.size() << " " << c.items.size() << "\n";
+    }
+  answer: "3 4\n"
+  explanation: >-
+    vector members copy deeply (rule of zero), so a keeps 3 items. c takes b's vector of 4 by move.
+- id: copy-and-move:move-is
+  type: mcq
+  prompt: What does std::move(x) do by itself?
+  choices:
+    - Moves x's contents into a new object
+    - Casts x to an rvalue reference so a move overload can be chosen
+    - Deletes x
+    - Copies x
+  answer: 1
+  explanation: >-
+    The move constructor or assignment does the actual transfer.
+- id: copy-and-move:rule
+  type: mcq
+  prompt: A class holds a raw int* it allocates in its constructor and frees in its destructor. What else does it need?
+  choices:
+    - Nothing
+    - A copy constructor and copy assignment (rule of three), ideally moves too - or replace the pointer with std::vector
+    - Only a move constructor
+    - A virtual destructor
+  answer: 1
+  explanation: >-
+    Otherwise copies share the pointer and both delete it.
+- id: copy-and-move:return
+  type: mcq
+  prompt: Why is return std::move(result); usually worse than return result;?
+  choices:
+    - It doesn't compile
+    - It prevents named return value optimisation, forcing a move instead of no copy at all
+    - It copies twice
+    - It leaks memory
+  answer: 1
+  explanation: >-
+    return result; is elided or moved automatically.
+- id: copy-and-move:noexcept
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: std::vector only moves elements during reallocation if the move constructor is marked ___.
+  blanks: [[noexcept]]
+  explanation: >-
+    Otherwise it copies to keep its strong safety guarantee.

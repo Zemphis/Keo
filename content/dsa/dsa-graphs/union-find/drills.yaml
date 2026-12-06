@@ -1,0 +1,87 @@
+- id: union-find:same-group
+  type: mcq
+  prompt: How do you check whether elements a and b are in the same group?
+  choices:
+    - parent[a] == parent[b]
+    - find(a) == find(b)
+    - a == b
+    - size[a] == size[b]
+  answer: 1
+  explanation: >-
+    Only the roots identify groups; two elements in the same group can have different direct parents.
+- id: union-find:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <numeric>
+    #include <vector>
+
+    std::vector<int> parent(6);
+
+    int find(int x) { return parent[x] == x ? x : parent[x] = find(parent[x]); }
+
+    int main() {
+        std::iota(parent.begin(), parent.end(), 0);
+        int groups = 6;
+        int pairs[5][2] = {{0, 1}, {2, 3}, {1, 0}, {3, 4}, {0, 4}};
+        for (auto& p : pairs) {
+            int a = find(p[0]), b = find(p[1]);
+            if (a != b) { parent[a] = b; groups--; }
+            std::cout << groups << ' ';
+        }
+        std::cout << "\n";
+    }
+  answer: "5 4 4 3 2 \n"
+  explanation: >-
+    Each successful union removes one group. The third pair (1, 0) is already connected, so nothing changes. At the end
+    {0, 1, 2, 3, 4} and {5} remain.
+- id: union-find:union-by-size
+  type: mcq
+  prompt: Why attach the smaller tree under the larger one?
+  choices:
+    - To keep groups sorted
+    - So heights stay O(log n), since an element's depth grows only when its group at least doubles
+    - So the smaller group's elements are found first
+    - It doesn't matter
+  answer: 1
+  explanation: >-
+    Without it, repeated unions can build a chain and make `find` linear.
+- id: union-find:alpha
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With path compression and union by size, union-find operations take O(α(n)) amortized, where α is the inverse
+    ___ function.
+  blanks: [[Ackermann]]
+  explanation: >-
+    It grows so slowly that it is at most 4 for any realistic n.
+- id: union-find:cycle
+  type: mcq
+  prompt: Processing undirected edges with union-find, `unite(u, v)` returns false. What does that mean?
+  choices:
+    - u or v doesn't exist
+    - u and v were already connected, so this edge closes a cycle
+    - The groups were the same size
+    - The edge is a duplicate of the previous one
+  answer: 1
+  explanation: >-
+    Both endpoints already shared a root, so there was already a path between them.
+- id: union-find:limit
+  type: mcq
+  prompt: Which operation does union-find **not** support efficiently?
+  choices:
+    - Merging two groups
+    - Asking whether two elements are connected
+    - Removing an edge to split a group
+    - Counting the number of groups
+  answer: 2
+  explanation: >-
+    The structure only merges. Problems with deletions are often solved by processing them in reverse as additions.
+- id: union-find:cost
+  type: complexity-pick
+  prompt: Without path compression or union by size, what can a single `find` cost in the worst case?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 2
+  explanation: >-
+    Unlucky unions can build a chain of length $n$, and `find` walks all of it.

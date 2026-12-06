@@ -1,0 +1,18 @@
+id: semester-plan
+title: Semester plan
+difficulty: medium
+tags: [topological-sort, bfs]
+signature:
+  function: minSemesters
+  returns: int
+  params:
+    - { name: n, type: int }
+    - { name: prereqs, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - In the first semester you can take every course with no prerequisites. Which courses become available after that?
+  - Run Kahn's algorithm, but process it in rounds - all courses currently available form one semester.
+  - Count in-degrees, put every course with in-degree 0 in the current round, and repeatedly build the next round from
+    courses whose in-degree drops to 0. Count rounds and courses taken; if fewer than n courses were taken, return -1.

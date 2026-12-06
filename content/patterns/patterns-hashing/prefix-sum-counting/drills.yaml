@@ -1,0 +1,76 @@
+- id: prefix-sum-counting:mod
+  type: mcq
+  prompt: When is the sum of the subarray between two prefixes divisible by k?
+  choices:
+    - When both prefix sums are divisible by k
+    - When the two prefix sums have the same remainder mod k
+    - When their remainders add to k
+    - When the subarray length is k
+  answer: 1
+  explanation: >-
+    Their difference is then a multiple of k.
+- id: prefix-sum-counting:negative-mod
+  type: mcq
+  prompt: In C++, what is -7 % 3, and why does it matter here?
+  choices:
+    - 2; nothing to worry about
+    - -1; remainders must be normalised with ((x % k) + k) % k so equal states match
+    - 1; C++ rounds up
+    - It's undefined
+  answer: 1
+  explanation: >-
+    C++ truncates toward zero, so remainders of negatives are negative. −1 and 2 represent the same state mod 3.
+- id: prefix-sum-counting:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <unordered_map>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {1, 0, 0, 1, 1, 1, 0};   // longest stretch with equal 0s and 1s
+        std::unordered_map<int, int> first;
+        first[0] = 0;
+        int bal = 0, best = 0;
+        for (int j = 1; j <= (int)a.size(); j++) {
+            bal += a[j - 1] ? 1 : -1;
+            auto it = first.find(bal);
+            if (it != first.end()) { if (j - it->second > best) best = j - it->second; }
+            else first[bal] = j;
+        }
+        std::cout << best << "\n";
+    }
+  answer: "6\n"
+  explanation: >-
+    Balances after each element are 1, 0, −1, 0, 1, 2, 1. Balance 1 first appears after element 1 and again after
+    element 7, so elements 2 to 7 (0, 0, 1, 1, 1, 0: three of each) form a balanced stretch of length 6.
+- id: prefix-sum-counting:first-index
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To find the longest qualifying subarray, store the ___ index at which each prefix state occurs.
+  blanks: [[first, earliest]]
+  explanation: >-
+    An earlier start gives a longer stretch for the same end.
+- id: prefix-sum-counting:seed
+  type: mcq
+  prompt: Why insert the empty prefix's state (index 0) into the map before the loop?
+  choices:
+    - To avoid an empty map
+    - So stretches starting at the very first element are found
+    - It speeds up hashing
+    - To handle negative values
+  answer: 1
+  explanation: >-
+    A stretch starting at position 0 pairs the current prefix with the empty prefix.
+- id: prefix-sum-counting:three
+  type: mcq
+  prompt: For strings over a, b and c, which state makes "equal counts of all three letters" a matching-state condition?
+  choices:
+    - The total length
+    - The pair (cntA − cntB, cntB − cntC)
+    - cntA + cntB + cntC
+    - cntA alone
+  answer: 1
+  explanation: >-
+    Across a balanced stretch each count rises by the same amount, so both differences stay unchanged.

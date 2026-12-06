@@ -1,0 +1,70 @@
+- id: indexes:prefix
+  type: mcq
+  prompt: With an index on (country, city), which query can't use it efficiently?
+  choices:
+    - WHERE country = 'NZ'
+    - WHERE country = 'NZ' AND city = 'Napier'
+    - WHERE city = 'Napier'
+    - WHERE country = 'NZ' ORDER BY city
+  answer: 2
+  explanation: >-
+    City alone isn't a leftmost prefix; Napier rows are spread across all countries.
+- id: indexes:hash
+  type: mcq
+  prompt: Which query can a hash index NOT help with?
+  choices:
+    - WHERE id = 42
+    - WHERE price BETWEEN 10 AND 20
+    - WHERE email = 'a@b.c'
+    - WHERE sku = 'X1'
+  answer: 1
+  explanation: >-
+    Hashing destroys order, so ranges need a B-tree.
+- id: indexes:function
+  type: mcq
+  prompt: There is an index on email, but WHERE LOWER(email) = 'x' scans the whole table. Why?
+  choices:
+    - Indexes ignore strings
+    - The function changes the values, so the sorted index on email can't be searched
+    - LOWER is not allowed in WHERE
+    - The index is corrupt
+  answer: 1
+  explanation: >-
+    Index an expression (LOWER(email)) or store normalised emails.
+- id: indexes:covering
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: An index containing every column a query needs is called a ___ index.
+  blanks: [[covering]]
+  explanation: >-
+    The query is answered from the index without visiting table rows.
+- id: indexes:cost
+  type: mcq
+  prompt: What is the main cost of adding many indexes to a table?
+  choices:
+    - Slower reads
+    - Slower writes and more storage
+    - Lost data
+    - No cost
+  answer: 1
+  explanation: >-
+    Each insert, delete or update of an indexed column must update every relevant index.
+- id: indexes:selectivity
+  type: mcq
+  prompt: A condition matches 90% of rows. Why might the database ignore an index on that column?
+  choices:
+    - Indexes only work for 10% of rows
+    - Scanning the table sequentially is cheaper than millions of index jumps
+    - The index is too small
+    - Indexes don't support equality
+  answer: 1
+  explanation: >-
+    Indexes pay off when they narrow the search to a small fraction.
+- id: indexes:complexity
+  type: complexity-pick
+  prompt: What is the time of looking up one key with a B-tree index on n rows?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 1
+  explanation: >-
+    The tree is balanced, with a height of a few levels even for billions of rows.

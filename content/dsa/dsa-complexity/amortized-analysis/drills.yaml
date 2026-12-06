@@ -1,0 +1,82 @@
+- id: amortized-analysis:push-back
+  type: mcq
+  prompt: What is the amortized time of `std::vector::push_back`?
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    Geometric growth keeps the total copying for $n$ pushes under $2n$, so each push costs $O(1)$ amortized. A
+    single push that triggers a reallocation is $O(n)$, but those are rare.
+- id: amortized-analysis:single-worst
+  type: mcq
+  prompt: What is the worst-case time of a **single** `push_back` on a vector of $n$ elements?
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 2
+  explanation: >-
+    When the vector is full it copies all $n$ elements into a new block. Amortized $O(1)$ describes the average over
+    a sequence, not each call.
+- id: amortized-analysis:not-average
+  type: mcq
+  prompt: How does an amortized bound differ from an average-case bound?
+  choices:
+    - Amortized holds for every sequence of operations; average case is over random inputs
+    - They are the same thing
+    - Amortized only applies to vectors
+    - Average case is always stronger
+  answer: 0
+  explanation: >-
+    An amortized bound has no unlucky inputs: any sequence of $n$ operations stays within the total. Average case can
+    still be slow on a bad input.
+- id: amortized-analysis:count-copies
+  type: predict-output
+  prompt: >-
+    This program simulates a growable array that starts with capacity 1 and doubles when full. What does it print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int capacity = 1, size = 0, copies = 0;
+        for (int i = 0; i < 9; i++) {
+            if (size == capacity) {
+                copies += size;   // move every element to the new block
+                capacity *= 2;
+            }
+            size++;
+        }
+        std::cout << copies << ' ' << capacity << "\n";
+    }
+  answer: "15 16\n"
+  explanation: >-
+    The array grows when it holds 1, 2, 4 and 8 elements, copying $1 + 2 + 4 + 8 = 15$ elements and ending with
+    capacity 16. Fifteen copies for nine pushes is under $2n$, as the doubling argument promises.
+- id: amortized-analysis:constant-growth
+  type: complexity-pick
+  prompt: An array grows by **10 slots** every time it is full. What is the total time of $n$ appends?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n^3)]
+  answer: 2
+  explanation: >-
+    It copies $10 + 20 + 30 + \dots$ elements, about $n^2/20$ in total. Without geometric growth, appends cost $O(n)$
+    each on average.
+- id: amortized-analysis:stack-loop
+  type: complexity-pick
+  prompt: What is the total time complexity of this loop over $n$ numbers?
+  measure: time
+  code: |
+    std::vector<int> st;
+    for (int x : nums) {
+        while (!st.empty() && st.back() < x) st.pop_back();
+        st.push_back(x);
+    }
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 0
+  explanation: >-
+    Each element is pushed once and popped at most once, so all iterations of the inner loop together run at most
+    $n$ times. The total is $O(n)$, even though one iteration can pop many elements.
+- id: amortized-analysis:reserve
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If you know a vector will hold n elements, call ___(n) first so push_back never reallocates.
+  blanks: [[reserve, v.reserve]]
+  explanation: >-
+    `reserve` allocates capacity for $n$ elements once. `resize` would also create $n$ elements, which is not what
+    you want before pushing.

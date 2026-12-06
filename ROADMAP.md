@@ -382,7 +382,36 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
     - Changes since the last sync are pulled on sign-in, when the app regains focus and on reconnect.
 30. Account page: profile, daily goal setting, export progress as JSON, import a backup, and delete account (removes all the user's rows).
 
-### Phase 8 — Curriculum production
+### Phase 8 — Curriculum production (in progress: syllabus done 2026-12-06, every lesson drafted, review under way)
+
+**Decisions so far:**
+
+- **Sources.** Coverage and order are planned from Kleinberg & Tardos (_Algorithm Design_), Bhargava (_Grokking
+  Algorithms_) and McDowell (_Cracking the Coding Interview_). The books reach the generator only through
+  hand-written syllabus briefs: no book text is sent to the API, lessons don't cite them, and none of their
+  problems or exercises are reused.
+- **Depth:** interview-first with light proofs: correctness gets a short informal "why it works" (invariant,
+  greedy stays ahead, exchange argument), never formal proofs. The system prompt says so.
+- **Size:** 181 lessons in `content/syllabus.yaml`. DSA Fundamentals: 18 units, 62 lessons (adds sorting and
+  divide and conquer, weighted graphs, bit manipulation and math, hard problems / NP-completeness, and advanced
+  topics: stable matching, network flow, randomized algorithms, rolling hashes). Interview Patterns: a
+  "Solving Interview Problems" unit (framework, optimising, testing, behavioral) then 17 pattern units, each a
+  recognition lesson plus easy, medium and hard coding lessons (72 lessons). System Design & CS Theory: OS,
+  concurrency, networking, databases and SQL, caching, scaling, design walkthroughs, object-oriented design and
+  C++ internals (47 lessons, all theory/concept).
+- **Pattern tags.** Syllabus lessons may set `difficulty` and `tags` (coding only); the generator is told them
+  and the build fails if `problem.yaml` disagrees. Every Patterns problem carries its pattern tag.
+- **Pointer structures** (trees, graphs, linked lists) are passed as index arrays and edge lists, since the
+  harness only supports scalars, strings and vectors; the system prompt fixes the encodings.
+- **Pilot batch** (one unit per track, reviewed before the rest): DSA Complexity + Arrays & Hashing, Patterns
+  Sliding Window, Systems Caching (15 lessons). Written in a Claude Code session rather than with `npm run generate`
+  (no API key), in the same draft format, and checked the same way (`npm run check:content -- --drafts`: 22/22
+  code checks; test expectations computed by independent brute-force scripts). Drafts wait for human approval at
+  `/dev/review`.
+- **Full draft** (after the pilot was approved): the remaining lessons were written the same way, so every one of the
+  181 syllabus lessons now exists either approved in `content/` or as a draft in `content/_drafts/` (31 approved,
+  150 drafts on 2026-12-06). `npm run check:content -- --drafts` passes (260/260 code checks across the drafts);
+  every coding problem's tests come from a reference cross-checked against brute force on small inputs.
 
 31. **DSA fundamentals.** Big-O, arrays and strings, hashing, two pointers, sliding window, stack/queue, linked lists, binary search, trees and BSTs, heaps, graphs (BFS/DFS/topological sort/union-find), recursion and backtracking, dynamic programming, greedy, intervals, tries.
 32. **Interview patterns.** Pattern-recognition units with original problems, each tagged by pattern and difficulty.

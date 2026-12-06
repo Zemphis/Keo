@@ -1,0 +1,27 @@
+- id: randomized-algorithms:kinds
+  type: basic
+  front: Las Vegas vs Monte Carlo algorithms?
+  back: Las Vegas - always correct, random running time. Monte Carlo - fixed running time, small probability of a wrong
+    answer.
+- id: randomized-algorithms:fisher-yates
+  type: code-recall
+  front: Fisher-Yates shuffle of vector a with generator rng.
+  back: |
+    for (int i = (int)a.size() - 1; i > 0; i--) {
+        uniform_int_distribution<int> pick(0, i);
+        swap(a[i], a[pick(rng)]);
+    }
+- id: randomized-algorithms:reservoir-card
+  type: basic
+  front: How does reservoir sampling pick one uniform item from a stream of unknown length?
+  back: Keep the first item; replace the kept item with the i-th item with probability 1/i. Each item ends with
+    probability 1/n.
+- id: randomized-algorithms:seed
+  type: cloze
+  text: Use a {{fixed seed}} for reproducible random results in tests and debugging.
+- id: randomized-algorithms:random-pivot
+  type: basic
+  front: Why does randomness make quicksort's worst case irrelevant in practice?
+  back:
+    The pivots depend on the algorithm's own coin flips, not the input, so no input is consistently bad; the expected
+    time is O(n log n) for every input.

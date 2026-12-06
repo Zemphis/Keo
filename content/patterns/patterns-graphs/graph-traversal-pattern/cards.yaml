@@ -1,0 +1,15 @@
+- id: graph-traversal-pattern:two-questions
+  type: basic
+  front: What two questions reveal a hidden graph problem?
+  back: What are the nodes (cells, words, states, people)? What are the edges (moves, one-letter changes, relationships)?
+- id: graph-traversal-pattern:multi-source
+  type: cloze
+  text: For distances to the nearest of several sources, start a BFS with {{all sources in the queue at distance 0}}.
+- id: graph-traversal-pattern:state-bfs
+  type: basic
+  front: When does BFS need states like (row, col, info)?
+  back: When the position alone doesn't determine future moves - keys held, walls you may still break, fuel left.
+- id: graph-traversal-pattern:which
+  type: basic
+  front: BFS or DFS - fewest equal-cost moves, counting components, cheapest weighted route?
+  back: BFS; either (BFS or DFS from each unvisited node); neither - use Dijkstra.

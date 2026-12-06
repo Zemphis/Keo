@@ -1,0 +1,19 @@
+id: orchard-run
+title: Orchard run
+difficulty: medium
+tags: [dp, grid]
+signature:
+  function: maxApples
+  returns: int
+  params:
+    - { name: orchard, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The best haul at a square comes from the best haul at the square above it or the square to its left.
+  - Let best[r][c] be the most apples collectable on a path ending at (r, c), or "unreachable". Rocks are always
+    unreachable.
+  - Fill row by row. best[0][0] = orchard[0][0] if it isn't a rock. Otherwise take the larger reachable value of the
+    square above and the square to the left, add orchard[r][c]; if neither is reachable, mark unreachable. Answer -1 if
+    the bottom-right is unreachable.

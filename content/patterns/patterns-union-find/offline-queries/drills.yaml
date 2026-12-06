@@ -1,0 +1,80 @@
+- id: offline-queries:offline-def
+  type: mcq
+  prompt: What makes a set of queries "offline"?
+  choices:
+    - They are answered without a computer
+    - All queries are known in advance, so they can be answered in any order
+    - They are slow
+    - They have no thresholds
+  answer: 1
+  explanation: >-
+    Freedom to reorder lets you sort queries to match a growing data structure.
+- id: offline-queries:why-sort
+  type: mcq
+  prompt: Why sort the queries by threshold?
+  choices:
+    - So the output is sorted
+    - So the set of usable edges only grows, which union-find handles
+    - To remove duplicates
+    - Union-find requires sorted input
+  answer: 1
+  explanation: >-
+    Union-find can add edges but not remove them, so thresholds must increase.
+- id: offline-queries:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <numeric>
+    #include <vector>
+
+    std::vector<int> parent(4);
+    int find(int x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
+
+    int main() {
+        std::iota(parent.begin(), parent.end(), 0);
+        std::vector<std::vector<int>> edges = {{0, 1, 2}, {1, 2, 5}, {2, 3, 3}};
+        std::vector<std::vector<int>> qs = {{0, 2, 4}, {0, 3, 10}, {2, 3, 3}};
+        std::vector<int> order = {0, 1, 2};
+        std::sort(order.begin(), order.end(), [&](int a, int b) { return qs[a][2] < qs[b][2]; });
+        std::sort(edges.begin(), edges.end(), [](auto& a, auto& b) { return a[2] < b[2]; });
+        std::vector<int> ans(3);
+        size_t e = 0;
+        for (int qi : order) {
+            while (e < edges.size() && edges[e][2] <= qs[qi][2]) { parent[find(edges[e][0])] = find(edges[e][1]); e++; }
+            ans[qi] = find(qs[qi][0]) == find(qs[qi][1]);
+        }
+        for (int x : ans) std::cout << x;
+        std::cout << "\n";
+    }
+  answer: "011\n"
+  explanation: >-
+    With threshold 4, 0 and 2 are only linked through the weight-5 edge: no. With 10, everything is joined. With 3, the
+    edge 2-3 (weight 3) is allowed: yes. Answers come out in the original query order.
+- id: offline-queries:index
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Because queries are answered in sorted order, each answer must be stored at the query's ___ index.
+  blanks: [[original]]
+  explanation: >-
+    The output is expected in the input order.
+- id: offline-queries:cost
+  type: complexity-pick
+  prompt: With E edges and Q queries, what does the offline sweep cost?
+  measure: time
+  choices: [O(Q (V + E)), O((E + Q) log(E + Q)), O(E Q), O(V^2)]
+  answer: 1
+  explanation: >-
+    Sorting dominates; each edge is united once and each query answered with two finds.
+- id: offline-queries:online
+  type: mcq
+  prompt: Each query is revealed only after you answer the previous one. Does the sorting trick still work?
+  choices:
+    - Yes, unchanged
+    - No; queries can't be reordered, so another approach is needed
+    - Only if thresholds are equal
+    - Yes, with a stack
+  answer: 1
+  explanation: >-
+    Online queries arrive in a fixed order, possibly with decreasing thresholds that would require removing edges.

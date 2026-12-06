@@ -1,0 +1,14 @@
+- id: sort-and-match:rule
+  type: basic
+  front: The greedy rule for matching needs with items that are big enough?
+  back: Sort both; serve the smallest need with the smallest item that satisfies it.
+- id: sort-and-match:code
+  type: code-recall
+  front: Count matches after sorting need and have.
+  back: |
+    int i = 0, pairs = 0;
+    for (int x : have)
+        if (i < (int)need.size() && x >= need[i]) { pairs++; i++; }
+- id: sort-and-match:why
+  type: cloze
+  text: Giving the smallest need the {{smallest sufficient}} item is safe, by an exchange argument.

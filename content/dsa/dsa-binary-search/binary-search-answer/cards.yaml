@@ -1,0 +1,26 @@
+- id: binary-search-answer:when
+  type: basic
+  front: When can you binary search on the answer?
+  back: When candidate answers form a range and a check feasible(x) is monotonic (once true, always true, or the
+    reverse).
+- id: binary-search-answer:first-true
+  type: code-recall
+  front: Find the smallest x in [lo, hi] with feasible(x) true.
+  back: |
+    while (lo < hi) {
+        long long mid = lo + (hi - lo) / 2;
+        if (feasible(mid)) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+- id: binary-search-answer:last-true
+  type: cloze
+  text: For "largest feasible x" with lo = mid, compute mid as {{lo + (hi − lo + 1) / 2}} so the loop always progresses.
+- id: binary-search-answer:cost-card
+  type: complexity-recall
+  front: Binary search on the answer over a range of size R with an O(n) check.
+  time: O(n log R)
+  space: O(1)
+- id: binary-search-answer:cues
+  type: basic
+  front: Which phrases hint at binary search on the answer?
+  back: Phrases like minimum possible maximum, maximum possible minimum, or smallest capacity, speed or time such that something works.

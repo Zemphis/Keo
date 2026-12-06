@@ -36,6 +36,10 @@ export function lessonPrompt({ syllabus, place, approved }: LessonContext): stri
     ? lesson.prerequisites.map((p) => `- ${titles.get(p) ?? p} (\`${p}\`)`).join('\n')
     : '- none';
   const linkable = [...approved].filter((id) => id !== lesson.id).sort();
+  const problemSpec = [
+    lesson.difficulty && `Problem difficulty (required): ${lesson.difficulty}`,
+    lesson.tags?.length && `Problem tags (must include): ${lesson.tags.join(', ')}`,
+  ].filter(Boolean);
 
   return `Write the lesson below.
 
@@ -46,7 +50,7 @@ Lesson title: ${lesson.title}
 
 Brief (what it must cover):
 ${lesson.brief.trim()}
-
+${problemSpec.length ? `\n${problemSpec.join('\n')}\n` : ''}
 Prerequisites (the reader has done these; don't re-teach them):
 ${prereqs}
 

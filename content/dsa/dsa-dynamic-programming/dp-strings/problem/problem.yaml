@@ -1,0 +1,24 @@
+id: typo-repair
+title: Typo repair
+difficulty: hard
+tags: [dp, strings]
+signature:
+  function: repairCost
+  returns: int
+  params:
+    - { name: typed, type: string }
+    - { name: intended, type: string }
+    - { name: insertCost, type: int }
+    - { name: deleteCost, type: int }
+    - { name: swapSameKind, type: int }
+    - { name: swapOtherKind, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - This is edit distance, but replacing one letter with another no longer has a single price. What does the diagonal
+    move cost now?
+  - Let dp[i][j] be the cheapest way to turn the first i letters of typed into the first j letters of intended. The last
+    step is a delete, an insert, or keeping or replacing the last letter.
+  - Base cases dp[i][0] = i * deleteCost and dp[0][j] = j * insertCost. Replacing x with y costs 0 if x == y,
+    swapSameKind if both are vowels or both consonants, else swapOtherKind. Take the minimum of the three moves.

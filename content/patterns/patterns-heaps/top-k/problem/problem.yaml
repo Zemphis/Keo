@@ -1,0 +1,19 @@
+id: podium-picks
+title: Podium picks
+difficulty: easy
+tags: [heap]
+signature:
+  function: topScorers
+  returns: vector<int>
+  params:
+    - { name: scores, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - You only need k players, not a full ranking. Which structure lets you keep the best k seen so far and evict the weakest
+    quickly?
+  - Keep a heap of at most k player indices whose top is the worst-ranked of them (lower score, or later registration on
+    ties).
+  - Push each index; when the heap exceeds k, pop. Then pop everything into a vector and reverse it to get best-first order.

@@ -1,0 +1,21 @@
+id: flood-roads
+title: Flood roads
+difficulty: hard
+tags: [union-find, sorting]
+signature:
+  function: canTravel
+  returns: vector<bool>
+  params:
+    - { name: n, type: int }
+    - { name: roads, type: vector<vector<int>> }
+    - { name: queries, type: vector<vector<int>> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - A truck that can handle water depth d may use every road with depth at most d. As d grows, the usable roads only
+    increase. Can you answer the queries in an order that exploits this?
+  - Sort roads by depth and queries by the truck's limit (remember each query's original position). Sweep the queries in
+    increasing limit, adding roads to a union-find as they become usable.
+  - Keep a pointer into the sorted roads. Before answering a query with limit L, unite every road with depth <= L. The
+    answer is find(from) == find(to), stored at the query's original index.

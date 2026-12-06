@@ -1,0 +1,19 @@
+id: tri-colour-runs
+title: Tri-colour runs
+difficulty: hard
+tags: [hash-map, prefix-sum]
+signature:
+  function: longestEvenRun
+  returns: int
+  params:
+    - { name: beads, type: string }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - A stretch is balanced when the counts of a, b and c each increase by the same amount across it. Which quantities stay
+    the same across such a stretch?
+  - The differences countA - countB and countB - countC are unchanged across a balanced stretch. Use that pair as a prefix
+    state.
+  - Map each state to the first prefix index where it appears (seed the empty prefix's state (0, 0) with index 0). At each
+    position, if the state was seen before, update the answer with the distance; otherwise record it.

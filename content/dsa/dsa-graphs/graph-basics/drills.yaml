@@ -1,0 +1,72 @@
+- id: graph-basics:default
+  type: mcq
+  prompt: A graph has $10^5$ vertices and $2 \times 10^5$ edges. Which representation should you build for BFS?
+  choices: [Adjacency matrix, Adjacency list, Edge list only, A set of all paths]
+  answer: 1
+  explanation: >-
+    A matrix would need $10^{10}$ cells. An adjacency list uses $O(V + E)$ memory and lets BFS run in $O(V + E)$.
+- id: graph-basics:matrix-lookup
+  type: complexity-pick
+  prompt: With an adjacency matrix, what does checking whether edge (u, v) exists cost?
+  measure: time
+  choices: [O(1), O(deg u), O(V), O(E)]
+  answer: 0
+  explanation: >-
+    It is a single table lookup, `m[u][v]`. That speed is the matrix's main advantage.
+- id: graph-basics:build-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        int n = 4;
+        std::vector<std::vector<int>> edges = {{0, 1}, {0, 2}, {2, 3}, {1, 2}};
+        std::vector<std::vector<int>> adj(n);
+        for (const auto& e : edges) {
+            adj[e[0]].push_back(e[1]);
+            adj[e[1]].push_back(e[0]);
+        }
+        for (int v = 0; v < n; v++) std::cout << adj[v].size() << ' ';
+        std::cout << "\n";
+    }
+  answer: "2 2 3 1 \n"
+  explanation: >-
+    In an undirected graph each edge adds one neighbour to both endpoints. Vertex 2 touches edges to 0, 3 and 1.
+- id: graph-basics:tree-edges
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A tree with n vertices has exactly ___ edges.
+  blanks: [['n - 1', 'n-1']]
+  explanation: >-
+    Fewer edges would leave it disconnected; more would create a cycle.
+- id: graph-basics:directed
+  type: mcq
+  prompt: Which relationship is naturally a **directed** graph?
+  choices:
+    - Two people being friends
+    - Course A being a prerequisite of course B
+    - Two cities joined by a two-way road
+    - Two computers on the same network cable
+  answer: 1
+  explanation: >-
+    "A before B" has a direction; the others are symmetric relationships.
+- id: graph-basics:implicit
+  type: mcq
+  prompt: In a grid maze, what are the vertices and edges?
+  choices:
+    - Rows are vertices, columns are edges
+    - Open cells are vertices; neighbouring open cells are joined by edges
+    - Walls are vertices
+    - There is no graph
+  answer: 1
+  explanation: >-
+    Each open cell connects to its up, down, left and right neighbours that are also open, so you can run BFS on it.
+- id: graph-basics:edge-list-use
+  type: mcq
+  prompt: Which algorithm works naturally on a plain edge list, without building adjacency?
+  choices: [BFS, DFS, Union-find over the edges, Dijkstra]
+  answer: 2
+  explanation: >-
+    Union-find just processes each edge once. Traversals need fast access to each vertex's neighbours.

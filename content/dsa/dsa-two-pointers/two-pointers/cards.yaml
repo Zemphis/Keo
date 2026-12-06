@@ -1,0 +1,32 @@
+- id: two-pointers:pair-sum-loop
+  type: code-recall
+  front: Check whether a sorted vector `a` has two elements summing to `target`.
+  back: |
+    int l = 0, r = (int)a.size() - 1;
+    while (l < r) {
+        int s = a[l] + a[r];
+        if (s == target) return true;
+        if (s < target) l++; else r--;
+    }
+    return false;
+- id: two-pointers:why-safe
+  type: basic
+  front: On sorted data, why is it safe to move l right when a[l] + a[r] < target?
+  back: Every remaining partner of a[l] is at most a[r], so every pair with a[l] is too small; a[l] can't be in any
+    answer.
+- id: two-pointers:read-write
+  type: code-recall
+  front: Remove all zeros from `a` in place, keeping the order.
+  back: |
+    int write = 0;
+    for (int read = 0; read < (int)a.size(); read++)
+        if (a[read] != 0) a[write++] = a[read];
+    a.resize(write);
+- id: two-pointers:invariant-card
+  type: cloze
+  text: In a read/write compaction, a[0..write) always holds {{the result for a[0..read)}}.
+- id: two-pointers:cost-card
+  type: complexity-recall
+  front: Opposite-ends pair search on a sorted array of n elements.
+  time: O(n)
+  space: O(1)

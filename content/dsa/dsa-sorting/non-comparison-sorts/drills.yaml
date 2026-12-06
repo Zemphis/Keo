@@ -1,0 +1,79 @@
+- id: non-comparison-sorts:lower-bound
+  type: mcq
+  prompt: Why can't a comparison sort beat about $n \log n$ comparisons in the worst case?
+  choices:
+    - Computers are too slow
+    - A decision tree that distinguishes all n! orders must have depth at least log2(n!), about n log n
+    - Comparisons cost log n each
+    - Memory access is O(log n)
+  answer: 1
+  explanation: >-
+    Each comparison has two outcomes, and $n!$ different orders must lead to different leaves.
+- id: non-comparison-sorts:counting-cost
+  type: complexity-pick
+  prompt: What is the time of counting sort on $n$ integers in the range $[0, k)$?
+  measure: time
+  choices: [O(n), O(n + k), O(n log n), O(n * k)]
+  answer: 1
+  explanation: >-
+    One pass to count ($n$) and one pass over the counters ($k$) while writing $n$ values.
+- id: non-comparison-sorts:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 0, 2, 3, 1, 0};
+        std::vector<int> cnt(4, 0);
+        for (int x : a) cnt[x]++;
+        int pos = 0;
+        for (int v = 0; v < 4; v++)
+            while (cnt[v]--) a[pos++] = v;
+        for (int x : a) std::cout << x;
+        std::cout << "\n";
+    }
+  answer: "001233\n"
+  explanation: >-
+    Counts are 2, 1, 1, 2 for values 0 to 3, written back in order.
+- id: non-comparison-sorts:big-range
+  type: mcq
+  prompt: When is counting sort a bad choice?
+  choices:
+    - When keys are lowercase letters
+    - When keys are ages
+    - When keys range up to 10^9 and there are only 1000 of them
+    - When there are many duplicates
+  answer: 2
+  explanation: >-
+    The counter array would need $10^9$ entries for just 1000 values. Use `std::sort` or radix sort instead.
+- id: non-comparison-sorts:radix-order
+  type: mcq
+  prompt: In least-significant-digit radix sort, why must each per-digit pass be stable?
+  choices:
+    - To save memory
+    - So the order established by lower digits survives when higher digits tie
+    - Because counting sort is always unstable
+    - So the sort works on negative numbers
+  answer: 1
+  explanation: >-
+    Numbers with the same current digit must stay in the order the previous (lower-digit) passes produced.
+- id: non-comparison-sorts:radix-trace
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Sorting [21, 13, 12] stably by the ones digit gives 21, 12, ___.
+  blanks: [['13']]
+  explanation: >-
+    Ones digits are 1, 3, 2, so the order is 21, 12, 13. The tens pass then gives 12, 13, 21.
+- id: non-comparison-sorts:bucket
+  type: mcq
+  prompt: What does bucket sort assume to achieve $O(n)$ expected time?
+  choices:
+    - Values are integers
+    - Values are spread roughly uniformly over a known range
+    - The input is already sorted
+    - All values are distinct
+  answer: 1
+  explanation: >-
+    Uniform spread keeps each bucket small. If everything lands in one bucket, the inner sort does all the work.

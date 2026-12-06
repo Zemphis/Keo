@@ -1,0 +1,79 @@
+- id: huffman-coding:prefix-free
+  type: mcq
+  prompt: Which code is prefix-free?
+  choices:
+    - a = 0, b = 01, c = 1
+    - a = 0, b = 10, c = 11
+    - a = 1, b = 10, c = 0
+    - a = 00, b = 0, c = 1
+  answer: 1
+  explanation: >-
+    No codeword starts another. In the others, 0 is a prefix of 01, 1 of 10, or 0 of 00.
+- id: huffman-coding:rule
+  type: mcq
+  prompt: At each step, which two trees does Huffman's algorithm merge?
+  choices:
+    - The two with the largest frequencies
+    - The two with the smallest frequencies
+    - The two most recently created
+    - Any two adjacent symbols
+  answer: 1
+  explanation: >-
+    Merging the rarest symbols first pushes them deepest, where long codes cost the least.
+- id: huffman-coding:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        std::priority_queue<long long, std::vector<long long>, std::greater<long long>> pq;
+        for (long long x : {4, 3, 2, 6}) pq.push(x);
+        long long cost = 0;
+        while (pq.size() > 1) {
+            long long a = pq.top(); pq.pop();
+            long long b = pq.top(); pq.pop();
+            cost += a + b;
+            pq.push(a + b);
+        }
+        std::cout << cost << "\n";
+    }
+  answer: "29\n"
+  explanation: >-
+    2 + 3 = 5, then 4 + 5 = 9, then 6 + 9 = 15; the merge totals add to 29.
+- id: huffman-coding:cost-formula
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The bit cost of a prefix code is the sum over symbols of frequency times ___ in the code tree.
+  blanks: [[depth, code length, length]]
+  explanation: >-
+    A symbol at depth d has a d-bit code and appears freq times.
+- id: huffman-coding:complexity
+  type: complexity-pick
+  prompt: What is the time of Huffman's algorithm for $n$ symbols with a binary heap?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 1
+  explanation: >-
+    There are $n - 1$ merges, each with a constant number of $O(\log n)$ heap operations.
+- id: huffman-coding:adjacent
+  type: mcq
+  prompt: If only neighbouring piles may be merged, does "merge the two smallest" still give the minimum cost?
+  choices:
+    - Yes, always
+    - No; that restricted version needs interval dynamic programming
+    - Only if piles are sorted
+    - Only for three piles
+  answer: 1
+  explanation: >-
+    The two smallest piles may not be neighbours, so the greedy choice may be unavailable or suboptimal.
+- id: huffman-coding:savings
+  type: mcq
+  prompt: Frequencies a 5, b 2, c 1, d 1. How many bits does the Huffman code use, against 18 for fixed 2-bit codes?
+  choices: ['9', '15', '17', '18']
+  answer: 1
+  explanation: >-
+    Merges cost 2 (c + d), 4 (b + cd) and 9 (a + bcd), totalling 15 bits.

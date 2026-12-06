@@ -1,0 +1,17 @@
+- id: pointers-and-references:vs
+  type: basic
+  front: Pointer vs reference?
+  back:
+    A pointer can be null and re-pointed and supports arithmetic; a reference is bound once to an existing object and can't be
+    null.
+- id: pointers-and-references:const-read
+  type: cloze
+  text: const int* is a {{pointer to const}}; int* const is a {{const pointer}}.
+- id: pointers-and-references:passing
+  type: basic
+  front: How to pass parameters by intent?
+  back: Small types by value, large read-only by const&, modified by &, optional by pointer.
+- id: pointers-and-references:dangle
+  type: basic
+  front: Three ways to create a dangling pointer or reference.
+  back: Returning a reference or pointer to a local, keeping pointers into a vector across reallocation, using a deleted heap object.

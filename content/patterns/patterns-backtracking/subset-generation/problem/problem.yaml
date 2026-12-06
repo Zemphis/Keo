@@ -1,0 +1,19 @@
+id: snack-packs
+title: Snack packs
+difficulty: easy
+tags: [backtracking]
+signature:
+  function: countPacks
+  returns: int
+  params:
+    - { name: calories, type: vector<int> }
+    - { name: lo, type: int }
+    - { name: hi, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - There are at most 20 snacks. How many different packs (subsets) is that?
+  - About a million packs at most - small enough to check every one. Use include/skip recursion or loop over bitmasks.
+  - For each non-empty subset compute the calorie total and count it if lo <= total <= hi. Calories can be negative, so
+    don't stop early just because the total got large.

@@ -1,0 +1,106 @@
+- id: space-complexity:auxiliary
+  type: mcq
+  prompt: A function finds the maximum of a vector of $n$ ints using one variable. What is its auxiliary space?
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 0
+  explanation: >-
+    Auxiliary space ignores the input. The function keeps a single running maximum, so it uses constant extra
+    memory. $O(n)$ would be the total space including the input.
+- id: space-complexity:by-value
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Passing a `std::vector<int>` of n elements ___ copies it and costs O(n) extra space; a const reference does
+    not.
+  blanks: [[by value]]
+  explanation: >-
+    A by-value parameter is a full copy of the argument. `const std::vector<int>&` refers to the caller's vector
+    without copying it.
+- id: space-complexity:recursion
+  type: complexity-pick
+  prompt: What is the space complexity of `countDown(n)`?
+  measure: space
+  code: |
+    void countDown(int n) {
+        if (n == 0) return;
+        countDown(n - 1);
+    }
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 2
+  explanation: >-
+    It allocates nothing, but $n$ stack frames are alive at the deepest point of the recursion, so it uses $O(n)$
+    space. The loop version would be $O(1)$.
+- id: space-complexity:fib-space
+  type: complexity-pick
+  prompt: Naive recursive Fibonacci makes about $2^n$ calls. What is its space complexity?
+  measure: space
+  code: |
+    int fib(int n) {
+        if (n < 2) return n;
+        return fib(n - 1) + fib(n - 2);
+    }
+  choices: [O(1), O(n), O(2^n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Space counts what is alive at once. The deepest chain of calls is about $n$ long, and finished calls free their
+    frames, so space is $O(n)$ even though time is exponential.
+- id: space-complexity:depth
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int deepest = 0;
+
+    void walk(int n, int depth) {
+        if (depth > deepest) deepest = depth;
+        if (n <= 1) return;
+        walk(n / 2, depth + 1);
+        walk(n / 2, depth + 1);
+    }
+
+    int main() {
+        walk(16, 1);
+        std::cout << deepest << "\n";
+    }
+  answer: "5\n"
+  explanation: >-
+    $n$ halves on each level: 16, 8, 4, 2, 1 is five levels, so at most 5 frames of `walk` are alive at once. The
+    function makes 31 calls in total, but its stack space is $O(\log n)$.
+- id: space-complexity:in-place
+  type: mcq
+  prompt: A problem says "use O(1) extra space". Which approach is allowed?
+  choices:
+    - Copy the input into a new vector and sort the copy
+    - Store seen values in an unordered_set
+    - Swap elements within the input array using two indices
+    - Recurse once per element
+  answer: 2
+  explanation: >-
+    Swapping in place uses a few index variables. A copy and a set both grow with $n$, and recursion per element
+    uses $O(n)$ stack space.
+- id: space-complexity:trade
+  type: mcq
+  prompt: >-
+    You must detect duplicates in a vector you are allowed to modify, using as little extra memory as possible.
+    Which approach fits?
+  choices:
+    - Hash set, O(n) time
+    - Sort in place, then compare neighbours
+    - Copy into a std::set
+    - Build a frequency map
+  answer: 1
+  explanation: >-
+    Sorting in place and comparing neighbours costs $O(n \log n)$ time with no container allocated. The hash-based
+    options are faster but use $O(n)$ extra space.
+- id: space-complexity:prefix-strings
+  type: complexity-pick
+  prompt: What is the space used by `parts` after this loop?
+  measure: space
+  code: |
+    std::vector<std::string> parts;
+    for (size_t i = 1; i <= s.size(); i++)
+        parts.push_back(s.substr(0, i));
+  choices: [O(n), O(n log n), O(n^2), O(1)]
+  answer: 2
+  explanation: >-
+    The stored prefixes have lengths $1 + 2 + \dots + n = n(n+1)/2$, so they hold $O(n^2)$ characters in total.

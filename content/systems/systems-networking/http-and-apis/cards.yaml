@@ -1,0 +1,23 @@
+- id: http-and-apis:methods
+  type: basic
+  front: Which HTTP methods are safe, and which are idempotent?
+  back: Safe - GET (and HEAD). Idempotent - GET, PUT, DELETE. POST is neither; PATCH isn't necessarily idempotent.
+- id: http-and-apis:families
+  type: cloze
+  text: Status families - 2xx {{success}}, 3xx {{redirect}}, 4xx {{client error}}, 5xx {{server error}}.
+- id: http-and-apis:stateless
+  type: basic
+  front: Why does HTTP statelessness help scaling?
+  back: Each request carries all it needs (cookie or token), so any server behind the load balancer can handle it.
+- id: http-and-apis:alternatives
+  type: basic
+  front: When would you choose gRPC, WebSockets or long polling over REST?
+  back:
+    gRPC for typed, efficient internal calls; WebSockets for continuous two-way push; long polling for occasional server
+    updates without WebSockets.
+- id: http-and-apis:versions
+  type: basic
+  front: HTTP/1.1 vs HTTP/2 vs HTTP/3 in one line each.
+  back:
+    1.1 - one request at a time per connection. 2 - many streams multiplexed over one TCP connection. 3 - streams over QUIC
+    (UDP), independent loss recovery.

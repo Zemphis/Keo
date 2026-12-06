@@ -1,0 +1,20 @@
+- id: top-k:heap-code
+  type: code-recall
+  front: Keep the k largest values from a stream.
+  back: |
+    priority_queue<int, vector<int>, greater<int>> best;
+    for (int x : stream) {
+        best.push(x);
+        if ((int)best.size() > k) best.pop();
+    }
+- id: top-k:k-th
+  type: cloze
+  text: A min-heap capped at k holds the k largest values, and its top is the {{k-th largest}}.
+- id: top-k:methods
+  type: basic
+  front: Four ways to get the top k of n items, with costs?
+  back: Sort all (O(n log n)); size-k heap (O(n log k)); nth_element + sort k (O(n + k log k)); partial_sort (O(n log k)).
+- id: top-k:comparator
+  type: basic
+  front: Which element does std::priority_queue put on top?
+  back: The one that compares largest under its comparator (with less<T>, the maximum; with greater<T>, the minimum).

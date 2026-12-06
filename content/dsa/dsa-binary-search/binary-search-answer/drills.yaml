@@ -1,0 +1,90 @@
+- id: binary-search-answer:monotonic
+  type: mcq
+  prompt: Why can "smallest capacity that ships everything in d days" be binary searched?
+  choices:
+    - The weights are sorted
+    - If a capacity works, every larger capacity also works
+    - Capacities are integers
+    - Greedy always finds the optimum
+  answer: 1
+  explanation: >-
+    Feasibility is false up to some capacity and true from there on, a single boundary that binary search finds.
+- id: binary-search-answer:bounds
+  type: mcq
+  prompt: For the minimum ship capacity, which bounds are safe?
+  choices:
+    - lo = 0, hi = heaviest package
+    - lo = heaviest package, hi = total weight
+    - lo = 1, hi = number of packages
+    - lo = average weight, hi = heaviest package
+  answer: 1
+  explanation: >-
+    Any capacity must carry the heaviest package, and the total weight always fits in a single trip.
+- id: binary-search-answer:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    bool feasible(const std::vector<int>& w, int days, long long cap) {
+        int used = 1;
+        long long load = 0;
+        for (int x : w) {
+            if (x > cap) return false;
+            if (load + x > cap) { used++; load = 0; }
+            load += x;
+        }
+        return used <= days;
+    }
+
+    int main() {
+        std::vector<int> w = {3, 2, 2, 4};
+        long long lo = 4, hi = 11;
+        while (lo < hi) {
+            long long mid = lo + (hi - lo) / 2;
+            if (feasible(w, 2, mid)) hi = mid;
+            else lo = mid + 1;
+        }
+        std::cout << lo << "\n";
+    }
+  answer: "6\n"
+  explanation: >-
+    Capacity 6 allows trips [3, 2] and [2, 4]; capacity 5 needs [3, 2], [2], [4], three trips.
+- id: binary-search-answer:round-up
+  type: mcq
+  prompt: In a "largest x that is feasible" search with `if (feasible(mid)) lo = mid; else hi = mid - 1;`, how must mid be computed?
+  choices:
+    - lo + (hi - lo) / 2
+    - lo + (hi - lo + 1) / 2
+    - (lo + hi) / 2 - 1
+    - hi - 1
+  answer: 1
+  explanation: >-
+    Rounding up guarantees `mid > lo` whenever `lo < hi`, so `lo = mid` always makes progress.
+- id: binary-search-answer:cost
+  type: complexity-pick
+  prompt: The check is O(n) and the answer range has size R. What is the total time?
+  measure: time
+  choices: [O(n + R), O(n log R), O(R log n), O(n R)]
+  answer: 1
+  explanation: >-
+    About $\log_2 R$ iterations, each running the $O(n)$ check.
+- id: binary-search-answer:doubles
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: When binary searching a real-valued answer, run a fixed number of ___ instead of looping while lo < hi.
+  blanks: [[iterations, steps, halvings]]
+  explanation: >-
+    Floating-point bounds may never become equal; 60 to 100 halvings give more precision than a double holds.
+- id: binary-search-answer:spot
+  type: mcq
+  prompt: Which problem is a good fit for binary search on the answer?
+  choices:
+    - Find the median of an unsorted array
+    - Minimise the maximum load when splitting jobs, in order, among k workers
+    - Count distinct values
+    - Reverse a linked list
+  answer: 1
+  explanation: >-
+    "Can every worker stay under load x?" is a greedy check, and larger x only makes it easier.

@@ -1,0 +1,15 @@
+- id: design-interview-framework:steps
+  type: basic
+  front: The six steps of a system design interview.
+  back: Clarify requirements, estimate, API and data model, high-level design, deep dives, bottlenecks and wrap-up.
+- id: design-interview-framework:nfr
+  type: basic
+  front: Non-functional requirements to ask about.
+  back: Scale, latency targets, availability vs consistency, durability, read-heavy or write-heavy.
+- id: design-interview-framework:habits
+  type: basic
+  front: Habits that score well.
+  back: Explicit assumptions, driving and checking in, trade-offs over buzzwords, numbers where they matter, concrete data and keys.
+- id: design-interview-framework:levels
+  type: cloze
+  text: Senior candidates are expected to {{drive the conversation}} and know when not to add complexity.

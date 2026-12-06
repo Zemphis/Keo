@@ -1,0 +1,64 @@
+- id: bitmask-dp:states
+  type: mcq
+  prompt: Why does bitmask DP beat trying all orders?
+  choices:
+    - Masks are faster to copy
+    - The future depends only on which items are used, so 2^n sets replace n! orders
+    - It uses less memory than recursion
+    - It avoids sorting
+  answer: 1
+  explanation: >-
+    All orders that use the same set of items share one state.
+- id: bitmask-dp:worker
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In an assignment DP over masks, the next worker to assign is ___(mask).
+  blanks: [[popcount, __builtin_popcount]]
+  explanation: >-
+    Workers are assigned in order, so the number of jobs taken equals the number of workers done.
+- id: bitmask-dp:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <climits>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<std::vector<int>> cost = {{5, 2}, {1, 6}};
+        int n = 2;
+        std::vector<long long> dp(1 << n, LLONG_MAX);
+        dp[0] = 0;
+        for (int mask = 0; mask < (1 << n); mask++) {
+            if (dp[mask] == LLONG_MAX) continue;
+            int k = __builtin_popcount(mask);
+            if (k == n) continue;
+            for (int j = 0; j < n; j++)
+                if (!(mask >> j & 1))
+                    dp[mask | 1 << j] = std::min(dp[mask | 1 << j], dp[mask] + cost[k][j]);
+        }
+        std::cout << dp[1] << " " << dp[2] << " " << dp[3] << "\n";
+    }
+  answer: "5 2 3\n"
+  explanation: >-
+    Worker 0 takes job 0 (5) or job 1 (2). Then worker 1 takes the other: 5 + 6 = 11 or 2 + 1 = 3, so dp[3] = 3.
+- id: bitmask-dp:order
+  type: mcq
+  prompt: Why is it safe to fill dp in increasing mask order?
+  choices:
+    - Masks are processed at random
+    - Each transition adds a bit, so it moves to a larger mask
+    - Smaller masks cost less
+    - It isn't; masks must be filled by popcount
+  answer: 1
+  explanation: >-
+    Setting a bit always increases the number, so every source is finished before it's read from.
+- id: bitmask-dp:cost
+  type: complexity-pick
+  prompt: What is the time of dp[mask][last] for visiting n places in the best order?
+  measure: time
+  choices: [O(n!), O(2^n * n), O(2^n * n^2), O(n^3)]
+  answer: 2
+  explanation: >-
+    2^n · n states, each trying up to n next places.

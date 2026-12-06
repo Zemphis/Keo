@@ -1,0 +1,49 @@
+- id: xor-tricks:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> v = {9, 2, 9, 5, 2, 5, 5};
+        int x = 0;
+        for (int a : v) x ^= a;
+        std::cout << x << "\n";
+    }
+  answer: "5\n"
+  explanation: >-
+    9 and 2 each appear twice and cancel; 5 appears three times, leaving one 5.
+- id: xor-tricks:missing
+  type: mcq
+  prompt: The values 0..4 with one missing are [3, 0, 4, 1]. What is (0^1^2^3^4) ^ (3^0^4^1)?
+  choices: ['0', '2', '4', '10']
+  answer: 1
+  explanation: >-
+    Everything present cancels, leaving the missing 2.
+- id: xor-tricks:triples
+  type: mcq
+  prompt: Every value appears three times except one. What finds the single value?
+  choices:
+    - XOR of everything
+    - Counting each bit position modulo 3
+    - Sum of everything
+    - AND of everything
+  answer: 1
+  explanation: >-
+    Triples don't cancel under XOR; per-bit counts that aren't multiples of 3 belong to the single value.
+- id: xor-tricks:split
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To separate two single values a and b, split all values by one set bit of a ___ b.
+  blanks: [['^']]
+  explanation: >-
+    a ^ b has a 1 exactly where a and b differ.
+- id: xor-tricks:space
+  type: complexity-pick
+  prompt: What extra space does the XOR approach to "find the unpaired value" use?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    A single running XOR.

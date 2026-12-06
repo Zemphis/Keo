@@ -1,0 +1,54 @@
+- id: greedy-pattern:coins
+  type: mcq
+  prompt: Coins {1, 3, 4}, amount 6. What does "largest coin first" use, and what is optimal?
+  choices: ['2 coins, 2 is optimal', '3 coins, 2 is optimal', '3 coins, 3 is optimal', '6 coins, 2 is optimal']
+  answer: 1
+  explanation: >-
+    4 + 1 + 1 uses three coins; 3 + 3 uses two.
+- id: greedy-pattern:greedy-or-dp
+  type: mcq
+  prompt: '"Pick the most non-overlapping meetings." Greedy or DP?'
+  choices:
+    - Greedy - sort by end time and take each meeting that fits
+    - Greedy - sort by length
+    - DP only
+    - Backtracking
+  answer: 0
+  explanation: >-
+    Finishing earliest leaves the most room; shortest-first fails when a short meeting overlaps two others.
+- id: greedy-pattern:exchange
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: An ___ argument shows greedy is safe by swapping greedy's choice into an optimal solution without making it worse.
+  blanks: [[exchange]]
+  explanation: >-
+    If the swap never hurts, some optimal solution agrees with greedy, step after step.
+- id: greedy-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> coins = {4, 3, 1};
+        int amount = 6, used = 0;
+        for (int c : coins)
+            while (amount >= c) { amount -= c; used++; }
+        std::cout << used << "\n";
+    }
+  answer: "3\n"
+  explanation: >-
+    It takes 4, then 1 and 1: three coins, although 3 + 3 needs only two.
+- id: greedy-pattern:heap
+  type: mcq
+  prompt: Why do some greedy algorithms keep their earlier choices in a heap?
+  choices:
+    - To sort the input
+    - To revise a choice cheaply, dropping the worst one so far when a constraint breaks
+    - To avoid recursion
+    - Heaps make every greedy correct
+  answer: 1
+  explanation: >-
+    The heap answers "which earlier choice is worst (or best)?" in O(log n).

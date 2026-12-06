@@ -1,0 +1,15 @@
+- id: virtual-functions:mechanism
+  type: basic
+  front: How does a virtual call work?
+  back: Load the object's vptr, load the function's slot from the class's vtable, call through it.
+- id: virtual-functions:slicing
+  type: basic
+  front: What is object slicing?
+  back: Copying a derived object into a base object keeps only the base part, losing derived data and overrides.
+- id: virtual-functions:costs
+  type: basic
+  front: The costs of virtual functions.
+  back: A vptr per object, an indirect call, and usually no inlining.
+- id: virtual-functions:ctor-card
+  type: cloze
+  text: Virtual calls inside a base constructor reach {{the base class's versions}}, not derived overrides.

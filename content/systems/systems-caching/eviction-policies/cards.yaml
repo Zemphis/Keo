@@ -1,0 +1,27 @@
+- id: eviction-policies:four-policies
+  type: basic
+  front: What do FIFO, LRU and LFU each evict?
+  back: FIFO the item inserted longest ago; LRU the item whose last access is oldest; LFU the item with the fewest
+    accesses.
+- id: eviction-policies:lru-scan
+  type: cloze
+  text: A one-time {{scan}} of many items flushes the hot items out of an LRU cache.
+- id: eviction-policies:lfu-stale
+  type: basic
+  front: What is plain LFU's main weakness, and a common fix?
+  back: Formerly popular items keep high counts and never leave. Decay (age) the counts over time.
+- id: eviction-policies:lru-design
+  type: basic
+  front: Which two data structures give an LRU cache O(1) get and put?
+  back: A doubly linked list ordered by recency plus a hash map from key to list node.
+- id: eviction-policies:splice
+  type: code-recall
+  front: In a std::list-based LRU cache, mark the node at iterator `it` as most recently used.
+  back: |
+    items.splice(items.begin(), items, it);
+- id: eviction-policies:evict-code
+  type: code-recall
+  front: Evict the least recently used entry from `items` (list of key/value pairs, most recent first) and `where`.
+  back: |
+    where.erase(items.back().first);
+    items.pop_back();

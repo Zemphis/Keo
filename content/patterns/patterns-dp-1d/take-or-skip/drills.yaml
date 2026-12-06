@@ -1,0 +1,53 @@
+- id: take-or-skip:transition
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: With no two adjacent items allowed, dp[i] = max(dp[i-1], v[i-1] + dp[___]).
+  blanks: [['i - 2', 'i-2']]
+  explanation: >-
+    Taking item i − 1 rules out item i − 2, so the rest comes from the first i − 2 items.
+- id: take-or-skip:greedy
+  type: mcq
+  prompt: Values [6, 7, 6], no two adjacent. What does "take the largest first" give, and what is optimal?
+  choices: ['7 and 7', '7, but 12 is optimal', '12 and 12', '13, but 12 is optimal']
+  answer: 1
+  explanation: >-
+    Taking 7 blocks both 6s, which together are worth 12.
+- id: take-or-skip:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> v = {3, 8, 9, 2, 4};
+        int n = v.size();
+        std::vector<long long> dp(n + 1, 0);
+        for (int i = 1; i <= n; i++)
+            dp[i] = std::max(dp[i - 1], v[i - 1] + (i >= 2 ? dp[i - 2] : 0));
+        for (long long x : dp) std::cout << x << ' ';
+        std::cout << "\n";
+    }
+  answer: "0 3 8 12 12 16 \n"
+  explanation: >-
+    dp[3] takes 9 with 3 (12); dp[4] skips 2; dp[5] takes 4 with dp[3] = 12, reaching 16.
+- id: take-or-skip:space
+  type: complexity-pick
+  prompt: How much extra space does the take-or-skip DP need if you only want the best total (gap = 2)?
+  measure: space
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 0
+  explanation: >-
+    Each state reads only the previous two, so two variables suffice.
+- id: take-or-skip:circular
+  type: mcq
+  prompt: The items form a circle (the first and last are neighbours). How do you adapt the DP?
+  choices:
+    - Double the array
+    - Solve once without the first item and once without the last, and take the better
+    - Ignore the circle
+    - Use a gap of 3
+  answer: 1
+  explanation: >-
+    In any valid choice, at least one of the two ends is unused, so one of the two runs covers it.

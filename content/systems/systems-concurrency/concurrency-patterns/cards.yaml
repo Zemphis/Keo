@@ -1,0 +1,17 @@
+- id: concurrency-patterns:queue
+  type: basic
+  front: What makes a blocking queue thread-safe and bounded?
+  back:
+    A mutex around the queue, a "not full" condition variable for producers and a "not empty" one for consumers, with a
+    capacity check.
+- id: concurrency-patterns:backpressure
+  type: cloze
+  text: A bounded queue gives {{back-pressure}}, slowing producers to the consumers' pace.
+- id: concurrency-patterns:avoid
+  type: basic
+  front: Three ways to avoid shared mutable state.
+  back: Immutable data, message passing (one owner per state), thread-local partial results combined at the end.
+- id: concurrency-patterns:once
+  type: basic
+  front: Two safe ways to lazily initialise something once in C++?
+  back: A function-local static, or std::call_once with a std::once_flag.

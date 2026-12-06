@@ -1,0 +1,59 @@
+- id: increasing-subsequences:tails
+  type: mcq
+  prompt: In the O(n log n) method, what does tails[k] hold?
+  choices:
+    - The k-th element of the LIS
+    - The smallest possible last value of an increasing subsequence of length k + 1
+    - The largest element so far
+    - The number of subsequences of length k
+  answer: 1
+  explanation: >-
+    Keeping each length's ending value as small as possible leaves the most room to extend it.
+- id: increasing-subsequences:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> a = {3, 1, 4, 1, 5, 9, 2, 6};
+        std::vector<int> tails;
+        for (int x : a) {
+            auto it = std::lower_bound(tails.begin(), tails.end(), x);
+            if (it == tails.end()) tails.push_back(x); else *it = x;
+        }
+        for (int t : tails) std::cout << t << ' ';
+        std::cout << "| " << tails.size() << "\n";
+    }
+  answer: "1 2 5 6 | 4\n"
+  explanation: >-
+    The LIS length is 4. The final tails [1, 2, 5, 6] are the smallest possible endings for each length, not themselves a
+    subsequence of the input (2 comes after 5 in the input).
+- id: increasing-subsequences:ties
+  type: mcq
+  prompt: For nesting boxes, why sort equal widths by **decreasing** height before the LIS?
+  choices:
+    - To speed up the sort
+    - So two boxes with the same width can never form an increasing pair, since they can't nest
+    - Because heights must be unique
+    - It doesn't matter
+  answer: 1
+  explanation: >-
+    With increasing heights, LIS would chain equal-width boxes that don't actually fit inside each other.
+- id: increasing-subsequences:nondecreasing
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For the longest non-decreasing subsequence, use std::___ instead of lower_bound in the tails method.
+  blanks: [[upper_bound]]
+  explanation: >-
+    Equal values may extend the subsequence, so replace the first tail strictly greater than x.
+- id: increasing-subsequences:cost
+  type: complexity-pick
+  prompt: What is the time of the tails method on n values?
+  measure: time
+  choices: [O(n), O(n log n), O(n^2), O(n^2 log n)]
+  answer: 1
+  explanation: >-
+    One binary search per element over a sorted array of at most n tails.

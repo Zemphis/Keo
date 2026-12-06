@@ -1,0 +1,15 @@
+- id: design-web-crawler:pipeline
+  type: basic
+  front: The crawler pipeline.
+  back: URL frontier → fetcher (DNS cache, robots.txt) → content store → parser/link extractor → URL dedup → frontier.
+- id: design-web-crawler:frontier
+  type: basic
+  front: What two concerns does the URL frontier balance?
+  back: Priority (important pages first, front queues) and politeness (one host at a time with delays, back queues).
+- id: design-web-crawler:dedup
+  type: cloze
+  text: Seen URLs go in a {{Bloom filter}}; duplicate pages are caught by hashing their content.
+- id: design-web-crawler:recrawl
+  type: basic
+  front: How are recrawls scheduled?
+  back: By each page's observed change rate, with conditional requests to skip unchanged pages.

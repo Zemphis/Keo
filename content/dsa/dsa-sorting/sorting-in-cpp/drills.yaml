@@ -1,0 +1,83 @@
+- id: sorting-in-cpp:stable-choice
+  type: mcq
+  prompt: You sort orders by date, and orders on the same date must stay in their original order. Which call?
+  choices: [std::sort, std::stable_sort, std::nth_element, std::partial_sort]
+  answer: 1
+  explanation: >-
+    Only `stable_sort` guarantees that equal elements keep their relative order.
+- id: sorting-in-cpp:bad-comparator
+  type: mcq
+  prompt: >-
+    What is wrong with `sort(a.begin(), a.end(), [](int x, int y) { return x <= y; });`?
+  choices:
+    - Nothing; it sorts ascending
+    - It sorts descending
+    - It breaks the strict weak ordering rule, which is undefined behaviour
+    - Lambdas can't be comparators
+  answer: 2
+  explanation: >-
+    `x <= x` is true, but a comparator must return false for equal elements. The result can be a wrong order or a
+    crash.
+- id: sorting-in-cpp:multi-key
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    struct P { std::string name; int score; };
+
+    int main() {
+        std::vector<P> ps = {{"cy", 5}, {"al", 7}, {"bo", 5}, {"di", 7}};
+        std::sort(ps.begin(), ps.end(), [](const P& a, const P& b) {
+            if (a.score != b.score) return a.score > b.score;
+            return a.name < b.name;
+        });
+        for (const P& p : ps) std::cout << p.name << ' ';
+        std::cout << "\n";
+    }
+  answer: "al di bo cy \n"
+  explanation: >-
+    Score 7 comes first (descending), and within each score names are alphabetical: al, di, then bo, cy.
+- id: sorting-in-cpp:iota
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The call std::___(idx.begin(), idx.end(), 0) fills idx with 0, 1, 2, and so on.
+  blanks: [[iota]]
+  explanation: >-
+    `std::iota` (from `<numeric>`) writes consecutive values; it is the usual first step of sorting indices.
+- id: sorting-in-cpp:capture
+  type: mcq
+  prompt: When sorting indices by `scores[i]`, why does the lambda use `[&]`?
+  choices:
+    - To sort in place
+    - To access the scores vector by reference without copying it
+    - To make the sort stable
+    - It is required for every comparator
+  answer: 1
+  explanation: >-
+    The comparator needs `scores`; capturing by reference avoids copying the vector into the lambda.
+- id: sorting-in-cpp:desc
+  type: mcq
+  prompt: Which call sorts a vector<int> in descending order?
+  choices:
+    - sort(a.begin(), a.end())
+    - sort(a.begin(), a.end(), greater<int>())
+    - sort(a.end(), a.begin())
+    - stable_sort(a.begin(), a.end())
+  answer: 1
+  explanation: >-
+    `greater<int>()` makes larger values come first. Passing iterators in the wrong order is undefined behaviour.
+- id: sorting-in-cpp:unlock
+  type: mcq
+  prompt: After sorting, which question can be answered with two binary searches?
+  choices:
+    - How many values lie between lo and hi
+    - Which value appears most often
+    - What is the original position of each value
+    - Whether the array was sorted before
+  answer: 0
+  explanation: >-
+    `upper_bound(hi) - lower_bound(lo)` counts the values in [lo, hi] in $O(\log n)$.

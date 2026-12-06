@@ -1,0 +1,75 @@
+- id: pointers-and-references:predict-ref
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int x = 5, y = 9;
+        int& r = x;
+        r = y;
+        y = 1;
+        int* p = &x;
+        *p += 10;
+        p = &y;
+        *p += 100;
+        std::cout << x << " " << y << " " << r << "\n";
+    }
+  answer: "19 101 19\n"
+  explanation: >-
+    r = y copies 9 into x (r still names x). *p += 10 makes x 19. p then points to y, which becomes 1 + 100.
+- id: pointers-and-references:predict-arith
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    void bump(int v, int& w, int* z) {
+        v++;
+        w++;
+        if (z) (*z)++;
+    }
+
+    int main() {
+        int a[] = {3, 6, 9, 12};
+        int* p = a + 1;
+        bump(a[0], a[1], p + 2);
+        bump(a[2], *p, nullptr);
+        std::cout << a[0] << " " << a[1] << " " << a[2] << " " << a[3] << " " << *(p + 1) << "\n";
+    }
+  answer: "3 8 9 13 9\n"
+  explanation: >-
+    a[0] is passed by value, so unchanged. a[1] is incremented twice (by reference, then through *p). p + 2 is a[3], incremented
+    once. *(p + 1) is a[2], still 9.
+- id: pointers-and-references:const
+  type: mcq
+  prompt: Given int* const q = &x; which statement compiles?
+  choices: ['q = &y;', '*q = 4;', 'Both', 'Neither']
+  answer: 1
+  explanation: >-
+    q is a const pointer: it can't be re-pointed, but the int it points to can change.
+- id: pointers-and-references:param
+  type: mcq
+  prompt: How should a function that only reads a large std::vector take it?
+  choices: [By value, By const reference, By non-const reference, As a raw pointer always]
+  answer: 1
+  explanation: >-
+    No copy, and the function can't modify the caller's vector.
+- id: pointers-and-references:dangling
+  type: mcq
+  prompt: What is wrong with int& f() { int n = 4; return n; }?
+  choices:
+    - Nothing
+    - It returns a reference to a local that is destroyed when f returns
+    - References can't be returned
+    - n must be const
+  answer: 1
+  explanation: >-
+    Using the result is undefined behaviour; return by value instead.
+- id: pointers-and-references:null
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In modern C++, a pointer to nothing is written ___.
+  blanks: [[nullptr]]
+  explanation: >-
+    It has its own type, unlike 0 or NULL.

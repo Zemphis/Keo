@@ -1,0 +1,17 @@
+- id: replication:why
+  type: basic
+  front: Three reasons to replicate data.
+  back: Availability (survive machine loss), read scaling, and locality (copies near users).
+- id: replication:sync-async
+  type: basic
+  front: Synchronous vs asynchronous replication trade-off.
+  back:
+    Synchronous - no loss on failover, slower writes, stalls if followers are down. Asynchronous - fast writes, recent writes
+    can be lost.
+- id: replication:quorum-card
+  type: cloze
+  text: Leaderless reads see the latest write when {{R + W > N}}.
+- id: replication:lag
+  type: basic
+  front: Two anomalies caused by replication lag, with fixes.
+  back: Read-your-writes failures (read recent own writes from the leader); going back in time (pin each user to one replica).

@@ -1,0 +1,15 @@
+- id: intervals-pattern:toolkit
+  type: basic
+  front: Which interval tool for - merging, peak overlap, keep the most, cover a range?
+  back: Merge - sort by start and extend. Peak - sweep line (+1/−1 events). Keep the most - sort by end, greedy. Cover -
+    sort by start, take the farthest-reaching.
+- id: intervals-pattern:half-open
+  type: cloze
+  text: Half-open intervals [a, b) and [c, d) overlap exactly when {{a < d && c < b}}.
+- id: intervals-pattern:ties
+  type: basic
+  front: In a sweep line over half-open intervals, which events come first at equal times?
+  back: Ends (−1) before starts (+1), because an interval ending at t doesn't overlap one starting at t.
+- id: intervals-pattern:keep-key
+  type: cloze
+  text: To keep the most non-overlapping intervals, sort by {{end time}}.

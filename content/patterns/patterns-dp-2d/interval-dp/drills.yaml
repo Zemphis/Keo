@@ -1,0 +1,67 @@
+- id: interval-dp:why-not-greedy
+  type: mcq
+  prompt: Why does "always merge the cheapest adjacent pair" fail for merging piles?
+  choices:
+    - It is too slow
+    - An early merge changes the sizes, and so the costs, of every later merge
+    - Piles must be sorted first
+    - It always works
+  answer: 1
+  explanation: >-
+    Locally cheapest merges can create large piles that are paid for repeatedly later.
+- id: interval-dp:order
+  type: order-lines
+  prompt: Put the interval DP loops in the right order.
+  lines:
+    - 'for (int len = 2; len <= n; len++)'
+    - '    for (int l = 0; l + len - 1 < n; l++)'
+    - '        for (int k = l; k < l + len - 1; k++)'
+    - '            best = min(best, dp[l][k] + dp[k + 1][l + len - 1]);'
+  explanation: >-
+    Length outermost, then the left end, then the split point.
+- id: interval-dp:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <climits>
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<long long> p = {1, 5, 2};
+        int n = p.size();
+        std::vector<long long> pre(n + 1, 0);
+        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + p[i];
+        std::vector<std::vector<long long>> dp(n, std::vector<long long>(n, 0));
+        for (int len = 2; len <= n; len++)
+            for (int l = 0; l + len - 1 < n; l++) {
+                int r = l + len - 1;
+                long long best = LLONG_MAX;
+                for (int k = l; k < r; k++) best = std::min(best, dp[l][k] + dp[k + 1][r]);
+                dp[l][r] = best + pre[r + 1] - pre[l];
+            }
+        std::cout << dp[0][n - 1] << "\n";
+    }
+  answer: "14\n"
+  explanation: >-
+    Merging 1 and 5 first costs 6 + 8 = 14; merging 5 and 2 first costs 7 + 8 = 15.
+- id: interval-dp:last
+  type: mcq
+  prompt: In "remove elements one by one, scoring based on current neighbours", which element does the interval DP choose?
+  choices:
+    - The first element removed from the range
+    - The element removed last from the range
+    - The largest element
+    - The middle element
+  answer: 1
+  explanation: >-
+    The last-removed element's neighbours at that time are the range's borders, so the two sides are independent.
+- id: interval-dp:cost
+  type: complexity-pick
+  prompt: What is the time of interval DP with a split loop over n elements?
+  measure: time
+  choices: [O(n), O(n^2), O(n^3), O(2^n)]
+  answer: 2
+  explanation: >-
+    O(n²) ranges times O(n) split points.

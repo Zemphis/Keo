@@ -1,0 +1,16 @@
+id: fresh-pairs
+title: Fresh pairs
+difficulty: medium
+tags: [bit-manipulation]
+signature:
+  function: freshPairs
+  returns: long long
+  params:
+    - { name: names, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Only the set of letters in each name matters, not their order or how often they repeat.
+  - Store each name's set of letters as a 26-bit integer.
+  - Two names share no letter exactly when the AND of their masks is 0. Compare every pair of masks.

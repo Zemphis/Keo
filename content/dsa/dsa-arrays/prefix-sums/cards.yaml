@@ -1,0 +1,35 @@
+- id: prefix-sums:range-sum
+  type: cloze
+  text: With prefix[0] = 0, the sum of nums[l..r] is {{prefix[r + 1] − prefix[l]}}.
+- id: prefix-sums:build
+  type: code-recall
+  front: Build a prefix-sum array (with a leading 0) for `nums`.
+  back: |
+    std::vector<long long> prefix(n + 1, 0);
+    for (int i = 0; i < n; i++)
+        prefix[i + 1] = prefix[i] + nums[i];
+- id: prefix-sums:count-k
+  type: code-recall
+  front: Count subarrays of `nums` with sum `k` in one pass.
+  back: |
+    std::unordered_map<long long, int> seen{{0, 1}};
+    long long running = 0, count = 0;
+    for (int x : nums) {
+        running += x;
+        if (seen.count(running - k)) count += seen[running - k];
+        seen[running]++;
+    }
+- id: prefix-sums:why-not-window
+  type: basic
+  front: Why can't a sliding window count subarrays with a given sum when values can be negative?
+  back: Adding an element can lower the sum, so the window has no rule for when to shrink. Prefix sums plus a hash
+    map work for any signs.
+- id: prefix-sums:count-cost
+  type: complexity-recall
+  front: Count subarrays with sum k using prefix sums and a hash map.
+  time: O(n) average
+  space: O(n)
+- id: prefix-sums:rect
+  type: basic
+  front: How many lookups does a 2-D prefix-sum table need to give any rectangle's sum?
+  back: Four, combined by inclusion–exclusion.

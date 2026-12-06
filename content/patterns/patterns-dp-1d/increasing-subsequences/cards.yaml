@@ -1,0 +1,21 @@
+- id: increasing-subsequences:tails-code
+  type: code-recall
+  front: Length of the longest strictly increasing subsequence in O(n log n).
+  back: |
+    vector<int> tails;
+    for (int x : a) {
+        auto it = lower_bound(tails.begin(), tails.end(), x);
+        if (it == tails.end()) tails.push_back(x); else *it = x;
+    }
+    return tails.size();
+- id: increasing-subsequences:quadratic
+  type: basic
+  front: The O(n^2) LIS recurrence?
+  back: len[i] = 1 + max len[j] over j < i with a[j] < a[i] (or 1); the answer is the maximum len[i].
+- id: increasing-subsequences:2d
+  type: basic
+  front: How do you find the longest chain of strictly nested 2-D boxes?
+  back: Sort by width ascending, ties by height descending, then take the strict LIS of the heights.
+- id: increasing-subsequences:rotate
+  type: cloze
+  text: If boxes can be rotated, first normalise each to {{(smaller side, larger side)}}.

@@ -1,0 +1,66 @@
+- id: np-complete-problems:exam
+  type: mcq
+  prompt: Scheduling exams into as few time slots as possible, so no student has two exams at once, is which problem?
+  choices: [Shortest path, Graph colouring, Minimum spanning tree, Topological sort]
+  answer: 1
+  explanation: >-
+    Exams are vertices, shared students are edges, and time slots are colours.
+- id: np-complete-problems:euler-hamilton
+  type: mcq
+  prompt: Which of these is solvable in polynomial time?
+  choices:
+    - Visiting every vertex exactly once
+    - Using every edge exactly once
+    - Colouring with 3 colours
+    - The longest simple path
+  answer: 1
+  explanation: >-
+    An Eulerian path (every edge once) has a simple degree-based test and a linear-time construction. The others are
+    NP-complete.
+- id: np-complete-problems:cover
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Choosing the fewest fire stations so that every neighbourhood is served by at least one is an instance of set ___.
+  blanks: [[cover]]
+  explanation: >-
+    Each station serves a set of neighbourhoods, and you want the fewest sets covering everything.
+- id: np-complete-problems:two-vs-three
+  type: mcq
+  prompt: Which is NP-complete?
+  choices: [2-colouring, 3-colouring, Checking whether a graph is bipartite, Finding connected components]
+  answer: 1
+  explanation: >-
+    2-colouring is the bipartite test, solvable by BFS. Adding a third colour makes the general problem NP-complete.
+- id: np-complete-problems:tree
+  type: mcq
+  prompt: Maximum independent set is NP-hard in general graphs. What about when the graph is a tree?
+  choices:
+    - Still NP-hard
+    - Solvable in linear time with DP on the tree
+    - Impossible
+    - Only approximable
+  answer: 1
+  explanation: >-
+    On a tree, each node's best answer with and without it follows from its children's answers.
+- id: np-complete-problems:small-n
+  type: mcq
+  prompt: A problem asks for the best order to visit all locations, with at most 15 locations. What does the limit suggest?
+  choices:
+    - An O(n log n) greedy is intended
+    - An exponential method such as bitmask DP over subsets is intended
+    - The problem is unsolvable
+    - Use Dijkstra
+  answer: 1
+  explanation: >-
+    This is TSP; with 15 locations, $O(2^n n^2)$ bitmask DP is about 50 million steps.
+- id: np-complete-problems:pseudo
+  type: mcq
+  prompt: Subset sum is NP-complete, yet a DP solves it in $O(n \cdot T)$. Why isn't that a contradiction?
+  choices:
+    - The DP is wrong
+    - O(nT) is pseudo-polynomial - T is a numeric value that can be exponential in the input's size
+    - NP-complete problems can't have DPs
+    - T is always small
+  answer: 1
+  explanation: >-
+    The input encodes T in about log T digits, so a running time proportional to T can be exponential in the input size.

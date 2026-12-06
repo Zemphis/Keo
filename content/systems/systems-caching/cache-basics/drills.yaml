@@ -1,0 +1,71 @@
+- id: cache-basics:temporal
+  type: mcq
+  prompt: '"A user who just viewed their profile is likely to view it again in the next minute." Which property is this?'
+  choices: [Spatial locality, Temporal locality, Write amplification, Sharding]
+  answer: 1
+  explanation: >-
+    Temporal locality means recently used data is used again soon. Spatial locality is about data near recently used
+    data.
+- id: cache-basics:avg-latency
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Cache reads take 2 ms, database reads 40 ms, and the hit rate is 90%. Average latency is ___ ms.
+  blanks: [['5.8', '5.8ms', '5.8 ms']]
+  explanation: >-
+    $0.9 \cdot 2 + 0.1 \cdot 40 = 1.8 + 4 = 5.8$ ms. The 10% of misses contribute most of the total.
+- id: cache-basics:hit-rate-db
+  type: mcq
+  prompt: The hit rate improves from 90% to 99%. By how much does the load on the database fall?
+  choices: [By about 9%, By half, To one tenth, It doesn't change]
+  answer: 2
+  explanation: >-
+    Only misses reach the database: 10% of requests before, 1% after, so a tenth of the load.
+- id: cache-basics:in-process
+  type: mcq
+  prompt: What is a drawback of an in-process cache (a map inside each application server) compared with Redis?
+  choices:
+    - It is slower because of the network hop
+    - Each server has its own copy, so copies can disagree and are lost on restart
+    - It can't store strings
+    - It needs a CDN
+  answer: 1
+  explanation: >-
+    In-process caches are the fastest but are not shared. A distributed cache gives every server the same view at
+    the cost of a network round trip.
+- id: cache-basics:good-candidate
+  type: mcq
+  prompt: Which data is the best candidate for caching?
+  choices:
+    - The stock count shown at the final checkout step
+    - A product page's details, read thousands of times per update
+    - A one-off search with a random query
+    - A counter incremented on every request
+  answer: 1
+  explanation: >-
+    Product details are read-heavy and can be a little stale. Checkout stock must be exact, one-off searches are
+    never re-read, and a constantly written counter would be invalidated constantly.
+- id: cache-basics:layers
+  type: order-lines
+  prompt: Order these caches from closest to the user (top) to closest to the data (bottom).
+  language: text
+  lines:
+    - Browser cache
+    - CDN edge server
+    - Reverse proxy
+    - Distributed cache (Redis)
+    - Database buffer pool
+  explanation: >-
+    A request leaves the browser, may be answered at the CDN edge, then the proxy in front of the servers, then
+    the application's distributed cache, and finally the database, which caches disk pages in memory.
+- id: cache-basics:uniform
+  type: mcq
+  prompt: When would a cache that holds 5% of the data give almost no benefit?
+  choices:
+    - When a few keys receive most reads
+    - When every key is equally likely and rarely repeats
+    - When reads outnumber writes
+    - When the source is slow
+  answer: 1
+  explanation: >-
+    With uniform, non-repeating access, a cache holding 5% of keys hits about 5% of the time. Caches pay off when
+    access is skewed or repeats.

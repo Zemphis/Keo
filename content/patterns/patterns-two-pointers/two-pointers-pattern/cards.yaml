@@ -1,0 +1,22 @@
+- id: two-pointers-pattern:cues
+  type: basic
+  front: What cues suggest two pointers?
+  back: Sorted data with pairs or triples, in-place rearranging, palindromes, merging sorted sequences, cycles in
+    next-pointer sequences.
+- id: two-pointers-pattern:variants
+  type: basic
+  front: Name the three two-pointer variants and their typical uses.
+  back: Opposite ends (pairs on sorted data), read/write (in-place filtering), fast/slow (cycles, middle of a list).
+- id: two-pointers-pattern:count-trick
+  type: cloze
+  text: On sorted data, when a[l] + a[r] <= x, add {{r − l}} pairs and move l right.
+- id: two-pointers-pattern:triples-card
+  type: basic
+  front: How do you extend two pointers to triples?
+  back: Sort, fix the first element, and run opposite-end pointers on the rest - O(n^2) instead of O(n^3).
+- id: two-pointers-pattern:limits
+  type: basic
+  front: When should you not use two pointers?
+  back:
+    When positions matter and sorting would lose them (use a hash map), or for sums with negative numbers (use prefix
+    sums).

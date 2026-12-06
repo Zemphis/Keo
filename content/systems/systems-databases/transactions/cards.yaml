@@ -1,0 +1,25 @@
+- id: transactions:acid
+  type: basic
+  front: ACID in one line each.
+  back:
+    Atomicity - all or nothing. Consistency - constraints hold. Isolation - concurrent transactions don't see half-done work.
+    Durability - committed data survives crashes.
+- id: transactions:levels
+  type: basic
+  front: What does each isolation level prevent?
+  back:
+    Read committed - dirty reads. Repeatable read - also non-repeatable reads. Serializable - everything, including phantoms
+    and write skew.
+- id: transactions:lost-update
+  type: basic
+  front: Three ways to prevent lost updates.
+  back:
+    An atomic UPDATE (qty = qty - 1), pessimistic locking (SELECT ... FOR UPDATE), or optimistic concurrency with a version
+    column.
+- id: transactions:mvcc-card
+  type: cloze
+  text: MVCC keeps multiple {{versions}} of rows so each transaction reads a consistent snapshot.
+- id: transactions:write-skew
+  type: basic
+  front: What is write skew?
+  back: Two transactions read overlapping data, then update different rows, together breaking a rule neither broke alone.

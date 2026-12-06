@@ -1,0 +1,18 @@
+id: signal-gaps
+title: Signal gaps
+difficulty: medium
+tags: [graph-traversal, bfs]
+signature:
+  function: worstSignalDistance
+  returns: int
+  params:
+    - { name: office, type: vector<string> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Each open tile's signal depends on its nearest router. Running a search from every router separately is too slow with
+    many routers.
+  - Put every router into the BFS queue at distance 0 and run one breadth-first search through non-wall tiles.
+  - After the BFS, scan the non-wall tiles - if any still has no distance, return -1; otherwise return the largest distance
+    found (0 if there are only routers).

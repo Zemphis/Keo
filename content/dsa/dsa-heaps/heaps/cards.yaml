@@ -1,0 +1,27 @@
+- id: heaps:array-layout
+  type: basic
+  front: In a 0-based array heap, where are the parent and children of index i?
+  back: Parent (i − 1) / 2; children 2i + 1 and 2i + 2.
+- id: heaps:min-pq
+  type: code-recall
+  front: Declare a min-heap of ints with std::priority_queue.
+  back: |
+    priority_queue<int, vector<int>, greater<int>> minHeap;
+- id: heaps:topk-code
+  type: code-recall
+  front: Keep the k largest values of a stream in a heap.
+  back: |
+    priority_queue<int, vector<int>, greater<int>> best;
+    for (int x : stream) {
+        best.push(x);
+        if ((int)best.size() > k) best.pop();
+    }
+- id: heaps:costs
+  type: basic
+  front: Binary heap costs - top, push, pop, build from n values?
+  back: Top O(1); push and pop O(log n); build O(n).
+- id: heaps:topk-complexity
+  type: complexity-recall
+  front: The k largest of n values with a size-k min-heap.
+  time: O(n log k)
+  space: O(k)

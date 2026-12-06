@@ -1,0 +1,25 @@
+- id: merge-sort:dnc
+  type: basic
+  front: What are the three steps of divide and conquer, as used by merge sort?
+  back: Divide (split in half), conquer (sort each half recursively), combine (merge the sorted halves).
+- id: merge-sort:merge-code
+  type: code-recall
+  front: Merge sorted ranges a[lo..mid) and a[mid..hi) into tmp, stably.
+  back: |
+    int i = lo, j = mid, k = lo;
+    while (i < mid && j < hi) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < hi) tmp[k++] = a[j++];
+- id: merge-sort:props
+  type: complexity-recall
+  front: Merge sort on an array of n elements (any input).
+  time: O(n log n)
+  space: O(n)
+- id: merge-sort:inversion-count
+  type: basic
+  front: How does merge sort count inversions?
+  back: When an element from the right half is placed while i..mid of the left half remain, add mid − i - it is smaller
+    than all of them.
+- id: merge-sort:stable-card
+  type: cloze
+  text: Merge sort is {{stable}} but not in place.

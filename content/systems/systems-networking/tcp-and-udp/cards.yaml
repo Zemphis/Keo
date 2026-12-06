@@ -1,0 +1,22 @@
+- id: tcp-and-udp:guarantee
+  type: basic
+  front: What does TCP guarantee, and what does UDP?
+  back:
+    TCP - reliable, ordered byte stream with flow and congestion control. UDP - independent datagrams, best effort, no
+    setup.
+- id: tcp-and-udp:mechanisms
+  type: cloze
+  text: TCP gets reliability from {{sequence numbers}}, {{acknowledgements}} and retransmission.
+- id: tcp-and-udp:flow-vs-congestion
+  type: basic
+  front: Flow control vs congestion control?
+  back:
+    Flow control stops the sender overwhelming the receiver (receive window); congestion control stops it overwhelming the
+    network (slow start, back-off on loss).
+- id: tcp-and-udp:udp-when
+  type: basic
+  front: When is UDP the better choice?
+  back: Real-time media and games, tiny request-response like DNS, and custom protocols such as QUIC.
+- id: tcp-and-udp:hol-card
+  type: cloze
+  text: One lost TCP segment stalls all later data - {{head-of-line blocking}}.

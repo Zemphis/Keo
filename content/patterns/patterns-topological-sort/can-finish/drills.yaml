@@ -1,0 +1,64 @@
+- id: can-finish:when
+  type: mcq
+  prompt: When can every task in a dependency graph be completed?
+  choices:
+    - When every task has at most one prerequisite
+    - Exactly when the graph has no directed cycle
+    - When the graph is connected
+    - When there are fewer edges than tasks
+  answer: 1
+  explanation: >-
+    A cycle blocks its members forever; without one, some task is always available.
+- id: can-finish:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        int n = 4;
+        std::vector<std::vector<int>> prereq = {{0, 1}, {1, 2}, {2, 1}};
+        std::vector<std::vector<int>> adj(n);
+        std::vector<int> indeg(n, 0);
+        for (auto& p : prereq) { adj[p[0]].push_back(p[1]); indeg[p[1]]++; }
+        std::queue<int> q;
+        for (int v = 0; v < n; v++) if (indeg[v] == 0) q.push(v);
+        int done = 0;
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            done++;
+            for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
+        }
+        std::cout << done << ' ' << (done == n) << "\n";
+    }
+  answer: "2 0\n"
+  explanation: >-
+    Tasks 0 and 3 finish. Tasks 1 and 2 depend on each other, so the answer is "not possible".
+- id: can-finish:self
+  type: mcq
+  prompt: A task lists itself as a prerequisite. What happens in Kahn's algorithm?
+  choices:
+    - It crashes
+    - Its in-degree never reaches 0, so it is never finished and the answer is false
+    - It is ignored
+    - It is finished first
+  answer: 1
+  explanation: >-
+    A self-loop is a cycle of length one; no special case is needed.
+- id: can-finish:downstream
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A task that depends on a task inside a cycle is also never ___, even though it isn't on the cycle.
+  blanks: [[finished, completed, done]]
+  explanation: >-
+    Its prerequisite never completes, so its in-degree never drops to 0.
+- id: can-finish:cost
+  type: complexity-pick
+  prompt: What is the time of the Kahn's-algorithm cycle test?
+  measure: time
+  choices: [O(V), O(V + E), O(V * E), O(E log V)]
+  answer: 1
+  explanation: >-
+    Each task is queued once and each edge decrements one in-degree once.

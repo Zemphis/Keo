@@ -1,0 +1,23 @@
+- id: raii-and-smart-pointers:raii
+  type: basic
+  front: What is RAII?
+  back: Tying a resource to an object's lifetime - acquire in the constructor, release in the destructor, which runs on every path.
+- id: raii-and-smart-pointers:which
+  type: basic
+  front: unique_ptr vs shared_ptr vs weak_ptr?
+  back:
+    unique_ptr - sole owner, move-only. shared_ptr - shared ownership via reference counting. weak_ptr - non-owning observer
+    that breaks cycles.
+- id: raii-and-smart-pointers:order-card
+  type: cloze
+  text: Members are constructed in {{declaration order}} and destroyed in {{reverse}} order.
+- id: raii-and-smart-pointers:make
+  type: code-recall
+  front: Create a uniquely owned Widget and transfer ownership.
+  back: |
+    auto w = std::make_unique<Widget>(42);
+    std::unique_ptr<Widget> v = std::move(w);
+- id: raii-and-smart-pointers:shared-cost
+  type: basic
+  front: What does shared_ptr cost?
+  back: A control block allocation and atomic reference-count updates on every copy and destruction.

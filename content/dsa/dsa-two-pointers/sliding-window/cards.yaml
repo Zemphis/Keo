@@ -1,0 +1,28 @@
+- id: sliding-window:variable-template
+  type: code-recall
+  front: The variable-size sliding window loop (longest valid window).
+  back: |
+    int l = 0;
+    for (int r = 0; r < n; r++) {
+        add(a[r]);
+        while (windowBreaksRule()) remove(a[l++]);
+        best = max(best, r - l + 1);
+    }
+- id: sliding-window:linear-reason
+  type: basic
+  front: Why is a sliding window O(n) despite its nested loop?
+  back: Both pointers only move forward; r moves n times and l at most n times in total.
+- id: sliding-window:longest-no-repeat
+  type: complexity-recall
+  front: Longest substring without repeated characters, with a sliding window and a count array.
+  time: O(n)
+  space: O(1)
+  explanation: The count array has a fixed size (the alphabet).
+- id: sliding-window:valid-when
+  type: basic
+  front: When does a variable sliding window work?
+  back: When shrinking a broken window from the left eventually repairs it, and removing elements never breaks a valid
+    window (e.g. "at most K distinct", sums of non-negative values).
+- id: sliding-window:newcomer
+  type: cloze
+  text: When adding a[r] breaks a "count at most k" rule, only {{cnt[a[r]]}} can be over the limit.

@@ -1,0 +1,72 @@
+- id: build-order:heap
+  type: mcq
+  prompt: Which change to Kahn's algorithm gives the lexicographically smallest valid order?
+  choices:
+    - Sort the result at the end
+    - Use a min-heap for the available tasks
+    - Start from the largest task
+    - Use DFS instead
+  answer: 1
+  explanation: >-
+    Each position gets the smallest task that can legally go there.
+- id: build-order:sort-after
+  type: mcq
+  prompt: Why can't you just sort a valid order to make it smallest?
+  choices:
+    - Sorting is too slow
+    - Sorting ignores dependencies and can put a task before its prerequisite
+    - The order is already sorted
+    - Sorting removes duplicates
+  answer: 1
+  explanation: >-
+    The tie rule must only choose among tasks that are currently allowed.
+- id: build-order:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <functional>
+    #include <iostream>
+    #include <queue>
+    #include <vector>
+
+    int main() {
+        int n = 6;
+        std::vector<std::vector<int>> rules = {{5, 2}, {4, 2}, {2, 0}, {1, 0}, {3, 1}};
+        std::vector<std::vector<int>> adj(n);
+        std::vector<int> indeg(n, 0);
+        for (auto& r : rules) { adj[r[0]].push_back(r[1]); indeg[r[1]]++; }
+        std::priority_queue<int, std::vector<int>, std::greater<int>> ready;
+        for (int v = 0; v < n; v++) if (indeg[v] == 0) ready.push(v);
+        while (!ready.empty()) {
+            int u = ready.top(); ready.pop();
+            std::cout << u << ' ';
+            for (int v : adj[u]) if (--indeg[v] == 0) ready.push(v);
+        }
+        std::cout << "\n";
+    }
+  answer: "3 1 4 5 2 0 \n"
+  explanation: >-
+    Free at first: 3, 4, 5. Taking 3 frees 1, which is now the smallest; then 4, then 5 (freeing 2), then 2 (freeing 0),
+    then 0.
+- id: build-order:cycle
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If the order produced has fewer than n tasks, the dependencies contain a ___.
+  blanks: [[cycle, loop]]
+  explanation: >-
+    Tasks in a cycle never reach in-degree 0.
+- id: build-order:cost
+  type: complexity-pick
+  prompt: What is the time of Kahn's algorithm with a min-heap?
+  measure: time
+  choices: [O(V + E), O((V + E) log V), O(V^2), O(E log E)]
+  answer: 1
+  explanation: >-
+    Each heap push and pop is logarithmic.
+- id: build-order:reverse
+  type: mcq
+  prompt: The input says [a, b] means "a depends on b". Which edge do you add?
+  choices: ['a → b', 'b → a', 'Both', 'Neither']
+  answer: 1
+  explanation: >-
+    Edges point from the prerequisite (b) to the task that needs it (a).

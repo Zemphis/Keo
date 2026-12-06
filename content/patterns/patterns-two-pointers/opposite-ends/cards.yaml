@@ -1,0 +1,22 @@
+- id: opposite-ends:loop
+  type: code-recall
+  front: Opposite-end scan of a sorted vector a tracking the pair sum closest to target.
+  back: |
+    int l = 0, r = n - 1;
+    while (l < r) {
+        long long s = (long long)a[l] + a[r];
+        best = min(best, llabs(s - target));
+        if (s < target) l++; else r--;
+    }
+- id: opposite-ends:why
+  type: basic
+  front: Why can the left element be discarded when a[l] + a[r] < target?
+  back: Every remaining partner of a[l] is at most a[r], so all its pairs are even further below the target.
+- id: opposite-ends:record
+  type: cloze
+  text: For optimisation questions, {{record the best value}} at every step instead of stopping at an exact match.
+- id: opposite-ends:cost-card
+  type: complexity-recall
+  front: Opposite-end two pointers on a sorted array of n values.
+  time: O(n)
+  space: O(1)

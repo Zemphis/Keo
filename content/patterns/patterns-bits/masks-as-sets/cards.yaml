@@ -1,0 +1,18 @@
+- id: masks-as-sets:idea
+  type: basic
+  front: When does a set fit in a single integer?
+  back: When its items come from a small fixed universe (up to 32 or 64 items, like 26 letters); bit i marks item i.
+- id: masks-as-sets:ops
+  type: cloze
+  text: Sets a and b share an element exactly when {{(a & b) != 0}}.
+- id: masks-as-sets:build
+  type: code-recall
+  front: Build the letter mask of a lowercase word.
+  back: |
+    int m = 0;
+    for (char c : w) m |= 1 << (c - 'a');
+- id: masks-as-sets:cost-card
+  type: complexity-recall
+  front: Counting disjoint pairs among n words of length up to L with masks.
+  time: O(n * L + n^2)
+  space: O(n)
