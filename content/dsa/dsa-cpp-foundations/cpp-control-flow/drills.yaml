@@ -1,0 +1,70 @@
+- id: cpp-control-flow:loops
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int total = 0;
+        for (int i = 1; i <= 10; i++) {
+            if (i % 3 == 0) continue;
+            if (i > 8) break;
+            total += i;
+        }
+        std::cout << total << "\n";
+    }
+  answer: "27\n"
+  explanation: >-
+    It adds 1, 2, 4, 5, 7 and 8 (skipping 3 and 6). At 9 it continues (a multiple of 3), and at 10 it breaks.
+- id: cpp-control-flow:reference
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    void tryToDouble(int x) { x *= 2; }
+    void reallyDouble(int& x) { x *= 2; }
+
+    int countDigits(int x) {
+        int digits = 0;
+        while (x > 0) {
+            x /= 10;
+            digits++;
+        }
+        return digits;
+    }
+
+    int main() {
+        int a = 5, b = 5;
+        tryToDouble(a);
+        reallyDouble(b);
+        std::cout << a << " " << b << " " << countDigits(40312) << "\n";
+    }
+  answer: "5 10 5\n"
+  explanation: >-
+    Only the reference parameter changes the caller's variable. 40312 has five digits.
+- id: cpp-control-flow:off-by-one
+  type: mcq
+  prompt: How many times does for (int i = 0; i <= n; i++) run?
+  choices: [n - 1, n, n + 1, 2n]
+  answer: 2
+  explanation: >-
+    i takes every value from 0 to n inclusive. Use i < n for exactly n iterations.
+- id: cpp-control-flow:assign
+  type: mcq
+  prompt: What does if (count = 0) do?
+  choices:
+    - Tests whether count is zero
+    - Sets count to 0, and the condition is false
+    - Doesn't compile in any compiler
+    - Sets count to 0, and the condition is true
+  answer: 1
+  explanation: >-
+    = assigns; the condition's value is 0, which is false. Use == to compare.
+- id: cpp-control-flow:short-circuit
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In i < n ___ v[i] > 0, the right side is evaluated only when i < n is true.
+  blanks: [['&&']]
+  explanation: >-
+    && stops at the first false operand, so out-of-range indexes are never read.

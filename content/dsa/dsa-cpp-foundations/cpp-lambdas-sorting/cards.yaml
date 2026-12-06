@@ -1,0 +1,21 @@
+- id: cpp-lambdas-sorting:lambda-parts
+  type: basic
+  front: The parts of a lambda?
+  back:
+    'Captures in square brackets, then parameters in parentheses, then the body in braces. Captures pick outside variables
+    by copy (=) or by reference (&).'
+- id: cpp-lambdas-sorting:multikey
+  type: code-recall
+  front: Sort players by score descending, then name ascending.
+  back: |
+    std::sort(p.begin(), p.end(), [](const Player& a, const Player& b) {
+        if (a.score != b.score) return a.score > b.score;
+        return a.name < b.name;
+    });
+- id: cpp-lambdas-sorting:strict-card
+  type: cloze
+  text: A sort comparator must return {{false}} for equal elements, so never use <= or >=.
+- id: cpp-lambdas-sorting:algos
+  type: basic
+  front: Three algorithms that take a lambda besides sort.
+  back: std::count_if, std::any_of (also all_of and none_of), std::find_if; max_element can take a comparator.

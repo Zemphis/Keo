@@ -1,0 +1,20 @@
+- id: cpp-control-flow:digits-loop
+  type: code-recall
+  front: Sum the digits of a non-negative int x.
+  back: |
+    int sum = 0;
+    while (x > 0) {
+        sum += x % 10;
+        x /= 10;
+    }
+- id: cpp-control-flow:by-ref
+  type: cloze
+  text: A parameter declared as int& x refers to {{the caller's variable}}, so changes are visible outside.
+- id: cpp-control-flow:break-continue
+  type: basic
+  front: break vs continue?
+  back: break leaves the loop entirely; continue skips the rest of this iteration and moves to the next.
+- id: cpp-control-flow:eq
+  type: basic
+  front: What's the difference between = and == in C++?
+  back: = assigns a value; == compares two values.

@@ -1,0 +1,71 @@
+- id: cpp-variables-types:division
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int a = 17, b = 5;
+        double c = a / b;
+        double d = a / 2.0;
+        std::cout << a / b << " " << a % b << " " << c << " " << d << "\n";
+    }
+  answer: "3 2 3 8.5\n"
+  explanation: >-
+    a / b is integer division (3) even when stored in a double; dividing by 2.0 makes it real division.
+- id: cpp-variables-types:conversions
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int n = 9.99;
+        char c = '4';
+        int digit = c - '0';
+        int last = 12345 % 10;
+        std::cout << n << " " << digit * 2 << " " << last << " " << 12345 / 10 << "\n";
+    }
+  answer: "9 8 5 1234\n"
+  explanation: >-
+    Converting 9.99 to int drops the fraction. '4' - '0' is the digit 4. % 10 takes the last digit and / 10 removes it.
+- id: cpp-variables-types:overflow
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int a = 100000;
+        long long right = 1LL * a * a;
+        long long alsoRight = (long long)a * a;
+        std::cout << right << " " << alsoRight << " " << right / 1000000 << "\n";
+    }
+  answer: "10000000000 10000000000 10000\n"
+  explanation: >-
+    Making one operand long long before multiplying avoids int overflow; 10^10 doesn't fit in int.
+- id: cpp-variables-types:type-pick
+  type: mcq
+  prompt: You add up 200,000 values, each up to 10^9. Which type should the total be?
+  choices: [int, long long, char, bool]
+  answer: 1
+  explanation: >-
+    The total can reach 2 × 10^14, far beyond int's limit of about 2.1 × 10^9.
+- id: cpp-variables-types:trap
+  type: mcq
+  prompt: a and b are ints, each 100,000. Why does long long p = a * b; still go wrong?
+  choices:
+    - long long can't hold 10^10
+    - a * b is computed as int before it is stored, and overflows
+    - Multiplication isn't allowed between ints
+    - It doesn't go wrong
+  answer: 1
+  explanation: >-
+    Widen an operand first, as in 1LL * a * b.
+- id: cpp-variables-types:even
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To test whether an int x is even, write x ___ 2 == 0.
+  blanks: [['%']]
+  explanation: >-
+    The remainder after dividing by 2 is 0 for even numbers.

@@ -1,0 +1,17 @@
+- id: cpp-vectors-strings:create
+  type: code-recall
+  front: Create a vector of n zeros and a grid of r rows and c columns filled with -1.
+  back: |
+    std::vector<int> v(n, 0);
+    std::vector<std::vector<int>> grid(r, std::vector<int>(c, -1));
+- id: cpp-vectors-strings:range-for
+  type: cloze
+  text: 'Use for (int& x : v) to {{change elements in place}}; for (int x : v) works on copies.'
+- id: cpp-vectors-strings:substr
+  type: basic
+  front: What do s.substr(i, len), std::to_string and std::stoi do?
+  back: substr - len characters starting at index i. to_string - number to text. stoi - text to int.
+- id: cpp-vectors-strings:append
+  type: basic
+  front: How should you build a long string in a loop?
+  back: With s += piece, which appends in place; s = s + piece copies the whole string every time.

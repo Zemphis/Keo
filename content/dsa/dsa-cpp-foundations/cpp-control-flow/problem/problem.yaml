@@ -1,0 +1,17 @@
+id: lucky-tickets
+title: Lucky tickets
+difficulty: easy
+tags: [loops, math]
+signature:
+  function: countLucky
+  returns: int
+  params:
+    - { name: tickets, type: vector<int> }
+    - { name: k, type: int }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Write a helper function that adds up the digits of one number.
+  - x % 10 is the last digit of x, and x / 10 removes it. Repeat while x > 0.
+  - For each ticket, compute its digit sum and count it when the sum % k == 0. Remember that 0 has digit sum 0.

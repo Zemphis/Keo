@@ -1,0 +1,76 @@
+- id: cpp-structs-classes:copies
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    struct Point {
+        int x = 0, y = 0;
+    };
+
+    void moveCopy(Point p) { p.x += 10; }
+    void moveRef(Point& p) { p.y += 10; }
+
+    int main() {
+        Point a{1, 2};
+        Point b = a;
+        Point& c = a;
+        c.x = 5;
+        moveCopy(a);
+        moveRef(b);
+        std::cout << a.x << "," << a.y << " " << b.x << "," << b.y << "\n";
+    }
+  answer: "5,2 1,12\n"
+  explanation: >-
+    b is a copy made before c changed a. moveCopy changes only its own copy; moveRef changes b's y.
+- id: cpp-structs-classes:members
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+    #include <utility>
+
+    struct Rect {
+        int w, h;
+        Rect(int width, int height) : w(width), h(height) {}
+        int area() const { return w * h; }
+        void grow(int d) { w += d; h += d; }
+    };
+
+    std::pair<int, int> sides(const Rect& r) { return {r.w, r.h}; }
+
+    int main() {
+        Rect r(2, 3);
+        r.grow(2);
+        auto [w, h] = sides(r);
+        std::pair<int, int> p = {1, 9}, q = {2, 0};
+        std::cout << r.area() << " " << w << "x" << h << " " << (p < q) << "\n";
+    }
+  answer: "20 4x5 1\n"
+  explanation: >-
+    grow(2) makes the rectangle 4 × 5. Pairs compare by first element first, so {1, 9} < {2, 0}.
+- id: cpp-structs-classes:default-access
+  type: mcq
+  prompt: What is the default access of members in a class (as opposed to a struct)?
+  choices: [Public, Private, Protected, Const]
+  answer: 1
+  explanation: >-
+    struct members default to public, class members to private; otherwise they are the same.
+- id: cpp-structs-classes:const-fn
+  type: mcq
+  prompt: Why mark int area() const?
+  choices:
+    - It makes area faster
+    - It promises not to modify the object, so it can be called on const objects and const references
+    - It makes the result constant
+    - It is required for every function
+  answer: 1
+  explanation: >-
+    Without const, calling area() through a const Rect& would not compile.
+- id: cpp-structs-classes:param
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To read a large struct in a function without copying it or allowing changes, take it as ___ Point& p.
+  blanks: [[const]]
+  explanation: >-
+    A const reference avoids the copy and forbids modification.

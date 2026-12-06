@@ -1,0 +1,20 @@
+- id: cpp-structs-classes:struct-class
+  type: basic
+  front: struct vs class in C++?
+  back: Identical except default access - struct members are public, class members private.
+- id: cpp-structs-classes:ctor
+  type: code-recall
+  front: A struct Rect with a constructor taking width and height, and a const area().
+  back: |
+    struct Rect {
+        int w, h;
+        Rect(int width, int height) : w(width), h(height) {}
+        int area() const { return w * h; }
+    };
+- id: cpp-structs-classes:alias
+  type: cloze
+  text: A reference is {{another name for an existing object}}; changing it changes the original.
+- id: cpp-structs-classes:pair
+  type: basic
+  front: How do std::pair values compare?
+  back: By .first, and by .second when the firsts are equal.

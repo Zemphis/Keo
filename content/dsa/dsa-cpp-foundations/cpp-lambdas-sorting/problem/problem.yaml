@@ -1,0 +1,18 @@
+id: leaderboard-order
+title: Leaderboard order
+difficulty: easy
+tags: [sorting]
+signature:
+  function: rankPlayers
+  returns: vector<string>
+  params:
+    - { name: names, type: vector<string> }
+    - { name: scores, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - The names and scores are in separate vectors. Combine them so each name travels with its score.
+  - Build a vector of pairs (or a small struct), or sort a vector of indexes 0..n-1.
+  - Sort with a lambda that puts the higher score first and, for equal scores, the alphabetically smaller name first. Then
+    copy out the names.

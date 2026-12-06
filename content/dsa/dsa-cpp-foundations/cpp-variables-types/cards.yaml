@@ -1,0 +1,16 @@
+- id: cpp-variables-types:ranges
+  type: basic
+  front: Ranges of int and long long?
+  back: int about ±2.1 × 10^9; long long about ±9.2 × 10^18.
+- id: cpp-variables-types:intdiv
+  type: cloze
+  text: In C++, 7 / 2 is {{3}} because integer division truncates; 7 / 2.0 is 3.5.
+- id: cpp-variables-types:widen
+  type: code-recall
+  front: Multiply two ints without overflow.
+  back: |
+    long long product = 1LL * a * b;
+- id: cpp-variables-types:digit
+  type: basic
+  front: How do you turn the character '7' into the number 7?
+  back: Subtract '0' - '7' - '0' is 7, because digit characters have consecutive codes.

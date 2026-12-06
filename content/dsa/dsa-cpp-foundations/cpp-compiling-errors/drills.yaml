@@ -1,0 +1,88 @@
+- id: cpp-compiling-errors:average
+  type: predict-output
+  prompt: This program is meant to print the average 2.5. What does it actually print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> v = {1, 2, 3, 4};
+        int sum = 0;
+        for (int x : v) sum += x;
+        double avg = sum / v.size();
+        std::cout << avg << "\n";
+    }
+  answer: "2\n"
+  explanation: >-
+    sum / v.size() is integer division (10 / 4 = 2) before the result is stored in the double. Write
+    static_cast<double>(sum) / v.size().
+- id: cpp-compiling-errors:off-by-one
+  type: predict-output
+  prompt: This program is meant to count the values greater than 5. What does it print?
+  code: |
+    #include <iostream>
+    #include <vector>
+
+    int main() {
+        std::vector<int> v = {7, 3, 9, 5, 5, 6};
+        int count = 0;
+        for (int i = 1; i < (int)v.size(); i++)
+            if (v[i] >= 5) count++;
+        std::cout << count << "\n";
+    }
+  answer: "4\n"
+  explanation: >-
+    Two slips - the loop starts at index 1, skipping the 7, and >= also counts both 5s, so it finds 9, 5, 5 and 6. The intended
+    answer is 3 (7, 9 and 6): start at 0 and use >.
+- id: cpp-compiling-errors:assign
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int flag = 0, hits = 0;
+        for (int i = 0; i < 4; i++) {
+            if ((flag = i % 2)) hits++;
+        }
+        std::cout << hits << " " << flag << "\n";
+    }
+  answer: "2 1\n"
+  explanation: >-
+    The condition assigns i % 2 to flag and tests that value: true for i = 1 and 3. flag keeps the last value, 1.
+- id: cpp-compiling-errors:kind
+  type: mcq
+  prompt: A program compiles and runs to the end but prints the wrong number. What kind of failure is this?
+  choices: [Compile error, Link error, Runtime crash, Wrong answer (a logic bug)]
+  answer: 3
+  explanation: >-
+    The compiler can't catch logic mistakes; tests and tracing do.
+- id: cpp-compiling-errors:first
+  type: mcq
+  prompt: The compiler prints 12 errors after you deleted a closing brace. What should you do?
+  choices:
+    - Fix the last error first
+    - Fix the first error; the rest are probably caused by it
+    - Rewrite the whole function
+    - Ignore them and run anyway
+  answer: 1
+  explanation: >-
+    One missing brace confuses the parser for everything after it.
+- id: cpp-compiling-errors:ub
+  type: mcq
+  prompt: Which of these is undefined behaviour?
+  choices:
+    - Dividing two doubles
+    - Reading an int local variable that was never given a value
+    - Calling a function twice
+    - Sorting an empty vector
+  answer: 1
+  explanation: >-
+    Its contents are indeterminate; always initialise variables.
+- id: cpp-compiling-errors:location
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In "solution.cpp:7:15", 7 is the line and 15 is the ___.
+  blanks: [[column]]
+  explanation: >-
+    Compiler messages give file, line and column, with a caret under the exact spot.

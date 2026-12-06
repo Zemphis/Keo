@@ -1,0 +1,16 @@
+id: run-length-labels
+title: Run-length labels
+difficulty: easy
+tags: [strings]
+signature:
+  function: encodeRuns
+  returns: string
+  params:
+    - { name: s, type: string }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Walk through the string and find where each run of equal characters ends.
+  - From index i, move a second index j forward while s[j] == s[i]. The run has j - i characters.
+  - Append s[i] and std::to_string(j - i) to the result with +=, then continue from j.

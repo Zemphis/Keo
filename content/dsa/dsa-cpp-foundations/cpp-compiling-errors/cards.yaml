@@ -1,0 +1,19 @@
+- id: cpp-compiling-errors:stages
+  type: basic
+  front: The three stages of building a C++ program.
+  back:
+    Preprocessing (#include pastes in declarations), compiling (check and translate each file), linking (join pieces into one
+    program).
+- id: cpp-compiling-errors:kinds
+  type: basic
+  front: Compile error vs runtime error vs wrong answer.
+  back: Compile - rejected before running. Runtime - crashes or misbehaves while running. Wrong answer - runs fine, output wrong.
+- id: cpp-compiling-errors:first-card
+  type: cloze
+  text: When there are many compiler errors, fix {{the first one}} first.
+- id: cpp-compiling-errors:debug
+  type: basic
+  front: Five steps for finding a wrong answer.
+  back:
+    Trace the smallest failing case by hand, add prints, test edge cases, check the usual suspects (<= vs <, integer division,
+    = vs ==), compare with brute force.

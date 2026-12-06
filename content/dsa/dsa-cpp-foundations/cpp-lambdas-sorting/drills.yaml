@@ -1,0 +1,68 @@
+- id: cpp-lambdas-sorting:capture
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <iostream>
+
+    int main() {
+        int limit = 50, over = 0;
+        auto check = [limit, &over](int x) {
+            if (x > limit) over++;
+        };
+        limit = 10;
+        check(70);
+        check(20);
+        check(90);
+        auto twice = [](int x) { return 2 * x; };
+        std::cout << over << " " << twice(over) << "\n";
+    }
+  answer: "2 4\n"
+  explanation: >-
+    limit was captured by copy when it was 50, so changing it to 10 afterwards doesn't matter; 70 and 90 exceed 50.
+- id: cpp-lambdas-sorting:sort
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    #include <algorithm>
+    #include <iostream>
+    #include <string>
+    #include <vector>
+
+    int main() {
+        std::vector<std::string> w = {"kiwi", "fig", "plum", "apple", "date"};
+        std::sort(w.begin(), w.end(), [](const std::string& a, const std::string& b) {
+            if (a.size() != b.size()) return a.size() < b.size();
+            return a < b;
+        });
+        for (const auto& s : w) std::cout << s << " ";
+        int longOnes = std::count_if(w.begin(), w.end(), [](const std::string& s) { return s.size() > 3; });
+        std::cout << longOnes << "\n";
+    }
+  answer: "fig date kiwi plum apple 4\n"
+  explanation: >-
+    Shorter words first; the three four-letter words are ordered alphabetically. Four words are longer than 3 letters.
+- id: cpp-lambdas-sorting:strict
+  type: mcq
+  prompt: What is wrong with the comparator [](int a, int b) { return a <= b; }?
+  choices:
+    - Nothing
+    - It returns true for equal elements, which breaks std::sort's strict ordering rule
+    - Lambdas can't compare ints
+    - It sorts descending
+  answer: 1
+  explanation: >-
+    A comparator must return false when a and b are equal; use <.
+- id: cpp-lambdas-sorting:auto
+  type: mcq
+  prompt: What type is total in auto total = 0;?
+  choices: [long long, int, double, It depends on later use]
+  answer: 1
+  explanation: >-
+    The literal 0 is an int; write 0LL for long long.
+- id: cpp-lambdas-sorting:desc
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To sort ints in descending order, the comparator returns a ___ b.
+  blanks: [['>']]
+  explanation: >-
+    The comparator says whether a should come before b.

@@ -17,6 +17,70 @@ tracks:
     title: DSA Fundamentals
     description: The data structures and algorithms every coding interview builds on.
     units:
+      - id: dsa-cpp-foundations
+        title: C++ Foundations
+        lessons:
+          - id: cpp-variables-types
+            title: Variables, types and arithmetic
+            kind: concept
+            brief: >
+              A first C++ program (main, #include, std::cout, std::cin), variables and the basic types (int,
+              long long, double, bool, char, std::string), integer division and the % operator, implicit
+              conversions, integer ranges and overflow (int up to about 2.1 × 10^9; use long long), const.
+              Predict-output drills on division, remainders, conversions and overflow-safe arithmetic.
+          - id: cpp-control-flow
+            title: Control flow and functions
+            kind: coding
+            difficulty: easy
+            tags: [loops, math]
+            prerequisites: [cpp-variables-types]
+            brief: >
+              if / else, comparison and logical operators (&&, ||, !, short-circuiting), for and while loops,
+              break and continue, writing and calling functions with parameters and return values, pass by
+              value vs by reference at an introductory level, and scope. Problem: an original loop-and-digits
+              question (easy).
+          - id: cpp-vectors-strings
+            title: Vectors and strings hands-on
+            kind: coding
+            difficulty: easy
+            tags: [strings]
+            prerequisites: [cpp-control-flow]
+            brief: >
+              Why std::vector instead of C arrays, creating and filling vectors (size, push_back, indexing,
+              range-for, 2-D vectors), std::string as a sequence of chars (size, indexing, +=, substr,
+              comparing, converting digits and numbers with std::to_string / std::stoi), chars as small integers
+              ('a' + 1, c - '0'). Problem: an original string-building question (easy).
+          - id: cpp-structs-classes
+            title: Structs, classes and references
+            kind: concept
+            prerequisites: [cpp-vectors-strings]
+            brief: >
+              Grouping data in a struct, member functions, constructors and default member values, public vs
+              private and when to use class, const member functions, references as aliases and const
+              references for passing large objects, std::pair and returning several values. Predict-output
+              drills tracing objects passed by value and by reference.
+          - id: cpp-lambdas-sorting
+            title: Lambdas, auto and sorting
+            kind: coding
+            difficulty: easy
+            tags: [sorting]
+            prerequisites: [cpp-structs-classes]
+            brief: >
+              auto for type deduction, range-for with auto&, structured bindings, lambdas with captures ([],
+              [&], [=]), std::sort with a custom comparator lambda, and other algorithms that take lambdas
+              (std::count_if, std::max_element). Problem: an original multi-key sorting question (easy).
+          - id: cpp-compiling-errors
+            title: Compiling and reading errors
+            kind: concept
+            prerequisites: [cpp-lambdas-sorting]
+            brief: >
+              What compiling and linking do, headers and #include, the difference between compile errors, runtime
+              errors and wrong answers, how to read a compiler error (first error first, line numbers, common
+              messages such as undeclared identifiers, type mismatches and missing semicolons), undefined
+              behaviour (out-of-bounds access, uninitialised variables), and debugging with prints and small
+              tests. Predict-output drills on short programs with common logic slips (integer division, off-by-one
+              loops, = instead of ==).
+
       - id: dsa-complexity
         title: Complexity
         lessons:
