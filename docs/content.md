@@ -48,8 +48,8 @@ content/dsa/dsa-arrays/hash-maps/
   problem/            coding lessons only
     problem.yaml      id, title, difficulty, tags, signature, compare, timeLimitMs, three hints
     statement.md
-    starter.cpp       the function stub the user starts from
-    solution.cpp      reference solution, run against every test
+    starter.cpp       the function stub the user starts from (starter.py for Python lessons)
+    solution.cpp      reference solution, run against every test (solution.py)
     editorial.md
     tests.yaml        visible (≥2) and hidden (≥3) tests
 ```
@@ -87,6 +87,50 @@ nearly the solution. `editorial.md` and `solution.cpp` are shown once the learne
 Problems must be **original**: never copied or lightly reworded from LeetCode or anywhere else. The review
 checklist asks you to confirm this for every coding lesson.
 
+## Python
+
+Learners pick C++ or Python in Settings (saved in `profiles.settings.language`, or on the device for a guest). Every
+lesson is shown in that language where a Python version exists, and in C++ otherwise, with a notice.
+
+**Lessons about one language.** A syllabus lesson with `language: cpp` or `language: python` (the two Foundations
+units) is written entirely in that language and has no variants. Its drills, cards and problem code default to that
+language. A Python lesson's problem has `starter.py` and `solution.py` instead of the `.cpp` files.
+
+**Python variants of C++ lessons.** Every other lesson is written in C++ and may add Python files next to its own:
+
+```
+notes.python.md          the whole note in Python (same frontmatter id); without it the lesson counts as not mirrored
+drills.python.yaml       drills that differ in Python, each with the SAME id as the drill it replaces
+cards.python.yaml        the same for cards
+problem/starter.py       the problem in Python: both files, or neither
+problem/solution.py
+problem/python.yaml      optional: function (default: the C++ name in snake_case), timeLimitMs, hints (three)
+problem/statement.python.md, problem/editorial.python.md   optional rewordings (e.g. "resize the vector")
+```
+
+Drills and cards **replace by id**, so a card keeps one review schedule whichever language it's shown in, and a
+lesson's drill order (saved progress) is the same in both. Items without a Python version are shown as written:
+leave out the ones that are language-neutral, and replace every one that shows C++ code or mentions C++. Code fields
+in `*.python.yaml` default to Python. Syllabus `pythonTitle` (lessons and units) and `pythonBrief` cover lessons
+whose Python version is about something else (Sorting in C++ → Sorting in Python, the C++ Internals unit).
+
+**Problems in Python.** The tests call a plain function, `def two_sum(nums: list[int], target: int) -> list[int]`:
+signature types map to `int`, `float`, `bool`, `str` and `list[...]`, and parameter names become snake_case. In-place
+problems (`returns: void`) may mutate the output argument or return the new value. The Python time limit is three
+times the C++ one (`PYTHON_TIME_FACTOR` in `src/content/language.ts`) unless `python.yaml` sets it, and
+`check:content` fails a reference solution whose slowest test takes more than the **C++** limit, leaving learners
+room. Output is capped at 1 MiB per run in both languages, so keep big tests' results small. A solve in either
+language counts once: XP, the review item and the unlocked solution belong to the problem.
+
+**Drafting a Python version.** Put only the Python files in `content/_drafts/<lesson-id>/` (no `notes.md`): an
+**overlay draft**. It is validated and checked as the approved lesson with those files laid over it, previewed in
+either language at `/dev/review` (which also offers the missing variant files to create), and approving copies the
+files in, keeping any file it replaces in `content/_drafts/_replaced/`.
+
+The Python runtime is Pyodide (CPython 3.14 in WebAssembly), copied from `node_modules` to
+`public/pyodide/<version>/` by `npm run build:pyodide` and cached by the service worker. `check:content` runs
+Python the same way under Node (`scripts/content/pyNode.ts`).
+
 ## Ids and versions
 
 - Track, unit, lesson and problem ids are global kebab-case slugs. Card and drill ids are `<lesson-id>:<slug>`.
@@ -104,13 +148,13 @@ Notes, drills, cards, statements and editorials may link to `https://…` or to 
 
 ## Commands
 
-| Command                                 | What it does                                                               |
-| --------------------------------------- | -------------------------------------------------------------------------- |
-| `npm run build:content`                 | Validate and build `public/content/`; add new ids to `ids.lock.json`       |
-| `npm run build:content -- --check`      | Validate only; fail if `ids.lock.json` is out of date                      |
-| `npm run check:content`                 | Also compile and run every solution, starter and predict-output drill (CI) |
-| `npm run check:content -- --drafts`     | The same for drafts                                                        |
-| `npm run generate -- <id…> \| --next N` | Generate drafts                                                            |
+| Command                                 | What it does                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run build:content`                 | Validate and build `public/content/`; add new ids to `ids.lock.json`           |
+| `npm run build:content -- --check`      | Validate only; fail if `ids.lock.json` is out of date                          |
+| `npm run check:content`                 | Also run every solution, starter and predict-output drill, C++ and Python (CI) |
+| `npm run check:content -- --drafts`     | The same for drafts                                                            |
+| `npm run generate -- <id…> \| --next N` | Generate drafts                                                                |
 
 `npm run dev` rebuilds content whenever a file in `content/` changes (drafts excluded) and shows problems in the
 error overlay. Passing code checks are cached in `node_modules/.cache/keo/` until the code, tests or toolchain

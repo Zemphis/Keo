@@ -418,7 +418,55 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 33. **System design / CS theory.** Mostly cards and drills, no coding: complexity, OS, networking, databases, caching, scaling building blocks, and system design walkthroughs.
 34. Content QA pass: every lesson approved, every problem's tests verified, and an editing pass on difficulty and wording.
 
-### Phase 9 — Python runtime
+### Phase 9 — Python runtime (in progress: runtime, content model and app done 2026-12-07; Python content being drafted)
+
+**Decisions (2026-12-07):**
+
+- **Full Python mirror.** Every lesson gets a Python version (notes, drills, cards, problem), not just the problems.
+  Drills and cards have **one id in both languages** (one FSRS schedule, shown in the learner's language).
+  C++-specific lessons get Python counterparts under the same id (`pythonTitle` / `pythonBrief` in the syllabus:
+  Sorting in Python, a Python Internals unit). A **Python Foundations** unit (8 lessons, the C++ Foundations topics plus
+  `collections`, `heapq` and `bisect`) sits next to C++ Foundations; both are always shown.
+- **Language choice:** a default in Settings (`profiles.settings.language`, localStorage for guests) plus a C++/Python
+  switch in the workspace; code, hints and the last result are kept per language.
+- **Production:** Python content is written in-session as drafts for `/dev/review`, staged: Python Foundations and the
+  problems' Python solutions first, then lesson mirrors unit by unit. Until a lesson has Python notes it is shown in
+  C++ with a notice.
+- **Pyodide is self-hosted** (`public/pyodide/<version>/`, copied from `node_modules` by `npm run build:pyodide`) and
+  cached by the service worker like the C++ toolchain.
+
+**Findings:**
+
+- **Runtime.** Pyodide 314 (CPython 3.14.2), ~13 MB (WebAssembly 9.2 MB, standard library 2.5 MB). Loads in ~1–2 s
+  from cache. Unlike the C++ exec worker, the Python worker stays warm between runs; a program can't be interrupted
+  from inside without `SharedArrayBuffer` (needs cross-origin isolation), so a timeout terminates the worker and a
+  fresh interpreter loads in the background. Recursion to depth 100,000 works (`sys.setrecursionlimit` is raised per
+  run). A 10⁷-step loop takes ~3.3 s, 2–3× slower than native CPython.
+- **Shared runner pieces.** The harness protocol (markers, input encoding, grading) moved to
+  `src/runner/harness/protocol.ts`, and both runners share `src/runner/supervise.ts` (per-test clock, output
+  streaming). The Python harness (`pyHarness.ts`) calls the snake_case function through a small `_keo` support
+  module (`src/runner/python/support.ts`) that the browser and the Node checker both install: syntax errors become
+  diagnostics in the clang format (`solution.py:L:C: error: …`), a missing function is a harness diagnostic naming the
+  expected signature, and tracebacks are trimmed to the learner's own frames (with the source line, via `linecache`).
+  Sets, tuples and generators are accepted as lists; in-place problems may mutate or return.
+- **Time limits.** Python gets 3× the C++ limit (`PYTHON_TIME_FACTOR`), overridable in `problem/python.yaml`;
+  `check:content` requires the Python reference's slowest test to fit in the C++ limit. Output is capped at 1 MiB in
+  both languages, so big tests need small results (e.g. 3 × 10⁴ names, not 10⁵).
+- **Content model.** Built lessons carry `language` (Foundations lessons) and `variants.python` (notes and drills/cards
+  overriding by id); problems carry `starter`/`solution` per language and `python` (function, limit, reworded
+  statement/editorial/hints). The client resolves a lesson per language (`src/content/resolve.ts`). **Overlay
+  drafts** (a draft with no `notes.md`) add files to an approved lesson; approval copies them in and backs up what
+  they replace. The review page previews either language and offers the missing variant files.
+- **Progress.** A solve or give-up in either language counts for the problem: solve XP once, one review item, the
+  solution unlocked in both. Re-solving from the review queue opens the learner's language.
+- Testing: a Python e2e test (setting, syntax error, traceback, timeout and fresh interpreter, submit, switching
+  language) on the fixture curriculum, whose problem now has Python files; Node tests run the harness in Pyodide.
+
+**Status (2026-12-07):** Python Foundations drafted (8 lessons, all checks pass) and waiting at `/dev/review`, with a
+Python overlay draft for `two-pointers` as the pattern for problem mirrors. Not done: Python files for the other 85
+problems, Python notes/drills/cards for the 187 existing lessons, the C++-specific counterparts (Sorting in Python,
+Python Internals), generator support for Python variants (`npm run generate` still writes C++ lessons only), and
+per-test run times.
 
 35. Add a Pyodide worker that uses the same runner interface as C++. Add Python starter code, harnesses and reference solutions to existing problems; generate them with the pipeline and review them. Add a language setting to the profile.
 
