@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon/Icon';
 import { Modal } from '../components/Modal/Modal';
 import { useToast } from '../components/Toast/toast';
 import { deleteOwnerData, localDb } from '../db/localDb';
-import { supabase } from '../lib/supabase';
+import { loadedSupabase } from '../lib/supabase';
 import authStyles from '../routes/Auth.module.css';
 import styles from '../routes/Page.module.css';
 
@@ -23,6 +23,7 @@ export function DeleteAccount({ userId }: { userId: string }) {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const supabase = loadedSupabase();
     if (!confirmed || !supabase) return;
     setBusy(true);
     try {

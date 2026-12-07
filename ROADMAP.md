@@ -565,6 +565,16 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
     - Tests: `e2e/narrow.spec.ts` (960px: drawer panel and stacked or split workspace; 400px: lesson, drills and a
       review with no sideways scrolling).
 41. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
+    - **Done (2026-12-08).** The first download went from 303 kB to 189 kB of gzipped JavaScript (994 kB → 605 kB
+      raw). The Supabase client (~57 kB gz) loads only when this browser has a session to restore, is completing a
+      sign-in, or the learner signs in (or another tab does), so guests never fetch it and start without a "loading"
+      state. Every page except Home and Not found is a lazy route; the backup code and its zod schemas load only on
+      export or import. Already lazy: the runtimes, the editor, the Markdown/KaTeX renderer, highlighter grammars and
+      lesson content (one file per lesson; `curriculum.json` is 31 kB). KaTeX stays with the renderer since three
+      lessons in four use math.
+    - **Budget** (`scripts/perf/budget.ts`, checked by every `vite build`, which fails when over): entry JS 210 kB
+      gz, entry CSS 25 kB gz, any lazy chunk 220 kB gz (the editor is 189), 16 MB stored offline (12.4 now).
+      Highlighter grammars and the runtimes are exempt. `KEO_SKIP_BUDGET=1` builds anyway, to measure.
 42. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
 
 ### Phase 11 — Desktop app & launch

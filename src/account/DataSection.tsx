@@ -6,11 +6,13 @@ import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import { GUEST } from '../db/types';
 import styles from '../routes/Page.module.css';
-import { BackupError, backupFileName, buildBackup, describeImport, importBackup, parseBackup } from '../sync/backup';
 import { useSync } from '../sync/sync';
 
 /** Largest backup file accepted (a year of heavy use is a few MB). */
 const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
+
+/** The backup code (and the zod schemas that check imports), loaded only when exporting or importing. */
+const loadBackup = () => import('../sync/backup');
 
 /** Export progress as JSON and import a backup (Account page, and Settings for guests). */
 export function DataSection() {
@@ -26,6 +28,7 @@ export function DataSection() {
     try {
       // Bring in other devices' latest first, so the file is complete (offline, this device's copy is used).
       if (!guest) await syncNow();
+      const { buildBackup, backupFileName } = await loadBackup();
       const backup = await buildBackup(localDb(), owner, __APP_VERSION__);
       const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -47,6 +50,7 @@ export function DataSection() {
     if (!f) return;
     setBusy('import');
     try {
+      const { BackupError, describeImport, importBackup, parseBackup } = await loadBackup();
       if (f.size > MAX_IMPORT_BYTES) throw new BackupError('This file is too large to be a Keo backup.');
       const backup = parseBackup(await f.text());
       const summary = await importBackup(localDb(), owner, backup);
@@ -58,7 +62,7 @@ export function DataSection() {
     } catch (err) {
       toast({
         title: 'Could not import that file',
-        description: err instanceof BackupError ? err.message : String(err),
+        description: err instanceof Error && err.name === 'BackupError' ? err.message : String(err),
         tone: 'danger',
         duration: 8000,
       });

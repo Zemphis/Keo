@@ -1,10 +1,11 @@
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 
 /** Where OAuth and magic links send the browser back to. Must be in Supabase's redirect allow-list. */
 export const CALLBACK_PATH = '/auth/callback';
 const NEXT_KEY = 'keo:auth-next';
 
-function requireClient() {
+async function requireClient() {
+  const supabase = await getSupabase();
   if (!supabase) throw new Error('Accounts are not set up on this build (Supabase is not configured).');
   return supabase;
 }
@@ -42,7 +43,9 @@ function callbackUrl() {
 /** Leaves the page for Google's consent screen; the browser comes back to /auth/callback. */
 export async function signInWithGoogle(next: string) {
   rememberNext(next);
-  const { error } = await requireClient().auth.signInWithOAuth({
+  const { error } = await (
+    await requireClient()
+  ).auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: callbackUrl() },
   });
@@ -56,7 +59,9 @@ export async function signInWithGoogle(next: string) {
  */
 export async function sendMagicLink(email: string, next: string) {
   rememberNext(next);
-  const { error } = await requireClient().auth.signInWithOtp({
+  const { error } = await (
+    await requireClient()
+  ).auth.signInWithOtp({
     email,
     options: { emailRedirectTo: callbackUrl(), shouldCreateUser: true },
   });
@@ -64,12 +69,12 @@ export async function sendMagicLink(email: string, next: string) {
 }
 
 export async function verifyEmailCode(email: string, token: string) {
-  const { error } = await requireClient().auth.verifyOtp({ email, token, type: 'email' });
+  const { error } = await (await requireClient()).auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw error;
 }
 
 export async function signOut() {
   // 'local' signs out this device only; other devices keep their sessions.
-  const { error } = await requireClient().auth.signOut({ scope: 'local' });
+  const { error } = await (await requireClient()).auth.signOut({ scope: 'local' });
   if (error) throw error;
 }

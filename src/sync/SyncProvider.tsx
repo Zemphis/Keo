@@ -4,7 +4,7 @@ import { useAuth } from '../auth/auth';
 import { useToast } from '../components/Toast/toast';
 import { describeSummary, hasGuestData, supabaseRemote, uploadGuestProgress } from '../db/guestUpload';
 import { localDb } from '../db/localDb';
-import { supabase } from '../lib/supabase';
+import { loadedSupabase } from '../lib/supabase';
 import { useLiveQuery } from '../progress/useLiveQuery';
 import { syncOnce } from './engine';
 import { pendingCount } from './outbox';
@@ -29,6 +29,8 @@ const guestUploadTried = new Set<string>();
 export function SyncProvider({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   const userId = state.status === 'signed_in' ? state.user.id : null;
+  // Signed in means the client has loaded (see lib/supabase.ts).
+  const supabase = userId ? loadedSupabase() : null;
   if (!userId || !supabase) return <SyncContext value={DISABLED}>{children}</SyncContext>;
   // Keyed by user, so switching accounts starts from a clean slate.
   return (

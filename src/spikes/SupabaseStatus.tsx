@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase, supabaseConfigured } from '../lib/supabase';
+import { supabaseConfigured } from '../lib/supabase';
 
 type Status = { state: 'unconfigured' } | { state: 'checking' } | { state: 'ok' } | { state: 'error'; message: string };
 
@@ -7,7 +7,7 @@ export function SupabaseStatus() {
   const [status, setStatus] = useState<Status>(supabaseConfigured ? { state: 'checking' } : { state: 'unconfigured' });
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabaseConfigured) return;
     // getSession hits nothing remotely; ask the auth server for its settings instead.
     const url = import.meta.env.VITE_SUPABASE_URL as string;
     fetch(`${url}/auth/v1/settings`, { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string } })

@@ -1,37 +1,38 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RequireAccount } from '../auth/RequireAccount';
-import Account from '../routes/Account';
-import AuthCallback from '../routes/AuthCallback';
 import Home from '../routes/Home';
-import Lesson from '../routes/Lesson';
 import NotFound from '../routes/NotFound';
-import Review from '../routes/Review';
-import Settings from '../routes/Settings';
-import SignIn from '../routes/SignIn';
-import TestOut from '../routes/TestOut';
 import { AppLayout } from './AppLayout';
+
+/**
+ * A route whose page loads on demand: only Home and Not found are in the first download (ROADMAP step 41). Pages are
+ * small and stored offline by the service worker, so after the first visit they open instantly.
+ */
+const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await load()).default });
 
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
+    // A first load straight onto a lazy page waits for its chunk (stored offline, so a moment) before rendering.
+    HydrateFallback: () => null,
     children: [
       { index: true, element: <Home /> },
-      { path: 'lesson/:lessonId', element: <Lesson /> },
-      // The coding workspace: loaded on demand with the editor and the C++ runner.
-      { path: 'lesson/:lessonId/code', lazy: async () => ({ Component: (await import('../routes/Problem')).default }) },
-      { path: 'unit/:unitId/test-out', element: <TestOut /> },
-      { path: 'review', element: <Review /> },
-      // Loaded on demand: they pull in the chart and table code.
-      { path: 'cards', lazy: async () => ({ Component: (await import('../routes/Cards')).default }) },
-      { path: 'stats', lazy: async () => ({ Component: (await import('../routes/Stats')).default }) },
-      { path: 'settings', element: <Settings /> },
-      { path: 'signin', element: <SignIn /> },
-      { path: 'auth/callback', element: <AuthCallback /> },
-      { element: <RequireAccount />, children: [{ path: 'account', element: <Account /> }] },
-      // Developer pages: loaded on demand, kept in production builds for the e2e tests.
-      { path: 'dev', lazy: async () => ({ Component: (await import('../routes/dev/DevSpikes')).default }) },
-      { path: 'dev/review', lazy: async () => ({ Component: (await import('../routes/dev/ContentReview')).default }) },
-      { path: 'dev/ui', lazy: async () => ({ Component: (await import('../routes/dev/UiGallery')).default }) },
+      { path: 'lesson/:lessonId', lazy: page(() => import('../routes/Lesson')) },
+      // The coding workspace: the editor and the runtimes come with it.
+      { path: 'lesson/:lessonId/code', lazy: page(() => import('../routes/Problem')) },
+      { path: 'unit/:unitId/test-out', lazy: page(() => import('../routes/TestOut')) },
+      { path: 'review', lazy: page(() => import('../routes/Review')) },
+      { path: 'cards', lazy: page(() => import('../routes/Cards')) },
+      { path: 'stats', lazy: page(() => import('../routes/Stats')) },
+      { path: 'settings', lazy: page(() => import('../routes/Settings')) },
+      { path: 'signin', lazy: page(() => import('../routes/SignIn')) },
+      { path: 'auth/callback', lazy: page(() => import('../routes/AuthCallback')) },
+      { element: <RequireAccount />, children: [{ path: 'account', lazy: page(() => import('../routes/Account')) }] },
+      // Developer pages, kept in production builds for the e2e tests.
+      { path: 'dev', lazy: page(() => import('../routes/dev/DevSpikes')) },
+      { path: 'dev/review', lazy: page(() => import('../routes/dev/ContentReview')) },
+      { path: 'dev/ui', lazy: page(() => import('../routes/dev/UiGallery')) },
       { path: '*', element: <NotFound /> },
     ],
   },

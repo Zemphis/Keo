@@ -125,7 +125,9 @@ export const backupFileName = (now = new Date()) => {
   return `keo-progress-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`;
 };
 
-export class BackupError extends Error {}
+export class BackupError extends Error {
+  override name = 'BackupError';
+}
 
 /** Parses and checks a backup file's text. Throws BackupError with a readable reason. */
 export function parseBackup(text: string): Backup {

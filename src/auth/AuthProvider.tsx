@@ -1,9 +1,17 @@
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { supabase, supabaseConfigured } from '../lib/supabase';
+import {
+  getSupabase,
+  isSessionKey,
+  loadedSupabase,
+  needsSupabaseAtStartup,
+  supabaseConfigured,
+  whenSupabaseLoads,
+} from '../lib/supabase';
 import { AuthContext, browserTimeZone, type AuthState, type Profile } from './auth';
 
 async function loadProfile(userId: string): Promise<Profile | null> {
+  const supabase = loadedSupabase();
   if (!supabase) return null;
   const { data, error } = await supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle();
   if (error) {
@@ -29,10 +37,14 @@ async function loadProfile(userId: string): Promise<Profile | null> {
  * Sign-in redirects (`?code=` on /auth/callback) are exchanged by the client itself on load.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>(supabaseConfigured ? { status: 'loading' } : { status: 'guest' });
+  // Without a stored session (or a sign-in to complete) this browser is a guest right away, and the Supabase client
+  // isn't even loaded until the learner signs in.
+  const [state, setState] = useState<AuthState>(() =>
+    needsSupabaseAtStartup() ? { status: 'loading' } : { status: 'guest' },
+  );
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabaseConfigured) return;
     let cancelled = false;
     let currentUserId: string | null = null;
 
@@ -60,18 +72,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // Supabase warns against awaiting its own calls inside this callback, so defer the work.
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setTimeout(() => apply(session), 0);
+    let unsubscribe = () => {};
+    const stopWaiting = whenSupabaseLoads((supabase) => {
+      // Supabase warns against awaiting its own calls inside this callback, so defer the work.
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => apply(session), 0);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
     });
+    if (needsSupabaseAtStartup()) void getSupabase();
+    // Signing in in another tab stores a session here: load the client so this tab signs in too.
+    const onStorage = (e: StorageEvent) => {
+      if (isSessionKey(e.key) && e.newValue) void getSupabase();
+    };
+    window.addEventListener('storage', onStorage);
     return () => {
       cancelled = true;
-      data.subscription.unsubscribe();
+      stopWaiting();
+      unsubscribe();
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
   const updateProfile = useCallback<AuthContextValueUpdate>(
     async (changes) => {
+      const supabase = loadedSupabase();
       if (!supabase || state.status !== 'signed_in') throw new Error('Not signed in');
       const updated_at = new Date().toISOString();
       const { data, error } = await supabase
