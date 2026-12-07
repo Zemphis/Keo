@@ -12,6 +12,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
+    // Each test gets a fresh context, so the offline worker would only re-download the app for nothing (and its
+    // cached responses would bypass page.route). e2e/offline.spec.ts turns it on.
+    serviceWorkers: 'block',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

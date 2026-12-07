@@ -68,7 +68,16 @@ export function loadToolchain(language: Language = 'cpp'): void {
     )
     .then(
       (loadMs) => set(language, { status: 'ready', loadMs }),
-      (e: unknown) => set(language, { status: 'error', message: e instanceof Error ? e.message : String(e) }),
+      (e: unknown) =>
+        set(language, {
+          status: 'error',
+          message:
+            typeof navigator !== 'undefined' && navigator.onLine === false
+              ? `You're offline and the ${RUNTIME_NAME[language]} isn't stored on this device yet. Connect once to download it, or store it ahead of time in Settings → Offline.`
+              : e instanceof Error
+                ? e.message
+                : String(e),
+        }),
     );
 }
 

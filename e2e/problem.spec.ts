@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 // The problem workspace, as a guest (each test gets a fresh browser context). The fixture lesson "Count above"
 // (e2e/fixtures/content/practice/) asks for countAbove(values, limit): how many values are greater than limit.
 
+// The first test checks the service worker stores the toolchain.
+test.use({ serviceWorkers: 'allow' });
+
 const SOLUTION = `int countAbove(const vector<int>& values, int limit) {
     int n = 0;
     for (int v : values)

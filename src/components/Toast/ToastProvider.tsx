@@ -1,6 +1,6 @@
 import * as RadixToast from '@radix-ui/react-toast';
 import { useCallback, useState, type ReactNode } from 'react';
-import { IconButton } from '../Button/Button';
+import { Button, IconButton } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { ToastContext, type ToastOptions } from './toast';
 import styles from './Toast.module.css';
@@ -41,6 +41,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <RadixToast.Description className={styles.description}>{t.description}</RadixToast.Description>
               )}
             </div>
+            {t.action && (
+              <RadixToast.Action asChild altText={t.action.label}>
+                <Button size="sm" onClick={t.action.onClick}>
+                  {t.action.label}
+                </Button>
+              </RadixToast.Action>
+            )}
             <RadixToast.Close asChild>
               <IconButton label="Dismiss">
                 <Icon name="x" size={14} />

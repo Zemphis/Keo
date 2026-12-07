@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { AccountButton } from '../auth/AccountButton';
 import { IconButton } from '../components/Button/Button';
@@ -6,9 +6,11 @@ import { Icon } from '../components/Icon/Icon';
 import { Logo } from '../components/Logo/Logo';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { StatusBar } from '../components/StatusBar/StatusBar';
+import { useToast } from '../components/Toast/toast';
 import { ContentBoundary } from '../content/ContentBoundary';
 import { useLayout } from './layout';
 import { LayoutProvider } from './LayoutProvider';
+import { useUpdateReady } from './offline';
 import styles from './AppLayout.module.css';
 
 function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) => void }) {
@@ -89,12 +91,29 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
   );
 }
 
+/** Says once when a new version of Keo has been stored, with a Reload button. */
+function UpdatePrompt() {
+  const ready = useUpdateReady();
+  const toast = useToast();
+  useEffect(() => {
+    if (!ready) return;
+    toast({
+      title: 'A new version of Keo is ready',
+      description: 'Reload to use it. Your progress is kept.',
+      action: { label: 'Reload', onClick: () => location.reload() },
+      duration: 60_000,
+    });
+  }, [ready, toast]);
+  return null;
+}
+
 /** Obsidian-style shell: sidebar | main view | optional right panel, with a status bar along the bottom. */
 export function AppLayout() {
   const [rightTarget, setRightTarget] = useState<HTMLElement | null>(null);
   return (
     <LayoutProvider rightPanelTarget={rightTarget}>
       <Shell setRightTarget={setRightTarget} />
+      <UpdatePrompt />
     </LayoutProvider>
   );
 }

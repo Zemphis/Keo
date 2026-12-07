@@ -496,9 +496,31 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 
 35. Add a Pyodide worker that uses the same runner interface as C++. Add Python starter code, harnesses and reference solutions to existing problems; generate them with the pipeline and review them. Add a language setting to the profile.
 
-### Phase 10 — Polish & hardening
+### Phase 10 — Polish & hardening (in progress, started 2026-12-08)
+
+**Decisions (2026-12-08):**
+
+- **Offline:** the app and all lessons are stored on first launch; the runtimes are stored the first time they're used,
+  or ahead of time from Settings → Offline.
+- **Keyboard:** global go-to shortcuts and a `?` help overlay, with full Tab/focus order. The Ctrl+P palette stays in
+  the backlog.
+- **Contrast:** the orange and teal tones may shift slightly to pass WCAG AA in both themes; the hues stay.
+- **Cat touches:** paw-print streak calendar, twitching whiskers while a runtime downloads, a 404 cat, and rare puns in
+  success toasts (on by default, with a Settings toggle). No new line icons.
+- **Narrow windows:** the coding workspace stacks into tabs (statement, code, results) below a breakpoint.
+- **Core-loop e2e:** runs against the local Supabase stack (`supabase start`) with two browser contexts as two
+  devices, and is skipped when the stack isn't running.
 
 36. Offline first: the app works without a connection from first launch (lessons, C++ and Python all run locally) and syncs progress when back online.
+    - **Done (2026-12-08).** `public/sw.js` now stores the app shell and every lesson when it installs (275 files,
+      12.4 MB: JS/CSS, woff2 fonts, icons, `content/`). `scripts/offline/` writes the list, with a hash per file,
+      into the built worker, so each build is a new worker that downloads only the changed files, then the page
+      offers a Reload. Pages are served from the store first, and the version a new one replaced is kept until the
+      next update, so a tab still open on it can load its lazy chunks. Runtimes are cached on first use as before.
+      Settings → Offline shows what's stored and downloads either runtime ahead of time. Offline without a stored
+      runtime, the workspace says how to get one. Sync already queued changes offline (Phase 7).
+    - e2e: `offline.spec.ts` (install, store Python, go offline, open lessons, solve in Python, C++ explains it isn't
+      stored). Other specs block the service worker, except `problem.spec.ts`, which checks toolchain caching.
 37. Keyboard-first navigation throughout.
 38. Accessibility pass (WCAG AA contrast with the orange/teal palette).
 39. **Subtle cat theme.** The logo is a cat's nose and whiskers; carry that through the app with small touches that reward a second look, never get in the way, and stay true to the calm Obsidian-like feel. Rules: no mascot pop-ups, no sounds, at most one cat touch per screen, never in error messages or while answering a question, and all motion respects `prefers-reduced-motion`. Candidate touches:

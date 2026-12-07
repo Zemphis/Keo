@@ -6,6 +6,8 @@ export interface ToastOptions {
   title: string;
   description?: string;
   tone?: ToastTone;
+  /** A button in the toast, e.g. Reload. */
+  action?: { label: string; onClick: () => void };
   /** Milliseconds before it hides; default 4000. */
   duration?: number;
 }

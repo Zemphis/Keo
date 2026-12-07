@@ -5,6 +5,7 @@ import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
 import { SPONSOR_PLATFORM, SPONSOR_URL } from '../lib/sponsor';
 import { DataSection } from '../account/DataSection';
+import { OfflineSettings } from '../app/OfflineSettings';
 import { LanguageSetting } from '../content/LanguageSetting';
 import { DailyGoalForm } from '../progress/DailyGoalForm';
 import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
@@ -47,6 +48,8 @@ export default function Settings() {
       <DailyGoalForm signedIn={signedIn} />
       <h2 className={styles.sectionTitle}>Reviews</h2>
       <ReviewSettingsForm />
+      <h2 className={styles.sectionTitle}>Offline</h2>
+      <OfflineSettings />
       <h2 className={styles.sectionTitle}>Account</h2>
       <div className={styles.settingRow}>
         <div className={styles.settingText}>
