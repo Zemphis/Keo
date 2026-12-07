@@ -3,7 +3,10 @@
 # - Order here is the order in the app. Lessons appear in the app only once an approved folder exists at
 #   content/<track>/<unit>/<lesson>/ (see docs/content.md).
 # - Ids are permanent: user progress is keyed by them. Never rename one that has shipped.
-# - kind: concept = notes + drills + cards; coding = also a C++ problem; theory = no code to run.
+# - kind: concept = notes + drills + cards; coding = also a problem; theory = no code to run.
+# - language (optional): a lesson about one language (the C++ and Python Foundations units). Its files are written
+#   in that language. Other lessons are written in C++ and may add Python variants (*.python.* files, see
+#   docs/content.md). pythonTitle (lessons and units) is the title shown in Python when it differs.
 # - brief: what the lesson must cover. The generator (npm run generate) writes the draft from it.
 # - difficulty / tags (coding lessons only, optional): the problem must have this difficulty and carry these tags.
 #   The Interview Patterns track uses them to tag every problem with its pattern.
@@ -23,6 +26,7 @@ tracks:
           - id: cpp-variables-types
             title: Variables, types and arithmetic
             kind: concept
+            language: cpp
             brief: >
               A first C++ program (main, #include, std::cout, std::cin), variables and the basic types (int,
               long long, double, bool, char, std::string), integer division and the % operator, implicit
@@ -31,6 +35,7 @@ tracks:
           - id: cpp-control-flow
             title: Control flow and functions
             kind: coding
+            language: cpp
             difficulty: easy
             tags: [loops, math]
             prerequisites: [cpp-variables-types]
@@ -42,6 +47,7 @@ tracks:
           - id: cpp-vectors-strings
             title: Vectors and strings hands-on
             kind: coding
+            language: cpp
             difficulty: easy
             tags: [strings]
             prerequisites: [cpp-control-flow]
@@ -53,6 +59,7 @@ tracks:
           - id: cpp-structs-classes
             title: Structs, classes and references
             kind: concept
+            language: cpp
             prerequisites: [cpp-vectors-strings]
             brief: >
               Grouping data in a struct, member functions, constructors and default member values, public vs
@@ -62,6 +69,7 @@ tracks:
           - id: cpp-lambdas-sorting
             title: Lambdas, auto and sorting
             kind: coding
+            language: cpp
             difficulty: easy
             tags: [sorting]
             prerequisites: [cpp-structs-classes]
@@ -72,6 +80,7 @@ tracks:
           - id: cpp-compiling-errors
             title: Compiling and reading errors
             kind: concept
+            language: cpp
             prerequisites: [cpp-lambdas-sorting]
             brief: >
               What compiling and linking do, headers and #include, the difference between compile errors, runtime
@@ -80,6 +89,106 @@ tracks:
               behaviour (out-of-bounds access, uninitialised variables), and debugging with prints and small
               tests. Predict-output drills on short programs with common logic slips (integer division, off-by-one
               loops, = instead of ==).
+
+      - id: dsa-python-foundations
+        title: Python Foundations
+        lessons:
+          - id: py-variables-types
+            title: Variables, types and arithmetic
+            kind: concept
+            language: python
+            brief: >
+              A first Python program (print, input, running a file), variables as names bound to objects, the basic
+              types (int with arbitrary precision, float, bool, str, None) and type(), arithmetic with / (always a
+              float), // (floor division) and % (sign follows the divisor, so -7 // 2 == -4 and -7 % 2 == 1), **,
+              conversions with int(), float(), str(), round() and its banker's rounding, f-strings. Contrast with
+              C++ where it helps (no overflow, no declarations). Predict-output drills on division, remainders of
+              negatives and conversions.
+          - id: py-control-flow
+            title: Control flow and functions
+            kind: coding
+            language: python
+            difficulty: easy
+            tags: [loops, math]
+            prerequisites: [py-variables-types]
+            brief: >
+              if / elif / else, comparisons (including chained 1 < x < 5) and and / or / not with short-circuiting,
+              truthiness of 0, "", [] and None, for over range() and over any iterable, while, break and continue,
+              defining functions with def, default and keyword arguments, returning several values as a tuple,
+              scope (local vs global), and how arguments are passed (names bound to the same object: rebinding a
+              parameter doesn't affect the caller, mutating a list does). Problem: an original loop-and-digits
+              question (easy).
+          - id: py-lists-strings
+            title: Lists and strings hands-on
+            kind: coding
+            language: python
+            difficulty: easy
+            tags: [strings]
+            prerequisites: [py-control-flow]
+            brief: >
+              Lists (append, pop, insert, len, indexing with negative indices, slicing and its O(k) copy, in,
+              list comprehensions, enumerate and zip, 2-D lists and the [[0] * m] * n aliasing trap), strings as
+              immutable sequences (indexing, slicing, split, join, strip, isdigit / isalpha, lower / upper),
+              building strings with a list and "".join instead of += in a loop, ord / chr for character
+              arithmetic. Problem: an original string-building question (easy).
+          - id: py-dicts-sets
+            title: Dictionaries, sets and tuples
+            kind: concept
+            language: python
+            prerequisites: [py-lists-strings]
+            brief: >
+              dict basics (lookup, in, get with a default, setdefault, iterating keys / values / items, insertion
+              order), sets (add, in, union / intersection / difference), tuples (immutable, packing and unpacking,
+              as dict keys and set members), what may be a key (hashable: no lists), average O(1) lookups, and
+              counting with a dict. Predict-output drills on dict and set behaviour.
+          - id: py-classes-references
+            title: Classes, dataclasses and references
+            kind: concept
+            language: python
+            prerequisites: [py-dicts-sets]
+            brief: >
+              Defining a class (__init__, self, methods, attributes), @dataclass for plain records (generated
+              __init__, __repr__ and __eq__, order=True), everything is a reference (a = b shares one object; is vs
+              ==), copying (list(x), x[:], copy.copy, copy.deepcopy) and when a shallow copy isn't enough, the
+              mutable default argument trap. Predict-output drills tracing aliasing and mutation.
+          - id: py-sorting-lambdas
+            title: Lambdas, sorting and key functions
+            kind: coding
+            language: python
+            difficulty: easy
+            tags: [sorting]
+            prerequisites: [py-classes-references]
+            brief: >
+              sorted() vs list.sort() (new list vs in place, both stable, O(n log n)), key= functions, reverse=True,
+              sorting by several fields with a tuple key (negate a number to reverse one field), lambda expressions,
+              min / max / sum with key and generator expressions, any / all. Problem: an original multi-key
+              sorting question (easy).
+          - id: py-interview-stdlib
+            title: The interview standard library
+            kind: coding
+            language: python
+            difficulty: medium
+            tags: [heaps]
+            prerequisites: [py-sorting-lambdas]
+            brief: >
+              The modules interview solutions lean on: collections.deque (O(1) appends and pops at both ends; a
+              list's pop(0) is O(n)), collections.Counter and defaultdict, heapq (a min-heap on a plain list:
+              heappush, heappop, heapify, nsmallest; negate values for a max-heap; tuples to carry data),
+              bisect (bisect_left / bisect_right on a sorted list), math.inf, and a quick tour of itertools
+              (accumulate, combinations). Problem: an original scheduling question best solved with a heap (medium).
+          - id: py-errors-debugging
+            title: Running code and reading errors
+            kind: concept
+            language: python
+            prerequisites: [py-interview-stdlib]
+            brief: >
+              Python is interpreted: syntax errors stop the program before it starts, everything else fails only
+              when the line runs. Reading a traceback (last line first, then the frames), common errors
+              (SyntaxError, IndentationError, NameError, TypeError, IndexError, KeyError, AttributeError,
+              RecursionError), wrong answers vs crashes vs timeouts, performance traps (Python is slower than C++,
+              so prefer O(n log n) to O(n^2); string += in a loop; list.pop(0); deep recursion), and debugging with
+              print and small tests. Predict-output drills on programs with common slips (integer vs true
+              division, off-by-one ranges, mutating a list while iterating).
 
       - id: dsa-complexity
         title: Complexity
@@ -329,6 +438,13 @@ tracks:
               linear-time solution (medium).
           - id: sorting-in-cpp
             title: Sorting in C++
+            pythonTitle: Sorting in Python
+            pythonBrief: >
+              sorted() and list.sort() (Timsort: stable, O(n log n), fast on partly sorted data), key functions
+              and reverse, multi-key sorts with tuple keys (negating a number to flip one field), sorting indices
+              with sorted(range(n), key=...), functools.cmp_to_key for comparator logic, and heapq.nsmallest /
+              nlargest for partial sorts. Sorting as a first step that unlocks two pointers, binary search or
+              greedy. Same problem as the C++ version.
             kind: coding
             difficulty: easy
             prerequisites: [elementary-sorts]
@@ -1923,9 +2039,16 @@ tracks:
 
       - id: systems-cpp
         title: C++ Internals
+        pythonTitle: Python Internals
         lessons:
           - id: pointers-and-references
             title: Pointers and references
+            pythonTitle: Names, objects and references
+            pythonBrief: >
+              Python names are references to objects: assignment binds, never copies; id() and is vs ==; mutable
+              vs immutable objects and why x += 1 rebinds but lst += [1] mutates; how arguments are passed (call
+              by object reference); aliasing bugs and how to avoid them; None as the absent value. Compare briefly
+              with C++ pointers and references.
             kind: concept
             brief: >
               Pointers vs references (rebinding, null, syntax), const in its positions (pointer to const, const
@@ -1934,6 +2057,11 @@ tracks:
               output drills.
           - id: raii-and-smart-pointers
             title: RAII and smart pointers
+            pythonTitle: Reference counting and garbage collection
+            pythonBrief: >
+              How CPython frees memory: reference counts, the cycle collector, del removes a name not an object,
+              weak references; deterministic cleanup with with-statements and context managers (__enter__ /
+              __exit__, contextlib.contextmanager) as Python's answer to RAII; why not to rely on __del__.
             kind: concept
             prerequisites: [pointers-and-references]
             brief: >
@@ -1944,6 +2072,12 @@ tracks:
               the app's compiler runs with -fno-exceptions).
           - id: virtual-functions
             title: Virtual functions and vtables
+            pythonTitle: Dynamic dispatch and duck typing
+            pythonBrief: >
+              Method lookup at run time (the MRO, inheritance and super()), overriding, abstract base classes
+              (abc.ABC, @abstractmethod), duck typing and protocols (typing.Protocol), special methods (__len__,
+              __iter__, __eq__, __lt__) that make classes work with built-ins; the cost of attribute lookup and
+              __slots__.
             kind: concept
             prerequisites: [raii-and-smart-pointers]
             brief: >
@@ -1952,6 +2086,11 @@ tracks:
               base, pure virtual functions and abstract classes, override and final. Predict-output drills.
           - id: copy-and-move
             title: Copy and move semantics
+            pythonTitle: Copying, mutability and identity
+            pythonBrief: >
+              Shallow vs deep copies (copy.copy, copy.deepcopy, slicing, list(), dict()), copying in nested
+              structures, immutable types (tuple, frozenset, str) and why they are safe to share, hashability and
+              __hash__ / __eq__, defensive copies in APIs. Compare briefly with C++ copy and move semantics.
             kind: concept
             prerequisites: [raii-and-smart-pointers]
             brief: >
@@ -1960,6 +2099,11 @@ tracks:
               and when std::move on a return hurts. Predict-output drills counting copies and moves.
           - id: templates
             title: Templates
+            pythonTitle: Duck typing and type hints
+            pythonBrief: >
+              Generic code without templates: duck typing, type hints (list[int], Optional, Union / |), generics
+              with TypeVar and Generic, typing.Protocol for structural types, what type checkers (mypy, pyright)
+              catch and that hints are not enforced at run time.
             kind: concept
             prerequisites: [pointers-and-references]
             brief: >
@@ -1968,6 +2112,12 @@ tracks:
               constraints with C++20 concepts in one example, and reading template error messages.
           - id: stl-internals
             title: How the STL containers work
+            pythonTitle: How Python's built-in containers work
+            pythonBrief: >
+              list as a dynamic array of references (amortized O(1) append, O(n) insert / pop(0)), dict and set as
+              open-addressing hash tables (insertion order, resizing, what makes lookups slow), deque as a linked
+              list of blocks, heapq on a list, str immutability and interning; costs of common operations, and
+              choosing the right container.
             kind: concept
             prerequisites: [templates, amortized-analysis, hashing-internals]
             brief: >
