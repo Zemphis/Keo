@@ -69,11 +69,21 @@ export function draftIds(paths: ContentPaths): string[] {
     .sort();
 }
 
-export function loadDraft(paths: ContentPaths, id: string): LoadedDraft {
+/** What every draft load needs from the approved content; load it once when loading many drafts. */
+export interface DraftContext {
+  syllabus: ReturnType<typeof loadSyllabus>;
+  approved: Set<string>;
+}
+
+export function draftContext(paths: ContentPaths): DraftContext {
+  return { syllabus: loadSyllabus(paths), approved: approvedLessonIds(paths) };
+}
+
+export function loadDraft(paths: ContentPaths, id: string, ctx: DraftContext = draftContext(paths)): LoadedDraft {
   const dir = draftDirFor(paths, id);
-  const { places, issues: syllabusIssues } = loadSyllabus(paths);
+  const { places, issues: syllabusIssues } = ctx.syllabus;
   const place = places.get(id) ?? null;
-  const approved = approvedLessonIds(paths);
+  const approved = ctx.approved;
   const overlay = !existsSync(join(dir, 'notes.md'));
   if (!place)
     return {
@@ -116,7 +126,8 @@ export function loadDraft(paths: ContentPaths, id: string): LoadedDraft {
 }
 
 export function loadDrafts(paths: ContentPaths): LoadedDraft[] {
-  return draftIds(paths).map((id) => loadDraft(paths, id));
+  const ctx = draftContext(paths);
+  return draftIds(paths).map((id) => loadDraft(paths, id, ctx));
 }
 
 /**

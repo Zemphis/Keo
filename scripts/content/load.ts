@@ -70,8 +70,97 @@ function zodIssues(file: string, error: z.ZodError): Issue[] {
   }));
 }
 
+/** A YAML flow value (`[1, 'a', [true]]`, possibly spread over lines) as JSON text, or null if it isn't plain data. */
+function flowToJson(text: string): string | null {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "'") {
+      let s = '';
+      for (i++; i < text.length; i++) {
+        if (text[i] === "'") {
+          if (text[i + 1] === "'") {
+            s += "'";
+            i++;
+          } else break;
+        } else s += text[i];
+      }
+      if (i >= text.length) return null;
+      out += JSON.stringify(s);
+    } else if (c === '"') {
+      const start = i;
+      for (i++; i < text.length && text[i] !== '"'; i++) if (text[i] === '\\') i++;
+      if (i >= text.length) return null;
+      out += text.slice(start, i + 1);
+    } else if (c === '#' || c === '&' || c === '*' || c === '!' || c === '{' || c === '}' || c === '|' || c === '>')
+      return null;
+    else out += c;
+  }
+  return out.replace(/,(\s*\])/g, '$1');
+}
+
+/**
+ * Fast path for tests.yaml, whose big flow sequences make the general YAML parser slow: a list of entries with
+ * one-line `name`/`hidden`/`explanation` and JSON-like `args`/`expected` (possibly spread over several lines).
+ * Returns null for anything else, and the caller falls back to the full parser.
+ */
+export function parseTestsFast(text: string): unknown[] | null {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const tests: Record<string, unknown>[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    const m = /^(- |  )([a-z]+):(?: (.*))?$/.exec(line);
+    if (!m) return null;
+    if (m[1] === '- ') tests.push({});
+    else if (!tests.length) return null;
+    const key = m[2];
+    let value = m[3] ?? '';
+    // Continuation lines are indented deeper than the key.
+    while (i + 1 < lines.length && /^ {3,}\S/.test(lines[i + 1])) value += '\n' + lines[++i];
+    i++;
+    const v = value.trim();
+    const entry = tests[tests.length - 1];
+    if (key in entry) return null;
+    if (key === 'args' || key === 'expected') {
+      const json = flowToJson(v);
+      if (json === null) return null;
+      try {
+        entry[key] = JSON.parse(json);
+      } catch {
+        return null;
+      }
+    } else if (key === 'hidden') {
+      if (v !== 'true' && v !== 'false') return null;
+      entry[key] = v === 'true';
+    } else if (key === 'name' || key === 'explanation') {
+      if (!v || value.includes('\n')) return null;
+      if (v.startsWith("'") || v.startsWith('"')) {
+        const json = flowToJson(v);
+        if (json === null) return null;
+        try {
+          entry[key] = JSON.parse(json);
+        } catch {
+          return null;
+        }
+      } else if (/^[>|&*!%@`{[\-?:]/.test(v) || /: |\s#|:$/.test(v)) return null;
+      else if (/^(true|false|null|~|-?\.?\d[\d_.eE+-]*)$/i.test(v)) return null;
+      else entry[key] = v;
+    } else return null;
+  }
+  return tests.length ? tests : null;
+}
+
 function readYaml(paths: ContentPaths, file: string, issues: Issue[]): unknown {
   try {
+    if (file.endsWith('tests.yaml')) {
+      const fast = parseTestsFast(readFileSync(file, 'utf8'));
+      if (fast) return fast;
+    }
     return parseYaml(readFileSync(file, 'utf8'));
   } catch (e) {
     const where = e instanceof YAMLParseError && e.linePos ? ` (line ${e.linePos[0].line})` : '';

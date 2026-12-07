@@ -7,14 +7,14 @@ import type { Plugin } from 'vite';
 import type { ReviewCheckResponse, ReviewDraft, ReviewDraftSummary } from '../../src/content/review.ts';
 import { LESSON_FILES, PROBLEM_FILES } from '../../tools/generate/files.ts';
 import { checkLesson } from './checkLesson.ts';
-import { approveDraft, draftIds, loadDraft, moveDir } from './drafts.ts';
+import { approveDraft, draftContext, draftIds, loadDraft, moveDir, type DraftContext } from './drafts.ts';
 import { contentPaths, draftDirFor, PYTHON_VARIANT_FILES, type ContentPaths } from './load.ts';
 
 const PREFIX = '/__keo/review/';
 const EDITABLE = new Set<string>([...LESSON_FILES, ...PROBLEM_FILES, ...PYTHON_VARIANT_FILES]);
 
-function draftPayload(paths: ContentPaths, id: string): ReviewDraft {
-  const d = loadDraft(paths, id);
+function draftPayload(paths: ContentPaths, id: string, ctx?: DraftContext): ReviewDraft {
+  const d = loadDraft(paths, id, ctx);
   const files: Record<string, string> = {};
   for (const f of EDITABLE) {
     const full = join(d.dir, f);
@@ -64,8 +64,9 @@ export function reviewPlugin(): Plugin {
           if (route !== 'drafts') return send(res, 404, { error: 'not found' });
 
           if (!id && req.method === 'GET') {
+            const ctx = draftContext(paths);
             const list: ReviewDraftSummary[] = draftIds(paths).map((d) => {
-              const p = draftPayload(paths, d);
+              const p = draftPayload(paths, d, ctx);
               return {
                 id: d,
                 title: p.title,
