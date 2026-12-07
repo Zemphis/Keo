@@ -1,2 +1,3 @@
-/** Where the "Support Keo" links point. Change this one value to switch donation platforms. */
-export const SPONSOR_URL = 'https://github.com/sponsors/Zemphis';
+/** Where the "Support Keo" links point. Change these to switch donation platforms. */
+export const SPONSOR_URL = 'https://ko-fi.com/Zemphis';
+export const SPONSOR_PLATFORM = 'Ko-fi';

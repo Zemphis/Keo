@@ -3,7 +3,7 @@ import { useAuth } from '../auth/auth';
 import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
-import { SPONSOR_URL } from '../lib/sponsor';
+import { SPONSOR_PLATFORM, SPONSOR_URL } from '../lib/sponsor';
 import { DataSection } from '../account/DataSection';
 import { LanguageSetting } from '../content/LanguageSetting';
 import { DailyGoalForm } from '../progress/DailyGoalForm';
@@ -75,7 +75,7 @@ export default function Settings() {
         <div className={styles.settingText}>
           <strong>Keo is free and open source</strong>
           <span className={styles.settingHint}>
-            If it helps you prepare, you can support its development on GitHub Sponsors. Entirely optional: every
+            If it helps you prepare, you can support its development on {SPONSOR_PLATFORM}. Entirely optional: every
             feature stays free.
           </span>
         </div>
@@ -87,7 +87,7 @@ export default function Settings() {
           data-testid="settings-sponsor"
         >
           <Icon name="heart" />
-          Sponsor
+          Support on {SPONSOR_PLATFORM}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>

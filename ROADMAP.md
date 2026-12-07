@@ -14,7 +14,7 @@ The look follows Obsidian's layout (dark-first, sidebar, tabs, minimal) with **o
 
 | Area           | Decision                                                                                                                    |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Platform       | Static web app (SPA) + Supabase as the backend                                                                              |
+| Platform       | Static web app (SPA) on GitHub Pages + Supabase as the backend; desktop app later                                           |
 | Stack          | React + TypeScript + Vite                                                                                                   |
 | Code execution | In-browser, in a Web Worker                                                                                                 |
 | Languages      | **C++ first**, then Python                                                                                                  |
@@ -515,7 +515,13 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 
 ### Phase 11 — Launch
 
-43. Deploy as a static site with a custom domain, pointed at the prod Supabase project. The C++ toolchain files are up to 74 MB each: either use a host without a small per-file cap, or serve the toolchain from object storage / a CDN (e.g. Cloudflare R2) and the app from Pages. Apply database migrations to prod from CI.
+43. Deploy the web version to **GitHub Pages**, for people who'd rather not download the desktop app, pointed at the prod Supabase project. Apply database migrations to prod from CI.
+    - Build and publish from GitHub Actions (`actions/deploy-pages`) on each release; the generated toolchain and Pyodide files are built in CI, not committed.
+    - Fits Pages' limits: the build is ~140 MB with the largest file 74 MB (Pages allows 100 MB per file and 1 GB per site). Check after the first deploy that the large `.wasm` files are served compressed and cached; if not, serve them from a CDN.
+    - Site path: `zemphis.github.io/Keo/` until a custom domain is added, so set Vite's `base`, the router's `basename` and the service worker scope to `/Keo/` (or `/` with a custom domain).
+    - Pages has no server rewrites: copy `index.html` to `404.html` so deep links (`/lesson/…`, `/auth/callback`) load the app.
+    - Pages can't set custom headers, so nothing may depend on cross-origin isolation (`SharedArrayBuffer`).
+    - Add the Pages URL to Supabase's redirect URLs and the Google OAuth client.
 44. Google sign-in go-live: publish the OAuth consent screen, add the privacy policy and terms pages Google requires, and set the production redirect URLs.
 45. Supabase hardening: review row-level security on every table, set auth rate limits, and turn on backups if the plan allows. Watch free-tier usage.
 46. Add privacy-friendly analytics, or none.
@@ -530,7 +536,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 - Obsidian extras: `[[wikilinks]]` and backlinks between concepts, a graph view colored by mastery, a Ctrl+P command palette.
 - Optional live AI hints through a Supabase Edge Function, now that there is a backend and logins.
 - Leaderboards and following friends, built on the existing accounts.
-- A desktop build with Tauri.
+- A desktop app (Windows `.exe`, via Tauri) for people who want Keo installed and fully offline, built from the same code as the GitHub Pages version. Needs a desktop sign-in redirect (deep link or local port) and optional code signing.
 
 ---
 

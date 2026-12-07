@@ -104,8 +104,8 @@ e2e/            Playwright tests
 
 ## Support
 
-Keo is free. If it helps you, you can support development on
-[GitHub Sponsors](https://github.com/sponsors/Zemphis). The link lives in one place, `src/lib/sponsor.ts`.
+Keo is free. If it helps you, you can support development on [Ko-fi](https://ko-fi.com/Zemphis). The link
+lives in one place, `src/lib/sponsor.ts`.
 
 ## License
 

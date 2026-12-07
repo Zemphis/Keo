@@ -105,16 +105,16 @@ test('logo matches the theme', async ({ page }) => {
   }
 });
 
-test('sponsor links point to GitHub Sponsors and open in a new tab', async ({ page }) => {
+test('support links point to Ko-fi and open in a new tab', async ({ page }) => {
   await page.goto('/');
   const link = page.getByTestId('sidebar-sponsor');
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('href', 'https://github.com/sponsors/Zemphis');
+  await expect(link).toHaveAttribute('href', 'https://ko-fi.com/Zemphis');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Support Keo' })).toBeVisible();
-  await expect(page.getByTestId('settings-sponsor')).toHaveAttribute('href', 'https://github.com/sponsors/Zemphis');
+  await expect(page.getByTestId('settings-sponsor')).toHaveAttribute('href', 'https://ko-fi.com/Zemphis');
 });
 
 test('unknown routes show not found', async ({ page }) => {
