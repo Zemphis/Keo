@@ -462,7 +462,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - Testing: a Python e2e test (setting, syntax error, traceback, timeout and fresh interpreter, submit, switching
   language) on the fixture curriculum, whose problem now has Python files; Node tests run the harness in Pyodide.
 
-**Status (2026-12-07):** all drafts wait at `/dev/review` (542/542 checks pass across 121 drafts):
+**Status (2026-12-07):** all drafts wait at `/dev/review` (633/633 checks pass across 142 drafts):
 
 - **Python Foundations:** 8 lessons.
 - **Every problem in Python:** 83 overlay drafts (all problems except the three C++ Foundations ones, which stay C++).
@@ -475,8 +475,12 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
   does instead: ~10⁷ steps/s instead of 10⁸, no overflow but slow huge ints, `RecursionError` at depth 1,000, `bisect`
   for `lower_bound`, no built-in ordered map (sorted list + `bisect`, or a heap), `heapq` as a min-heap, `%` never
   negative, `x & 1 == 0` parsing as intended.
+- **Lesson mirrors: all of Interview Patterns** (72 lessons in 18 units). Besides the conventions above: `heapq` with
+  negated or tuple keys replaces `priority_queue` comparators, `collections.deque` drives every BFS, `nonlocal`/`global`
+  replace captured lambdas in tree and backtracking recursion, explicit stacks are recommended wherever recursion could
+  pass depth 1,000, `float("inf")` is the unreachable sentinel, and `O(n^2)`/`3^n` limits are lowered for Python speed.
 
-Not done: Python mirrors for Interview Patterns and System Design (including the Python Internals counterparts),
+Not done: Python mirrors for System Design (including the Python Internals counterparts),
 generator support for Python
 variants (`npm run generate` still writes C++ lessons only), and per-test run times. Content tooling got faster
 along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) brings listing ~100 drafts down from
