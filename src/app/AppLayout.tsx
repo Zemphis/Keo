@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { AccountButton } from '../auth/AccountButton';
 import { IconButton } from '../components/Button/Button';
@@ -11,6 +11,7 @@ import { ContentBoundary } from '../content/ContentBoundary';
 import { useLayout } from './layout';
 import { LayoutProvider } from './LayoutProvider';
 import { useUpdateReady } from './offline';
+import { KeyboardShortcuts } from './KeyboardShortcuts';
 import styles from './AppLayout.module.css';
 
 function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) => void }) {
@@ -19,6 +20,17 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
   const hasRight = rightPanelCount > 0;
   const showRight = hasRight && rightOpen;
   const drawerOpen = isMobile && (sidebarOpen || showRight);
+  const main = useRef<HTMLElement>(null);
+  const firstPath = useRef(pathname);
+
+  // After navigating, keyboard and screen-reader users continue from the new page rather than from the link (or
+  // wherever focus was). Not on the first load, and not when the page already focused something of its own.
+  useEffect(() => {
+    if (pathname === firstPath.current) return;
+    firstPath.current = '';
+    const el = main.current;
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+  }, [pathname]);
 
   return (
     <div
@@ -28,6 +40,9 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
       data-right={showRight ? 'open' : 'closed'}
       data-testid="app-shell"
     >
+      <a href="#main" className={styles.skipLink} onClick={(e) => (e.preventDefault(), main.current?.focus())}>
+        Skip to content
+      </a>
       <header className={styles.topbar}>
         <IconButton
           label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
@@ -67,7 +82,7 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
         <Sidebar />
       </aside>
 
-      <main className={styles.main} id="main">
+      <main className={styles.main} id="main" ref={main} tabIndex={-1}>
         <ContentBoundary resetKey={pathname}>
           <Outlet />
         </ContentBoundary>
@@ -114,6 +129,7 @@ export function AppLayout() {
     <LayoutProvider rightPanelTarget={rightTarget}>
       <Shell setRightTarget={setRightTarget} />
       <UpdatePrompt />
+      <KeyboardShortcuts />
     </LayoutProvider>
   );
 }

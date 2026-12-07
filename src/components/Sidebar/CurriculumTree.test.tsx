@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Track } from '../../data/types';
@@ -55,5 +55,37 @@ describe('CurriculumTree', () => {
     cleanup();
     renderAt('/lesson/l3', 'l3');
     expect(screen.getByRole('link', { name: /Lesson Three/ })).toBeTruthy();
+  });
+
+  it('is one Tab stop, moved with the arrow keys like a file explorer', async () => {
+    renderAt('/lesson/l2', 'l2');
+    const row = (name: string) => screen.getByText(name).closest<HTMLElement>('[data-tree-row]')!;
+    // The open lesson is the tree's Tab stop.
+    expect(row('Lesson Two').tabIndex).toBe(0);
+    expect(row('Lesson One').tabIndex).toBe(-1);
+    expect(row('Track A').tabIndex).toBe(-1);
+
+    const key = async (k: string) => {
+      await act(async () => {
+        fireEvent.keyDown(document.activeElement!, { key: k });
+      });
+    };
+    act(() => row('Lesson Two').focus());
+    await key('ArrowUp');
+    expect(document.activeElement).toBe(row('Lesson One'));
+    expect(row('Lesson One').tabIndex).toBe(0);
+    await key('ArrowLeft'); // out to the unit
+    expect(document.activeElement).toBe(row('Unit One'));
+    await key('ArrowLeft'); // collapses it
+    expect(row('Unit One').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('Lesson One')).toBeNull();
+    await key('ArrowRight'); // expands it again
+    expect(row('Unit One').getAttribute('aria-expanded')).toBe('true');
+    await key('ArrowRight'); // into its first lesson
+    expect(document.activeElement).toBe(row('Lesson One'));
+    await key('End');
+    expect(document.activeElement).toBe(row('Unit Two')); // collapsed: its lesson is locked
+    await key('Home');
+    expect(document.activeElement).toBe(row('Track A'));
   });
 });

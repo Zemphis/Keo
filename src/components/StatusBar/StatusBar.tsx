@@ -7,6 +7,7 @@ import { Icon } from '../Icon/Icon';
 import { ProgressRing } from '../ProgressRing/ProgressRing';
 import { Tooltip } from '../Tooltip/Tooltip';
 import styles from './StatusBar.module.css';
+import { setShortcutsOpen } from '../../app/shortcuts';
 
 const SYNC_LABEL: Record<SyncState, string> = {
   synced: 'All changes synced',
@@ -91,6 +92,14 @@ export function StatusBar() {
           </button>
         </Tooltip>
       )}
+      <IconButton
+        label="Keyboard shortcuts (?)"
+        onClick={() => setShortcutsOpen(true)}
+        className={styles.themeButton}
+        data-testid="shortcuts-button"
+      >
+        <Icon name="keyboard" size={14} />
+      </IconButton>
       <IconButton
         label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         onClick={toggleTheme}

@@ -522,6 +522,13 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
     - e2e: `offline.spec.ts` (install, store Python, go offline, open lessons, solve in Python, C++ explains it isn't
       stored). Other specs block the service worker, except `problem.spec.ts`, which checks toolchain caching.
 37. Keyboard-first navigation throughout.
+    - **Done (2026-12-08).** `g` then `h`/`r`/`c`/`s` go to Home, Review, Cards and Stats; Ctrl+, opens Settings; `?` (or
+      the keyboard button in the status bar) lists every shortcut, including the drill, review and workspace keys that
+      already existed (`src/app/shortcuts.ts` is the list). Shortcuts stay out of text fields, selects, the editor and
+      dialogs. A "Skip to content" link is the first Tab stop, and after navigating, focus moves to the page. The
+      curriculum tree is a single Tab stop (the open lesson) navigated like a file explorer: ↑/↓, ←/→ to collapse,
+      expand or step out, Home/End. The code editor never traps Tab (it indents with Ctrl+] / Ctrl+[).
+    - Tests: `e2e/keyboard.spec.ts`, and a tree unit test.
 38. Accessibility pass (WCAG AA contrast with the orange/teal palette).
 39. **Subtle cat theme.** The logo is a cat's nose and whiskers; carry that through the app with small touches that reward a second look, never get in the way, and stay true to the calm Obsidian-like feel. Rules: no mascot pop-ups, no sounds, at most one cat touch per screen, never in error messages or while answering a question, and all motion respects `prefers-reduced-motion`. Candidate touches:
     - Empty states: a curled-up sleeping cat when no reviews are due ("All caught up").
