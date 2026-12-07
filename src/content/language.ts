@@ -63,6 +63,17 @@ export function pythonKind(t: CppType): string {
   return 'x';
 }
 
+/** Python keywords (and the soft keywords that can't name a parameter cleanly). A name that is one gets a trailing underscore. */
+const PY_KEYWORDS = new Set(
+  'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '),
+);
+
+/** A C++ name as a Python name: snake_case, with `_` added to keywords (`from` → `from_`). */
+export function pythonName(name: string): string {
+  const snake = snakeCase(name);
+  return PY_KEYWORDS.has(snake) ? `${snake}_` : snake;
+}
+
 export interface SignatureLike {
   function: string;
   returns: string;
@@ -79,8 +90,8 @@ export interface PythonSignature {
 /** The function a problem's Python tests call: snake_case names (or problem.yaml's `python.function`). */
 export function pythonSignature(sig: SignatureLike, functionOverride?: string): PythonSignature {
   return {
-    function: functionOverride ?? snakeCase(sig.function),
-    params: sig.params.map((p) => ({ name: snakeCase(p.name), type: pythonTypeSpelling(parseCppType(p.type)) })),
+    function: functionOverride ?? pythonName(sig.function),
+    params: sig.params.map((p) => ({ name: pythonName(p.name), type: pythonTypeSpelling(parseCppType(p.type)) })),
     returns: sig.returns === 'void' ? null : pythonTypeSpelling(parseCppType(sig.returns)),
   };
 }
