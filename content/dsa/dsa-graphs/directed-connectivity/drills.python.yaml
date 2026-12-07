@@ -1,0 +1,26 @@
+- id: directed-connectivity:predict
+  type: predict-output
+  prompt: This counts vertices reachable from 0 in a graph and in its reverse. What does it print?
+  code: |
+    def reach(adj, s):
+        seen = {s}
+        stack = [s]
+        while stack:
+            u = stack.pop()
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+        return len(seen)
+
+    edges = [[0, 1], [1, 2], [2, 0], [2, 3]]
+    adj = [[] for _ in range(4)]
+    rev = [[] for _ in range(4)]
+    for u, v in edges:
+        adj[u].append(v)
+        rev[v].append(u)
+    print(reach(adj, 0), reach(rev, 0))
+  answer: "4 3\n"
+  explanation: >-
+    From 0 every vertex is reachable, but in the reversed graph 3 is missing: 3 can't reach 0. So the graph is not
+    strongly connected.

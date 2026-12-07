@@ -1,0 +1,9 @@
+- id: greedy:activity-code
+  type: code-recall
+  front: Maximum number of non-overlapping meetings (pairs (start, end), end exclusive).
+  back: |
+    count, free_at = 0, float("-inf")
+    for s, e in sorted(m, key=lambda x: x[1]):
+        if s >= free_at:
+            count += 1
+            free_at = e

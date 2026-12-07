@@ -1,0 +1,8 @@
+- id: take-or-skip:code
+  type: code-recall
+  front: Best total of non-adjacent items (gap 2), O(1) extra space.
+  back: |
+    prev2 = prev1 = 0
+    for x in v:
+        prev2, prev1 = prev1, max(prev1, prev2 + x)
+    return prev1

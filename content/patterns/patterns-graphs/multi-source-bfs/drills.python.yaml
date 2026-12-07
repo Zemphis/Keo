@@ -1,0 +1,24 @@
+- id: multi-source-bfs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    row = "S.....S.."
+    n = len(row)
+    dist = [-1] * n
+    q = deque()
+    for i in range(n):
+        if row[i] == 'S':
+            dist[i] = 0
+            q.append(i)
+    while q:
+        i = q.popleft()
+        for j in (i - 1, i + 1):
+            if 0 <= j < n and dist[j] == -1:
+                dist[j] = dist[i] + 1
+                q.append(j)
+    print(max(dist))
+  answer: "3\n"
+  explanation: >-
+    Sources at 0 and 6. The cells at 3 are 3 steps from either; the last cell, 8, is 2 steps from the source at 6.

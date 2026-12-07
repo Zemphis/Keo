@@ -1,0 +1,10 @@
+- id: heap-greedy:code
+  type: code-recall
+  front: Max tasks by deadline with a heap of durations.
+  back: |
+    for deadline, dur in by_deadline:
+        time += dur
+        heapq.heappush(taken, -dur)
+        if time > deadline:
+            time += heapq.heappop(taken)   # pops -longest
+    return len(taken)

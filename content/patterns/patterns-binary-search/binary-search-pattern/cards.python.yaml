@@ -1,0 +1,11 @@
+- id: binary-search-pattern:first-true
+  type: code-recall
+  front: The "first true" binary search template over [lo, hi).
+  back: |
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ok(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo

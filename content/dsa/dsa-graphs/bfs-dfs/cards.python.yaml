@@ -1,0 +1,13 @@
+- id: bfs-dfs:bfs-code
+  type: code-recall
+  front: BFS distances (in edges) from `start` over adjacency lists.
+  back: |
+    dist = [-1] * n
+    dist[start] = 0
+    q = deque([start])
+    while q:
+        u = q.popleft()
+        for v in adj[u]:
+            if dist[v] == -1:
+                dist[v] = dist[u] + 1
+                q.append(v)

@@ -1,0 +1,31 @@
+- id: string-matching:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    text, pat = "abcabcab", "cab"
+    M, B = 1_000_000_007, 131
+    n, m = len(text), len(pat)
+    power = pow(B, m - 1, M)
+    hp = ht = 0
+    for i in range(m):
+        hp = (hp * B + ord(pat[i])) % M
+        ht = (ht * B + ord(text[i])) % M
+    found = []
+    for i in range(n - m + 1):
+        if hp == ht and text[i : i + m] == pat:
+            found.append(i)
+        if i + m < n:
+            ht = (ht - ord(text[i]) * power) % M
+            ht = (ht * B + ord(text[i + m])) % M
+    print(found)
+  answer: "[2, 5]\n"
+  explanation: >-
+    "cab" starts at indices 2 and 5 of "abcabcab".
+- id: string-matching:negative
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: In C++ you add M before taking % M after the subtraction. In Python `(ht - x) % M` is already non-negative, because Python's % takes the sign of the ___.
+  blanks: [[divisor, modulus, 'M']]
+  explanation: >-
+    Python's `%` result always has the sign of the right operand, so with a positive M it lies in 0..M-1. C, C++ and
+    Java keep the sign of the left operand, which is why they need the `+ M`.

@@ -1,0 +1,18 @@
+- id: heap-greedy:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    t = sorted([(3, 2), (4, 3), (5, 1), (6, 2)])   # (deadline, duration)
+    taken = []
+    time = 0
+    for deadline, dur in t:
+        time += dur
+        heapq.heappush(taken, -dur)
+        if time > deadline:
+            time += heapq.heappop(taken)
+    print(len(taken), time)
+  answer: "3 5\n"
+  explanation: >-
+    After (3, 2) and (4, 3) the time is 5 > 4, so 3 is dropped (time 2). Then (5, 1) gives 3 and (6, 2) gives 5: three tasks.

@@ -1,0 +1,26 @@
+- id: increasing-subsequences:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from bisect import bisect_left
+
+    a = [3, 1, 4, 1, 5, 9, 2, 6]
+    tails = []
+    for x in a:
+        i = bisect_left(tails, x)
+        if i == len(tails):
+            tails.append(x)
+        else:
+            tails[i] = x
+    print(tails, len(tails))
+  answer: "[1, 2, 5, 6] 4\n"
+  explanation: >-
+    The LIS length is 4. The final tails [1, 2, 5, 6] are the smallest possible endings for each length, not themselves a
+    subsequence of the input (2 comes after 5 in the input).
+- id: increasing-subsequences:nondecreasing
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: For the longest non-decreasing subsequence, use bisect.___ instead of bisect_left in the tails method.
+  blanks: [[bisect_right, bisect]]
+  explanation: >-
+    Equal values may extend the subsequence, so replace the first tail strictly greater than x.

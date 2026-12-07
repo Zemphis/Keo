@@ -1,0 +1,9 @@
+- id: complement-lookup:template
+  type: code-recall
+  front: Count pairs i < j with a[i] + a[j] == target using a dict.
+  back: |
+    seen = {}
+    pairs = 0
+    for x in a:
+        pairs += seen.get(target - x, 0)
+        seen[x] = seen.get(x, 0) + 1

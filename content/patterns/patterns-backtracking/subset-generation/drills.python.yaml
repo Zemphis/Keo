@@ -1,0 +1,14 @@
+- id: subset-generation:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [3, 1, 4, 2]
+    n, count = len(a), 0
+    for mask in range(1, 1 << n):
+        total = sum(a[i] for i in range(n) if mask >> i & 1)
+        if 5 <= total <= 6:
+            count += 1
+    print(count)
+  answer: "4\n"
+  explanation: >-
+    The subsets are {3, 2}, {1, 4}, {4, 2} and {3, 1, 2}: sums 5, 5, 6 and 6.

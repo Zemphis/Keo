@@ -1,0 +1,8 @@
+- id: offline-queries:sweep-code
+  type: code-recall
+  front: Before answering query qi (threshold queries[qi][2]), add all edges up to its threshold.
+  back: |
+    while e < len(edges) and edges[e][2] <= queries[qi][2]:
+        unite(edges[e][0], edges[e][1])
+        e += 1
+    answer[qi] = find(queries[qi][0]) == find(queries[qi][1])

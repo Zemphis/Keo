@@ -1,0 +1,28 @@
+- id: graph-traversal-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    g = ["S..", ".#.", "..S"]
+    R, C = 3, 3
+    d = [[-1] * C for _ in range(R)]
+    q = deque()
+    for r in range(R):
+        for c in range(C):
+            if g[r][c] == 'S':
+                d[r][c] = 0
+                q.append((r, c))
+    far = 0
+    while q:
+        r, c = q.popleft()
+        far = max(far, d[r][c])
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < R and 0 <= nc < C and g[nr][nc] != '#' and d[nr][nc] == -1:
+                d[nr][nc] = d[r][c] + 1
+                q.append((nr, nc))
+    print(far)
+  answer: "2\n"
+  explanation: >-
+    The two sources sit in opposite corners. The far corners (0, 2) and (2, 0) are two steps from either source.

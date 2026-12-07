@@ -1,0 +1,33 @@
+- id: balanced-trees:std-map
+  type: mcq
+  prompt: Which structure do C++'s `std::map` and Java's `TreeMap` typically use?
+  choices: [A hash table, A red-black tree, A sorted array, A skip list]
+  answer: 1
+  explanation: >-
+    Red-black trees give $O(\log n)$ guarantees with relatively cheap updates. (Python's `dict` is a hash table, and
+    Python has no built-in tree map.)
+- id: balanced-trees:set-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import bisect
+
+    s = sorted([40, 10, 30, 20])
+    print(s[0], s[-1], s[bisect.bisect_left(s, 25)], s[bisect.bisect_right(s, 30)], end=" ")
+    m = [5, 5, 5, 7]
+    del m[bisect.bisect_left(m, 5)]
+    print(m.count(5))
+  answer: "10 40 30 40 2\n"
+  explanation: >-
+    The sorted list's ends are the minimum 10 and maximum 40. The first value >= 25 is 30 and the first value > 30 is
+    40. Deleting at `bisect_left(m, 5)` removes one copy of 5, leaving 2.
+- id: balanced-trees:when-set
+  type: mcq
+  prompt: >-
+    In Python, values are inserted and removed now and then, and you repeatedly need the value closest to a query x.
+    Which structure fits best from the standard library?
+  choices: ['heapq', 'A sorted list searched with bisect', 'set', 'An unsorted list']
+  answer: 1
+  explanation: >-
+    `bisect_left` and the index before it give the nearest values in $O(\log n)$. Inserts and removals cost $O(n)$
+    shifts, which is fine when they are rare; a heap only gives the minimum, and a set has no order.

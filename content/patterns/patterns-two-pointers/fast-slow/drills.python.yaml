@@ -1,0 +1,22 @@
+- id: fast-slow:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    nxt = [1, 2, 3, 4, 5, 3]
+    start = 0
+    slow, fast = nxt[start], nxt[nxt[start]]
+    while slow != fast:
+        slow, fast = nxt[slow], nxt[nxt[fast]]
+    tail, slow = 0, start
+    while slow != fast:
+        slow, fast = nxt[slow], nxt[fast]
+        tail += 1
+    length, x = 1, nxt[slow]
+    while x != slow:
+        x = nxt[x]
+        length += 1
+    print(slow, tail, length)
+  answer: "3 3 3\n"
+  explanation: >-
+    The walk is 0 → 1 → 2 → 3 → 4 → 5 → 3: the cycle 3, 4, 5 starts at index 3, after a tail of 3 steps, and has
+    length 3.

@@ -1,0 +1,73 @@
+- id: big-o:halving-loop
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    count = 0
+    i = 1
+    while i < 64:
+        i *= 2
+        count += 1
+    print(count)
+  answer: '6'
+  explanation: >-
+    `i` takes the values 1, 2, 4, 8, 16 and 32 while the loop runs; at 64 the condition `i < 64` fails. That's 6
+    iterations: a doubling loop runs about $\log_2 n$ times.
+- id: big-o:pair-loop
+  type: complexity-pick
+  prompt: What is the time complexity of this function, where `n` is `len(nums)`?
+  measure: time
+  code: |
+    def count_pairs(nums, target):
+        pairs = 0
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                if nums[i] + nums[j] == target:
+                    pairs += 1
+        return pairs
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 2
+  explanation: >-
+    The inner loop starts at `i + 1`, so the body runs $\frac{n(n-1)}{2}$ times. That halves the work compared with
+    a full double loop but is still $O(n^2)$, because Big-O drops the constant $\frac{1}{2}$.
+- id: big-o:two-inputs
+  type: complexity-pick
+  prompt: >-
+    `a` has $n$ elements and `b` has $m$ elements. What is the time complexity?
+  measure: time
+  code: |
+    def common(a, b):
+        matches = 0
+        for x in a:
+            for y in b:
+                if x == y:
+                    matches += 1
+        return matches
+  choices: [O(n), O(n + m), O(n * m), O(n^2)]
+  answer: 2
+  explanation: >-
+    For each of the $n$ elements of `a`, the inner loop runs $m$ times, so the total is $n \cdot m$. Writing
+    $O(n^2)$ would be wrong unless the two sizes are known to be equal.
+- id: big-o:sequential-loops
+  type: mcq
+  prompt: A function loops over a list of size $n$ once to find the maximum, then loops over it again to count how
+    many elements equal the maximum. What is its time complexity?
+  choices: [O(n), O(2n^2), O(n^2), O(n log n)]
+  answer: 0
+  explanation: >-
+    Loops that run one after another add up: $n + n = 2n$, which is $O(n)$. Only nested loops multiply.
+- id: big-o:erase-front
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Calling `nums.pop(0)` on a list of size n takes ___ time, because every remaining element shifts left by one.
+  blanks: [[O(n), linear]]
+  explanation: >-
+    A list stores its elements contiguously, so removing the first one moves the other $n - 1$. Doing this inside a
+    loop over the list makes the loop $O(n^2)$; `collections.deque` removes from the front in $O(1)$.
+- id: big-o:rule-of-thumb
+  type: mcq
+  prompt: The input size can be up to $n = 10^5$. Which complexity is too slow to pass a typical time limit in Python?
+  choices: [O(n), O(n log n), O(n sqrt n), O(n^2)]
+  answer: 3
+  explanation: >-
+    Python manages roughly $10^7$ simple steps per second, so $O(n^2) = 10^{10}$ steps takes far too long.
+    $O(n \sqrt{n})$ is about $3 \times 10^7$: a few seconds, usually acceptable.

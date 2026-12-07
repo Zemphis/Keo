@@ -1,0 +1,44 @@
+- id: linked-list-techniques:merge-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class ListNode:
+        def __init__(self, val, next=None):
+            self.val = val
+            self.next = next
+
+    def merge(a, b):
+        dummy = ListNode(0)
+        tail = dummy
+        while a and b:
+            if a.val <= b.val:
+                tail.next, a = a, a.next
+            else:
+                tail.next, b = b, b.next
+            tail = tail.next
+        tail.next = a or b
+        return dummy.next
+
+    node = merge(ListNode(1, ListNode(4, ListNode(6))), ListNode(2, ListNode(4)))
+    while node:
+        print(node.val, end=" ")
+        node = node.next
+    print()
+  answer: "1 2 4 4 6 \n"
+  explanation: >-
+    The smaller front node is attached each time; when `b` runs out, the rest of `a` (just 6) is appended.
+- id: linked-list-techniques:kth-end
+  type: mcq
+  prompt: To find the 3rd node from the end in one pass, how far ahead does the lead pointer start?
+  choices: [1 node, 2 nodes, 3 nodes, Half the list]
+  answer: 2
+  explanation: >-
+    With `lead` 3 nodes ahead, when `lead` becomes `None`, `trail` is exactly 3 nodes from the end.
+- id: linked-list-techniques:delete-trick
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To delete a non-tail node given only a reference to it, copy the ___ node's value into it and unlink that node.
+  blanks: [[next, following]]
+  explanation: >-
+    Without the previous node you can't unlink the current one, so you overwrite it with its successor and remove the
+    successor instead.

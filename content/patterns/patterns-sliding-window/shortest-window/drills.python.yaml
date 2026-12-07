@@ -1,0 +1,56 @@
+- id: shortest-window:record-first
+  type: mcq
+  prompt: Inside `while valid():`, what is the right order?
+  choices:
+    - Remove a[l], increment l, then record r - l + 1
+    - Record r - l + 1, then remove a[l] and increment l
+    - Record r - l, then remove a[l]
+    - Only record after the loop ends
+  answer: 1
+  explanation: >-
+    The window is known to be valid at the top of the loop, so record it first. Removing first can measure a window
+    that is no longer valid.
+- id: shortest-window:threshold
+  type: mcq
+  prompt: >-
+    Each stall adds `amount` units (possibly more than 1). Which test correctly increments `met` when type `t` becomes
+    satisfied?
+  choices:
+    - 'if have[t] == need[t]: met += 1'
+    - 'if not before and have[t] >= need[t]: met += 1   # before = satisfied before adding'
+    - 'if have[t] > 0: met += 1'
+    - 'met += 1 every time'
+  answer: 1
+  explanation: >-
+    A large amount can jump past `need[t]` without ever equalling it, so test whether it went from unsatisfied to
+    satisfied.
+- id: shortest-window:predict
+  type: predict-output
+  prompt: This finds the shortest window containing at least two 1s. What does it print?
+  code: |
+    a = [1, 0, 0, 1, 1, 0, 1]
+    ones = l = 0
+    best = float("inf")
+    for r in range(len(a)):
+        ones += a[r]
+        while ones >= 2:
+            best = min(best, r - l + 1)
+            ones -= a[l]
+            l += 1
+    print(best)
+  answer: "2\n"
+  explanation: >-
+    The first valid window is [1, 0, 0, 1] (length 4). Later the window [1, 1] at indices 3–4 is valid with length 2,
+    which nothing beats.
+- id: shortest-window:none
+  type: mcq
+  prompt: The loop finishes and `best` is still `float("inf")`. What does that mean?
+  choices:
+    - The shortest window is infinitely long
+    - No window was ever valid
+    - The input was empty
+    - The answer is n
+  answer: 1
+  explanation: >-
+    `best` only changes when a valid window is seen. Translate the sentinel into whatever the problem says to return for
+    "impossible" (often -1), and remember it is a float.

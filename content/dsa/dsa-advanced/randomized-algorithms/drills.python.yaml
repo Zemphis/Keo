@@ -1,0 +1,30 @@
+- id: randomized-algorithms:predict
+  type: predict-output
+  prompt: This enumerates every permutation of 4 items. What does it print?
+  code: |
+    from itertools import permutations
+
+    perms = fixed_points = none_fixed = 0
+    for p in permutations(range(4)):
+        perms += 1
+        f = sum(1 for i in range(4) if p[i] == i)
+        fixed_points += f
+        if f == 0:
+            none_fixed += 1
+    print(perms, fixed_points, none_fixed)
+  answer: "24 24 9\n"
+  explanation: >-
+    There are 24 permutations with 24 fixed points in total: an average of exactly 1, as linearity of expectation
+    predicts (each position is fixed in 1/4 of them). 9 permutations fix nothing.
+- id: randomized-algorithms:rand-mod
+  type: mcq
+  prompt: You need a random index in 0..n-1 in Python. Which is right?
+  choices:
+    - 'random.randint(0, n)'
+    - 'random.randrange(n) (or randint(0, n - 1))'
+    - 'int(random.random() * n + 1)'
+    - 'random.choice(n)'
+  answer: 1
+  explanation: >-
+    `randrange(n)` excludes n, while `randint` includes both ends, so `randint(0, n)` can return n, an out-of-range
+    index. `choice` needs a sequence, not a number.

@@ -1,0 +1,23 @@
+- id: grid-paths:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    g = ["...", ".#.", "..."]
+    R, C = 3, 3
+    w = [[0] * C for _ in range(R)]
+    for r in range(R):
+        for c in range(C):
+            if g[r][c] == '#':
+                continue
+            if r == 0 and c == 0:
+                w[r][c] = 1
+                continue
+            if r > 0:
+                w[r][c] += w[r - 1][c]
+            if c > 0:
+                w[r][c] += w[r][c - 1]
+    print(w[2][2])
+  answer: "2\n"
+  explanation: >-
+    The centre is blocked, so only the two paths around the edges remain: along the top then down, or down then along the
+    bottom.

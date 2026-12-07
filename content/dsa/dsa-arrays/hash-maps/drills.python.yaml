@@ -1,0 +1,76 @@
+- id: hash-maps:average-cost
+  type: mcq
+  prompt: What is the average time complexity of `key in d` for a Python dict with $n$ keys?
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    Hashing sends the lookup straight to one slot of the table, which is checked against only a few keys on average.
+    $O(\log n)$ would be a balanced tree, and $O(n)$ is what `x in some_list` costs.
+- id: hash-maps:operator-brackets
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    count = {}
+    for w in ["a", "b", "a", "c", "a"]:
+        count[w] = count.get(w, 0) + 1
+    print(count["a"], count.get("z", 0), len(count), "z" in count)
+  answer: '3 0 3 False'
+  explanation: >-
+    "a" appears three times. `get` returns the default 0 for "z" without adding it, so the dict still holds only a, b
+    and c. (In C++, reading `count["z"]` would have inserted it.)
+- id: hash-maps:set-or-map
+  type: mcq
+  prompt: You need to know, for each word in a text, how many times it occurs. Which container fits best?
+  choices: ['set', 'dict (or Counter) from word to count', 'list of words', 'dict from count to word']
+  answer: 1
+  explanation: >-
+    Each word (key) carries a count (value), so you need a mapping from string to int. A set can only say whether a
+    word was seen, and searching a list is $O(n)$ per word.
+- id: hash-maps:ordered-choice
+  type: mcq
+  prompt: Which task can't a plain dict do efficiently?
+  choices:
+    - Counting how often each value appears
+    - Checking whether a value was seen before
+    - Finding the smallest key greater than x
+    - Remembering the order keys were first added
+  answer: 2
+  explanation: >-
+    A dict keeps insertion order, not sorted order, so "smallest key greater than x" needs a scan. Sort the keys once,
+    or keep a sorted list and use `bisect`.
+- id: hash-maps:dup-loop
+  type: order-lines
+  prompt: Put the lines in order to detect whether `nums` contains a duplicate in one pass.
+  lines:
+    - 'seen = set()'
+    - 'for x in nums:'
+    - '    if x in seen:'
+    - '        return True'
+    - '    seen.add(x)'
+    - 'return False'
+  explanation: >-
+    Look each item up before adding it, so an item can only match an earlier one. If the loop finishes, there were no
+    duplicates.
+- id: hash-maps:speedup
+  type: complexity-pick
+  prompt: What is the average time complexity of this function for $n$ = `len(nums)`?
+  measure: time
+  code: |
+    def distinct_count(nums):
+        return len(set(nums))
+  choices: [O(1), O(n), O(n log n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Building the set adds each of the $n$ items once at $O(1)$ average; `len` is $O(1)$.
+- id: hash-maps:pair-key
+  type: mcq
+  prompt: You want a dict keyed by grid coordinates. Which key works?
+  choices:
+    - '[row, col], a list'
+    - '(row, col), a tuple'
+    - '{row, col}, a set'
+    - 'Neither; dicts only take strings'
+  answer: 1
+  explanation: >-
+    Keys must be hashable (unchangeable). A tuple of ints is; a list or a set raises `TypeError: unhashable type`.
+    Note that `{row, col}` would also lose the order and merge equal coordinates.

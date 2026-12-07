@@ -1,0 +1,5 @@
+hints:
+  - Choosing the most valuable slot first can block two neighbours worth more. Decide slot by slot instead.
+  - Let best[i] be the most revenue from the first i slots. For slot i - 1 either skip it, or air it and add the best
+    from the first i - 3 slots (the two slots before it must stay empty).
+  - best[i] = max(best[i - 1], offers[i - 1] + best[i - 3]) with best of a negative index equal to 0.

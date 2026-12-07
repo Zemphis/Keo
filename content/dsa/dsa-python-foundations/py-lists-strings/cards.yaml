@@ -1,0 +1,24 @@
+- id: py-lists-strings:slice-copy
+  type: basic
+  front: What does `nums[a:b]` give, and what does it cost?
+  back: A new list with the items at indices a to b − 1. It copies them, so it costs O(b − a).
+- id: py-lists-strings:grid
+  type: code-recall
+  front: Make a `rows` × `cols` grid of zeros where every row is a separate list.
+  back: |
+    grid = [[0] * cols for _ in range(rows)]
+- id: py-lists-strings:join-pieces
+  type: cloze
+  text: To build a long string, collect the pieces in a {{list}} and finish with {{"".join(pieces)}}.
+- id: py-lists-strings:letter-index
+  type: basic
+  front: How do you turn a lowercase letter `ch` into an index 0–25?
+  back: "`ord(ch) - ord('a')`. `chr(i + ord('a'))` goes back."
+- id: py-lists-strings:reverse
+  type: basic
+  front: How do you get a reversed copy of a list or string `s`?
+  back: '`s[::-1]`. (`list.reverse()` reverses a list in place instead.)'
+- id: py-lists-strings:pop-front
+  type: basic
+  front: Which list operations are O(1), and which are O(n)?
+  back: 'O(1): `append`, `pop()` from the end, indexing. O(n): `insert(0, x)`, `pop(0)`, `x in list`, slicing.'

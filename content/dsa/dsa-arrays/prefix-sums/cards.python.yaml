@@ -1,0 +1,18 @@
+- id: prefix-sums:build
+  type: code-recall
+  front: Build a prefix-sum list (with a leading 0) for `nums`.
+  back: |
+    prefix = [0] * (len(nums) + 1)
+    for i, x in enumerate(nums):
+        prefix[i + 1] = prefix[i] + x
+- id: prefix-sums:count-k
+  type: code-recall
+  front: Count subarrays of `nums` with sum `k` in one pass.
+  back: |
+    seen = defaultdict(int)
+    seen[0] = 1
+    running = count = 0
+    for x in nums:
+        running += x
+        count += seen[running - k]
+        seen[running] += 1

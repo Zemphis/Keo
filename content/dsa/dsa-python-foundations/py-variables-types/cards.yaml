@@ -1,0 +1,22 @@
+- id: py-variables-types:floor-div
+  type: basic
+  front: What are `-7 // 2` and `-7 % 2` in Python?
+  back: "`-4` and `1`. `//` rounds down (towards minus infinity) and `%` takes the divisor's sign. C++ gives -3 and -1."
+- id: py-variables-types:true-div
+  type: cloze
+  text: In Python 3, the / operator always returns a {{float}}; use the {{//}} operator for integer (floor) division.
+- id: py-variables-types:no-overflow
+  type: basic
+  front: Do Python ints overflow?
+  back: No. They have arbitrary precision and grow as needed (at the cost of speed). Floats are still 64-bit doubles.
+- id: py-variables-types:none
+  type: basic
+  front: What does a Python function return if it has no `return` statement?
+  back: '`None`.'
+- id: py-variables-types:bankers
+  type: cloze
+  text: '`round()` breaks ties towards the nearest {{even}} number, so `round(2.5)` is {{2}}.'
+- id: py-variables-types:mod-wrap
+  type: basic
+  front: How do you wrap a possibly negative index `i` into the range `0..n-1` in Python?
+  back: "`i % n`. With a positive `n`, Python's `%` is never negative (in C++ you'd need `((i % n) + n) % n`)."

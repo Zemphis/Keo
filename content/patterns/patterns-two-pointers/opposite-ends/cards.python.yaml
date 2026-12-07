@@ -1,0 +1,12 @@
+- id: opposite-ends:loop
+  type: code-recall
+  front: Opposite-end scan of a sorted list a tracking the pair sum closest to target.
+  back: |
+    l, r = 0, len(a) - 1
+    while l < r:
+        s = a[l] + a[r]
+        best = min(best, abs(s - target))
+        if s < target:
+            l += 1
+        else:
+            r -= 1

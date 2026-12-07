@@ -1,0 +1,22 @@
+- id: intervals:overlap
+  type: mcq
+  prompt: Which test says half-open intervals [a0, a1) and [b0, b1) overlap?
+  choices: ['a0 < b1 and b0 < a1', 'a0 <= b1 and b0 <= a1', 'a1 < b0 or b1 < a0', 'a0 == b0']
+  answer: 0
+  explanation: >-
+    Each must start before the other ends. With `<=`, [9, 10) and [10, 11) would wrongly count as overlapping.
+- id: intervals:merge-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    iv = [[8, 10], [1, 3], [2, 6], [9, 9], [15, 18]]
+    out = []
+    for start, end in sorted(iv):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    print(out)
+  answer: "[[1, 6], [8, 10], [15, 18]]\n"
+  explanation: >-
+    [1, 3] and [2, 6] merge into [1, 6]; [9, 9] sits inside [8, 10]; [15, 18] stands alone.

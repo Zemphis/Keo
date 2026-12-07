@@ -1,0 +1,4 @@
+- id: tree-pattern:repr
+  type: basic
+  front: How do Keo's problems represent a binary tree?
+  back: vals[i] with left[i] and right[i] child indices (−1 for none); node 0 is the root; an empty tree has empty lists.

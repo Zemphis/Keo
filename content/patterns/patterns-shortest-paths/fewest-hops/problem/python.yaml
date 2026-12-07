@@ -1,0 +1,4 @@
+hints:
+  - Every friendship is one step, so you want the path with the fewest edges. Which search finds that?
+  - Build adjacency lists in both directions and run BFS from `from_`.
+  - Keep dist[] filled with -1; dist[from] = 0. The answer is dist[to] after the BFS (-1 if never reached).

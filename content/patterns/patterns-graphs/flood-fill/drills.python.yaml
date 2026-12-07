@@ -1,0 +1,33 @@
+- id: flood-fill:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    g = ["..#", "#..", "..."]
+    R, C = 3, 3
+    seen = [[False] * C for _ in range(R)]
+    st = [(0, 0)]
+    seen[0][0] = True
+    size = 0
+    while st:
+        r, c = st.pop()
+        size += 1
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < R and 0 <= nc < C and not seen[nr][nc] and g[nr][nc] != '#':
+                seen[nr][nc] = True
+                st.append((nr, nc))
+    print(size)
+  answer: "7\n"
+  explanation: >-
+    All seven '.' cells are connected: (0, 0) → (0, 1) → (1, 1) → the rest.
+- id: flood-fill:recursion
+  type: mcq
+  prompt: Why prefer an explicit stack over recursive DFS for flood fill on a 300 × 300 grid in Python?
+  choices:
+    - Recursion is slower in Big-O
+    - A winding region can make the recursion tens of thousands of calls deep, past the recursion limit of 1,000
+    - Stacks use less memory than grids
+    - Recursion can't handle grids
+  answer: 1
+  explanation: >-
+    Same complexity, but recursion depth can reach the number of cells, and Python raises RecursionError long before that.

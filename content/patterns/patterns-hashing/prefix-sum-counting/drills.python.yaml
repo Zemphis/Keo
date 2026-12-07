@@ -1,0 +1,30 @@
+- id: prefix-sum-counting:negative-mod
+  type: mcq
+  prompt: In Python, what is -7 % 3, and why does it matter here?
+  choices:
+    - '2; remainders of negatives already land in [0, k), so equal states match without normalising'
+    - '-1; remainders must be normalised'
+    - '1; Python rounds up'
+    - It raises an error
+  answer: 0
+  explanation: >-
+    Python's `%` takes the sign of the divisor: -7 = 3 × (-3) + 2. In C++ it would be -1, which is why C++ code needs
+    `((x % k) + k) % k`.
+- id: prefix-sum-counting:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [1, 0, 0, 1, 1, 1, 0]   # longest stretch with equal 0s and 1s
+    first = {0: 0}
+    bal = best = 0
+    for j, x in enumerate(a, 1):
+        bal += 1 if x else -1
+        if bal in first:
+            best = max(best, j - first[bal])
+        else:
+            first[bal] = j
+    print(best)
+  answer: "6\n"
+  explanation: >-
+    Balances after each item are 1, 0, −1, 0, 1, 2, 1. Balance 1 first appears after item 1 and again after item 7, so
+    items 2 to 7 (0, 0, 1, 1, 1, 0: three of each) form a balanced stretch of length 6.

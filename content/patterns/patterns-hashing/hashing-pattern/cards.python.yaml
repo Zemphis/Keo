@@ -1,0 +1,4 @@
+- id: hashing-pattern:alternatives
+  type: basic
+  front: When is a dict not the best choice for counting or lookup?
+  back: Small integer keys (use a list of counts), or when order is needed (sort, or keep a sorted list with bisect).

@@ -1,0 +1,26 @@
+- id: py-control-flow:digits-loop
+  type: code-recall
+  front: Sum the digits of a non-negative int `x`.
+  back: |
+    total = 0
+    while x > 0:
+        total += x % 10
+        x //= 10
+- id: py-control-flow:falsy
+  type: basic
+  front: Which values are false in a Python condition?
+  back: '`False`, `None`, zero (`0`, `0.0`) and empty containers (`""`, `[]`, `{}`, `set()`). Everything else is true.'
+- id: py-control-flow:range-stop
+  type: cloze
+  text: 'range(a, b) produces a, a + 1, ..., {{b - 1}}: the stop value is {{never included}}.'
+- id: py-control-flow:pass-by
+  type: basic
+  front: 'A Python function receives a list and appends to it. Does the caller see the change? What if it assigns `x = 5` to an int parameter?'
+  back: The caller sees the append (both names refer to the same list). Assigning to a parameter only rebinds the function's local name, so the caller's int is unchanged.
+- id: py-control-flow:no-increment
+  type: basic
+  front: How do you add one to `i` in Python?
+  back: '`i += 1`. Python has no `++` operator.'
+- id: py-control-flow:indent
+  type: cloze
+  text: Python marks a block with {{indentation}} under a line ending in a {{colon}}, instead of braces.

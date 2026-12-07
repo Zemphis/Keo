@@ -1,0 +1,21 @@
+- id: merge-sort:merge-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    left, right = [1, 4, 7], [2, 3, 9]
+    out = []
+    i = j = crosses = 0
+    while i < 3 and j < 3:
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+            crosses += 3 - i
+    out += left[i:] + right[j:]
+    print("".join(map(str, out)), crosses)
+  answer: "123479 4\n"
+  explanation: >-
+    The merged order is 1 2 3 4 7 9. When 2 and 3 are placed, the left items 4 and 7 are still waiting, so each adds 2
+    inversions: 4 in total ((4, 2), (7, 2), (4, 3), (7, 3)).

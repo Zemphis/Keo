@@ -1,0 +1,5 @@
+hints:
+  - You need one number per depth. Which traversal naturally hands you the nodes one level at a time?
+  - Do a BFS from node 0, processing len(q) nodes per round, and track the minimum and maximum value in each round.
+  - For each round, start with min = max = the first node's value, update them over the round's nodes while pushing
+    their children, then append max - min to the answer. Return an empty list for an empty tree.

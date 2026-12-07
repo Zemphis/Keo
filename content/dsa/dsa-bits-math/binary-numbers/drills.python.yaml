@@ -1,0 +1,58 @@
+- id: binary-numbers:ops-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a, b = 12, 10
+    print(a & b, a | b, a ^ b, ~a, 3 << 2, bin(a))
+  answer: "8 14 6 -13 12 0b1100\n"
+  explanation: >-
+    1100 & 1010 = 1000 (8), | = 1110 (14), ^ = 0110 (6). `~12` is `-12 - 1`. Shifting 3 left by 2 multiplies by 4.
+    `bin` shows the bits with a `0b` prefix.
+- id: binary-numbers:minus-one
+  type: mcq
+  prompt: In a 32-bit two's-complement int, what does −1 look like? (And what is `-1 & 0xFFFFFFFF` in Python?)
+  choices:
+    - The sign bit only; 2147483648
+    - All 32 bits set to 1; 4294967295
+    - All bits 0; 0
+    - Only the lowest bit set; 1
+  answer: 1
+  explanation: >-
+    Negating 1: invert 000…001 to 111…110 and add 1, giving 111…111. Masking Python's -1 to 32 bits keeps all 32 ones:
+    $2^{32} - 1$.
+- id: binary-numbers:shift-bug
+  type: mcq
+  prompt: In Python, what is `1 << 40`?
+  choices:
+    - An overflow error
+    - Exactly 1099511627776 (2^40)
+    - 0, because the bit falls off a 32-bit int
+    - A negative number
+  answer: 1
+  explanation: >-
+    Python ints grow as needed, so shifts never overflow. (In C++, `1 << 40` on a 32-bit `int` is a bug; you'd need
+    `1LL << 40`.)
+- id: binary-numbers:precedence
+  type: mcq
+  prompt: In Python, what does `if x & 1 == 0:` test?
+  choices:
+    - 'x & (1 == 0), so always false'
+    - '(x & 1) == 0: whether x is even'
+    - A syntax error
+    - Whether x is odd
+  answer: 1
+  explanation: >-
+    Python's bitwise operators bind more tightly than comparisons, so this tests evenness as intended. In C, C++ and
+    Java it parses as `x & (1 == 0)`, which is why they need the parentheses.
+- id: binary-numbers:range
+  type: mcq
+  prompt: Which statement about Python ints is true?
+  choices:
+    - They overflow past 2^31 - 1
+    - '`abs(-2**31)` overflows'
+    - They have no fixed size, so `2**63 + 1` is exact
+    - Negative numbers are stored as sign and magnitude, so `~x` is `-x`
+  answer: 2
+  explanation: >-
+    Python ints are arbitrary-precision. They behave like two's complement for bit operations (`~x == -x - 1`), but
+    with as many bits as needed.

@@ -1,0 +1,82 @@
+- id: py-classes-references:alias
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [1, 2]
+    b = a
+    c = a[:]
+    b.append(3)
+    c.append(4)
+    print(a, b, c)
+    print(a is b, a is c, a == b)
+  answer: "[1, 2, 3] [1, 2, 3] [1, 2, 4]\nTrue False True\n"
+  explanation: >-
+    `b = a` shares the list, so appending through b changes a. `a[:]` is a new list, so c changes alone.
+- id: py-classes-references:shallow
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    grid = [[0, 0], [0, 0]]
+    copy1 = grid[:]
+    copy1[0][0] = 9
+    copy1[1] = [5, 5]
+    print(grid)
+  answer: "[[9, 0], [0, 0]]\n"
+  explanation: >-
+    The slice copies the outer list but shares the rows. Changing an item inside row 0 shows in grid; replacing row 1
+    in the copy doesn't.
+- id: py-classes-references:dataclass
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from dataclasses import dataclass
+
+    @dataclass
+    class Point:
+        x: int
+        y: int = 0
+
+    p = Point(3)
+    q = Point(3, 0)
+    print(p, p == q, p is q)
+  answer: "Point(x=3, y=0) True False\n"
+  explanation: >-
+    The dataclass fills y with its default, prints its fields, and compares by value: equal, but two separate
+    objects.
+- id: py-classes-references:default-arg
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def add(item, bag=[]):
+        bag.append(item)
+        return bag
+
+    add(1)
+    print(add(2), add(3, []))
+  answer: "[1, 2] [3]\n"
+  explanation: >-
+    The default list is created once and shared by every call that uses it, so it holds 1 and 2. Passing a fresh list
+    avoids it.
+- id: py-classes-references:self
+  type: mcq
+  prompt: 'In `acct.deposit(50)`, what is `self` inside `deposit`?'
+  choices:
+    - The Account class
+    - The number 50
+    - The object acct
+    - Nothing; self must be passed explicitly
+  answer: 2
+  explanation: >-
+    Calling a method on an object passes that object as the first parameter, so `acct.deposit(50)` is
+    `Account.deposit(acct, 50)`.
+- id: py-classes-references:is-none
+  type: mcq
+  prompt: When should you use `is` rather than `==`?
+  choices:
+    - To compare numbers
+    - To compare strings
+    - To check for None, or whether two names refer to the very same object
+    - Always; it is faster
+  answer: 2
+  explanation: >-
+    `==` compares values; `is` compares identity. Use `x is None`, and `is` when you really mean "the same object".

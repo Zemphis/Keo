@@ -1,0 +1,27 @@
+- id: binary-search-answer:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def feasible(w, days, cap):
+        used, load = 1, 0
+        for x in w:
+            if x > cap:
+                return False
+            if load + x > cap:
+                used += 1
+                load = 0
+            load += x
+        return used <= days
+
+    w = [3, 2, 2, 4]
+    lo, hi = 4, 11
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if feasible(w, 2, mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    print(lo)
+  answer: "6\n"
+  explanation: >-
+    Capacity 6 allows trips [3, 2] and [2, 4]; capacity 5 needs [3, 2], [2], [4], three trips.

@@ -1,0 +1,58 @@
+- id: py-sorting-lambdas:sort-none
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    nums = [3, 1, 2]
+    copy = sorted(nums)
+    result = nums.sort()
+    print(copy, nums, result)
+  answer: "[1, 2, 3] [1, 2, 3] None\n"
+  explanation: >-
+    `sorted` returns a new list. `list.sort()` sorts in place and returns None, so storing its result loses the list.
+- id: py-sorting-lambdas:tuple-key
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    people = [("ada", 36), ("alan", 41), ("grace", 36), ("bo", 41)]
+    print([p[0] for p in sorted(people, key=lambda p: (-p[1], p[0]))])
+  answer: "['alan', 'bo', 'ada', 'grace']\n"
+  explanation: >-
+    Negating the age puts 41 before 36; within each age, names go A to Z.
+- id: py-sorting-lambdas:stable
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    words = ["pear", "fig", "kiwi", "plum", "date"]
+    print(sorted(words, key=len))
+  answer: "['fig', 'pear', 'kiwi', 'plum', 'date']\n"
+  explanation: >-
+    Python's sort is stable: the four-letter words keep their original order.
+- id: py-sorting-lambdas:max-key
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    scores = {"ana": 7, "ben": 9, "cy": 9}
+    best = max(scores, key=lambda name: scores[name])
+    print(best, any(v > 8 for v in scores.values()), all(v > 8 for v in scores.values()))
+  answer: "ben True False\n"
+  explanation: >-
+    `max` returns the first item with the largest key, so ben (not cy). One score is above 8, but not all.
+- id: py-sorting-lambdas:lambda
+  type: mcq
+  prompt: 'Which `def` is the same as `f = lambda x, y: x * y + 1`?'
+  choices:
+    - 'def f(x, y): x * y + 1'
+    - 'def f(x, y): return x * y + 1'
+    - 'def f(x): return lambda y: x * y + 1'
+    - 'def f(*args): return args'
+  answer: 1
+  explanation: >-
+    A lambda is a single expression whose value is returned. Without `return`, the first function would return None.
+- id: py-sorting-lambdas:cost
+  type: complexity-pick
+  prompt: 'What is the time of `sorted(words, key=len)` for n words?'
+  measure: time
+  choices: ['O(n)', 'O(n log n)', 'O(n²)', 'O(n² log n)']
+  answer: 1
+  explanation: >-
+    The key is computed once per item (O(n) calls), and the sort itself is O(n log n).

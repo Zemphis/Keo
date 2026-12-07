@@ -1,0 +1,57 @@
+- id: combinations-with-duplicates:skip-rule
+  type: mcq
+  prompt: Which condition skips duplicate combinations correctly?
+  choices:
+    - 'if i > 0 and a[i] == a[i - 1]: continue'
+    - 'if i > start and a[i] == a[i - 1]: continue'
+    - 'if a[i] == a[start]: continue'
+    - 'Sort the output and remove duplicates afterwards only'
+  answer: 1
+  explanation: >-
+    `i > 0` would also skip the first choice at a depth, forbidding combinations like {2, 2} built from two copies.
+- id: combinations-with-duplicates:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = sorted([2, 3, 1, 2])
+    cur = []
+
+    def go(start, remaining):
+        if remaining == 0:
+            print(cur)
+            return
+        for i in range(start, len(a)):
+            if i > start and a[i] == a[i - 1]:
+                continue
+            if a[i] > remaining:
+                break
+            cur.append(a[i])
+            go(i + 1, remaining - a[i])
+            cur.pop()
+
+    go(0, 5)
+  answer: "[1, 2, 2]\n[2, 3]\n"
+  explanation: >-
+    Sorted values are 1, 2, 2, 3. The combinations summing to 5 are 1 + 2 + 2 and 2 + 3, each listed once.
+- id: combinations-with-duplicates:break
+  type: mcq
+  prompt: 'When is `if a[i] > remaining: break` a valid pruning?'
+  choices:
+    - Always
+    - When the values are sorted ascending and positive
+    - Only for the first element
+    - When there are no duplicates
+  answer: 1
+  explanation: >-
+    Sorted order guarantees every later value is at least as large, so none of them fit either.
+- id: combinations-with-duplicates:order
+  type: mcq
+  prompt: Why do the combinations come out in lexicographic order without sorting at the end?
+  choices:
+    - Dicts sort them
+    - The input is sorted and choices are made in increasing index order at every depth
+    - Recursion always sorts
+    - They don't
+  answer: 1
+  explanation: >-
+    The search explores smaller values first at each position, which is lexicographic order.

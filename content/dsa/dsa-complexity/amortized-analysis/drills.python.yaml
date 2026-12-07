@@ -1,0 +1,54 @@
+- id: amortized-analysis:push-back
+  type: mcq
+  prompt: What is the amortized time of `list.append`?
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    Geometric growth keeps the total copying for $n$ appends within a constant times $n$, so each append costs $O(1)$
+    amortized. A single append that triggers a reallocation is $O(n)$, but those are rare.
+- id: amortized-analysis:single-worst
+  type: mcq
+  prompt: What is the worst-case time of a **single** `append` on a list of $n$ items?
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 2
+  explanation: >-
+    When the list is full it copies all $n$ references into a new block. Amortized $O(1)$ describes the average over
+    a sequence, not each call.
+- id: amortized-analysis:count-copies
+  type: predict-output
+  prompt: This program simulates a growable array that starts with capacity 1 and doubles when full. What does it print?
+  code: |
+    capacity, size, copies = 1, 0, 0
+    for i in range(9):
+        if size == capacity:
+            copies += size  # move every item to the new block
+            capacity *= 2
+        size += 1
+    print(copies, capacity)
+  answer: "15 16\n"
+  explanation: >-
+    The array grows when it holds 1, 2, 4 and 8 items, copying $1 + 2 + 4 + 8 = 15$ items and ending with capacity 16.
+    Fifteen copies for nine appends is under $2n$, as the doubling argument promises.
+- id: amortized-analysis:stack-loop
+  type: complexity-pick
+  prompt: What is the total time complexity of this loop over $n$ numbers?
+  measure: time
+  code: |
+    stack = []
+    for x in nums:
+        while stack and stack[-1] < x:
+            stack.pop()
+        stack.append(x)
+  choices: [O(n), O(n log n), O(n^2), O(2^n)]
+  answer: 0
+  explanation: >-
+    Each item is appended once and popped at most once, so all iterations of the inner loop together run at most $n$
+    times. The total is $O(n)$, even though one iteration can pop many items.
+- id: amortized-analysis:reserve
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: If you know a list will hold n numbers, create it at full size with `values = ___` and fill it by index, so it never regrows.
+  blanks: [['[0] * n', '[0]*n', '[None] * n']]
+  explanation: >-
+    `[0] * n` allocates all $n$ slots at once. Filling them by index (`values[i] = ...`) never triggers a regrow; a
+    list comprehension achieves the same.

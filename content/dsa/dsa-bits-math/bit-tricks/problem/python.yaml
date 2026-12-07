@@ -1,0 +1,5 @@
+hints:
+  - Checking all pairs is O(n^2). Does the number of set bits in a ^ b depend on anything simpler about a and b?
+  - Bits set in both a and b cancel in pairs, so popcount(a ^ b) is odd exactly when popcount(a) and popcount(b) have
+    different parities.
+  - Count how many codes have an odd popcount (odd) and how many even (even). The answer is odd * even.

@@ -1,0 +1,10 @@
+- id: space-complexity:hidden-copies
+  type: basic
+  front: Name two hidden sources of O(n) extra memory in Python code.
+  back: Slicing (`nums[1:]`, `s[i:j]` build new lists and strings) and deep recursion (one stack frame per level). Passing a list to a function does not copy it.
+- id: space-complexity:dup-hash
+  type: complexity-recall
+  front: Detect a duplicate in n ints by adding them to a set.
+  time: O(n) average
+  space: O(n)
+  explanation: Sorting in place (nums.sort()) instead costs O(n log n) time but no extra container.

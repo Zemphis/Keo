@@ -1,0 +1,7 @@
+hints:
+  - Sorting all scores after every new one is far too slow. Which of the current top k scores is the one that might be
+    pushed out next?
+  - Keep the current top k in a min-heap, plus their running sum. A new score either joins (evicting the heap's minimum)
+    or is ignored.
+  - Push each score and add it to the sum; if the heap now has more than k scores, subtract the top and pop it. Record
+    the sum after each score.

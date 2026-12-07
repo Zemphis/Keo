@@ -1,0 +1,63 @@
+- id: hashing-internals:chaining
+  type: mcq
+  prompt: How do CPython's `dict` and `set` handle collisions?
+  choices:
+    - Separate chaining (a linked list per bucket)
+    - Open addressing (probing other slots of one flat array)
+    - They reject the second key
+    - They store colliding keys in a sorted list
+  answer: 1
+  explanation: >-
+    CPython uses open addressing with a probe sequence driven by the hash, which keeps everything in one compact
+    array. Java's HashMap and C++'s unordered_map use chaining instead.
+- id: hashing-internals:probe
+  type: predict-output
+  prompt: This program inserts keys into a 7-slot table with linear probing. What does it print?
+  code: |
+    table = [None] * 7
+    for key in [10, 3, 17, 24]:
+        i = key % 7
+        while table[i] is not None:
+            i = (i + 1) % 7
+        table[i] = key
+        print(i, end=" ")
+    print()
+  answer: "3 4 5 6 \n"
+  explanation: >-
+    All four keys are 3 mod 7. The first takes slot 3 and each later key probes forward to the next free slot,
+    forming a cluster in slots 3 to 6.
+- id: hashing-internals:rehash-cost
+  type: complexity-pick
+  prompt: >-
+    A hash table doubles its slots and rehashes when its load factor passes 2/3. What is the total time of $n$
+    insertions with a good hash function?
+  measure: time
+  choices: [O(n) on average, O(n log n), O(n^2), O(n) worst case for any keys]
+  answer: 0
+  explanation: >-
+    Each rehash is $O(\text{size})$, but sizes double, so the rehashing sums to $O(n)$, just like list growth. The
+    bound is on average: colliding keys can still make it worse.
+- id: hashing-internals:pair-key
+  type: mcq
+  prompt: "`seen = set(); seen.add([r, c])` raises `TypeError: unhashable type: 'list'`. Which fix works?"
+  choices:
+    - 'Add the tuple (r, c) instead'
+    - Call seen.update([r, c])
+    - Convert the set to a list first
+    - Use a frozen list
+  answer: 0
+  explanation: >-
+    Lists can change, so they can't be hashed. A tuple of ints is immutable and hashable. (`update` would add `r` and
+    `c` as two separate items, losing the pairing.)
+- id: hashing-internals:order
+  type: mcq
+  prompt: Your program prints the items of a `set` of strings in a loop. What can you rely on about the order?
+  choices:
+    - Insertion order
+    - Sorted order
+    - Nothing; it depends on hashes, and string hashes change between runs
+    - Reverse insertion order
+  answer: 2
+  explanation: >-
+    Set order depends on the hash values and the table size, and Python randomises string hashes per run. Sort the
+    items when order matters. (A `dict`, by contrast, guarantees insertion order.)

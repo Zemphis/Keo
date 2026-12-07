@@ -1,0 +1,11 @@
+- id: sliding-window:variable-template
+  type: code-recall
+  front: The variable-size sliding window loop (longest valid window).
+  back: |
+    l = 0
+    for r in range(n):
+        add(a[r])
+        while window_breaks_rule():
+            remove(a[l])
+            l += 1
+        best = max(best, r - l + 1)

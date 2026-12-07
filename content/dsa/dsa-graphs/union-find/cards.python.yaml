@@ -1,0 +1,19 @@
+- id: union-find:dsu-code
+  type: code-recall
+  front: find with path halving, and unite by size, for a DSU with parent and size lists.
+  back: |
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def unite(a, b):
+        a, b = find(a), find(b)
+        if a == b:
+            return False
+        if size[a] < size[b]:
+            a, b = b, a
+        parent[b] = a
+        size[a] += size[b]
+        return True

@@ -1,0 +1,5 @@
+hints:
+  - A route into a cell must have arrived from the left, from above, or diagonally from the upper left.
+  - Let ways[r][c] be the number of routes from the start to (r, c). Shelves have zero routes.
+  - ways[0][0] = 1 if it's open. For every open cell, add the routes of the three cells it can be reached from, modulo
+    1e9+7. Return the bottom-right value.

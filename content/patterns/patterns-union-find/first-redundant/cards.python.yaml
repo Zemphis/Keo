@@ -1,0 +1,10 @@
+- id: first-redundant:code
+  type: code-recall
+  front: Return the index of the first edge that closes a cycle (or -1).
+  back: |
+    for i, (u, v) in enumerate(edges):
+        a, b = find(u), find(v)
+        if a == b:
+            return i
+        parent[a] = b
+    return -1

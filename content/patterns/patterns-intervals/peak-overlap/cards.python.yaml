@@ -1,0 +1,10 @@
+- id: peak-overlap:sweep
+  type: code-recall
+  front: Peak total weight of overlapping half-open intervals (s, e, w) with a sweep line.
+  back: |
+    ev = [(s, w) for s, e, w in iv] + [(e, -w) for s, e, w in iv]
+    ev.sort()
+    cur = peak = 0
+    for t, d in ev:
+        cur += d
+        peak = max(peak, cur)

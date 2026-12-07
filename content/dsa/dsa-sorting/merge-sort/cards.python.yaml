@@ -1,0 +1,11 @@
+- id: merge-sort:merge-code
+  type: code-recall
+  front: Merge two sorted lists `left` and `right` into a new sorted list, stably.
+  back: |
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    out += left[i:] + right[j:]

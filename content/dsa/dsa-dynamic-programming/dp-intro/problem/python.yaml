@@ -1,0 +1,6 @@
+hints:
+  - Think about the last move onto stair i. Where could you have been standing just before it?
+  - Let ways[i] be the number of ways to stand on stair i. It is the sum of ways[i - s] over the allowed step sizes s,
+    except that a broken stair can't be stood on at all.
+  - ways[0] = 1. For i from 1 to n - if i is broken, ways[i] = 0; else add ways[i - s] for each s with i - s >= 0, all
+    modulo 1e9+7. Return ways[n].

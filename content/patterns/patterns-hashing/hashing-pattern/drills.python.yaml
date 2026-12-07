@@ -1,0 +1,40 @@
+- id: hashing-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import defaultdict
+
+    a = [2, 5, 2, 3, 5, 2]
+    seen = defaultdict(int)
+    pairs = 0
+    for x in a:
+        pairs += seen[7 - x]
+        seen[x] += 1
+    print(pairs)
+  answer: "6\n"
+  explanation: >-
+    Pairs summing to 7 are a 2 with a 5. The first 5 matches one earlier 2, the second 2 matches one earlier 5, the
+    second 5 matches two earlier 2s, and the last 2 matches two earlier 5s: 1 + 1 + 2 + 2 = 6 (three 2s times two 5s).
+- id: hashing-pattern:array
+  type: mcq
+  prompt: You count occurrences of lowercase letters in a long string. Which is simplest and fast in Python?
+  choices:
+    - 'A dict filled in a Python loop'
+    - 'collections.Counter(s)'
+    - 'A sorted list of the letters'
+    - A set of characters
+  answer: 1
+  explanation: >-
+    `Counter` counts in C code in one call. A list of 26 counts indexed by `ord(ch) - ord("a")` is also fine; a set
+    can't count at all.
+- id: hashing-pattern:pair-key
+  type: mcq
+  prompt: You need a set of (row, col) pairs in Python. What's the simple approach?
+  choices:
+    - 'Add the tuple (row, col)'
+    - 'Add the list [row, col]'
+    - 'Store row * col'
+    - 'Store row + col'
+  answer: 0
+  explanation: >-
+    Tuples are hashable and compare by value. Lists are unhashable, and product and sum both collide.

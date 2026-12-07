@@ -1,0 +1,16 @@
+- id: dp-2d-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    R, C = 3, 3
+    dp = [[0] * C for _ in range(R)]
+    for r in range(R):
+        for c in range(C):
+            if r == 0 or c == 0:
+                dp[r][c] = 1
+            else:
+                dp[r][c] = dp[r - 1][c] + dp[r][c - 1]
+    print(dp[R - 1][C - 1])
+  answer: "6\n"
+  explanation: >-
+    Right/down paths across a 3 × 3 grid: choose when to make the 2 down moves among 4 moves, C(4, 2) = 6.

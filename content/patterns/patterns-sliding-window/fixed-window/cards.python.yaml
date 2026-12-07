@@ -1,0 +1,10 @@
+- id: fixed-window:loop
+  type: code-recall
+  front: Maintain the sum of the last k items while scanning `a`.
+  back: |
+    for r in range(n):
+        total += a[r]
+        if r >= k:
+            total -= a[r - k]
+        if r >= k - 1:
+            ...  # window [r - k + 1, r]

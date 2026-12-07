@@ -1,0 +1,22 @@
+- id: tree-paths:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    left = [1, 3, -1, 5, -1, -1]
+    right = [2, 4, -1, -1, -1, -1]
+    best = 0
+
+    def down(u):
+        global best
+        if u == -1:
+            return 0
+        l, r = down(left[u]), down(right[u])
+        best = max(best, 1 + l + r)
+        return 1 + max(l, r)
+
+    from_root = down(0)
+    print(from_root, best)
+  answer: "4 5\n"
+  explanation: >-
+    The deepest downward path is 0 → 1 → 3 → 5 (4 nodes). The longest path overall bends at 0: 5 → 3 → 1 → 0 → 2, five
+    nodes.

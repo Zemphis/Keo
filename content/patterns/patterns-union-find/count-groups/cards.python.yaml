@@ -1,0 +1,11 @@
+- id: count-groups:count-code
+  type: code-recall
+  front: Count groups after processing links with union-find (decrementing on successful unions).
+  back: |
+    groups = n
+    for u, v in links:
+        a, b = find(u), find(v)
+        if a == b:
+            continue
+        parent[a] = b
+        groups -= 1

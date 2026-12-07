@@ -1,0 +1,22 @@
+- id: dp-strings:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def edit(a, b, ins, dele, sub):
+        n, m = len(a), len(b)
+        dp = [[0] * (m + 1) for _ in range(n + 1)]
+        for i in range(n + 1):
+            dp[i][0] = i * dele
+        for j in range(m + 1):
+            dp[0][j] = j * ins
+        for i in range(1, n + 1):
+            for j in range(1, m + 1):
+                same = 0 if a[i - 1] == b[j - 1] else sub
+                dp[i][j] = min(dp[i - 1][j] + dele, dp[i][j - 1] + ins, dp[i - 1][j - 1] + same)
+        return dp[n][m]
+
+    print(edit("flaw", "lawn", 1, 1, 1), edit("ab", "cd", 1, 1, 5))
+  answer: "2 4\n"
+  explanation: >-
+    flaw → lawn deletes f and inserts n. For ab → cd, substituting costs 5 each, so deleting both and inserting both
+    (4) is cheaper.

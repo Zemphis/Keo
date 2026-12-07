@@ -1,0 +1,6 @@
+hints:
+  - Boxes of each type are unlimited, and the total must be exactly the volume. Think about the last box used.
+  - Let best[v] be the cheapest way to fill exactly v litres. The last box of type i leaves v - sizes[i] to fill as
+    cheaply as possible.
+  - best[0] = 0, everything else "impossible". For v from 1 to volume, try every box type with sizes[i] <= v whose
+    best[v - sizes[i]] is possible. Return -1 if best[volume] stays impossible.

@@ -1,0 +1,32 @@
+- id: binary-trees:height-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class TreeNode:
+        def __init__(self, val, left=None, right=None):
+            self.val, self.left, self.right = val, left, right
+
+    def height(t):
+        if not t:
+            return -1
+        return 1 + max(height(t.left), height(t.right))
+
+    c = TreeNode(3)
+    root = TreeNode(1, TreeNode(2, None, TreeNode(4)), c)
+    print(height(root), height(c), height(None))
+  answer: "2 0 -1\n"
+  explanation: >-
+    The longest path from the root is 1 → 2 → 4, two edges. A leaf has height 0, and the empty tree −1 by this
+    convention.
+- id: binary-trees:levels
+  type: mcq
+  prompt: 'In level-order traversal, why does the inner loop use `for _ in range(len(q))`?'
+  choices:
+    - It is faster than a while loop
+    - '`range(len(q))` is evaluated once, so the loop processes exactly the current level, not the children it adds'
+    - Deques can't be iterated otherwise
+    - To limit memory
+  answer: 1
+  explanation: >-
+    Children are appended during the loop. `range(len(q))` fixes the count up front, which separates one level from
+    the next.

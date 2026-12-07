@@ -1,0 +1,16 @@
+- id: next-greater:trace
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    t = [30, 28, 31, 29, 33]       # daily temperatures
+    wait = [0] * len(t)
+    st = []
+    for i in range(len(t)):
+        while st and t[st[-1]] < t[i]:
+            j = st.pop()
+            wait[j] = i - j
+        st.append(i)
+    print(*wait)
+  answer: "2 1 2 1 0\n"
+  explanation: >-
+    31 answers 28 (1 day) and 30 (2 days); 33 answers 29 (1 day) and 31 (2 days); nothing is warmer than 33.

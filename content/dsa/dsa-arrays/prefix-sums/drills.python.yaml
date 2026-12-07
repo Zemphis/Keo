@@ -1,0 +1,42 @@
+- id: prefix-sums:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import defaultdict
+
+    nums = [1, -1, 1, -1]
+    seen = defaultdict(int)
+    seen[0] = 1
+    running = count = 0
+    for x in nums:
+        running += x
+        count += seen[running - 0]
+        seen[running] += 1
+    print(count)
+  answer: "4\n"
+  explanation: >-
+    This counts subarrays with sum 0. The prefixes are 0, 1, 0, 1, 0: the second 0 matches one earlier 0, the second
+    1 matches one 1, and the third 0 matches two 0s, for $1 + 1 + 2 = 4$.
+- id: prefix-sums:order
+  type: order-lines
+  prompt: Put the loop in order so it counts subarrays with sum `k`.
+  lines:
+    - 'for x in nums:'
+    - '    running += x'
+    - '    count += seen[running - k]'
+    - '    seen[running] += 1'
+  explanation: >-
+    Update the running sum, add how many earlier prefixes equal `running - k`, and only then record the current
+    prefix, so a subarray can never be empty.
+- id: prefix-sums:overflow
+  type: mcq
+  prompt: '`nums` holds $10^5$ values, each between $-10^9$ and $10^9$. What does the Python prefix array need?'
+  choices:
+    - Nothing special; Python ints grow as needed
+    - A float array, to hold the large sums
+    - numpy int32 values
+    - The values must be reduced modulo 2^31
+  answer: 0
+  explanation: >-
+    Running sums can reach $10^{14}$ in absolute value. Python ints are arbitrary-precision, so they hold that exactly;
+    floats would lose precision, and int32 would overflow (as `int` would in C++).

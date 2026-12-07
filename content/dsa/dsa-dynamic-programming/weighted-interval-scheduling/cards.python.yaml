@@ -1,0 +1,5 @@
+- id: weighted-interval-scheduling:p-code
+  type: code-recall
+  front: Compute p for interval i (sorted by end, ends in a list, half-open intervals).
+  back: |
+    p = bisect.bisect_right(ends, start_i)

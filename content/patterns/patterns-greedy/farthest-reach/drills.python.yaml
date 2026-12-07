@@ -1,0 +1,16 @@
+- id: farthest-reach:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    reach = [2, 4, 1, 1, 0, 2, 1]
+    n = len(reach)
+    jumps = end = far = 0
+    for i in range(n - 1):
+        far = max(far, i + reach[i])
+        if i == end:
+            jumps += 1
+            end = far
+    print(jumps, end)
+  answer: "3 7\n"
+  explanation: >-
+    Level 1 ends at 2, level 2 at 5 (from index 1), level 3 at 7 (from index 5), which covers the last index 6.

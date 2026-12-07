@@ -1,0 +1,39 @@
+- id: binary-search-trees:inorder-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class TreeNode:
+        def __init__(self, val):
+            self.val, self.left, self.right = val, None, None
+
+    def insert(t, x):
+        if not t:
+            return TreeNode(x)
+        if x < t.val:
+            t.left = insert(t.left, x)
+        elif x > t.val:
+            t.right = insert(t.right, x)
+        return t
+
+    def inorder(t, out):
+        if t:
+            inorder(t.left, out)
+            out.append(t.val)
+            inorder(t.right, out)
+        return out
+
+    root = None
+    for x in [50, 30, 70, 20, 40, 30, 60]:
+        root = insert(root, x)
+    print(inorder(root, []))
+  answer: "[20, 30, 40, 50, 60, 70]\n"
+  explanation: >-
+    In-order traversal of a BST visits values in sorted order, and the duplicate 30 was ignored on insert.
+- id: binary-search-trees:set-choice
+  type: mcq
+  prompt: In Python, you need the smallest stored value greater than or equal to x many times, with few inserts. Which structure?
+  choices: ['set', 'A sorted list searched with bisect', 'An unsorted list', 'collections.deque']
+  answer: 1
+  explanation: >-
+    `bisect.bisect_left` on a sorted list answers this in $O(\log n)$. A `set` has no order, and scanning an unsorted
+    list is $O(n)$ per query.

@@ -1,0 +1,22 @@
+- id: linked-lists:reverse-code
+  type: code-recall
+  front: Reverse a singly linked list starting at `head`.
+  back: |
+    prev = None
+    while head:
+        nxt = head.next
+        head.next = prev
+        prev = head
+        head = nxt
+    return prev
+- id: linked-lists:floyd
+  type: code-recall
+  front: Detect whether a singly linked list has a cycle in O(1) space.
+  back: |
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False

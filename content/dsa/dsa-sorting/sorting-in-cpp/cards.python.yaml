@@ -1,0 +1,21 @@
+- id: sorting-in-cpp:comparator-meaning
+  type: cloze
+  text: A key function is called {{once per item}}, and the items are ordered by the {{returned values}}.
+- id: sorting-in-cpp:swo
+  type: basic
+  front: When do you need functools.cmp_to_key, and what must the comparator do?
+  back: Only for genuinely pairwise rules (e.g. order strings by x + y vs y + x). It returns negative, 0 or positive, and must return 0 for equal items and be consistent.
+- id: sorting-in-cpp:multi-key-code
+  type: code-recall
+  front: Sort players (objects with score and name) by score descending, then name ascending.
+  back: |
+    players.sort(key=lambda p: (-p.score, p.name))
+- id: sorting-in-cpp:indices
+  type: code-recall
+  front: Sort indices 0..n-1 by scores[i] ascending.
+  back: |
+    order = sorted(range(len(scores)), key=lambda i: scores[i])
+- id: sorting-in-cpp:stable-card
+  type: basic
+  front: sorted() vs list.sort()?
+  back: sorted() returns a new list (any iterable); list.sort() sorts in place and returns None. Both are stable Timsort, O(n log n).

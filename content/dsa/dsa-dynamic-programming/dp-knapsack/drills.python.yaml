@@ -1,0 +1,18 @@
+- id: dp-knapsack:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    cost, value = [2, 3, 4], [3, 4, 5]
+    W = 5
+    once = [0] * (W + 1)
+    many = [0] * (W + 1)
+    for c, v in zip(cost, value):
+        for w in range(W, c - 1, -1):
+            once[w] = max(once[w], once[w - c] + v)
+        for w in range(c, W + 1):
+            many[w] = max(many[w], many[w - c] + v)
+    print(once[W], many[W])
+  answer: "7 7\n"
+  explanation: >-
+    Once: items 1 and 2 (cost 5, value 7). Unbounded: two copies of item 1 cost 4 for value 6, and 2 + 3 still gives 7,
+    so repeats don't help here.

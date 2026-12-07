@@ -1,0 +1,15 @@
+- id: binary-search-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    n, lo, hi = 50, 0, 51          # smallest x with x * x >= n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if mid * mid >= n:
+            hi = mid
+        else:
+            lo = mid + 1
+    print(lo)
+  answer: "8\n"
+  explanation: >-
+    7 × 7 = 49 < 50 and 8 × 8 = 64 >= 50, so the first x with x² >= 50 is 8.

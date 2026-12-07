@@ -1,0 +1,11 @@
+- id: sorted-triples:count-code
+  type: code-recall
+  front: For fixed i in sorted a, count pairs l < r after i with a[i] + a[l] + a[r] <= x.
+  back: |
+    l, r = i + 1, n - 1
+    while l < r:
+        if a[i] + a[l] + a[r] <= x:
+            count += r - l
+            l += 1
+        else:
+            r -= 1

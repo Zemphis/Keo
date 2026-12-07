@@ -1,0 +1,8 @@
+- id: hashing-internals:two-strategies
+  type: basic
+  front: Name the two main ways hash tables resolve collisions. Which one does CPython's dict use?
+  back: Separate chaining (a list per bucket, as in Java's HashMap) and open addressing (probe for another slot). CPython's dict and set use open addressing.
+- id: hashing-internals:pack-pair
+  type: basic
+  front: How do you make your own class usable as a dict key or set member?
+  back: Define __eq__ and __hash__ from the same fields (e.g. return hash((self.row, self.col))), or use @dataclass(frozen=True). Equal objects must have equal hashes.

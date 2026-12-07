@@ -1,0 +1,12 @@
+- id: backtracking:combo-code
+  type: code-recall
+  front: Generate all size-k combinations of 0..n-1 with backtracking (inner function go(start)).
+  back: |
+    def go(start):
+        if len(cur) == k:
+            out.append(cur[:])
+            return
+        for i in range(start, n):
+            cur.append(i)
+            go(i + 1)
+            cur.pop()

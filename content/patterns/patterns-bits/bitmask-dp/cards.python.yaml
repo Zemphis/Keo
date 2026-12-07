@@ -1,0 +1,8 @@
+- id: bitmask-dp:assign
+  type: code-recall
+  front: The assignment DP transition over masks.
+  back: |
+    k = mask.bit_count()
+    for j in range(n):
+        if not mask >> j & 1:
+            dp[mask | 1 << j] = min(dp[mask | 1 << j], dp[mask] + cost[k][j])

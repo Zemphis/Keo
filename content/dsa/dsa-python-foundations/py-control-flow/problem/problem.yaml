@@ -1,0 +1,16 @@
+id: steady-digits
+title: Steady numbers
+difficulty: easy
+tags: [loops, math]
+signature:
+  function: countSteady
+  returns: int
+  params:
+    - { name: nums, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Write a helper that decides whether one number is steady, then count the numbers it accepts.
+  - '`x % 10` is the last digit and `x // 10` drops it. Walking from the right, each digit must be at least the one to its left: going right to left, digits never increase.'
+  - "Keep `last = x % 10`, then while `x >= 10`: set `x //= 10` and `d = x % 10`; if `d > last` the number isn't steady; otherwise `last = d`."

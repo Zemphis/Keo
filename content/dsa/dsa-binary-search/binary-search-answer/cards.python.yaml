@@ -1,0 +1,11 @@
+- id: binary-search-answer:first-true
+  type: code-recall
+  front: Find the smallest x in [lo, hi] with feasible(x) true.
+  back: |
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if feasible(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo

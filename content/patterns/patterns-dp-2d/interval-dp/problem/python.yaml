@@ -1,0 +1,5 @@
+hints:
+  - Think about the very last merge. It joins one pile made from a left range with one pile made from a right range.
+  - Let cost[l][r] be the cheapest way to merge piles l..r into one. The last merge splits the range at some k and costs
+    the total weight of l..r.
+  - Fill cost[l][r] by increasing length, trying every k, and use prefix sums for range totals.

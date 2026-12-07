@@ -1,0 +1,25 @@
+- id: fewest-hops:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    n = 6
+    links = [(0, 1), (1, 2), (0, 3), (3, 4), (4, 2)]
+    adj = [[] for _ in range(n)]
+    for a, b in links:
+        adj[a].append(b)
+        adj[b].append(a)
+    dist = [-1] * n
+    dist[0] = 0
+    q = deque([0])
+    while q:
+        u = q.popleft()
+        for v in adj[u]:
+            if dist[v] == -1:
+                dist[v] = dist[u] + 1
+                q.append(v)
+    print(*dist)
+  answer: "0 1 2 1 2 -1\n"
+  explanation: >-
+    1 and 3 are one hop away; 2 and 4 two hops; node 5 has no links.

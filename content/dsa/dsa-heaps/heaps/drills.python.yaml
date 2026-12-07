@@ -1,0 +1,22 @@
+- id: heaps:default
+  type: mcq
+  prompt: After `heappush(h, 3)`, `heappush(h, 9)` and `heappush(h, 1)` on an empty list `h`, what is `h[0]`?
+  choices: ['1', '3', '9', 'It depends on insertion order']
+  answer: 0
+  explanation: >-
+    `heapq` maintains a min-heap, so the smallest value is always at index 0. For a max-heap, push negated values.
+- id: heaps:topk-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    best = []
+    for x in [4, 10, 1, 7, 3, 9]:
+        heapq.heappush(best, x)
+        if len(best) > 3:
+            heapq.heappop(best)
+    print(best[0], len(best))
+  answer: "7 3\n"
+  explanation: >-
+    The heap keeps the 3 largest values (7, 9, 10). Its top, the smallest of them, is the 3rd largest overall: 7.

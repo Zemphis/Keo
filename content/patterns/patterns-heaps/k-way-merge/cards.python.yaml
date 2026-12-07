@@ -1,0 +1,9 @@
+- id: k-way-merge:loop
+  type: code-recall
+  front: Core loop of a k-way merge with a min-heap of (value, source, index).
+  back: |
+    while pq:
+        v, s, i = heapq.heappop(pq)
+        out.append(v)
+        if i + 1 < len(src[s]):
+            heapq.heappush(pq, (src[s][i + 1], s, i + 1))

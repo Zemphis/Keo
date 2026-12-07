@@ -1,0 +1,22 @@
+- id: count-groups:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    n = 6
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            x = parent[x]
+        return x
+
+    groups = n
+    for u, v in [(0, 1), (2, 3), (1, 0), (4, 4)]:
+        a, b = find(u), find(v)
+        if a != b:
+            parent[a] = b
+            groups -= 1
+    print(groups)
+  answer: "4\n"
+  explanation: >-
+    Only 0-1 and 2-3 merge anything: 6 − 2 = 4 groups.

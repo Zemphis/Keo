@@ -1,0 +1,42 @@
+- id: heap-pattern:size-k
+  type: mcq
+  prompt: To keep the k largest values of a stream, which heap do you use?
+  choices: [A max-heap of all values, A min-heap of size k, A max-heap of size k, A sorted list]
+  answer: 1
+  explanation: >-
+    The min-heap's top is the smallest of the current top k, exactly the one to evict when a larger value arrives.
+- id: heap-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    rows = [[1, 4, 9], [2, 3], [5]]
+    pq = [(rows[r][0], r, 0) for r in range(len(rows))]
+    heapq.heapify(pq)
+    out = []
+    while pq:
+        v, r, i = heapq.heappop(pq)
+        out.append(v)
+        if i + 1 < len(rows[r]):
+            heapq.heappush(pq, (rows[r][i + 1], r, i + 1))
+    print(*out)
+  answer: "1 2 3 4 5 9\n"
+  explanation: >-
+    The heap always holds the current head of each row, so values come out in sorted order.
+- id: heap-pattern:lazy
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Since heapq can't remove arbitrary elements, a common workaround is ___ deletion - discarding stale entries when
+    they reach the top.
+  blanks: [[lazy]]
+  explanation: >-
+    Record which entries are stale and pop them only when they surface.
+- id: heap-pattern:not-heap
+  type: mcq
+  prompt: You need, repeatedly, the smallest stored value that is at least x, with insertions and deletions. What fits best?
+  choices: [A min-heap, A max-heap, A sorted list with bisect, A stack]
+  answer: 2
+  explanation: >-
+    Heaps only expose the top. A sorted list answers bisect_left queries in O(log n); its inserts and deletes cost O(n),
+    which is fine up to about 10^5 items.

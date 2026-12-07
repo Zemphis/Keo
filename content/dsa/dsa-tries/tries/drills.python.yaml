@@ -1,0 +1,27 @@
+- id: tries:predict
+  type: predict-output
+  prompt: This trie counts how many words pass through each node. What does it print?
+  code: |
+    root = {}
+
+    def insert(w):
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {"#": 0})
+            node["#"] += 1
+
+    def count(p):
+        node = root
+        for ch in p:
+            if ch not in node:
+                return 0
+            node = node[ch]
+        return node["#"]
+
+    for w in ["sea", "seal", "see", "tea"]:
+        insert(w)
+    print(count("se"), count("sea"), count("t"), count("x"))
+  answer: "3 2 1 0\n"
+  explanation: >-
+    "se" is a prefix of sea, seal and see; "sea" of sea and seal; "t" of tea; no word starts with x. Each node is a dict
+    of children plus a "#" count of the words passing through it.

@@ -1,0 +1,25 @@
+- id: union-find-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    parent = list(range(6))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    groups, first_cycle = 6, -1
+    for i, (u, v) in enumerate([(0, 1), (1, 2), (3, 4), (2, 0), (4, 5)]):
+        a, b = find(u), find(v)
+        if a == b:
+            if first_cycle == -1:
+                first_cycle = i
+            continue
+        parent[a] = b
+        groups -= 1
+    print(groups, first_cycle)
+  answer: "2 3\n"
+  explanation: >-
+    Edge 3 (2-0) joins two vertices already connected through 1, closing a cycle. The rest merge {0, 1, 2} and {3, 4, 5}.

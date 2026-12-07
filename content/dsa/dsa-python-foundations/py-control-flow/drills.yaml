@@ -1,0 +1,87 @@
+- id: py-control-flow:loops
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    total = 0
+    for i in range(1, 11):
+        if i % 3 == 0:
+            continue
+        if i > 8:
+            break
+        total += i
+    print(total)
+  answer: "27\n"
+  explanation: >-
+    It adds 1, 2, 4, 5, 7 and 8 (skipping 3 and 6). At 9 it continues (a multiple of 3), and at 10 it breaks.
+- id: py-control-flow:range
+  type: mcq
+  prompt: Which numbers does `range(2, 10, 3)` produce?
+  choices: ['2, 5, 8', '2, 5, 8, 11', '2, 3, 4, ..., 9', '3, 6, 9']
+  answer: 0
+  explanation: >-
+    Start at 2, step by 3, and stop before reaching 10. The stop value is never included.
+- id: py-control-flow:arguments
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def rebind(x):
+        x = x * 2
+
+    def mutate(nums):
+        nums.append(len(nums))
+
+    a = 5
+    items = [7, 8]
+    rebind(a)
+    mutate(items)
+    print(a, items)
+  answer: "5 [7, 8, 2]\n"
+  explanation: >-
+    Rebinding a parameter only changes the function's own name. Appending changes the one list that both `items` and
+    `nums` refer to.
+- id: py-control-flow:truthy
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    for value in [0, 3, "", "0", [], [0], None]:
+        print("T" if value else "F", end="")
+    print()
+  answer: "FTFTFTF\n"
+  explanation: >-
+    0, the empty string, the empty list and None are false. The string "0" and the list [0] aren't empty, so they're
+    true.
+- id: py-control-flow:digits
+  type: order-lines
+  prompt: Put the lines in order so the function returns how many digits `x` (at least 1) has.
+  lines:
+    - 'def count_digits(x):'
+    - '    digits = 0'
+    - '    while x > 0:'
+    - '        x //= 10'
+    - '        digits += 1'
+    - '    return digits'
+  explanation: >-
+    Each pass removes the last digit with `//= 10` and counts it; the loop stops when no digits are left.
+- id: py-control-flow:tuple-return
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def stats(nums):
+        return min(nums), max(nums), sum(nums) / len(nums)
+
+    lo, hi, mean = stats([4, 1, 7])
+    print(lo, hi, mean)
+  answer: "1 7 4.0\n"
+  explanation: >-
+    The function returns a tuple of three values, which the assignment unpacks into three names. `/` gives a float.
+- id: py-control-flow:chained
+  type: mcq
+  prompt: What does `0 <= i < n` mean in Python?
+  choices:
+    - '`(0 <= i) < n`, comparing a bool with n'
+    - '`0 <= i and i < n`'
+    - A syntax error
+    - '`0 <= i or i < n`'
+  answer: 1
+  explanation: >-
+    Python chains comparisons, so this reads like maths: i is at least 0 and less than n.

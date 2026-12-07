@@ -1,0 +1,7 @@
+hints:
+  - Accepting the best-paying request first can block two requests that together pay more. Think in terms of accepting
+    or rejecting each request.
+  - Sort requests by end time. Let best[i] be the most you can earn from the first i requests. If you accept request i,
+    the only other requests you can keep are the ones that end by the time it starts - a prefix of the sorted list.
+  - best[i] = max(best[i - 1], best[p] + pay_i), where p = number of requests with end <= start_i, found with
+    bisect_right on the sorted end times.

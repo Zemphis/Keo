@@ -1,0 +1,4 @@
+- id: testing-your-code:hot-spots
+  type: basic
+  front: Name five bug hot spots to check in Python code.
+  back: Loop bounds (range ends), recursion base cases, / versus //, empty containers (a[0], max of []), and mutation or aliasing (changing a list while looping, [[0] * m] * n, storing path instead of path[:]).

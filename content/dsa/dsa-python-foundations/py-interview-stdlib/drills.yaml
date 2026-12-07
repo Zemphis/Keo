@@ -1,0 +1,72 @@
+- id: py-interview-stdlib:heap
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    heap = []
+    for x in [5, 1, 8, 3]:
+        heapq.heappush(heap, -x)
+    print(-heapq.heappop(heap), -heap[0])
+  answer: "8 5\n"
+  explanation: >-
+    Pushing negated values turns the min-heap into a max-heap: the first pop gives -8 (so 8), and then the smallest
+    left is -5.
+- id: py-interview-stdlib:counter
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import Counter
+
+    c = Counter("banana")
+    print(c["a"], c["z"], c.most_common(1))
+  answer: "3 0 [('a', 3)]\n"
+  explanation: >-
+    Counter counts each letter; a missing key reads as 0 rather than raising KeyError. `most_common(1)` lists the top
+    item with its count.
+- id: py-interview-stdlib:bisect
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import bisect
+
+    a = [2, 4, 4, 4, 9]
+    print(bisect.bisect_left(a, 4), bisect.bisect_right(a, 4), bisect.bisect_left(a, 5))
+  answer: "1 4 4\n"
+  explanation: >-
+    `bisect_left` gives the first position where 4 could go (before the first 4); `bisect_right` the position just
+    after the last 4. 5 would go before 9, at index 4.
+- id: py-interview-stdlib:deque
+  type: mcq
+  prompt: Why use `collections.deque` rather than a list as a BFS queue?
+  choices:
+    - Lists can't hold node ids
+    - '`list.pop(0)` is O(n) because every item shifts; `deque.popleft()` is O(1)'
+    - Deques are sorted
+    - Deques use less memory per item
+  answer: 1
+  explanation: >-
+    A list is an array, so removing from the front moves everything after it. A deque is O(1) at both ends.
+- id: py-interview-stdlib:defaultdict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import defaultdict
+
+    groups = defaultdict(list)
+    for w in ["ox", "cat", "ant", "be"]:
+        groups[len(w)].append(w)
+    print(dict(groups), len(groups[5]), len(groups))
+  answer: "{2: ['ox', 'be'], 3: ['cat', 'ant']} 0 3\n"
+  explanation: >-
+    Each missing key starts as an empty list. Note that just reading `groups[5]` creates that key, so there are 3 keys
+    afterwards.
+- id: py-interview-stdlib:heap-cost
+  type: complexity-pick
+  prompt: What is the time of pushing n items onto a heap one by one, then popping them all?
+  measure: time
+  choices: ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)']
+  answer: 1
+  explanation: >-
+    Each push and pop is O(log n), and there are 2n of them. (heapify builds a heap in O(n), but the pops still cost
+    O(n log n).)

@@ -1,0 +1,10 @@
+- id: negative-weights:k-edges
+  type: code-recall
+  front: Cheapest paths from src with at most k edges (Bellman-Ford rounds).
+  back: |
+    for _ in range(k):
+        nxt = dist[:]
+        for u, v, w in edges:
+            if dist[u] + w < nxt[v]:
+                nxt[v] = dist[u] + w
+        dist = nxt

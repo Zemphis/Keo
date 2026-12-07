@@ -1,0 +1,27 @@
+- id: offline-queries:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    parent = list(range(4))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    edges = sorted([(0, 1, 2), (1, 2, 5), (2, 3, 3)], key=lambda e: e[2])
+    qs = [(0, 2, 4), (0, 3, 10), (2, 3, 3)]
+    order = sorted(range(3), key=lambda i: qs[i][2])
+    ans = [0] * 3
+    e = 0
+    for qi in order:
+        while e < len(edges) and edges[e][2] <= qs[qi][2]:
+            parent[find(edges[e][0])] = find(edges[e][1])
+            e += 1
+        ans[qi] = int(find(qs[qi][0]) == find(qs[qi][1]))
+    print(*ans, sep="")
+  answer: "011\n"
+  explanation: >-
+    With threshold 4, 0 and 2 are only linked through the weight-5 edge: no. With 10, everything is joined. With 3, the
+    edge 2-3 (weight 3) is allowed: yes. Answers come out in the original query order.

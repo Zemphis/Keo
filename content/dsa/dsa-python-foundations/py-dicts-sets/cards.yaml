@@ -1,0 +1,26 @@
+- id: py-dicts-sets:count-pattern
+  type: code-recall
+  front: Count how many times each word in `words` appears, with a plain dict.
+  back: |
+    counts = {}
+    for w in words:
+        counts[w] = counts.get(w, 0) + 1
+- id: py-dicts-sets:keyerror
+  type: basic
+  front: How does reading a missing key differ between Python's `d[k]` and C++'s `map[k]`?
+  back: Python raises KeyError and adds nothing. C++ inserts a default value and returns it.
+- id: py-dicts-sets:order
+  type: cloze
+  text: Iterating over a dict visits keys in {{insertion}} order; a set has {{no reliable}} order.
+- id: py-dicts-sets:hashable-keys
+  type: basic
+  front: Why can't a list be a dict key, and what do you use instead?
+  back: Keys must be hashable (unchangeable) and lists can change. Convert it to a tuple, e.g. `tuple(sorted(word))`.
+- id: py-dicts-sets:empty-set
+  type: basic
+  front: How do you write an empty set?
+  back: '`set()`. `{}` is an empty dict.'
+- id: py-dicts-sets:membership
+  type: basic
+  front: 'Average time of `x in s` when `s` is a set, and when it is a list of n items?'
+  back: O(1) for a set (a hash lookup), O(n) for a list (a scan).

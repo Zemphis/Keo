@@ -1,0 +1,61 @@
+- id: binary-search:overflow
+  type: mcq
+  prompt: In Python, why write `mid = (lo + hi) // 2` rather than `(lo + hi) / 2`?
+  choices:
+    - It is faster
+    - "`/` gives a float, and a float can't be used as a list index"
+    - It rounds up
+    - It works on unsorted data
+  answer: 1
+  explanation: >-
+    `/` is true division and always returns a float. `//` floors to an int. (Overflow, the C++ concern, can't happen
+    with Python ints.)
+- id: binary-search:bounds-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import bisect
+
+    a = [1, 3, 3, 3, 5, 8]
+    lo = bisect.bisect_left(a, 3)
+    hi = bisect.bisect_right(a, 3)
+    missing = bisect.bisect_left(a, 6)
+    print(lo, hi, hi - lo, missing)
+  answer: "1 4 3 5\n"
+  explanation: >-
+    The first 3 is at index 1 and the first value > 3 is at index 4, so there are 3 threes. The first value >= 6 is
+    8, at index 5.
+- id: binary-search:lower-def
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: bisect.bisect_left(a, x) returns the index of the first item that is ___ x.
+  blanks: [['>=', not less than, greater than or equal to]]
+  explanation: >-
+    `bisect_left` is the lower bound: the first position where `x` could be inserted keeping the list sorted, before
+    any equal items. `bisect_right` goes after them.
+- id: binary-search:order
+  type: order-lines
+  prompt: Put the lines of the first-index-with-a[i]>=x search in order.
+  lines:
+    - 'lo, hi = 0, len(a)'
+    - 'while lo < hi:'
+    - '    mid = (lo + hi) // 2'
+    - '    if a[mid] >= x:'
+    - '        hi = mid'
+    - '    else:'
+    - '        lo = mid + 1'
+    - 'return lo'
+  explanation: >-
+    `hi = len(a)` allows "none qualify". The side that might hold the answer keeps `mid`; the other side discards it.
+- id: binary-search:set
+  type: mcq
+  prompt: You keep values in a `set` and now need "the smallest value >= x" many times. What works in $O(\log n)$ per query?
+  choices:
+    - 'bisect.bisect_left(s, x)'
+    - 'Keep a sorted list of the values and use bisect on it'
+    - 'min(v for v in s if v >= x)'
+    - 'Sets support s.lower_bound(x)'
+  answer: 1
+  explanation: >-
+    A set has no order, so bisect can't search it (and has no `lower_bound`). The generator expression is $O(n)$ per
+    query. A sorted list plus `bisect` is $O(\log n)$.

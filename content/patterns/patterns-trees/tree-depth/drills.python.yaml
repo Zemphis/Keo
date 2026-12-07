@@ -1,0 +1,40 @@
+- id: tree-depth:empty
+  type: mcq
+  prompt: In a bottom-up subtree-size function, what should the empty tree return?
+  choices: ['-1', '0', '1', 'float("-inf")']
+  answer: 1
+  explanation: >-
+    An empty subtree has no nodes, so size(u) = 1 + size(left) + size(right) works out naturally.
+- id: tree-depth:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    vals = [1, -5, 4, 2, 3]
+    left = [1, 3, -1, -1, -1]
+    right = [2, 4, -1, -1, -1]
+    best = float("-inf")
+
+    def total(u):
+        global best
+        if u == -1:
+            return 0
+        s = vals[u] + total(left[u]) + total(right[u])
+        best = max(best, s)
+        return s
+
+    print(total(0), best)
+  answer: "5 5\n"
+  explanation: >-
+    Subtree sums: the leaves 2 and 3, node −5 gives 0, node 4 gives 4, and the root 1 + 0 + 4 = 5, which is also the
+    largest.
+- id: tree-depth:init
+  type: mcq
+  prompt: Why initialise the running maximum to float("-inf") rather than 0?
+  choices:
+    - It is faster
+    - If every subtree sum is negative, starting at 0 would report 0, which isn't any subtree's sum
+    - -inf avoids overflow
+    - Python requires it
+  answer: 1
+  explanation: >-
+    The answer must be an actual subtree sum; with all-negative values it is negative.

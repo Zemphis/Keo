@@ -1,0 +1,29 @@
+- id: interval-dp:order
+  type: order-lines
+  prompt: Put the interval DP loops in the right order.
+  lines:
+    - 'for length in range(2, n + 1):'
+    - '    for l in range(n - length + 1):'
+    - '        for k in range(l, l + length - 1):'
+    - '            best = min(best, dp[l][k] + dp[k + 1][l + length - 1])'
+  explanation: >-
+    Length outermost, then the left end, then the split point.
+- id: interval-dp:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    p = [1, 5, 2]
+    n = len(p)
+    pre = [0] * (n + 1)
+    for i in range(n):
+        pre[i + 1] = pre[i] + p[i]
+    dp = [[0] * n for _ in range(n)]
+    for length in range(2, n + 1):
+        for l in range(n - length + 1):
+            r = l + length - 1
+            best = min(dp[l][k] + dp[k + 1][r] for k in range(l, r))
+            dp[l][r] = best + pre[r + 1] - pre[l]
+    print(dp[0][n - 1])
+  answer: "14\n"
+  explanation: >-
+    Merging 1 and 5 first costs 6 + 8 = 14; merging 5 and 2 first costs 7 + 8 = 15.

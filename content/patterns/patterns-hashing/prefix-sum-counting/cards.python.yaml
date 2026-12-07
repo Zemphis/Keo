@@ -1,0 +1,3 @@
+- id: prefix-sum-counting:mod-norm
+  type: cloze
+  text: In Python, prefix % k is already in {{[0, k)}} for positive k, so negative prefixes need no fix (C++ needs ((x % k) + k) % k).

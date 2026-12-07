@@ -1,0 +1,19 @@
+- id: py-errors-debugging:traceback
+  type: cloze
+  text: 'Read a Python traceback from the {{bottom}}: the last line names the {{error and its message}}, and the frames above show where it happened.'
+- id: py-errors-debugging:syntax-vs-runtime
+  type: basic
+  front: When does Python report a SyntaxError, compared with a NameError?
+  back: SyntaxError before any line runs (the whole file is parsed first). NameError only when the line with the bad name runs.
+- id: py-errors-debugging:hidden-on
+  type: basic
+  front: Name four operations that hide an O(n) cost inside a Python loop.
+  back: '`x in list`, `list.pop(0)` / `insert(0, x)`, slicing (`nums[i:]`), and `string += piece`.'
+- id: py-errors-debugging:mutate-loop
+  type: basic
+  front: Why is removing items from a list while looping over it a bug?
+  back: The items after each removal shift left while the loop moves on, so items get skipped. Loop over a copy or build a new list.
+- id: py-errors-debugging:speed
+  type: basic
+  front: Roughly how much slower is Python than C++, and what does that mean for solutions?
+  back: About 10 to 50 times. An O(n²) solution that just passes in C++ for n = 10^5 will time out; aim for O(n log n) or better.

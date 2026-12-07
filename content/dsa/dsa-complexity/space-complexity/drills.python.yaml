@@ -1,0 +1,103 @@
+- id: space-complexity:auxiliary
+  type: mcq
+  prompt: A function finds the maximum of a list of $n$ ints using one variable. What is its auxiliary space?
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 0
+  explanation: >-
+    Auxiliary space ignores the input. The function keeps a single running maximum, so it uses constant extra memory.
+    $O(n)$ would be the total space including the input.
+- id: space-complexity:by-value
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: '`nums[1:]` on a list of n elements ___ the elements after the first, so it costs O(n) extra space; passing `nums` itself to a function does not.'
+  blanks: [[copies]]
+  explanation: >-
+    A slice is a new list holding the selected items. Passing a list as an argument passes a reference to the same
+    list, with no copy.
+- id: space-complexity:recursion
+  type: complexity-pick
+  prompt: What is the space complexity of `count_down(n)`?
+  measure: space
+  code: |
+    def count_down(n):
+        if n == 0:
+            return
+        count_down(n - 1)
+  choices: [O(1), O(log n), O(n), O(n^2)]
+  answer: 2
+  explanation: >-
+    It allocates nothing, but $n$ stack frames are alive at the deepest point of the recursion, so it uses $O(n)$
+    space. The loop version would be $O(1)$.
+- id: space-complexity:fib-space
+  type: complexity-pick
+  prompt: Naive recursive Fibonacci makes about $2^n$ calls. What is its space complexity?
+  measure: space
+  code: |
+    def fib(n):
+        if n < 2:
+            return n
+        return fib(n - 1) + fib(n - 2)
+  choices: [O(1), O(n), O(2^n), O(n^2)]
+  answer: 1
+  explanation: >-
+    Space counts what is alive at once. The deepest chain of calls is about $n$ long, and finished calls free their
+    frames, so space is $O(n)$ even though time is exponential.
+- id: space-complexity:depth
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    deepest = 0
+
+    def walk(n, depth):
+        global deepest
+        deepest = max(deepest, depth)
+        if n <= 1:
+            return
+        walk(n // 2, depth + 1)
+        walk(n // 2, depth + 1)
+
+    walk(16, 1)
+    print(deepest)
+  answer: "5\n"
+  explanation: >-
+    $n$ halves on each level: 16, 8, 4, 2, 1 is five levels, so at most 5 frames of `walk` are alive at once. The
+    function makes 31 calls in total, but its stack space is $O(\log n)$.
+- id: space-complexity:in-place
+  type: mcq
+  prompt: A problem says "use O(1) extra space". Which approach is allowed?
+  choices:
+    - Make a sorted copy with sorted() and scan it
+    - Store seen values in a set
+    - Swap elements within the input list using two indices
+    - Recurse once per element
+  answer: 2
+  explanation: >-
+    Swapping in place uses a few index variables. A copy and a set both grow with $n$, and recursion per element
+    uses $O(n)$ stack space.
+- id: space-complexity:trade
+  type: mcq
+  prompt: >-
+    You must detect duplicates in a list you are allowed to modify, using as little extra memory as possible. Which
+    approach fits?
+  choices:
+    - Set of seen values, O(n) time
+    - Sort in place with nums.sort(), then compare neighbours
+    - Make a sorted copy with sorted()
+    - Build a frequency dict
+  answer: 1
+  explanation: >-
+    Sorting in place and comparing neighbours costs $O(n \log n)$ time with no new container. The hash-based options
+    are faster but use $O(n)$ extra space, and `sorted()` makes a full copy.
+- id: space-complexity:prefix-strings
+  type: complexity-pick
+  prompt: What is the space used by `parts` after this loop?
+  measure: space
+  code: |
+    parts = []
+    for i in range(1, len(s) + 1):
+        parts.append(s[:i])
+  choices: [O(n), O(n log n), O(n^2), O(1)]
+  answer: 2
+  explanation: >-
+    Each slice is a new string. The stored prefixes have lengths $1 + 2 + \dots + n = n(n+1)/2$, so they hold
+    $O(n^2)$ characters in total.

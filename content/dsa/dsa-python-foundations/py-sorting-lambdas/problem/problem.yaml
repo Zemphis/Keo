@@ -1,0 +1,18 @@
+id: race-ranking
+title: Race ranking
+difficulty: easy
+tags: [sorting]
+signature:
+  function: rankRunners
+  returns: vector<string>
+  params:
+    - { name: names, type: vector<string> }
+    - { name: times, type: vector<int> }
+    - { name: penalties, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Work out each runner's total time first. Then this is a sort with three rules, one after another.
+  - A tuple key compares its parts in order, so one key can hold all three rules. The three lists line up by index, so sort the indices (or zip the lists together).
+  - '`order = sorted(range(len(names)), key=lambda i: (times[i] + 20 * penalties[i], penalties[i], names[i]))`, then return the names in that order.'

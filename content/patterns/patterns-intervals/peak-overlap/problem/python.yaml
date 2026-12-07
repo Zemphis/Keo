@@ -1,0 +1,6 @@
+hints:
+  - The number of chairs in use only changes when a meeting starts or ends.
+  - Make two events per meeting - its start adds its chairs, its end removes them - sort events by time, and keep a
+    running total.
+  - At equal times, process ends before starts (a meeting ending at t frees its chairs for one starting at t). Sorting
+    {time, change} pairs does that because negative changes sort first. Track the maximum total.

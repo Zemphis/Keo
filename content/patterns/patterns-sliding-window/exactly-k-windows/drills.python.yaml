@@ -1,0 +1,40 @@
+- id: exactly-k-windows:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import defaultdict
+
+    def at_most(a, K):
+        if K < 0:
+            return 0
+        count = defaultdict(int)
+        distinct = l = total = 0
+        for r, x in enumerate(a):
+            if count[x] == 0:
+                distinct += 1
+            count[x] += 1
+            while distinct > K:
+                count[a[l]] -= 1
+                if count[a[l]] == 0:
+                    distinct -= 1
+                l += 1
+            total += r - l + 1
+        return total
+
+    a = [1, 2, 1, 2]
+    print(at_most(a, 2), at_most(a, 1), at_most(a, 2) - at_most(a, 1))
+  answer: "10 4 6\n"
+  explanation: >-
+    All 10 subarrays have at most 2 distinct values; only the 4 single items have at most 1 (no two neighbours are
+    equal). So 6 subarrays have exactly 2.
+- id: exactly-k-windows:result-type
+  type: mcq
+  prompt: With $n = 10^5$, how many windows can there be, and does Python need anything special to count them?
+  choices:
+    - About 10^5; no
+    - About 5 × 10^9; no, Python ints are exact (C++ would need long long)
+    - About 5 × 10^9; yes, use float
+    - About 10^10; yes, Python ints overflow
+  answer: 1
+  explanation: >-
+    There can be up to $n(n+1)/2 \approx 5 \times 10^9$ windows, beyond a 32-bit int, but Python's ints grow as needed.

@@ -1,0 +1,35 @@
+- id: two-heaps:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    low, high, out = [], [], []        # low holds negatives
+    for x in [5, 2, 9, 1]:
+        if not low or x <= -low[0]:
+            heapq.heappush(low, -x)
+        else:
+            heapq.heappush(high, x)
+        if len(low) > len(high) + 1:
+            heapq.heappush(high, -heapq.heappop(low))
+        elif len(high) > len(low):
+            heapq.heappush(low, -heapq.heappop(high))
+        if (len(low) + len(high)) % 2:
+            out.append(-low[0])
+        else:
+            out.append((-low[0] + high[0]) / 2)
+    print(*out)
+  answer: "5 3.5 5 3.5\n"
+  explanation: >-
+    Medians of {5}, {2, 5}, {2, 5, 9} and {1, 2, 5, 9} are 5, 3.5, 5 and 3.5.
+- id: two-heaps:overflow
+  type: mcq
+  prompt: In Python, why compute an even median as `(a + b) / 2` rather than `(a + b) // 2`?
+  choices:
+    - It is faster
+    - '`//` floors, so 7 // 2 is 3 and the .5 is lost'
+    - heapq requires floats
+    - It isn't necessary
+  answer: 1
+  explanation: >-
+    Python integers can't overflow, so the only trap is the division: `/` gives 3.5, `//` gives 3.

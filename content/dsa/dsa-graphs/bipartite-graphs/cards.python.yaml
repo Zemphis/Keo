@@ -1,0 +1,9 @@
+- id: bipartite-graphs:test-code
+  type: code-recall
+  front: Inside a BFS, the colouring step for neighbour v of u (color = -1 means uncoloured).
+  back: |
+    if color[v] == -1:
+        color[v] = 1 - color[u]
+        q.append(v)
+    elif color[v] == color[u]:
+        return False

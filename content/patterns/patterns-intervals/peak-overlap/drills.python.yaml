@@ -1,0 +1,19 @@
+- id: peak-overlap:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    m = [(0, 30, 4), (5, 10, 2), (15, 20, 3), (20, 25, 6)]
+    ev = []
+    for s, e, w in m:
+        ev.append((s, w))
+        ev.append((e, -w))
+    ev.sort()
+    cur = peak = 0
+    for t, d in ev:
+        cur += d
+        peak = max(peak, cur)
+    print(peak)
+  answer: "10\n"
+  explanation: >-
+    During [20, 25) the 4-chair and 6-chair meetings overlap: 10. At time 20 the 3-chair meeting ends before the 6-chair one
+    starts.

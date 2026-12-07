@@ -1,0 +1,26 @@
+- id: can-finish:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    n = 4
+    prereq = [(0, 1), (1, 2), (2, 1)]
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for a, b in prereq:
+        adj[a].append(b)
+        indeg[b] += 1
+    q = deque(v for v in range(n) if indeg[v] == 0)
+    done = 0
+    while q:
+        u = q.popleft()
+        done += 1
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    print(done, done == n)
+  answer: "2 False\n"
+  explanation: >-
+    Tasks 0 and 3 finish. Tasks 1 and 2 depend on each other, so the answer is "not possible".

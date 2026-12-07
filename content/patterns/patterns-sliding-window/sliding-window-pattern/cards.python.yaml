@@ -1,0 +1,11 @@
+- id: sliding-window-pattern:template
+  type: code-recall
+  front: The variable-size window loop for "longest valid window".
+  back: |
+    l = 0
+    for r in range(n):
+        add(a[r])
+        while not valid():
+            remove(a[l])
+            l += 1
+        best = max(best, r - l + 1)

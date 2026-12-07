@@ -1,0 +1,22 @@
+- id: stacks:balanced-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def max_depth(s):
+        stack = []
+        best = 0
+        for c in s:
+            if c == "(":
+                stack.append(c)
+                best = max(best, len(stack))
+            else:
+                if not stack:
+                    return -1
+                stack.pop()
+        return best if not stack else -1
+
+    print(max_depth("(()(()))"), max_depth("())("))
+  answer: "3 -1\n"
+  explanation: >-
+    The first string nests three deep at "(()((". The second has a closer with nothing open at index 2, so it is
+    invalid.

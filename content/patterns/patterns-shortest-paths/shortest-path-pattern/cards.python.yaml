@@ -1,0 +1,5 @@
+- id: shortest-path-pattern:habits
+  type: basic
+  front: Three habits for shortest-path code?
+  back: Check edge direction (add both for two-way), use float("inf") for unreachable, and translate it to the problem's
+    value (often -1) before returning.

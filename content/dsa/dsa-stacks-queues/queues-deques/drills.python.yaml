@@ -1,0 +1,46 @@
+- id: queues-deques:fifo
+  type: mcq
+  prompt: You append 4, 8, 15 to a `deque` used as a queue, then call `popleft()` once. What is `q[0]`?
+  choices: ['4', '8', '15', 'The queue is empty']
+  answer: 1
+  explanation: >-
+    FIFO: 4 entered first and left first, so 8 is now at the front.
+- id: queues-deques:vector-front
+  type: complexity-pick
+  prompt: What does `nums.pop(0)` cost on a list of $n$ items?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 2
+  explanation: >-
+    Every remaining item shifts one place left. Using it as a queue pop makes $n$ pops cost $O(n^2)$; `deque.popleft()`
+    is $O(1)$.
+- id: queues-deques:window-max
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    a = [1, 3, -1, -3, 5, 3]
+    k = 3
+    dq = deque()
+    maxes = []
+    for i in range(len(a)):
+        while dq and a[dq[-1]] <= a[i]:
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - k:
+            dq.popleft()
+        if i >= k - 1:
+            maxes.append(a[dq[0]])
+    print(maxes)
+  answer: "[3, 3, 5, 5]\n"
+  explanation: >-
+    Windows [1, 3, -1], [3, -1, -3], [-1, -3, 5], [-3, 5, 3] have maxima 3, 3, 5, 5.
+- id: queues-deques:deque-ops
+  type: mcq
+  prompt: Which operation does `collections.deque` do in $O(1)$ but a `list` does not?
+  choices: [append, 'indexing d[i] in the middle', 'appendleft (adding at the front)', len]
+  answer: 2
+  explanation: >-
+    Inserting at the front of a list (`insert(0, x)`) shifts everything. A deque grows at both ends in constant time,
+    but indexing its middle is slower than a list's.

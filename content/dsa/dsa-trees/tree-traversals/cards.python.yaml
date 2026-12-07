@@ -1,0 +1,28 @@
+- id: tree-traversals:index-arrays
+  type: basic
+  front: How is a binary tree stored with index arrays?
+  back: vals[i] is node i's value; left[i] and right[i] are child indices or -1; node 0 is the root; an empty tree has empty lists.
+- id: tree-traversals:iter-preorder
+  type: code-recall
+  front: Iterative pre-order over a non-empty tree stored as left/right index lists.
+  back: |
+    stack = [0]
+    while stack:
+        u = stack.pop()
+        visit(u)
+        if right[u] != -1:
+            stack.append(right[u])
+        if left[u] != -1:
+            stack.append(left[u])
+- id: tree-traversals:iter-inorder
+  type: code-recall
+  front: Iterative in-order over a tree stored as left/right index lists (root 0).
+  back: |
+    stack, u = [], 0
+    while u != -1 or stack:
+        while u != -1:
+            stack.append(u)
+            u = left[u]
+        u = stack.pop()
+        visit(u)
+        u = right[u]

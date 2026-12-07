@@ -1,0 +1,20 @@
+- id: py-classes-references:assignment
+  type: cloze
+  text: 'Assignment in Python never {{copies}}: `b = a` makes b another name for {{the same object}}.'
+- id: py-classes-references:dataclass-gives
+  type: basic
+  front: What does `@dataclass` generate for you?
+  back: '`__init__` from the fields, a readable `__repr__` and field-by-field `__eq__`. `order=True` adds `<` etc.; `frozen=True` makes it immutable and hashable.'
+- id: py-classes-references:shallow-deep
+  type: basic
+  front: What is the difference between `grid[:]` and `copy.deepcopy(grid)` for a list of lists?
+  back: '`grid[:]` copies the outer list but shares the rows. `deepcopy` copies the rows (and everything inside) too.'
+- id: py-classes-references:snapshot
+  type: code-recall
+  front: In a backtracking function, save the current `path` list into `results` safely.
+  back: |
+    results.append(path[:])
+- id: py-classes-references:mutable-default
+  type: basic
+  front: Why is `def f(x, items=[])` a bug, and what's the fix?
+  back: 'The default list is made once and shared between calls. Use `items=None` and `if items is None: items = []` inside.'

@@ -1,0 +1,12 @@
+- id: balanced-trees:avl-vs-rb
+  type: basic
+  front: AVL vs red-black trees - height bound and update cost?
+  back: AVL - about 1.44 log n, more rotations. Red-black - about 2 log n, fewer rotations (used by C++'s std::map and Java's TreeMap).
+- id: balanced-trees:set-ops
+  type: basic
+  front: How do you get "first value >= x" and "first value > x" from a sorted Python list s?
+  back: s[bisect.bisect_left(s, x)] and s[bisect.bisect_right(s, x)], after checking the index is < len(s). Both O(log n).
+- id: balanced-trees:multiset-erase
+  type: basic
+  front: How do you remove one copy of x from a sorted list s that may hold duplicates?
+  back: i = bisect.bisect_left(s, x); if i < len(s) and s[i] == x, del s[i]. (s.remove(x) also removes just the first copy, but in O(n) from the front.)

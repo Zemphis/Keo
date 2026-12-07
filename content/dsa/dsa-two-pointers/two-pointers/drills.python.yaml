@@ -1,0 +1,55 @@
+- id: two-pointers:predict-compact
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [1, 1, 2, 3, 3, 3, 4]
+    write = 0
+    for read in range(len(a)):
+        if write == 0 or a[read] != a[write - 1]:
+            a[write] = a[read]
+            write += 1
+    del a[write:]
+    print(a)
+  answer: "[1, 2, 3, 4]\n"
+  explanation: >-
+    An item is kept only if it differs from the last kept one, which removes repeats from the sorted list. The tail is
+    cut off by `del a[write:]`.
+- id: two-pointers:palindrome
+  type: order-lines
+  prompt: Put the lines in order to check whether `s` is a palindrome.
+  lines:
+    - 'l, r = 0, len(s) - 1'
+    - 'while l < r:'
+    - '    if s[l] != s[r]:'
+    - '        return False'
+    - '    l += 1'
+    - '    r -= 1'
+    - 'return True'
+  explanation: >-
+    Compare the two ends and move both inward until they meet. (`s == s[::-1]` is shorter but builds a reversed copy.)
+- id: two-pointers:which-variant
+  type: mcq
+  prompt: You must remove all negative numbers from a list in place, keeping the order of the rest. Which variant fits?
+  choices:
+    - Opposite ends
+    - Read and write pointers moving left to right
+    - Binary search
+    - Sort first, then opposite ends
+  answer: 1
+  explanation: >-
+    Filtering while preserving order is a same-direction compaction. Opposite ends would scramble the order. (If a new
+    list is allowed, `[x for x in a if x >= 0]` is the idiomatic version.)
+- id: two-pointers:indices
+  type: mcq
+  prompt: >-
+    The input is unsorted and the problem asks for the **indices** of two values summing to a target. Is "sort, then
+    opposite ends" fine as is?
+  choices:
+    - Yes, always
+    - No; sorting loses the original indices unless you sort (value, index) pairs, and a dict gives O(n)
+    - No; two pointers never work on pairs
+    - Yes, because Python's sort is stable
+  answer: 1
+  explanation: >-
+    Sorting reorders items, so the positions you find are positions in the sorted copy. Keep the original indices
+    alongside the values (`sorted(range(n), key=nums.__getitem__)`), or use a dict instead.

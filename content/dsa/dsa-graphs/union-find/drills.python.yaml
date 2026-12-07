@@ -1,0 +1,25 @@
+- id: union-find:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    parent = list(range(6))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    groups = 6
+    counts = []
+    for p, q in [(0, 1), (2, 3), (1, 0), (3, 4), (0, 4)]:
+        a, b = find(p), find(q)
+        if a != b:
+            parent[a] = b
+            groups -= 1
+        counts.append(groups)
+    print(counts)
+  answer: "[5, 4, 4, 3, 2]\n"
+  explanation: >-
+    Each successful union removes one group. The third pair (1, 0) is already connected, so nothing changes. At the
+    end {0, 1, 2, 3, 4} and {5} remain.

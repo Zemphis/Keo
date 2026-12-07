@@ -1,0 +1,15 @@
+- id: non-comparison-sorts:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [3, 0, 2, 3, 1, 0]
+    count = [0] * 4
+    for x in a:
+        count[x] += 1
+    out = []
+    for v in range(4):
+        out += [v] * count[v]
+    print("".join(map(str, out)))
+  answer: "001233\n"
+  explanation: >-
+    The counts are 2, 1, 1, 2 for the values 0 to 3, and writing each value that many times gives the sorted list.

@@ -1,0 +1,26 @@
+- id: arrays-basics:vector-costs
+  type: basic
+  front: In a Python list, which operations are O(1) and which are O(n)?
+  back: O(1) (amortized for append) — indexing, append, pop(). O(n) — insert or pop near the front, `x in list`, index(), and slicing.
+- id: arrays-basics:push-back-cost
+  type: cloze
+  text: append is {{amortized O(1)}} because the list grows its capacity by a fixed fraction when it runs out of room.
+  extra: When you know the final size, build the list with [0] * n or a comprehension.
+- id: arrays-basics:size-unsigned
+  type: basic
+  front: In Python, what does nums[i - 1] read when i is 0?
+  back: The last item (nums[-1]). Negative indices count from the end, so the bug is silent; start neighbour loops at i = 1.
+- id: arrays-basics:concat
+  type: cloze
+  text: In a loop, collect string pieces in a {{list}} and finish with {{"".join(parts)}}, instead of s = s + part, which may copy the whole string each time.
+- id: arrays-basics:invalidation
+  type: basic
+  front: Why is removing items from a list inside `for x in nums:` a bug?
+  back: The later items shift left while the loop moves on, so some are skipped. Build a new list or loop over a copy.
+- id: arrays-basics:neighbours
+  type: code-recall
+  front: Loop over a list `nums` comparing each item with the one before it.
+  back: |
+    for i in range(1, len(nums)):
+        if nums[i] > nums[i - 1]:
+            ...

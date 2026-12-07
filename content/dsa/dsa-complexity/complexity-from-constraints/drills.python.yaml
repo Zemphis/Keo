@@ -1,0 +1,50 @@
+- id: complexity-from-constraints:ops-per-second
+  type: mcq
+  prompt: Roughly how many simple operations per second should you assume for Python?
+  choices: ['10^4', '10^7', '10^9', '10^12']
+  answer: 1
+  explanation: >-
+    About $10^7$, roughly ten times fewer than compiled C++. It is only accurate to within a factor of a few, which is
+    enough to choose between complexity classes.
+- id: complexity-from-constraints:n-1e5
+  type: mcq
+  prompt: The constraints say $1 \le n \le 10^5$. Which target complexity fits?
+  choices: [O(n^3), O(n^2), O(n log n), O(2^n)]
+  answer: 2
+  explanation: >-
+    $n^2 = 10^{10}$ operations is far too slow, especially in Python. $n \log n \approx 1.7 \times 10^6$ runs in a
+    fraction of a second.
+- id: complexity-from-constraints:overflow
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = 100_000
+    print(a * a, a * (a - 1) // 2)
+  answer: "10000000000 4999950000\n"
+  explanation: >-
+    Python ints have arbitrary precision, so both results are exact. In C++ or Java both exceed a 32-bit int (about
+    $2.1 \times 10^9$) and would need 64-bit arithmetic.
+- id: complexity-from-constraints:needs-long-long
+  type: mcq
+  prompt: 'A problem says: return the number of ways, modulo 10^9 + 7. What should a Python solution do?'
+  choices:
+    - Compute the exact count, then take % at the very end
+    - Take % (10^9 + 7) after every addition or multiplication
+    - Use floats to keep the numbers small
+    - Nothing; Python ints overflow back into range automatically
+  answer: 1
+  explanation: >-
+    Python ints never overflow, but a count with thousands of digits makes every operation slow. Reducing modulo
+    $10^9 + 7$ as you go keeps the numbers small.
+- id: complexity-from-constraints:memory
+  type: mcq
+  prompt: In Python, which of these fits comfortably in a 256 MB memory limit?
+  choices:
+    - A list of 10^8 distinct ints
+    - A 10^4 by 10^4 table of distinct ints
+    - A list of 10^6 distinct ints
+    - A 10^5 by 10^5 table of zeros
+  answer: 2
+  explanation: >-
+    Each list slot is an 8-byte reference and each distinct int about 28 bytes, so $10^6$ ints is roughly 36 MB. The
+    others need gigabytes (the zero table shares one int object, but $10^{10}$ references are still 80 GB).

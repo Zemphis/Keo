@@ -1,0 +1,36 @@
+- id: primes-and-gcd:gcd-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import math
+
+    def gcd(a, b):
+        return a if b == 0 else gcd(b, a % b)
+
+    a, b = 84, 36
+    g = gcd(a, b)
+    print(g, a // g * b, gcd(17, 5), math.lcm(84, 36))
+  answer: "12 252 1 252\n"
+  explanation: >-
+    gcd(84, 36) = 12, so lcm = 84 / 12 × 36 = 252, which `math.lcm` confirms. 17 and 5 share no factor, so their gcd
+    is 1.
+- id: primes-and-gcd:mod-sub
+  type: mcq
+  prompt: a and b are already reduced modulo M. Which Python expression gives (a − b) mod M as a non-negative value?
+  choices: ['(a - b) % M', '((a - b) % M + M) % M is required', '(a % M) - (b % M)', 'abs(a - b) % M']
+  answer: 0
+  explanation: >-
+    Python's `%` takes the sign of the divisor, so `(a - b) % M` is already in `0..M-1`. The `+ M` fix is only needed
+    in C, C++ and Java, where `%` of a negative number is negative.
+- id: primes-and-gcd:lcm-overflow
+  type: mcq
+  prompt: In Python, `a * b // gcd(a, b)` and `a // gcd(a, b) * b` give the same LCM. Why prefer the second anyway?
+  choices:
+    - It is the only one that is correct
+    - It keeps intermediate numbers small, and it is the form that doesn't overflow in C++ or Java
+    - Division must always come last
+    - Python requires it
+  answer: 1
+  explanation: >-
+    Python ints can't overflow, so both are correct, but `a * b` can be far larger than the LCM. In fixed-width
+    languages that product overflows, so dividing first is the portable habit. (`math.lcm` does it for you.)

@@ -1,0 +1,36 @@
+- id: network-flow:predict
+  type: predict-output
+  prompt: This runs Edmonds-Karp on a small network. What does it print?
+  code: |
+    from collections import deque
+
+    n, s, t = 4, 0, 3
+    cap = [[0] * n for _ in range(n)]
+    cap[0][1], cap[0][2], cap[1][2], cap[1][3], cap[2][3] = 3, 2, 1, 2, 3
+    flow = 0
+    while True:
+        par = [-1] * n
+        par[s] = s
+        q = deque([s])
+        while q and par[t] == -1:
+            u = q.popleft()
+            for v in range(n):
+                if par[v] == -1 and cap[u][v] > 0:
+                    par[v] = u
+                    q.append(v)
+        if par[t] == -1:
+            break
+        push, v = float("inf"), t
+        while v != s:
+            push = min(push, cap[par[v]][v])
+            v = par[v]
+        v = t
+        while v != s:
+            cap[par[v]][v] -= push
+            cap[v][par[v]] += push
+            v = par[v]
+        flow += push
+    print(flow)
+  answer: "5\n"
+  explanation: >-
+    The cut around the source has capacity 3 + 2 = 5, and augmenting paths fill it completely.

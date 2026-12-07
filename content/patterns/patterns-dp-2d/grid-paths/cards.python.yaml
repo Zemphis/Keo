@@ -1,0 +1,12 @@
+- id: grid-paths:code
+  type: code-recall
+  front: Count right/down paths with obstacles ('#'), modulo MOD.
+  back: |
+    for r in range(R):
+        for c in range(C):
+            if g[r][c] == '#':
+                continue
+            if r == 0 and c == 0:
+                w[r][c] = 1
+                continue
+            w[r][c] = ((w[r-1][c] if r else 0) + (w[r][c-1] if c else 0)) % MOD

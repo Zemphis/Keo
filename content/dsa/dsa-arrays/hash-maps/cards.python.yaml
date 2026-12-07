@@ -1,0 +1,23 @@
+- id: hash-maps:costs
+  type: basic
+  front: What are the average and worst-case costs of insert, lookup and delete in a Python dict or set?
+  back: O(1) on average; O(n) in the worst case, when many keys collide.
+- id: hash-maps:brackets-insert
+  type: cloze
+  text: Reading d[key] for a missing key {{raises KeyError}}; use `in`, get(key, default) or a defaultdict instead.
+- id: hash-maps:ordered
+  type: cloze
+  text: A dict keeps keys in {{insertion}} order, not sorted order; for ordered queries, sort the keys or keep a sorted list searched with {{bisect}}.
+- id: hash-maps:count-freq
+  type: code-recall
+  front: Count how often each int appears in `nums`.
+  back: |
+    from collections import Counter
+
+    freq = Counter(nums)
+- id: hash-maps:seen-before
+  type: complexity-recall
+  front: Detect a duplicate in a list of n ints with a set (look up, then add).
+  time: O(n) average
+  space: O(n)
+  explanation: Each item is looked up and added once at O(1) average.

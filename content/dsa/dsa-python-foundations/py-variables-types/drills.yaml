@@ -1,0 +1,71 @@
+- id: py-variables-types:division
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    print(7 / 2, 7 // 2, 7 % 2)
+    print(6 / 3)
+  answer: "3.5 3 1\n2.0\n"
+  explanation: >-
+    `/` is true division and always gives a float, even when the result is whole (`6 / 3` is `2.0`). `//` and `%`
+    give the quotient and remainder.
+- id: py-variables-types:negatives
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    print(-7 // 2, -7 % 2)
+    print(int(-3.9))
+  answer: "-4 1\n-3\n"
+  explanation: >-
+    `//` rounds down, so -3.5 becomes -4, and `%` follows the divisor's sign so that (-4) * 2 + 1 == -7. `int()` of a
+    float cuts towards zero instead, giving -3.
+- id: py-variables-types:big-int
+  type: mcq
+  prompt: In Python, what happens when you compute `10**18 * 10**18`?
+  choices:
+    - It overflows and wraps around, as in C++
+    - It raises an OverflowError
+    - It gives the exact answer, 10**36
+    - It turns into a float
+  answer: 2
+  explanation: >-
+    Python ints have arbitrary precision: they grow as needed, so integer arithmetic never overflows. (Only floats
+    have limits.)
+- id: py-variables-types:types
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    x = 3
+    print(type(x).__name__, type(x / 1).__name__, type(x == 3).__name__)
+    print(True + True, "ab" * 3)
+  answer: "int float bool\n2 ababab\n"
+  explanation: >-
+    `x / 1` is a float because `/` always gives one. Comparisons give bools, and bools behave like 0 and 1 in
+    arithmetic. Multiplying a string by an int repeats it.
+- id: py-variables-types:round
+  type: fill-blank
+  prompt: Fill in the results.
+  text: 'round(2.5) == ___ and round(3.5) == ___'
+  blanks: [['2'], ['4']]
+  explanation: >-
+    Python's round() sends a tie to the nearest even number (banker's rounding), so 2.5 rounds down and 3.5 rounds
+    up.
+- id: py-variables-types:index-type
+  type: mcq
+  prompt: '`nums` is a list. Why does `nums[len(nums) / 2]` fail?'
+  choices:
+    - Lists can't be indexed in the middle
+    - len() returns a string
+    - '`/` gives a float, and list indices must be ints'
+    - It doesn't fail
+  answer: 2
+  explanation: >-
+    `/` always produces a float, and indexing with a float raises a TypeError. Use `len(nums) // 2`.
+- id: py-variables-types:fstring
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    price, qty = 2.5, 4
+    print(f"{qty} x {price} = {price * qty:.2f}")
+  answer: "4 x 2.5 = 10.00\n"
+  explanation: >-
+    Each `{...}` is replaced by the expression's value; `:.2f` formats it with exactly two decimals.

@@ -1,0 +1,29 @@
+- id: first-redundant:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    n = 4
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    links = [(0, 1), (2, 3), (0, 1), (1, 3), (0, 2)]
+    groups, connected_after, first_redundant = n, -1, -1
+    for i, (u, v) in enumerate(links):
+        a, b = find(u), find(v)
+        if a == b:
+            if first_redundant == -1:
+                first_redundant = i
+            continue
+        parent[a] = b
+        groups -= 1
+        if groups == 1 and connected_after == -1:
+            connected_after = i + 1
+    print(first_redundant, connected_after)
+  answer: "2 4\n"
+  explanation: >-
+    Link 2 repeats 0-1 (redundant). After 4 links, {0, 1} and {2, 3} are joined, so everything is connected.

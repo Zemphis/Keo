@@ -1,0 +1,23 @@
+- id: group-by-key:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    words = ["loop", "lip", "pool", "pill", "polo"]
+    groups = {}
+    for w in words:
+        mask = 0
+        for c in w:
+            mask |= 1 << (ord(c) - ord("a"))
+        groups.setdefault(mask, []).append(w)
+    print(list(groups.values()))
+  answer: "[['loop', 'pool', 'polo'], ['lip', 'pill']]\n"
+  explanation: >-
+    loop, pool and polo use {l, o, p}; lip and pill use {i, l, p}. Groups appear in order of their first word, because
+    a dict keeps insertion order.
+- id: group-by-key:order
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A Python dict keeps keys in ___ order, so grouping with a dict returns groups in order of first appearance.
+  blanks: [[insertion, insert]]
+  explanation: >-
+    Dicts iterate in the order keys were first added, so the first word of each group decides the group's position.

@@ -1,0 +1,27 @@
+- id: rotated-search:predicate
+  type: mcq
+  prompt: Which predicate is false...false true...true on a rotated sorted array of distinct values?
+  choices: ['a[i] <= a[-1]', 'a[i] >= a[0]', 'a[i] == min(a)', 'i >= n // 2']
+  answer: 0
+  explanation: >-
+    The first run is all greater than the last element; the second run is all at most it.
+- id: rotated-search:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from bisect import bisect_left
+
+    a = [40, 50, 10, 20, 30]
+    lo, hi = 0, len(a) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] <= a[-1]:
+            hi = mid
+        else:
+            lo = mid + 1
+    p, x = lo, 45
+    below = (bisect_left(a, x, p) - p) + bisect_left(a, x, 0, p)
+    print(p, below)
+  answer: "2 4\n"
+  explanation: >-
+    The rotation point is index 2. In the run [10, 20, 30] all 3 values are below 45, and in [40, 50] one is: 4 in total.

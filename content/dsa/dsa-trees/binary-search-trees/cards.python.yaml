@@ -1,0 +1,10 @@
+- id: binary-search-trees:validate-code
+  type: code-recall
+  front: Check that a tree is a valid BST using bounds.
+  back: |
+    def valid(t, lo=float("-inf"), hi=float("inf")):
+        if not t:
+            return True
+        if not (lo < t.val < hi):
+            return False
+        return valid(t.left, lo, t.val) and valid(t.right, t.val, hi)

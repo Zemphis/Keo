@@ -1,0 +1,6 @@
+hints:
+  - You can decide whether to keep each reading by looking only at the reading itself and at the last reading you kept.
+  - Use a read position that visits every reading and a write index for the next kept slot. Everything before the
+    write index is the cleaned log so far.
+  - Keep a value when lo <= value <= hi and (write == 0 or value != readings[write - 1]); then store it at
+    readings[write] and add 1 to write. At the end, `del readings[write:]` drops the rest.

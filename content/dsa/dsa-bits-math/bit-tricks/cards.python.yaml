@@ -1,0 +1,20 @@
+- id: bit-tricks:bit-ops
+  type: code-recall
+  front: Set, clear, toggle and test bit i of x.
+  back: |
+    x | (1 << i)     # set
+    x & ~(1 << i)    # clear
+    x ^ (1 << i)     # toggle
+    (x >> i) & 1     # test
+- id: bit-tricks:popcount
+  type: basic
+  front: How do you count set bits in Python?
+  back: x.bit_count() (Python 3.10+), or bin(x).count("1"); for a negative x, mask it to a width first. The loop x &= x - 1 also works.
+- id: bit-tricks:subset-loop
+  type: code-recall
+  front: Enumerate every subset of n items as a bitmask.
+  back: |
+    for mask in range(1 << n):
+        for i in range(n):
+            if mask >> i & 1:
+                ...  # item i is in

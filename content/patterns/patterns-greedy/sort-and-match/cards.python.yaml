@@ -1,0 +1,9 @@
+- id: sort-and-match:code
+  type: code-recall
+  front: Count matches after sorting need and have.
+  back: |
+    i = pairs = 0
+    for x in have:
+        if i < len(need) and x >= need[i]:
+            pairs += 1
+            i += 1

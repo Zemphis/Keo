@@ -1,0 +1,92 @@
+- id: arrays-basics:index-cost
+  type: mcq
+  prompt: What is the time complexity of reading `nums[i]` from a Python list of size $n$?
+  choices: [O(1), O(log n), O(i), O(n)]
+  answer: 0
+  explanation: >-
+    A list is an array of references, so the slot for index $i$ is found by address arithmetic, independent of $i$
+    and $n$. Linked lists, not arrays, need $O(i)$ to reach position $i$.
+- id: arrays-basics:front-insert
+  type: complexity-pick
+  prompt: What is the time complexity of this function for an input of size $n$?
+  measure: time
+  code: |
+    def reversed_copy(nums):
+        out = []
+        for x in nums:
+            out.insert(0, x)
+        return out
+  choices: [O(n), O(n log n), O(n^2)]
+  answer: 2
+  explanation: >-
+    Each insert at the front shifts every item already in `out`: 0 + 1 + 2 + ... + (n - 1) moves, which is $O(n^2)$.
+    Appending and reversing once (or `nums[::-1]`) is $O(n)$.
+- id: arrays-basics:erase-insert
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    nums = [1, 2, 3, 4, 5]
+    nums.pop(1)
+    nums.insert(0, 9)
+    print(nums, len(nums), nums[-1])
+  answer: '[9, 1, 3, 4, 5] 5 5'
+  explanation: >-
+    `pop(1)` removes the item at index 1 (the value 2), leaving `[1, 3, 4, 5]`. Inserting 9 at the front gives
+    `[9, 1, 3, 4, 5]`; the length is 5 and `nums[-1]` is the last item, 5.
+- id: arrays-basics:size-minus-one
+  type: mcq
+  prompt: '`nums = []`. What happens in `for i in range(len(nums) - 1): print(nums[i])`?'
+  choices:
+    - The loop body never runs
+    - The loop runs once and prints nothing
+    - It raises an IndexError
+    - It loops forever
+  answer: 0
+  explanation: >-
+    `len(nums) - 1` is `-1`, and `range(-1)` is empty, so the body never runs. Python has no unsigned wraparound (the
+    classic C++ bug), but beware that `nums[-1]` on a non-empty list quietly means the last item.
+- id: arrays-basics:amortized
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A single append occasionally copies the whole list, but on average each append costs ___ time.
+  blanks: [[O(1), constant, amortized O(1), O(1) amortized]]
+  explanation: >-
+    Regrowing makes the capacity a fixed fraction bigger, so the copies happen rarely enough that their total cost
+    spread across all appends is constant per append. That is amortized $O(1)$.
+- id: arrays-basics:string-concat
+  type: mcq
+  prompt: Inside a loop that runs $n$ times, which way of building a string is reliably $O(n)$ overall?
+  choices:
+    - 's = s + c'
+    - 'parts.append(c), then "".join(parts) once at the end'
+    - 's = c + s'
+    - 's = s.replace("", c, 1)'
+  answer: 1
+  explanation: >-
+    Strings are immutable, so `+` (and `+=`) may copy the whole string each time, and prepending always does. Collecting
+    the pieces in a list and joining once is $O(\text{total length})$.
+- id: arrays-basics:neighbours-loop
+  type: order-lines
+  prompt: Put the lines in order to count how many times an item is larger than the one before it.
+  lines:
+    - 'increases = 0'
+    - 'for i in range(1, len(nums)):'
+    - '    if nums[i] > nums[i - 1]:'
+    - '        increases += 1'
+    - 'return increases'
+  explanation: >-
+    Start the counter, loop from index 1 so `nums[i - 1]` is the real previous item (not the last one), compare
+    neighbours, and return the count.
+- id: arrays-basics:stale-pointer
+  type: predict-output
+  prompt: This loop tries to remove every negative number. What does it print?
+  code: |
+    nums = [-1, -2, 3, -4, 5]
+    for x in nums:
+        if x < 0:
+            nums.remove(x)
+    print(nums)
+  answer: '[-2, 3, 5]'
+  explanation: >-
+    Removing -1 shifts -2 into index 0 while the loop moves on to index 1, so -2 is skipped. Don't change a list while
+    looping over it: `[x for x in nums if x >= 0]` builds the right result.

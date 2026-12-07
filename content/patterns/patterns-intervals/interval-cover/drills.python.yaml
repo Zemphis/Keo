@@ -1,0 +1,21 @@
+- id: interval-cover:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    iv = sorted([[3, 10], [0, 4], [5, 9], [2, 6]])
+    T = 10
+    covered = chosen = i = 0
+    while covered < T:
+        far = covered
+        while i < len(iv) and iv[i][0] <= covered:
+            far = max(far, iv[i][1])
+            i += 1
+        if far == covered:
+            chosen = -1
+            break
+        covered = far
+        chosen += 1
+    print(chosen)
+  answer: "2\n"
+  explanation: >-
+    First [0, 4] (the only interval starting at 0). Then [2, 6] and [3, 10] connect, and [3, 10] reaches the end.

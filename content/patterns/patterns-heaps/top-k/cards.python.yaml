@@ -1,0 +1,13 @@
+- id: top-k:heap-code
+  type: code-recall
+  front: Keep the k largest values from a stream.
+  back: |
+    best = []
+    for x in stream:
+        heapq.heappush(best, x)
+        if len(best) > k:
+            heapq.heappop(best)
+- id: top-k:comparator
+  type: basic
+  front: Which element does heapq keep at heap[0]?
+  back: The smallest under the items' natural < ordering. For a max-heap, push negated keys.

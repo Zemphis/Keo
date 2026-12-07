@@ -1,0 +1,7 @@
+- id: randomized-algorithms:fisher-yates
+  type: code-recall
+  front: Fisher-Yates shuffle of list a with a random.Random generator rng.
+  back: |
+    for i in range(len(a) - 1, 0, -1):
+        j = rng.randint(0, i)
+        a[i], a[j] = a[j], a[i]

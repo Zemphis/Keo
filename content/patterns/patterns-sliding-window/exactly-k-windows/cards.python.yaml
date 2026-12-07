@@ -1,0 +1,14 @@
+- id: exactly-k-windows:atmost
+  type: code-recall
+  front: Count subarrays with at most K distinct values.
+  back: |
+    for r, x in enumerate(a):
+        if count[x] == 0:
+            distinct += 1
+        count[x] += 1
+        while distinct > K:
+            count[a[l]] -= 1
+            if count[a[l]] == 0:
+                distinct -= 1
+            l += 1
+        total += r - l + 1

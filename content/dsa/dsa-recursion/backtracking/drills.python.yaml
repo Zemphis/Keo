@@ -1,0 +1,52 @@
+- id: backtracking:undo
+  type: mcq
+  prompt: In a backtracking function that shares one `cur` list across calls, why must you `cur.pop()` after exploring a choice?
+  choices:
+    - To save memory
+    - So the next choice starts from the same partial state, without the previous choice leaking in
+    - Because recursion requires it
+    - To sort the output
+  answer: 1
+  explanation: >-
+    Sibling branches must see the same partial solution. Without the undo, every later branch would include earlier
+    choices. (For the same reason, record `cur[:]`, a copy, not `cur` itself.)
+- id: backtracking:combo-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def combos(n, k, start, cur):
+        if len(cur) == k:
+            print("".join(map(str, cur)), end=" ")
+            return
+        for i in range(start, n):
+            cur.append(i)
+            combos(n, k, i + 1, cur)
+            cur.pop()
+
+    combos(4, 2, 0, [])
+    print()
+  answer: "01 02 03 12 13 23 \n"
+  explanation: >-
+    Starting each loop after the last chosen index generates every pair once, in increasing order.
+- id: backtracking:not-enough
+  type: mcq
+  prompt: >-
+    Building a combination of size k, you are at index i with `len(cur)` items chosen and n items in total. When can you
+    stop early?
+  choices: ['When len(cur) > i', 'When n - i < k - len(cur)', 'When i is even', Never]
+  answer: 1
+  explanation: >-
+    If fewer items remain than are still needed, no completion exists.
+- id: backtracking:order
+  type: order-lines
+  prompt: Put the body of the subset recursion in order (skip first, then take).
+  lines:
+    - 'if i == n:'
+    - '    out.append(cur[:])'
+    - '    return'
+    - 'go(i + 1)'
+    - 'cur.append(a[i])'
+    - 'go(i + 1)'
+    - 'cur.pop()'
+  explanation: >-
+    Base case first (record a copy); then explore without a[i], add it, explore with it, and undo.

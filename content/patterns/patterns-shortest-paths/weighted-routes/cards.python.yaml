@@ -1,0 +1,4 @@
+- id: weighted-routes:sentinel
+  type: basic
+  front: How should unreachable nodes be handled in Dijkstra code?
+  back: Leave them at float("inf"), check for it before using a distance, and translate it to the problem's "unreachable" value.

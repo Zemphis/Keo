@@ -1,0 +1,44 @@
+- id: fixed-window:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [3, 1, 4, 1, 5]
+    k = 3
+    total = 0
+    sums = []
+    for r in range(len(a)):
+        total += a[r]
+        if r >= k:
+            total -= a[r - k]
+        if r >= k - 1:
+            sums.append(total)
+    print(sums)
+  answer: "[8, 6, 10]\n"
+  explanation: >-
+    Windows [3, 1, 4], [1, 4, 1] and [4, 1, 5] sum to 8, 6 and 10. Recording starts once the first window is complete
+    at `r = 2`.
+- id: fixed-window:order
+  type: order-lines
+  prompt: Put the loop in order so it records the largest sum of any k consecutive items.
+  lines:
+    - 'for r in range(n):'
+    - '    total += a[r]'
+    - '    if r >= k:'
+    - '        total -= a[r - k]'
+    - '    if r >= k - 1:'
+    - '        best = max(best, total)'
+  explanation: >-
+    Add the incoming item, remove the outgoing one if the window is over size, then record only once the window is
+    full.
+- id: fixed-window:tie
+  type: mcq
+  prompt: You want the **earliest** window with the smallest sum. Which update is right?
+  choices:
+    - 'if total <= best: best, at = total, start'
+    - 'if total < best: best, at = total, start'
+    - 'if total >= best: best, at = total, start'
+    - Always update at
+  answer: 1
+  explanation: >-
+    A strict comparison only replaces the answer on a real improvement, so the first window with the minimum stays.
+    `<=` would move the answer to the last tie.

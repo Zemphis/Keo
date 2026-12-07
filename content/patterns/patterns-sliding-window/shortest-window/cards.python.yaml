@@ -1,0 +1,10 @@
+- id: shortest-window:template
+  type: code-recall
+  front: The loop for the shortest window that satisfies a requirement.
+  back: |
+    for r in range(n):
+        add(r)
+        while valid():
+            best = min(best, r - l + 1)
+            remove(l)
+            l += 1

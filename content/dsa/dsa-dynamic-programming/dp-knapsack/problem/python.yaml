@@ -1,0 +1,6 @@
+hints:
+  - Picking acts with the best draw per unit of fee can fail. Try a small example where it does.
+  - Each act is taken at most once, and the budget is small. Let best[w] be the largest total draw with total fees at
+    most w.
+  - For each act, loop w from budget down to fee[i] and set best[w] = max(best[w], best[w - fee[i]] + draw[i]), with
+    best. Return best[budget].

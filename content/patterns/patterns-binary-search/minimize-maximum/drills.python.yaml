@@ -1,0 +1,27 @@
+- id: minimize-maximum:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def fits(w, max_parts, cap):
+        parts, load = 1, 0
+        for x in w:
+            if x > cap:
+                return False
+            if load + x > cap:
+                parts += 1
+                load = 0
+            load += x
+        return parts <= max_parts
+
+    w = [5, 1, 4, 2]
+    lo, hi = 0, 12
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if fits(w, 2, mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    print(lo)
+  answer: "6\n"
+  explanation: >-
+    With cap 6 the greedy makes [5, 1] and [4, 2]; with cap 5 it needs [5], [1, 4], [2], three parts.

@@ -1,0 +1,6 @@
+hints:
+  - Boxes can be turned, so only the shorter and longer side matter. Normalise each box first.
+  - After normalising, sort by the shorter side; then a nesting chain is an increasing subsequence in the longer side -
+    but boxes with equal shorter sides can't nest.
+  - Sort by shorter side ascending and, for ties, longer side descending. Then compute the strict LIS of the longer
+    sides with the tails method (bisect_left).

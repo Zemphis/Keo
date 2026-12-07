@@ -1,0 +1,10 @@
+- id: tries:insert-code
+  type: code-recall
+  front: Insert word w into a trie of TrieNode objects (children dict, ends_here count), starting at root.
+  back: |
+    node = root
+    for ch in w:
+        if ch not in node.children:
+            node.children[ch] = TrieNode()
+        node = node.children[ch]
+    node.ends_here += 1

@@ -1,0 +1,7 @@
+hints:
+  - If you guess a weight limit, can you quickly check whether the crates fit into the trucks? Does a larger limit ever
+    make it harder?
+  - Binary search the limit. To check a limit, load crates in order, starting a new truck when the next crate would
+    exceed the weight limit or the truck already holds max_crates crates.
+  - Search between 0 and the total weight. The check fails if a single crate exceeds the limit or more than `trucks`
+    trucks are needed. The smallest passing limit is the answer.

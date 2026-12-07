@@ -1,0 +1,26 @@
+- id: monotonic-stack-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [2, 7, 3, 1, 5, 8]
+    next_greater = [-1] * len(a)
+    st = []
+    for i in range(len(a)):
+        while st and a[st[-1]] < a[i]:
+            next_greater[st.pop()] = a[i]
+        st.append(i)
+    print(*next_greater)
+  answer: "7 8 5 5 8 -1\n"
+  explanation: >-
+    7 beats 2; 5 beats 1 and then 3; 8 beats 5 and then 7. Nothing beats 8.
+- id: monotonic-stack-pattern:ties
+  type: mcq
+  prompt: When summing the minimum of every subarray via contributions, why use a strict comparison on one side and a non-strict one on the other?
+  choices:
+    - It's faster
+    - So a subarray whose minimum value appears twice is credited to exactly one of the equal elements
+    - Python lists only support strict comparisons
+    - To handle negative numbers
+  answer: 1
+  explanation: >-
+    Two strict sides would credit neither copy; two non-strict sides would credit both.

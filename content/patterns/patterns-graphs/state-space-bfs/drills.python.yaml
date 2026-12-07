@@ -1,0 +1,29 @@
+- id: state-space-bfs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    def solve(line, k):
+        n = len(line)
+        seen = [[False] * (k + 1) for _ in range(n)]
+        q = deque([(0, k, 0)])         # position, breaks left, distance
+        seen[0][k] = True
+        while q:
+            p, j, d = q.popleft()
+            if p == n - 1:
+                return d
+            for np in (p - 1, p + 1):
+                if not 0 <= np < n:
+                    continue
+                nj = j - (line[np] == '#')
+                if nj < 0 or seen[np][nj]:
+                    continue
+                seen[np][nj] = True
+                q.append((np, nj, d + 1))
+        return -1
+
+    print(solve(".#.#.", 1), solve(".#.#.", 2))
+  answer: "-1 4\n"
+  explanation: >-
+    Two walls block the corridor. With one break you can't pass both; with two, the walk takes 4 moves.

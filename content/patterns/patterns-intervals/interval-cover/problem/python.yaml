@@ -1,0 +1,7 @@
+hints:
+  - Think of the footage you've already covered as a prefix [0, covered]. Which clips can extend it, and which one
+    should you pick?
+  - Among clips starting at or before covered, the best one is the one ending latest. Sort by start so you can scan
+    candidates with a single moving pointer.
+  - Repeat until covered >= match_length - collect every clip with start <= covered, take the largest end; if it doesn't
+    exceed covered, return -1; otherwise count a clip and set covered to that end.

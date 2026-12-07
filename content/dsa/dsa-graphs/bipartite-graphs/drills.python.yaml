@@ -1,0 +1,32 @@
+- id: bipartite-graphs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    def bip(n, edges):
+        adj = [[] for _ in range(n)]
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)
+        color = [-1] * n
+        for s in range(n):
+            if color[s] != -1:
+                continue
+            color[s] = 0
+            q = deque([s])
+            while q:
+                u = q.popleft()
+                for v in adj[u]:
+                    if color[v] == -1:
+                        color[v] = 1 - color[u]
+                        q.append(v)
+                    elif color[v] == color[u]:
+                        return False
+        return True
+
+    print(bip(4, [[0, 1], [1, 2], [2, 3], [3, 0]]), bip(5, [[0, 1], [2, 3], [3, 4], [4, 2]]))
+  answer: "True False\n"
+  explanation: >-
+    A 4-cycle is bipartite. The second graph has a separate triangle 2-3-4, found because the loop starts a search in
+    every component.

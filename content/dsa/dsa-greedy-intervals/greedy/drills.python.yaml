@@ -1,0 +1,15 @@
+- id: greedy:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    m = [(1, 4), (3, 5), (0, 6), (5, 7), (8, 9), (5, 9)]
+    count, free_at = 0, float("-inf")
+    for s, e in sorted(m, key=lambda x: x[1]):
+        if s >= free_at:
+            count += 1
+            free_at = e
+    print(count)
+  answer: "3\n"
+  explanation: >-
+    By end time: [1,4) is taken, [3,5) and [0,6) overlap it, [5,7) is taken, [5,9) overlaps, [8,9) is taken: 3
+    meetings.

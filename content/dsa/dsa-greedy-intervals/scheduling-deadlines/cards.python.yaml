@@ -1,0 +1,8 @@
+- id: scheduling-deadlines:code
+  type: code-recall
+  front: Minimum maximum lateness for jobs (duration, deadline) on one machine.
+  back: |
+    t = worst = 0
+    for d, dl in sorted(jobs, key=lambda j: j[1]):
+        t += d
+        worst = max(worst, t - dl)

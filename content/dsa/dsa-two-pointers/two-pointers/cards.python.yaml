@@ -1,0 +1,24 @@
+- id: two-pointers:pair-sum-loop
+  type: code-recall
+  front: Check whether a sorted list `a` has two items summing to `target`.
+  back: |
+    l, r = 0, len(a) - 1
+    while l < r:
+        s = a[l] + a[r]
+        if s == target:
+            return True
+        if s < target:
+            l += 1
+        else:
+            r -= 1
+    return False
+- id: two-pointers:read-write
+  type: code-recall
+  front: Remove all zeros from `a` in place, keeping the order.
+  back: |
+    write = 0
+    for read in range(len(a)):
+        if a[read] != 0:
+            a[write] = a[read]
+            write += 1
+    del a[write:]

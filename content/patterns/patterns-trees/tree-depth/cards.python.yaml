@@ -1,0 +1,12 @@
+- id: tree-depth:global-code
+  type: code-recall
+  front: Largest subtree sum in a tree (vals/left/right lists) with a bottom-up recursion.
+  back: |
+    best = float("-inf")
+    def total(u):
+        nonlocal best
+        if u == -1:
+            return 0
+        s = vals[u] + total(left[u]) + total(right[u])
+        best = max(best, s)
+        return s

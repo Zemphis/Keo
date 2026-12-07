@@ -1,0 +1,32 @@
+- id: bfs-dfs:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    adj = [[1, 2], [0, 3], [0, 3], [1, 2, 4], [3], []]
+    dist = [-1] * len(adj)
+    dist[0] = 0
+    q = deque([0])
+    while q:
+        u = q.popleft()
+        for v in adj[u]:
+            if dist[v] == -1:
+                dist[v] = dist[u] + 1
+                q.append(v)
+    print(dist)
+  answer: "[0, 1, 1, 2, 3, -1]\n"
+  explanation: >-
+    1 and 2 are one step from 0, 3 is two steps, 4 three steps, and 5 has no edges, so it stays −1.
+- id: bfs-dfs:deep
+  type: mcq
+  prompt: In Python, a graph is a single path of $10^5$ vertices. Why does a plain recursive DFS fail?
+  choices:
+    - DFS can't handle paths
+    - The recursion goes far past Python's default limit of 1,000 frames and raises RecursionError
+    - It visits vertices twice
+    - It needs a priority queue
+  answer: 1
+  explanation: >-
+    Each recursive call adds a frame, and Python stops at the recursion limit. Use BFS or an explicit stack (or raise
+    the limit with `sys.setrecursionlimit`, which is fragile).

@@ -1,0 +1,23 @@
+- id: boundary-search:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    level = [90, 75, 75, 60, 40]   # non-increasing
+    L, lo, hi = 70, 0, len(level)
+    while lo < hi:                 # first index with level < L
+        mid = (lo + hi) // 2
+        if level[mid] < L:
+            hi = mid
+        else:
+            lo = mid + 1
+    print(lo - 1)
+  answer: "2\n"
+  explanation: >-
+    The first level below 70 is 60 at index 3, so the last level at or above 70 is at index 2.
+- id: boundary-search:library
+  type: mcq
+  prompt: On increasing data, which call gives the first index with a[i] > x?
+  choices: ['bisect_left(a, x)', 'bisect_right(a, x)', 'a.index(x)', 'x in a']
+  answer: 1
+  explanation: >-
+    bisect_right finds the first element strictly greater; bisect_left the first greater or equal.

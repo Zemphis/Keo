@@ -1,0 +1,10 @@
+- id: binary-numbers:shift-card
+  type: cloze
+  text: 'In Python, `1 << 40` is {{exact}}: ints have unlimited width, so shifts never overflow.'
+- id: binary-numbers:overflow
+  type: basic
+  front: How do you get C-style 32-bit behaviour (wraparound) in Python?
+  back: Mask with & 0xFFFFFFFF to keep the low 32 bits; if bit 31 is set, subtract 1 << 32 to read it as signed.
+- id: binary-numbers:precedence-card
+  type: cloze
+  text: 'In Python, bitwise & binds {{more tightly than ==}}, so x & 1 == 0 means (x & 1) == 0 (unlike C, C++ and Java).'

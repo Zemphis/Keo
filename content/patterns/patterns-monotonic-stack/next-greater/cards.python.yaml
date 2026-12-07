@@ -1,0 +1,9 @@
+- id: next-greater:loop
+  type: code-recall
+  front: For each index, the value of the next strictly greater element to the right (−1 if none).
+  back: |
+    ans, st = [-1] * n, []
+    for i in range(n):
+        while st and a[st[-1]] < a[i]:
+            ans[st.pop()] = a[i]
+        st.append(i)

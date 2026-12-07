@@ -1,0 +1,76 @@
+- id: py-lists-strings:slices
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    nums = [10, 20, 30, 40, 50]
+    print(nums[1:3], nums[-2:], nums[::-2])
+  answer: "[20, 30] [40, 50] [50, 30, 10]\n"
+  explanation: >-
+    `[1:3]` takes indices 1 and 2. `[-2:]` takes the last two. `[::-2]` walks backwards from the end, taking every
+    second item.
+- id: py-lists-strings:aliasing
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    bad = [[0] * 2] * 3
+    good = [[0] * 2 for _ in range(3)]
+    bad[0][0] = 1
+    good[0][0] = 1
+    print(bad)
+    print(good)
+  answer: "[[1, 0], [1, 0], [1, 0]]\n[[1, 0], [0, 0], [0, 0]]\n"
+  explanation: >-
+    `[row] * 3` repeats a reference to the same row three times, so changing one changes them all. The comprehension
+    makes a new row on each pass.
+- id: py-lists-strings:comprehension
+  type: fill-blank
+  prompt: Complete the comprehension so it keeps only the positive numbers from `nums`, squared.
+  text: 'squares = [x * x for x in nums ___ x > 0]'
+  blanks: [['if']]
+  explanation: >-
+    A condition after the loop part filters which items are used: `[expr for x in items if condition]`.
+- id: py-lists-strings:immutable
+  type: mcq
+  prompt: '`s = "cat"`. What does `s[0] = "b"` do?'
+  choices:
+    - Changes s to "bat"
+    - Raises a TypeError, because strings can't be changed
+    - Creates a new string and leaves s alone, silently
+    - Inserts "b" at the front
+  answer: 1
+  explanation: >-
+    Strings are immutable. Build a new one instead: `s = "b" + s[1:]`.
+- id: py-lists-strings:join
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    words = "  the quick  fox ".split()
+    print(len(words), "-".join(w.upper() for w in words))
+  answer: "3 THE-QUICK-FOX\n"
+  explanation: >-
+    `split()` with no argument splits on any run of whitespace and drops empty pieces. `join` puts the separator
+    between the items.
+- id: py-lists-strings:ord
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    counts = [0] * 26
+    for ch in "banana":
+        counts[ord(ch) - ord("a")] += 1
+    print(counts[0], counts[1], counts[13], chr(ord("a") + 25))
+  answer: "3 1 2 z\n"
+  explanation: >-
+    `ord(ch) - ord("a")` maps 'a'..'z' to 0..25. "banana" has three a's, one b and two n's (index 13).
+- id: py-lists-strings:concat-cost
+  type: complexity-pick
+  prompt: What is the worst-case time of this loop, for n words of length at most 10?
+  code: |
+    out = ""
+    for w in words:
+        out += w
+  measure: time
+  choices: ['O(n)', 'O(n log n)', 'O(n²)', 'O(1)']
+  answer: 2
+  explanation: >-
+    Each `+=` may copy the whole string built so far, giving 10 + 20 + 30 + ... = O(n²) work. (CPython sometimes
+    avoids the copy, but you can't rely on it.) `"".join(words)` is O(total length).

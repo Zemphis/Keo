@@ -1,0 +1,19 @@
+- id: recurrences:predict-calls
+  type: predict-output
+  prompt: This counts the calls made by a function that splits into two halves. What does it print?
+  code: |
+    calls = 0
+
+    def visit(n):
+        global calls
+        calls += 1
+        if n <= 1:
+            return
+        visit(n // 2)
+        visit(n - n // 2)
+
+    visit(16)
+    print(calls)
+  answer: "31\n"
+  explanation: >-
+    The tree has 1 + 2 + 4 + 8 + 16 = 31 nodes: about $2n$ calls of constant work, so $T(n) = 2T(n/2) + O(1) = O(n)$.

@@ -1,0 +1,10 @@
+- id: huffman-coding:merge-code
+  type: code-recall
+  front: Minimum total cost to merge piles when merging x and y costs x + y (any two piles may merge).
+  back: |
+    heapq.heapify(a)
+    cost = 0
+    while len(a) > 1:
+        x, y = heapq.heappop(a), heapq.heappop(a)
+        cost += x + y
+        heapq.heappush(a, x + y)

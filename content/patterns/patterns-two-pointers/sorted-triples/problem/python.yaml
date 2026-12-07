@@ -1,0 +1,6 @@
+hints:
+  - Only the prices matter, not their order, so you may sort. Counting sums inside a range is easier as two "at most"
+    counts.
+  - Write count_at_most(x) = number of trios with total at most x. The answer is count_at_most(hi) - count_at_most(lo - 1).
+  - In count_at_most, fix the cheapest item i, then sweep l = i + 1 and r = n - 1 - when prices[i] + prices[l] + prices[r]
+    <= x, add r - l and move l; otherwise move r.

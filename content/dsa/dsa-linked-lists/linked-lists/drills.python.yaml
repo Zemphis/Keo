@@ -1,0 +1,47 @@
+- id: linked-lists:insert-order
+  type: order-lines
+  prompt: Put the lines in order to insert value x after node p.
+  lines:
+    - 'node = ListNode(x)'
+    - 'node.next = p.next'
+    - 'p.next = node'
+  explanation: >-
+    Link the new node to the rest of the list first. Redirecting `p.next` first would lose the reference to the rest.
+- id: linked-lists:reverse-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class ListNode:
+        def __init__(self, val, next=None):
+            self.val = val
+            self.next = next
+
+    def reverse(head):
+        prev = None
+        while head:
+            nxt = head.next
+            head.next = prev
+            prev = head
+            head = nxt
+        return prev
+
+    head = reverse(ListNode(1, ListNode(2, ListNode(3))))
+    while head:
+        print(head.val, end=" ")
+        head = head.next
+    print()
+  answer: "3 2 1 \n"
+  explanation: >-
+    Each node's `next` is turned to point at the previous node, and the old tail (3) becomes the head.
+- id: linked-lists:cache
+  type: mcq
+  prompt: Why is iterating a Python `list` usually much faster than walking a linked list of the same size built from node objects?
+  choices:
+    - Lists use less precise integers
+    - A list is one contiguous array of references; each node is a separate object reached through an attribute lookup
+    - Linked lists must be sorted first
+    - Linked lists are always singly linked
+  answer: 1
+  explanation: >-
+    Both are $O(n)$, but following `node.next` means an attribute lookup on a separate object for every step, while a
+    list's items sit side by side.

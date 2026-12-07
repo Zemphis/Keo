@@ -1,0 +1,7 @@
+- id: quickselect:nth-card
+  type: code-recall
+  front: Find the k-th smallest (0-based) value of list a in O(n log k) with the standard library.
+  back: |
+    import heapq
+
+    kth = heapq.nsmallest(k + 1, a)[-1]

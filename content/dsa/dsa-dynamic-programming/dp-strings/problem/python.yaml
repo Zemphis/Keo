@@ -1,0 +1,7 @@
+hints:
+  - This is edit distance, but replacing one letter with another no longer has a single price. What does the diagonal
+    move cost now?
+  - Let dp[i][j] be the cheapest way to turn the first i letters of typed into the first j letters of intended. The last
+    step is a delete, an insert, or keeping or replacing the last letter.
+  - Base cases dp[i][0] = i * delete_cost and dp[0][j] = j * insert_cost. Replacing x with y costs 0 if x == y,
+    swap_same_kind if both are vowels or both consonants, else swap_other_kind. Take the minimum of the three moves.

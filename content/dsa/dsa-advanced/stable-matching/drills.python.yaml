@@ -1,0 +1,32 @@
+- id: stable-matching:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    n = 3
+    pref_p = [[0, 1, 2], [0, 2, 1], [1, 0, 2]]
+    pref_r = [[2, 1, 0], [0, 2, 1], [0, 1, 2]]
+    rank_r = [[0] * n for _ in range(n)]
+    for r in range(n):
+        for i, p in enumerate(pref_r[r]):
+            rank_r[r][p] = i
+    nxt = [0] * n
+    partner_of_r = [-1] * n
+    free_p = deque(range(n))
+    while free_p:
+        p = free_p.popleft()
+        r = pref_p[p][nxt[p]]
+        nxt[p] += 1
+        if partner_of_r[r] == -1:
+            partner_of_r[r] = p
+        elif rank_r[r][p] < rank_r[r][partner_of_r[r]]:
+            free_p.append(partner_of_r[r])
+            partner_of_r[r] = p
+        else:
+            free_p.append(p)
+    print(partner_of_r)
+  answer: "[2, 0, 1]\n"
+  explanation: >-
+    Proposer 0 takes receiver 0, then loses it to proposer 1. Proposer 2 takes receiver 1, then loses it to proposer 0.
+    Proposer 2 moves on to receiver 0, who prefers 2 over 1, and proposer 1 ends with receiver 2.

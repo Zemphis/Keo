@@ -1,0 +1,19 @@
+- id: matrices:row-first
+  type: cloze
+  text: In a list-of-lists grid, len(grid) is the number of {{rows}} and len(grid[0]) the number of {{columns}}.
+- id: matrices:directions
+  type: code-recall
+  front: Loop over the four neighbours of (r, c) that are inside the grid.
+  back: |
+    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < rows and 0 <= nc < cols:
+            ...
+- id: matrices:rotate-square
+  type: basic
+  front: How do you rotate a square matrix 90° clockwise in place?
+  back: Transpose it (swap m[i][j] and m[j][i] for j > i), then reverse each row (row.reverse()).
+- id: matrices:non-square
+  type: basic
+  front: Why can't you transpose a 2 × 5 matrix in place in the same list of lists?
+  back: The result is 5 × 2, a different shape, so you must build a new grid (e.g. [list(col) for col in zip(*grid)]).

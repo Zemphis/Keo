@@ -1,0 +1,25 @@
+- id: quicksort:partition-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [3, 8, 2, 5, 4]
+    lo, hi = 0, 4
+    pivot, i = a[hi], lo
+    for j in range(lo, hi):
+        if a[j] < pivot:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]
+    print("".join(map(str, a)), i)
+  answer: "32458 2\n"
+  explanation: >-
+    3 and 2 are smaller than 4 and are swapped to the front, giving 3 2 8 5 4; then the pivot swaps with index 2:
+    3 2 4 5 8, with the pivot at index 2.
+- id: quicksort:introsort
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Python's sorted() uses ___, a stable merge sort that takes advantage of runs that are already in order.
+  blanks: [[Timsort, timsort, tim sort]]
+  explanation: >-
+    Timsort is $O(n \log n)$ in the worst case and close to $O(n)$ on nearly sorted data. C++'s `std::sort` is an
+    introsort (quicksort with a heapsort fallback) instead.

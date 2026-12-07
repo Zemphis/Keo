@@ -1,0 +1,7 @@
+hints:
+  - Bookings can overlap and arrive in any order. What would make the free stretches easy to read off?
+  - Sort the bookings by start and merge overlapping ones. The free time is before the first block, between consecutive
+    blocks, and after the last block.
+  - Walk the sorted bookings with a variable busy_until (starting at 0). When a booking starts after busy_until, the gap
+    [busy_until, start) is free - count it if long enough. Then busy_until = max(busy_until, end). Finally check
+    [busy_until, day_length).

@@ -1,0 +1,13 @@
+- id: intervals:overlap-card
+  type: cloze
+  text: 'Half-open intervals [a0, a1) and [b0, b1) overlap exactly when {{a0 < b1 and b0 < a1}}.'
+- id: intervals:merge-code
+  type: code-recall
+  front: Merge overlapping closed intervals.
+  back: |
+    out = []
+    for start, end in sorted(iv):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])

@@ -1,0 +1,7 @@
+hints:
+  - With unlimited crews, a task starts as soon as its last prerequisite finishes. What determines when the last task
+    finishes?
+  - Process tasks in topological order (Kahn's algorithm). Each task's start is the maximum finish time of its
+    prerequisites, and its finish is start plus duration.
+  - Keep start[]; when processing u, set start[v] = max(start[v], start[u] + durations[u]) for each dependent v. The
+    answer is the largest finish time, or -1 if not every task gets processed (a cycle).

@@ -1,0 +1,29 @@
+- id: k-way-merge:predict
+  type: predict-output
+  prompt: This finds the 4th smallest element across sorted rows. What does it print?
+  code: |
+    import heapq
+
+    rows = [[1, 4, 9], [], [2, 3], [5]]
+    pq = [(row[0], r, 0) for r, row in enumerate(rows) if row]
+    heapq.heapify(pq)
+    v = 0
+    for _ in range(4):
+        v, r, i = heapq.heappop(pq)
+        if i + 1 < len(rows[r]):
+            heapq.heappush(pq, (rows[r][i + 1], r, i + 1))
+    print(v, len(pq))
+  answer: "4 2\n"
+  explanation: >-
+    Pops give 1, 2, 3, 4. Afterwards the heap holds the heads 9 and 5, so its size is 2.
+- id: k-way-merge:empty
+  type: mcq
+  prompt: What must you check when initialising the heap?
+  choices:
+    - That the sources are sorted descending
+    - Skip empty sources, since they have no first element
+    - That all sources have equal length
+    - Nothing
+  answer: 1
+  explanation: >-
+    Reading `src[s][0]` from an empty list raises IndexError.

@@ -1,0 +1,47 @@
+- id: testing-your-code:bug-predict
+  type: predict-output
+  prompt: >-
+    This function should return the sum of the last k items of a list. It has a bug. What does the program print?
+  code: |
+    def sum_last(a, k):
+        total = 0
+        for i in range(len(a) - k + 1, len(a)):
+            total += a[i]
+        return total
+
+    a = [4, 1, 7, 3, 5]
+    print(sum_last(a, 2), sum_last(a, 5))
+  answer: "5 16\n"
+  explanation: >-
+    The loop starts one item too late (`- k + 1` instead of `- k`), so it sums k − 1 items: only 5 for k = 2 (should
+    be 8) and 1 + 7 + 3 + 5 = 16 for k = 5 (should be 20). (`sum(a[-k:])` would be correct and shorter.)
+- id: testing-your-code:hot-spot
+  type: mcq
+  prompt: Which line is a classic hot spot for bugs?
+  choices:
+    - 'import heapq'
+    - 'for i in range(n + 1): total += a[i]'
+    - 'result = []'
+    - 'return result'
+  answer: 1
+  explanation: >-
+    `range(n + 1)` reaches `a[n]`, one past the end. Loop bounds deserve a deliberate check.
+- id: testing-your-code:edge
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A running minimum should start at the first item or at float("inf"), not at ___.
+  blanks: [['0', zero]]
+  explanation: >-
+    Starting at 0 gives a wrong answer whenever every value is positive.
+- id: testing-your-code:overflow
+  type: mcq
+  prompt: Which bug is easiest to miss when reading Python code?
+  choices:
+    - Using / where // was meant, so a float sneaks into an index or a count
+    - Syntax errors
+    - Missing colons
+    - Comments that are too long
+  answer: 0
+  explanation: >-
+    A float often works until it is used as an index (TypeError) or compared exactly, so it needs a deliberate check.
+    Syntax errors are reported before the program even runs.

@@ -1,0 +1,11 @@
+- id: topological-sort:kahn-code
+  type: code-recall
+  front: The main loop of Kahn's algorithm.
+  back: |
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)

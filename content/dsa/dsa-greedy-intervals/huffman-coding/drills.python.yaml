@@ -1,0 +1,18 @@
+- id: huffman-coding:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    pq = [4, 3, 2, 6]
+    heapq.heapify(pq)
+    cost = 0
+    while len(pq) > 1:
+        a = heapq.heappop(pq)
+        b = heapq.heappop(pq)
+        cost += a + b
+        heapq.heappush(pq, a + b)
+    print(cost)
+  answer: "29\n"
+  explanation: >-
+    2 + 3 = 5, then 4 + 5 = 9, then 6 + 9 = 15; the merge totals add to 29.

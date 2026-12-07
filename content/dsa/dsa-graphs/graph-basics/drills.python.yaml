@@ -1,0 +1,14 @@
+- id: graph-basics:build-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    n = 4
+    edges = [[0, 1], [0, 2], [2, 3], [1, 2]]
+    adj = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    print([len(a) for a in adj])
+  answer: "[2, 2, 3, 1]\n"
+  explanation: >-
+    In an undirected graph each edge adds one neighbour to both endpoints. Vertex 2 touches edges to 0, 3 and 1.

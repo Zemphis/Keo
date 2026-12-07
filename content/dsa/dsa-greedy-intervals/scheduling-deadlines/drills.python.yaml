@@ -1,0 +1,13 @@
+- id: scheduling-deadlines:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    jobs = [(3, 4), (2, 2), (1, 6)]   # (duration, deadline)
+    t = worst = 0
+    for d, dl in sorted(jobs, key=lambda j: j[1]):
+        t += d
+        worst = max(worst, t - dl)
+    print(t, worst)
+  answer: "6 1\n"
+  explanation: >-
+    In deadline order the jobs finish at 2, 5 and 6. The second job (deadline 4) is late by 1, the worst lateness.

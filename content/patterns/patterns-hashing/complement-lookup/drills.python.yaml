@@ -1,0 +1,27 @@
+- id: complement-lookup:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [3, 3, 3, 1, 5]
+    target = 6
+    seen = {}
+    pairs = 0
+    for x in a:
+        pairs += seen.get(target - x, 0)
+        seen[x] = seen.get(x, 0) + 1
+    print(pairs)
+  answer: "4\n"
+  explanation: >-
+    The three 3s form 3 pairs among themselves (0 + 1 + 2), and 5 pairs with the 1: 4 in total.
+- id: complement-lookup:overflow
+  type: mcq
+  prompt: "`seen` is a `defaultdict(int)`. Why read the partner's count with `seen.get(target - x, 0)` rather than `seen[target - x]`?"
+  choices:
+    - It's faster
+    - '`seen[...]` on a defaultdict inserts a 0 entry for every missing partner, growing the dict'
+    - '`get` is required for int keys'
+    - To avoid negative numbers
+  answer: 1
+  explanation: >-
+    Indexing a defaultdict creates missing keys. `get` reads without inserting. (In C++ the worry here is overflow of
+    `target - x`, which can't happen with Python ints.)

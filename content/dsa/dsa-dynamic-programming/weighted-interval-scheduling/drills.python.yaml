@@ -1,0 +1,38 @@
+- id: weighted-interval-scheduling:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import bisect
+
+    iv = sorted([(2, 5, 6), (1, 3, 5), (4, 6, 5), (0, 7, 9)], key=lambda x: x[1])
+    ends = [e for _, e, _ in iv]
+    dp = [0] * (len(iv) + 1)
+    for i, (start, _, value) in enumerate(iv, 1):
+        p = bisect.bisect_right(ends, start)
+        dp[i] = max(dp[i - 1], dp[p] + value)
+    print(dp)
+  answer: "[0, 5, 6, 10, 10]\n"
+  explanation: >-
+    Sorted by end: [1,3) 5, [2,5) 6, [4,6) 5, [0,7) 9. Taking [1,3) and [4,6) gives 10; [0,7) alone gives only 9.
+- id: weighted-interval-scheduling:binary-search
+  type: mcq
+  prompt: Why can p(i) be found with binary search?
+  choices:
+    - Values are sorted
+    - After sorting by end time, the end times are sorted, and p(i) counts those <= start_i
+    - Intervals don't overlap
+    - Start times are sorted
+  answer: 1
+  explanation: >-
+    `bisect.bisect_right(ends, start_i)` gives the number of intervals ending no later than interval i starts.
+- id: weighted-interval-scheduling:touching
+  type: mcq
+  prompt: Intervals are half-open, so [1, 5) and [5, 8) are compatible. Which call finds p(i)?
+  choices:
+    - bisect_left(ends, start_i)
+    - bisect_right(ends, start_i)
+    - bisect_left(ends, start_i + 1) - 1
+    - bisect_right(ends, start_i - 1)
+  answer: 1
+  explanation: >-
+    `bisect_right` counts ends <= start, which includes an interval ending exactly when this one starts.

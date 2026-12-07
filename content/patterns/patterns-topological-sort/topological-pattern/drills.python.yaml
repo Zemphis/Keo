@@ -1,0 +1,27 @@
+- id: topological-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    n = 5
+    edges = [(3, 1), (4, 1), (1, 0), (2, 0)]
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for a, b in edges:
+        adj[a].append(b)
+        indeg[b] += 1
+    ready = [v for v in range(n) if indeg[v] == 0]
+    heapq.heapify(ready)
+    order = []
+    while ready:
+        u = heapq.heappop(ready)
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                heapq.heappush(ready, v)
+    print(*order)
+  answer: "2 3 4 1 0\n"
+  explanation: >-
+    Initially 2, 3 and 4 are free; the min-heap releases 2, then 3, then 4 (which frees 1), then 1 (which frees 0), then 0.

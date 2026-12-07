@@ -1,0 +1,9 @@
+- id: monotonic-stack-pattern:template
+  type: code-recall
+  front: Next greater element (as an index) for every position, with a monotonic stack.
+  back: |
+    nxt, st = [-1] * n, []
+    for i in range(n):
+        while st and a[st[-1]] < a[i]:
+            nxt[st.pop()] = i
+        st.append(i)

@@ -1,0 +1,64 @@
+- id: sorting-in-cpp:stable-choice
+  type: mcq
+  prompt: You sort orders by date, and orders on the same date must stay in their original order. Which call?
+  choices:
+    - 'orders.sort(key=lambda o: o.date)'
+    - 'orders.sort(key=lambda o: (o.date, random.random()))'
+    - 'heapq.heapify(orders)'
+    - Python can't guarantee this
+  answer: 0
+  explanation: >-
+    Python's sort is stable, so equal dates keep their original order with a plain key. (A heap isn't sorted, and a
+    random tie-breaker would scramble the order.)
+- id: sorting-in-cpp:bad-comparator
+  type: mcq
+  prompt: 'What is wrong with `nums.sort(key=cmp_to_key(lambda x, y: -1 if x <= y else 1))`?'
+  choices:
+    - Nothing
+    - It never returns 0, so equal items each claim to come before the other; the comparator is inconsistent
+    - It sorts in descending order
+    - cmp_to_key only accepts named functions
+  answer: 1
+  explanation: >-
+    For equal items it says "x first" and also "y first". A comparator must return 0 for equal items. Here a plain
+    `nums.sort()` is all you need.
+- id: sorting-in-cpp:multi-key
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    players = [("ann", 90), ("bob", 95), ("cat", 90), ("al", 95)]
+    players.sort(key=lambda p: (-p[1], p[0]))
+    print(" ".join(name for name, _ in players))
+  answer: "al bob ann cat\n"
+  explanation: >-
+    Scores descending (negated), then names ascending: al and bob have 95, then ann and cat have 90.
+- id: sorting-in-cpp:iota
+  type: fill-blank
+  prompt: Fill in the blank to sort the indices of `scores` by score.
+  text: 'order = sorted(___, key=lambda i: scores[i])'
+  blanks: [['range(len(scores))', 'range(len(scores)) ']]
+  explanation: >-
+    `range(len(scores))` produces the indices 0..n-1, and the key looks up each index's score.
+- id: sorting-in-cpp:capture
+  type: mcq
+  prompt: '`order = sorted(range(n), key=lambda i: scores[i])`. How does the lambda see `scores`?'
+  choices:
+    - It must be passed as an argument
+    - It reads `scores` from the enclosing scope (a closure), so no copy is made
+    - It copies the list when the lambda is created
+    - It can't; this raises NameError
+  answer: 1
+  explanation: >-
+    Python lambdas close over names in the enclosing scope and look them up when called. The list isn't copied.
+- id: sorting-in-cpp:desc
+  type: mcq
+  prompt: Which call sorts a list of ints `nums` in descending order, in place?
+  choices:
+    - 'nums.sort(reverse=True)'
+    - 'nums = sorted(nums)[::-1].sort()'
+    - 'nums.reverse()'
+    - 'nums.sort(key=lambda x: x)'
+  answer: 0
+  explanation: >-
+    `reverse=True` sorts descending (and stays stable). `nums.reverse()` only reverses the current order, and the
+    second option ends with `None` because `sort()` returns nothing.

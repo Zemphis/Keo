@@ -1,0 +1,7 @@
+hints:
+  - The sum of a window is the difference of two prefix sums. For a fixed right end, which left ends give the target,
+    and which of them are allowed?
+  - Scan right ends in order and keep a hash map counting prefix sums of the left ends that are far enough back. Each
+    right end adds the count of `prefix[end] - target`.
+  - For end = min_len to n, first add prefix[end - min_len] to the map (that left end has just become far enough back),
+    then add map[prefix[end] - target] to the answer.

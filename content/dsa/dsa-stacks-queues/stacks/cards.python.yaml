@@ -1,0 +1,13 @@
+- id: stacks:next-greater
+  type: code-recall
+  front: For each index, record the next greater value (or -1) using a monotonic stack of indices.
+  back: |
+    nxt = [-1] * n
+    stack = []
+    for i in range(n):
+        while stack and a[stack[-1]] < a[i]:
+            nxt[stack.pop()] = a[i]
+        stack.append(i)
+- id: stacks:empty-ub
+  type: cloze
+  text: Calling pop() or reading stack[-1] on an empty list raises {{IndexError}}; check `if stack:` first.

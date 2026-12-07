@@ -1,0 +1,5 @@
+hints:
+  - For a dish costing p, exactly one price completes the budget. How could you know quickly how many earlier dishes
+    have that price?
+  - Scan the menu once, keeping a hash map from price to how many dishes with that price you've seen so far.
+  - For each price p, add count[budget - p] to the answer, then increment count[p].

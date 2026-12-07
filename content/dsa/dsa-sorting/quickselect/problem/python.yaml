@@ -1,0 +1,6 @@
+hints:
+  - You only need one value from the sorted list of distances. Do you need to sort all of them?
+  - Compute every station's distance to the depot, then select the (k - 1)-th smallest with
+    quickselect (or heapq.nsmallest).
+  - Build dist[i] = |stations[i] - depot|. Partition around random pivots, keeping only
+    the side that contains index k - 1, until the pivot lands there.

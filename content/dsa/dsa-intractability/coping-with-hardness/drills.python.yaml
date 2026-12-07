@@ -1,0 +1,22 @@
+- id: coping-with-hardness:predict
+  type: predict-output
+  prompt: This bitmask DP finds the cheapest tour of 4 cities starting and ending at city 0. What does it print?
+  code: |
+    n = 4
+    dist = [[0, 1, 4, 2], [1, 0, 2, 5], [4, 2, 0, 3], [2, 5, 3, 0]]
+    INF = float("inf")
+    dp = [[INF] * n for _ in range(1 << n)]
+    dp[1][0] = 0
+    for mask in range(1, 1 << n):
+        for last in range(n):
+            if dp[mask][last] == INF or not mask >> last & 1:
+                continue
+            for nxt in range(n):
+                if mask >> nxt & 1:
+                    continue
+                nm = mask | 1 << nxt
+                dp[nm][nxt] = min(dp[nm][nxt], dp[mask][last] + dist[last][nxt])
+    print(min(dp[(1 << n) - 1][last] + dist[last][0] for last in range(n)))
+  answer: "8\n"
+  explanation: >-
+    The tour 0 → 1 → 2 → 3 → 0 costs 1 + 2 + 3 + 2 = 8, and no other order is cheaper.

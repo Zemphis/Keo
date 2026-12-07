@@ -1,0 +1,7 @@
+hints:
+  - Cousins must be on the same level. How many pairs does a level with c people contain, and which of those pairs are
+    not cousins?
+  - Pairs on the same level that share a parent are siblings. Each parent with two children creates exactly one sibling
+    pair on the next level.
+  - BFS by levels; for each level add c * (c - 1) / 2 and subtract the number of nodes in the previous level that had
+    two children.

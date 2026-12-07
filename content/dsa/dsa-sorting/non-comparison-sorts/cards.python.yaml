@@ -1,0 +1,8 @@
+- id: non-comparison-sorts:counting-code
+  type: code-recall
+  front: Counting sort for a list a whose values are in [0, k).
+  back: |
+    count = [0] * k
+    for x in a:
+        count[x] += 1
+    a[:] = [v for v in range(k) for _ in range(count[v])]

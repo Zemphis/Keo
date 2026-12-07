@@ -1,0 +1,8 @@
+- id: unbounded-choices:code
+  type: code-recall
+  front: Number of combinations making total W from unlimited sizes.
+  back: |
+    ways = [1] + [0] * W
+    for s in sizes:
+        for w in range(s, W + 1):
+            ways[w] += ways[w - s]

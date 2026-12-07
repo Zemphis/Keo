@@ -1,0 +1,72 @@
+- id: py-dicts-sets:get
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    counts = {}
+    for ch in "hello":
+        counts[ch] = counts.get(ch, 0) + 1
+    print(counts)
+    print(counts.get("z", 0), "z" in counts)
+  answer: "{'h': 1, 'e': 1, 'l': 2, 'o': 1}\n0 False\n"
+  explanation: >-
+    `get` returns the default for a missing key without adding it. A dict keeps keys in insertion order, so h, e, l, o.
+- id: py-dicts-sets:missing-key
+  type: mcq
+  prompt: '`ages = {"ada": 36}`. What does `ages["bob"]` do?'
+  choices:
+    - Returns 0
+    - Returns None
+    - Adds "bob" with value 0, like C++'s map
+    - Raises a KeyError
+  answer: 3
+  explanation: >-
+    Reading a missing key with `[]` raises KeyError. Use `in`, `get(key, default)` or `setdefault`.
+- id: py-dicts-sets:set-ops
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = {1, 2, 3, 4}
+    b = {3, 4, 5}
+    print(sorted(a & b), sorted(a - b), len(a | b))
+  answer: "[3, 4] [1, 2] 5\n"
+  explanation: >-
+    `&` keeps the common items, `-` the items only in a, and `|` all items once: {1, 2, 3, 4, 5}.
+- id: py-dicts-sets:hashable
+  type: mcq
+  prompt: Which of these can be added to a set?
+  choices: ['[1, 2]', '(1, 2)', '{1: 2}', '{1, 2}']
+  answer: 1
+  explanation: >-
+    Set items must be hashable (unchangeable). A tuple of ints is; a list, a dict and a set are not.
+- id: py-dicts-sets:swap
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a, b = 1, 2
+    a, b = b, a + b
+    print(a, b)
+    point = 3, 4
+    x, y = point
+    print(type(point).__name__, x * y)
+  answer: "2 3\ntuple 12\n"
+  explanation: >-
+    The right side is evaluated in full (giving the tuple (2, 3)) before anything is assigned. `3, 4` without parentheses
+    is still a tuple.
+- id: py-dicts-sets:empty
+  type: mcq
+  prompt: What is `{}`?
+  choices: [An empty set, An empty dict, An empty tuple, A syntax error]
+  answer: 1
+  explanation: >-
+    `{}` is an empty dict. Write `set()` for an empty set.
+- id: py-dicts-sets:lookup-cost
+  type: complexity-pick
+  prompt: '`nums` and `allowed` are lists of length n. What is the time of this line?'
+  code: |
+    hits = [x for x in nums if x in allowed]
+  measure: time
+  choices: ['O(n)', 'O(n log n)', 'O(n²)', 'O(1)']
+  answer: 2
+  explanation: >-
+    `in` on a list scans it, so each of the n checks costs O(n). Converting first (`allowed = set(allowed)`) makes
+    each check O(1) on average and the whole line O(n).

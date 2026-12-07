@@ -1,0 +1,11 @@
+- id: queues-deques:monotonic-deque
+  type: code-recall
+  front: Sliding-window maximum with a deque of indices (window size k), the body of the loop over i.
+  back: |
+    while dq and a[dq[-1]] <= a[i]:
+        dq.pop()
+    dq.append(i)
+    if dq[0] <= i - k:
+        dq.popleft()
+    if i >= k - 1:
+        out.append(a[dq[0]])

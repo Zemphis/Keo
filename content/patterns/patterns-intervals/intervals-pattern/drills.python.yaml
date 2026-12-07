@@ -1,0 +1,18 @@
+- id: intervals-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    iv = [(1, 5), (2, 6), (5, 8), (7, 9)]   # half-open [s, e)
+    ev = []
+    for s, e in iv:
+        ev.append((s, 1))
+        ev.append((e, -1))
+    ev.sort()                                 # at equal times, -1 sorts before +1
+    cur = peak = 0
+    for t, d in ev:
+        cur += d
+        peak = max(peak, cur)
+    print(peak)
+  answer: "2\n"
+  explanation: >-
+    At time 5, [1, 5) ends before [5, 8) starts, so at most two intervals are active at once.

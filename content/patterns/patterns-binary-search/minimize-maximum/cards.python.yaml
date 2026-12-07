@@ -1,0 +1,13 @@
+- id: minimize-maximum:fits-code
+  type: code-recall
+  front: Greedy check - can w be split into at most k contiguous parts with load <= cap?
+  back: |
+    parts, load = 1, 0
+    for x in w:
+        if x > cap:
+            return False
+        if load + x > cap:
+            parts += 1
+            load = 0
+        load += x
+    return parts <= k

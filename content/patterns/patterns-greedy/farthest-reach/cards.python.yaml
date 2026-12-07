@@ -1,0 +1,11 @@
+- id: farthest-reach:code
+  type: code-recall
+  front: Count the fewest jumps with level ranges.
+  back: |
+    for i in range(n - 1):
+        far = max(far, i + reach[i])
+        if i == end:
+            if far <= i:
+                return -1
+            jumps += 1
+            end = far

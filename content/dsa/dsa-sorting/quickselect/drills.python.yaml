@@ -1,0 +1,23 @@
+- id: quickselect:nth-element
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    a = [9, 4, 7, 1, 8, 2]
+    print(heapq.nsmallest(3, a)[-1], sorted(a)[2])
+  answer: "4 4\n"
+  explanation: >-
+    Sorted, the list is 1 2 4 7 8 9, and index 2 holds 4. The three smallest are 1, 2, 4, so the last of them is the
+    same value.
+- id: quickselect:after
+  type: mcq
+  prompt: After a quickselect partition step puts the pivot at index p, what do you know about `a[:p]`?
+  choices:
+    - It is sorted
+    - Every item is smaller than a[p], in no particular order
+    - It is unchanged
+    - It holds the largest items
+  answer: 1
+  explanation: >-
+    Partitioning only guarantees which side of the pivot each item is on, not the order within each side.

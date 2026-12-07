@@ -1,0 +1,12 @@
+- id: xor-tricks:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    v = [9, 2, 9, 5, 2, 5, 5]
+    x = 0
+    for a in v:
+        x ^= a
+    print(x)
+  answer: "5\n"
+  explanation: >-
+    9 and 2 each appear twice and cancel; 5 appears three times, leaving one 5.

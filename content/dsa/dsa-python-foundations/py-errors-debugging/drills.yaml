@@ -1,0 +1,77 @@
+- id: py-errors-debugging:remove-while-iterating
+  type: predict-output
+  prompt: This loop tries to remove every even number. What does it print?
+  code: |
+    nums = [2, 4, 5, 6, 8]
+    for x in nums:
+        if x % 2 == 0:
+            nums.remove(x)
+    print(nums)
+  answer: "[4, 5, 8]\n"
+  explanation: >-
+    Removing an item shifts the rest left while the loop's position moves on, so the item after each removed one is
+    skipped. Build a new list instead: `[x for x in nums if x % 2 != 0]`.
+- id: py-errors-debugging:division-slip
+  type: predict-output
+  prompt: This should print the middle item of the list. What does it print?
+  code: |
+    nums = [10, 20, 30, 40, 50]
+    mid = len(nums) // 2
+    print(nums[mid], len(nums) / 2)
+  answer: "30 2.5\n"
+  explanation: >-
+    `//` gives the int index 2. `len(nums) / 2` is the float 2.5, and `nums[2.5]` would raise a TypeError.
+- id: py-errors-debugging:range-slip
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    total = 0
+    for i in range(1, 5):
+        total += i
+    print(total)
+  answer: "10\n"
+  explanation: >-
+    `range(1, 5)` is 1, 2, 3, 4: the stop value is excluded. To include 5, use `range(1, 6)`.
+- id: py-errors-debugging:sort-none
+  type: mcq
+  prompt: '`nums = nums.sort()` followed by `nums.append(1)` raises which error?'
+  choices: [TypeError, "AttributeError: 'NoneType' object has no attribute 'append'", IndexError, NameError]
+  answer: 1
+  explanation: >-
+    `list.sort()` returns None, so nums becomes None, and None has no append method.
+- id: py-errors-debugging:when
+  type: mcq
+  prompt: A file has a typo inside a function that is never called. Which error stops the program?
+  choices:
+    - A NameError from the misspelt name, at once
+    - None, if the typo is a misspelt name; a SyntaxError if it breaks the grammar
+    - Always a SyntaxError
+    - A RecursionError
+  answer: 1
+  explanation: >-
+    Python checks the whole file's grammar before running, so grammar errors always stop it. Misspelt names are only
+    noticed when that line runs, and an uncalled function never runs.
+- id: py-errors-debugging:hidden-cost
+  type: complexity-pick
+  prompt: What is the time of this loop over a list of n items?
+  code: |
+    while queue:
+        x = queue.pop(0)
+        process(x)
+  measure: time
+  choices: ['O(n)', 'O(n log n)', 'O(n²)', 'O(1)']
+  answer: 2
+  explanation: >-
+    `pop(0)` shifts every remaining item, costing O(n) each time. Use `collections.deque` and `popleft()` for O(n)
+    in total.
+- id: py-errors-debugging:read-traceback
+  type: order-lines
+  prompt: Put the steps for reading a traceback in order.
+  language: text
+  lines:
+    - Read the last line for the error type and message
+    - Find the last frame that points at your own code
+    - Read that line and the values it uses
+    - Work backwards through the earlier frames if needed
+  explanation: >-
+    The bottom of a traceback says what went wrong and the frames above it say where, innermost last.

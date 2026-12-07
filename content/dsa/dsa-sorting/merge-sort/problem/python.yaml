@@ -1,0 +1,7 @@
+hints:
+  - Checking all pairs is O(n^2). Split the days in half - pairs inside each half can be counted recursively. What about
+    pairs with one day in each half?
+  - Once both halves are sorted, the cross pairs can be counted with two pointers in linear time. Count them before you
+    merge the halves, then merge as in merge sort.
+  - For sorted halves L and R, for each value y in R count the elements x of L with x > y + d. As y increases, the first
+    such x moves right, so one pointer over L suffices.

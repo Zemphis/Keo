@@ -1,0 +1,14 @@
+- id: level-order:bfs-rounds
+  type: code-recall
+  front: BFS over a tree (vals/left/right lists) processing one level per round.
+  back: |
+    q = deque([0] if vals else [])
+    while q:
+        for _ in range(len(q)):
+            u = q.popleft()
+            if left[u] != -1: q.append(left[u])
+            if right[u] != -1: q.append(right[u])
+- id: level-order:dfs-alt
+  type: basic
+  front: How can DFS produce per-level results?
+  back: Pass the depth as a parameter and update result[depth], appending to the list when a new depth appears.

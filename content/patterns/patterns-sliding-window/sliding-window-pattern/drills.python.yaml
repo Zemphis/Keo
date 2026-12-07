@@ -1,0 +1,38 @@
+- id: sliding-window-pattern:predict
+  type: predict-output
+  prompt: This counts subarrays with at most 1 distinct value. What does it print?
+  code: |
+    from collections import defaultdict
+
+    a = [2, 2, 3, 3, 3]
+    count = defaultdict(int)
+    l = distinct = total = 0
+    for r, x in enumerate(a):
+        if count[x] == 0:
+            distinct += 1
+        count[x] += 1
+        while distinct > 1:
+            count[a[l]] -= 1
+            if count[a[l]] == 0:
+                distinct -= 1
+            l += 1
+        total += r - l + 1
+    print(total)
+  answer: "9\n"
+  explanation: >-
+    The run of two 2s contributes $1 + 2 = 3$ windows. When the first 3 arrives the window shrinks to start at index
+    2, and the run of three 3s contributes $1 + 2 + 3 = 6$. Total $3 + 6 = 9$.
+- id: sliding-window-pattern:threshold
+  type: mcq
+  prompt: >-
+    Your window tracks letter counts in a list of 26 and must know how many letters have count at least 1. What is
+    the $O(1)$ way?
+  choices:
+    - Scan all 26 counts after every step
+    - Keep a counter, incrementing it when a count goes 0 → 1 and decrementing when it goes 1 → 0
+    - Sort the window each time
+    - Build set(window) and take its len()
+  answer: 1
+  explanation: >-
+    Only a threshold crossing changes the number of distinct letters, so update the counter exactly then. Scanning is
+    $O(26)$ per step, and building a set is $O(k)$.

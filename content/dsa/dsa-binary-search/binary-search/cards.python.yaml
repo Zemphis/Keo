@@ -1,0 +1,20 @@
+- id: binary-search:lower-code
+  type: code-recall
+  front: Return the first index i with a[i] >= x in sorted a (or len(a) if none), without the library.
+  back: |
+    lo, hi = 0, len(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] >= x:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+- id: binary-search:mid
+  type: cloze
+  text: In Python compute the midpoint as {{(lo + hi) // 2}}; floor division keeps it an int.
+- id: binary-search:range-count
+  type: code-recall
+  front: Count values in [L, R] in a sorted list a with the standard library.
+  back: |
+    bisect.bisect_right(a, R) - bisect.bisect_left(a, L)

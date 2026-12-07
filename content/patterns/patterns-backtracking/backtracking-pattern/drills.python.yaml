@@ -1,0 +1,23 @@
+- id: backtracking-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = sorted([2, 1, 2])
+    cur = []
+    out = []
+
+    def go(start):
+        out.append("".join(map(str, cur)))
+        for i in range(start, len(a)):
+            if i > start and a[i] == a[i - 1]:
+                continue                   # skip duplicates at this depth
+            cur.append(a[i])
+            go(i + 1)
+            cur.pop()
+
+    go(0)
+    print(out)
+  answer: "['', '1', '12', '122', '2', '22']\n"
+  explanation: >-
+    Every distinct subset of {1, 2, 2} is recorded once (the empty one first): 1, 12, 122, 2, 22. Skipping equal values
+    at the same depth prevents recording "12" and "2" twice.

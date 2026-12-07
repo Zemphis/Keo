@@ -1,0 +1,12 @@
+- id: dijkstra:loop
+  type: code-recall
+  front: The main loop of Dijkstra with a min-heap of (dist, vertex) and stale-entry skipping.
+  back: |
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))

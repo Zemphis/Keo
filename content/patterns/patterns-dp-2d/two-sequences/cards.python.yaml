@@ -1,0 +1,11 @@
+- id: two-sequences:interleave
+  type: code-recall
+  front: Count interleavings of a and b that form s.
+  back: |
+    dp[0][0] = 1
+    for i in range(n + 1):
+        for j in range(m + 1):
+            if i and a[i-1] == s[i+j-1]:
+                dp[i][j] += dp[i-1][j]
+            if j and b[j-1] == s[i+j-1]:
+                dp[i][j] += dp[i][j-1]

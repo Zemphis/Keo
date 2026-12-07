@@ -1,0 +1,50 @@
+- id: recursion:base-case
+  type: mcq
+  prompt: What happens in Python if a recursive function's base case can never be reached?
+  choices:
+    - It returns None
+    - It keeps calling itself until Python raises RecursionError
+    - Python rejects it before running
+    - It runs in O(1)
+  answer: 1
+  explanation: >-
+    Each call adds a stack frame. Without a reachable base case the frames pile up until the depth passes the
+    recursion limit (1,000 by default) and Python raises `RecursionError`.
+- id: recursion:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def countdown(n):
+        if n == 0:
+            print("go", end=" ")
+            return
+        print(n, end=" ")
+        countdown(n - 1)
+        print(n, end=" ")
+
+    countdown(2)
+    print()
+  answer: "2 1 go 1 2 \n"
+  explanation: >-
+    Each call prints before and after its recursive call. The "after" prints happen as the stack unwinds, in reverse
+    order.
+- id: recursion:tail
+  type: mcq
+  prompt: Does Python run a tail-recursive function in constant stack space?
+  choices:
+    - Yes, always
+    - No; Python never eliminates tail calls, so each call still adds a frame
+    - Only for functions returning int
+    - Only with sys.setrecursionlimit
+  answer: 1
+  explanation: >-
+    CPython deliberately keeps every frame (for readable tracebacks). Deep tail recursion hits the recursion limit
+    like any other recursion; rewrite it as a loop.
+- id: recursion:sum-digits
+  type: fill-blank
+  prompt: Fill in the blank so the function returns the sum of the decimal digits of a non-negative n.
+  text: 'def digit_sum(n): return n if n < 10 else n % 10 + ___'
+  blanks: [['digit_sum(n // 10)', 'digit_sum(n//10)']]
+  explanation: >-
+    The last digit is `n % 10`; the rest of the number is `n // 10`, a smaller instance of the same problem. (With `/`
+    you would get a float.)

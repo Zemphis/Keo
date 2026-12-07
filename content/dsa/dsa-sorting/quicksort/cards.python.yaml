@@ -1,0 +1,15 @@
+- id: quicksort:lomuto-code
+  type: code-recall
+  front: Lomuto partition of a[lo..hi] around a[hi]; return the pivot's final index.
+  back: |
+    pivot, i = a[hi], lo
+    for j in range(lo, hi):
+        if a[j] < pivot:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]
+    return i
+- id: quicksort:std-sort
+  type: basic
+  front: What algorithm do Python's sorted() and list.sort() use, and is it stable?
+  back: Timsort (a run-aware merge sort with insertion sort for short runs); yes, it is stable. O(n log n) worst case.

@@ -1,0 +1,17 @@
+id: help-desk-queue
+title: Help desk queue
+difficulty: medium
+tags: [heaps]
+signature:
+  function: serveOrder
+  returns: vector<int>
+  params:
+    - { name: arrival, type: vector<int> }
+    - { name: duration, type: vector<int> }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Simulate the clock. Whenever the clerk becomes free, the choice is among customers who have already arrived, and it's always the one with the smallest (duration, arrival, index).
+  - Process customers in order of arrival. Keep the ones who have arrived but aren't served yet in a min-heap of (duration, arrival, index) tuples.
+  - 'Loop: if the heap is empty, jump the clock to the next arrival. Push everyone with arrival <= now. Pop the top, record its index, and add its duration to now.'

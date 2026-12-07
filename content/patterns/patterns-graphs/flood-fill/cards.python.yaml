@@ -1,0 +1,12 @@
+- id: flood-fill:stack-code
+  type: code-recall
+  front: Flood fill from (sr, sc) with an explicit stack, returning the region size.
+  back: |
+    st = [(sr, sc)]; seen[sr][sc] = True; size = 0
+    while st:
+        r, c = st.pop(); size += 1
+        for dr, dc in DIRS:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < R and 0 <= nc < C and not seen[nr][nc] and g[nr][nc] != '#':
+                seen[nr][nc] = True
+                st.append((nr, nc))

@@ -1,0 +1,16 @@
+id: squeeze-runs
+title: Squeeze runs
+difficulty: easy
+tags: [strings]
+signature:
+  function: squeezeRuns
+  returns: string
+  params:
+    - { name: s, type: string }
+compare:
+  mode: exact
+timeLimitMs: 2000
+hints:
+  - Walk through the string and find where each run of equal letters starts and ends.
+  - Keep the start index of the current run. When the next letter is different (or the string ends), the run's length is the current index minus the start.
+  - Append the letter, then `str(length)` if the length is more than 1, to a list of pieces, and return `"".join(pieces)` at the end.

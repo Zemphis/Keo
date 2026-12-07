@@ -1,0 +1,7 @@
+hints:
+  - You need every site connected at the lowest total cost, and the route between two sites doesn't matter. What
+    structure is that?
+  - It is a minimum spanning tree. Kruskal - sort the links by cost and take each one that joins two not-yet-connected
+    groups.
+  - Sort links by cost, run union-find, add the cost whenever unite succeeds, and count accepted links. Return the total
+    if you accepted n - 1 links, otherwise -1.

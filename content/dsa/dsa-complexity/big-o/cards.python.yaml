@@ -1,0 +1,13 @@
+- id: big-o:different-inputs
+  type: cloze
+  text: Two nested loops over lists of sizes n and m are {{O(n · m)}}, not O(n²).
+- id: big-o:steps-per-second
+  type: basic
+  front: Roughly how many simple steps per second should you assume in Python when judging whether a complexity will pass?
+  back: About 10^7 (C++ does about 10^8). So for n = 10^5, O(n log n) is fine and O(n^2) is far too slow.
+- id: big-o:pair-loop-cost
+  type: complexity-recall
+  front: Check every pair (i, j) with i < j in a list of size n.
+  time: O(n^2)
+  space: O(1)
+  explanation: The inner body runs n(n-1)/2 times; the constant 1/2 is dropped.

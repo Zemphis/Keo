@@ -1,0 +1,6 @@
+- id: amortized-analysis:doubling
+  type: cloze
+  text: Because a list's capacity grows {{geometrically (by a fixed fraction)}}, n append calls copy only O(n) items in total.
+- id: amortized-analysis:reserve-card
+  type: cloze
+  text: When the final size n is known, create the list at full size with {{[0] * n}} (or a comprehension) so it never regrows.

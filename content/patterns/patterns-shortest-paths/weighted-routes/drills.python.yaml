@@ -1,0 +1,33 @@
+- id: weighted-routes:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    n = 5
+    adj = [[] for _ in range(n)]
+    for a, b, w in [(0, 1, 2), (0, 2, 9), (1, 2, 3), (2, 3, 1)]:
+        adj[a].append((b, w))
+    INF = float("inf")
+    dist = [INF] * n
+    dist[0] = 0
+    pq = [(0, 0)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))
+    print(*(-1 if d == INF else d for d in dist))
+  answer: "0 2 5 6 -1\n"
+  explanation: >-
+    0 → 1 costs 2; 0 → 1 → 2 costs 5 (cheaper than the direct 9); 3 is one more; node 4 has no incoming links.
+- id: weighted-routes:overflow
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: An unreachable node left at float("inf") prints as ___ unless you translate it to the problem's value.
+  blanks: [[inf]]
+  explanation: >-
+    Python won't overflow, but the sentinel leaks into the output if you don't map it to −1 (or whatever is asked).

@@ -1,0 +1,15 @@
+- id: complexity-from-constraints:rule
+  type: cloze
+  text: Assume about {{10^7}} simple operations per second in Python (10^8 in C++) when checking a complexity against the constraints.
+- id: complexity-from-constraints:table
+  type: basic
+  front: In Python, which complexity do n ≤ 18, n ≤ 2000 and n ≤ 10^5 usually call for?
+  back: n ≤ 18 → exponential (2^n); n ≤ 2000 → O(n^2); n ≤ 10^5 → O(n log n) or O(n).
+- id: complexity-from-constraints:int-max
+  type: basic
+  front: How large can a Python int be?
+  back: As large as memory allows (arbitrary precision); it never overflows. C++'s 32-bit int stops near 2.1 × 10^9.
+- id: complexity-from-constraints:cast
+  type: basic
+  front: Python ints can't overflow. Why do "modulo 10^9 + 7" problems still want % taken as you go?
+  back: Numbers with thousands of digits make each operation slow. Reducing as you go keeps every value small.

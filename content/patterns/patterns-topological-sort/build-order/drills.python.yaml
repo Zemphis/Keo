@@ -1,0 +1,28 @@
+- id: build-order:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    n = 6
+    rules = [(5, 2), (4, 2), (2, 0), (1, 0), (3, 1)]
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for a, b in rules:
+        adj[a].append(b)
+        indeg[b] += 1
+    ready = [v for v in range(n) if indeg[v] == 0]
+    heapq.heapify(ready)
+    order = []
+    while ready:
+        u = heapq.heappop(ready)
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                heapq.heappush(ready, v)
+    print(*order)
+  answer: "3 1 4 5 2 0\n"
+  explanation: >-
+    Free at first: 3, 4, 5. Taking 3 frees 1, which is now the smallest; then 4, then 5 (freeing 2), then 2 (freeing 0),
+    then 0.

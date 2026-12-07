@@ -1,0 +1,35 @@
+- id: asymptotic-bounds:two-inputs
+  type: complexity-pick
+  prompt: '`A` has $a$ elements and `B` has $b$ elements. What is the time complexity?'
+  measure: time
+  code: |
+    count = 0
+    for x in A:
+        for y in B:
+            if x == y:
+                count += 1
+    for y in B:
+        count += y
+  choices: [O(a + b), O(a * b), O(n^2), O(a * b + b)]
+  answer: 1
+  explanation: >-
+    The nested loops do $a \cdot b$ comparisons and the last loop adds $b$, giving $O(ab + b) = O(ab)$ since
+    $ab \ge b$ when $a \ge 1$. Writing $O(n^2)$ merges two independent sizes and loses information.
+- id: asymptotic-bounds:predict-steps
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a, b = 4, 3
+    seq = nested = 0
+    for i in range(a):
+        seq += 1
+    for j in range(b):
+        seq += 1
+    for i in range(a):
+        for j in range(b):
+            nested += 1
+    print(seq, nested)
+  answer: "7 12\n"
+  explanation: >-
+    Sequential loops add their steps ($4 + 3 = 7$); nested loops multiply them ($4 \times 3 = 12$). This is the
+    difference between $O(a + b)$ and $O(a \cdot b)$.

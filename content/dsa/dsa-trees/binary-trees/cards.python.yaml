@@ -1,0 +1,20 @@
+- id: binary-trees:height-code
+  type: code-recall
+  front: Height of a binary tree in edges (empty tree = -1).
+  back: |
+    def height(t):
+        if not t:
+            return -1
+        return 1 + max(height(t.left), height(t.right))
+- id: binary-trees:level-order
+  type: code-recall
+  front: Level-order traversal that processes one level per round.
+  back: |
+    q = deque([root] if root else [])
+    while q:
+        for _ in range(len(q)):
+            t = q.popleft()
+            if t.left:
+                q.append(t.left)
+            if t.right:
+                q.append(t.right)

@@ -1,0 +1,27 @@
+- id: topological-sort:kahn-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import deque
+
+    n = 5
+    edges = [[0, 2], [1, 2], [2, 3], [1, 4]]
+    adj = [[] for _ in range(n)]
+    indeg = [0] * n
+    for u, v in edges:
+        adj[u].append(v)
+        indeg[v] += 1
+    q = deque(v for v in range(n) if indeg[v] == 0)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    print(order)
+  answer: "[0, 1, 2, 4, 3]\n"
+  explanation: >-
+    0 and 1 start with in-degree 0. Removing 1 frees both 2 (its last prerequisite) and 4; 2 was pushed first, so it
+    comes out first and then frees 3.

@@ -1,0 +1,10 @@
+- id: bit-tricks:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    x = 44                       # 101100
+    print(x & (x - 1), x & -x, x.bit_count(), (x >> 3) & 1, x ^ (1 << 0))
+  answer: "40 4 3 1 45\n"
+  explanation: >-
+    Clearing the lowest set bit of 101100 gives 101000 (40); that bit is worth 4; there are 3 set bits; bit 3 is set;
+    toggling bit 0 gives 45.

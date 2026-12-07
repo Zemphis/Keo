@@ -1,0 +1,33 @@
+- id: limited-stops:copy
+  type: mcq
+  prompt: Why does each Bellman-Ford round relax from a copy of the previous distances?
+  choices:
+    - To save memory
+    - So a round extends paths by at most one edge, keeping round r = "at most r edges"
+    - Because lists can't be modified in loops
+    - To detect negative cycles
+  answer: 1
+  explanation: >-
+    Updating in place could chain several edges in one round and break the edge limit.
+- id: limited-stops:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def cheapest(n, flights, s, t, max_edges):
+        INF = float("inf")
+        dist = [INF] * n
+        dist[s] = 0
+        for _ in range(max_edges):
+            nxt = dist[:]
+            for u, v, w in flights:
+                if dist[u] + w < nxt[v]:
+                    nxt[v] = dist[u] + w
+            dist = nxt
+        return -1 if dist[t] == INF else dist[t]
+
+    f = [(0, 1, 100), (1, 2, 100), (2, 3, 100), (0, 3, 500), (0, 2, 300)]
+    print(cheapest(4, f, 0, 3, 1), cheapest(4, f, 0, 3, 2), cheapest(4, f, 0, 3, 3))
+  answer: "500 400 300\n"
+  explanation: >-
+    With one flight only the direct 500 route works; two flights allow 0 → 2 → 3 for 400; three allow 0 → 1 → 2 → 3 for
+    300.

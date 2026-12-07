@@ -1,0 +1,37 @@
+- id: py-interview-stdlib:max-heap
+  type: basic
+  front: How do you get a max-heap with `heapq`?
+  back: Push negated values (`heappush(h, -x)`) and negate what you pop. heapq only provides a min-heap.
+- id: py-interview-stdlib:bfs-queue
+  type: code-recall
+  front: The skeleton of a BFS from `start` over `graph` (a dict of lists), visiting each node once.
+  back: |
+    from collections import deque
+
+    seen = {start}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        for nxt in graph[node]:
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+- id: py-interview-stdlib:bisect-meaning
+  type: basic
+  front: For a sorted list `a`, what do `bisect_left(a, x)` and `bisect_right(a, x)` count?
+  back: '`bisect_left`: how many items are smaller than x. `bisect_right`: how many are at most x.'
+- id: py-interview-stdlib:counter-anagram
+  type: code-recall
+  front: Check whether strings `s` and `t` are anagrams of each other.
+  back: |
+    from collections import Counter
+
+    Counter(s) == Counter(t)
+- id: py-interview-stdlib:heap-tuple
+  type: cloze
+  text: 'To keep data with a priority in a heap, push a {{tuple}} such as (priority, item): tuples compare by their {{first item}} first.'
+- id: py-interview-stdlib:heap-ops
+  type: complexity-recall
+  front: Time of heappush and heappop on a heap of n items?
+  time: O(log n)
+  space: O(1)

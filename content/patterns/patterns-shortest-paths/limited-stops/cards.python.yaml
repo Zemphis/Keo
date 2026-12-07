@@ -1,0 +1,10 @@
+- id: limited-stops:rounds-code
+  type: code-recall
+  front: Cheapest costs from s using at most K edges (Bellman-Ford rounds).
+  back: |
+    for _ in range(K):
+        nxt = dist[:]
+        for u, v, w in edges:
+            if dist[u] + w < nxt[v]:
+                nxt[v] = dist[u] + w
+        dist = nxt

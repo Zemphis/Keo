@@ -1,0 +1,30 @@
+- id: tree-pattern:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    vals = [6, 2, 11, 8, 5]
+    left = [1, -1, 3, -1, -1]
+    right = [2, -1, 4, -1, -1]
+    best = 0
+
+    def height(u):                     # in nodes
+        global best
+        if u == -1:
+            return 0
+        l, r = height(left[u]), height(right[u])
+        best = max(best, l + r)        # longest path through u, in edges
+        return 1 + max(l, r)
+
+    h = height(0)
+    print(h, best)
+  answer: "3 3\n"
+  explanation: >-
+    The tree is 6 with children 2 and 11; 11 has children 8 and 5. Its height is 3 nodes, and the longest path (2 → 6 →
+    11 → 8) has 3 edges.
+- id: tree-pattern:levels
+  type: mcq
+  prompt: '"Return the largest value on each level." Which technique fits most directly?'
+  choices: [In-order traversal, BFS processing len(q) nodes per round, Bottom-up return values, Binary search]
+  answer: 1
+  explanation: >-
+    Each round of the BFS is exactly one level.

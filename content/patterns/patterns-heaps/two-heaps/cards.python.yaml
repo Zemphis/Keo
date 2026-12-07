@@ -1,0 +1,12 @@
+- id: two-heaps:insert-code
+  type: code-recall
+  front: Insert x into the two-heap median structure (low = max-heap of negatives, high = min-heap) and rebalance.
+  back: |
+    if not low or x <= -low[0]: heapq.heappush(low, -x)
+    else: heapq.heappush(high, x)
+    if len(low) > len(high) + 1: heapq.heappush(high, -heapq.heappop(low))
+    elif len(high) > len(low): heapq.heappush(low, -heapq.heappop(high))
+- id: two-heaps:lazy-card
+  type: basic
+  front: How does lazy deletion work with heapq?
+  back: Count values pending deletion in a dict, track logical sizes, and pop a value only when it reaches a heap's top.

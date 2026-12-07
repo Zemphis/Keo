@@ -1,0 +1,17 @@
+- id: heaps:min-pq
+  type: code-recall
+  front: Push x onto a min-heap h and pop the smallest value, with the standard library.
+  back: |
+    import heapq
+
+    heapq.heappush(h, x)
+    smallest = heapq.heappop(h)
+- id: heaps:topk-code
+  type: code-recall
+  front: Keep the k largest values of a stream in a heap.
+  back: |
+    best = []
+    for x in stream:
+        heapq.heappush(best, x)
+        if len(best) > k:
+            heapq.heappop(best)

@@ -1,0 +1,41 @@
+- id: top-k:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    best = []
+    for x in [5, 9, 1, 7, 3, 8]:
+        heapq.heappush(best, x)
+        if len(best) > 3:
+            heapq.heappop(best)
+    out = []
+    while best:
+        out.append(heapq.heappop(best))
+    print(*reversed(out))
+  answer: "9 8 7\n"
+  explanation: >-
+    The heap ends with the three largest values; popping gives them smallest first, so the reversed output is 9 8 7.
+- id: top-k:order
+  type: mcq
+  prompt: The heap holds the top k. How do you return them from best to worst?
+  choices:
+    - Iterate over the heap list directly
+    - Pop all into a list (worst first) and reverse it, or sort the k items
+    - They're already sorted
+    - Read them from best[0] to best[k - 1]
+  answer: 1
+  explanation: >-
+    A heap list is only partially ordered; popping yields items in heap order, from worst to best for a min-heap of the
+    top k.
+- id: top-k:ties
+  type: mcq
+  prompt: Why must tie-breaking rules be inside the heap's key?
+  choices:
+    - For speed
+    - So "the weakest of the kept items" is well defined and the right item is evicted on ties
+    - Because heapq requires unique keys
+    - They don't need to be
+  answer: 1
+  explanation: >-
+    With ties ignored, the heap may evict the item the rules say should stay.

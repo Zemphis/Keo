@@ -1,0 +1,3 @@
+- id: group-by-key:order-card
+  type: cloze
+  text: Grouping with a dict keeps groups in order of first appearance because dicts preserve {{insertion order}}.

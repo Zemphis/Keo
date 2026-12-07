@@ -1,0 +1,21 @@
+- id: py-sorting-lambdas:sorted-vs-sort
+  type: basic
+  front: '`sorted(x)` vs `x.sort()`?'
+  back: '`sorted` returns a new list and works on any iterable. `list.sort()` sorts in place and returns None. Both are stable and O(n log n).'
+- id: py-sorting-lambdas:multi-key
+  type: code-recall
+  front: Sort `people` (tuples of name and age) by age, oldest first, then by name A to Z.
+  back: |
+    people.sort(key=lambda p: (-p[1], p[0]))
+- id: py-sorting-lambdas:stability
+  type: cloze
+  text: "Python's sort is {{stable}}: items with equal keys keep their {{original order}}."
+- id: py-sorting-lambdas:indices
+  type: code-recall
+  front: Get the indices of `scores` in increasing order of score.
+  back: |
+    order = sorted(range(len(scores)), key=lambda i: scores[i])
+- id: py-sorting-lambdas:max-default
+  type: basic
+  front: What does `max([])` do, and how do you avoid it?
+  back: It raises ValueError. Pass a default, e.g. `max(nums, default=0)`.

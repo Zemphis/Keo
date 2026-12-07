@@ -1,0 +1,6 @@
+hints:
+  - The water level only goes down over time, so "the level is at least min_level" is true for a while and then false
+    forever.
+  - Binary search for the first day the level drops below min_level; the answer is the day before it.
+  - lo = 0, hi = n; if levels[mid] < min_level then hi = mid else lo = mid + 1. Return lo - 1 (which is -1 when even day
+    0 is too low).

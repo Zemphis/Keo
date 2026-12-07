@@ -1,0 +1,3 @@
+- id: intervals-pattern:half-open
+  type: cloze
+  text: Half-open intervals [a, b) and [c, d) overlap exactly when {{a < d and c < b}}.
