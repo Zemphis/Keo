@@ -1,4 +1,5 @@
 import { use, useMemo } from 'react';
+import { PawPrint } from '../components/Cat/Cat';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/auth';
 import { buttonClass } from '../components/Button/buttonClass';
@@ -126,6 +127,8 @@ export default function Home() {
           <ol className={styles.days} aria-label="Last 14 days">
             {streak.history.map((d) => (
               <li key={d.day} data-status={d.status} title={`${dayName(d.day)}: ${DAY_LABEL[d.status]}`}>
+                {/* A trail of paw prints, left and right, across the days the goal was met. */}
+                {d.status === 'met' && <PawPrint size={12} />}
                 <span className="sr-only">
                   {dayName(d.day)}: {DAY_LABEL[d.status]}
                 </span>

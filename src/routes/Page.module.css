@@ -79,6 +79,11 @@
   font-weight: 600;
 }
 
+.emptyText {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 .empty svg {
   color: var(--text-faint);
 }

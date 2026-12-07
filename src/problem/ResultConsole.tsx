@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import { Whiskers } from '../components/Cat/Cat';
 import { Link } from 'react-router';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Button } from '../components/Button/Button';
@@ -182,10 +183,13 @@ export function ToolchainBar({ progress }: { progress: { doneBytes: number; tota
   return (
     <div className={styles.toolchain} data-testid="toolchain-progress">
       <div className={styles.toolchainText}>
-        {downloading
-          ? `Downloading the ${name}: ${formatMb(progress.doneBytes)} of ${formatMb(progress.totalBytes)}`
-          : `Starting the ${name}…`}
-        <span className={styles.muted}> · only the first time, then it's cached</span>
+        {downloading && <Whiskers />}
+        <span>
+          {downloading
+            ? `Downloading the ${name}: ${formatMb(progress.doneBytes)} of ${formatMb(progress.totalBytes)}`
+            : `Starting the ${name}…`}
+          <span className={styles.muted}> · only the first time, then it's cached</span>
+        </span>
       </div>
       <div
         className={styles.bar}

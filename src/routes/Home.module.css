@@ -85,15 +85,27 @@
 }
 
 .days li {
-  height: 14px;
+  display: grid;
+  place-items: center;
+  height: 20px;
   border-radius: 3px;
   background: var(--bg);
   border: 1px solid var(--border);
 }
 
 .days li[data-status='met'] {
-  background: var(--accent);
+  background: var(--accent-muted);
   border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Paws alternate a little, like a walk. */
+.days li[data-status='met']:nth-child(odd) svg {
+  transform: translateY(-1px) rotate(-14deg);
+}
+
+.days li[data-status='met']:nth-child(even) svg {
+  transform: translateY(1px) rotate(14deg);
 }
 
 .days li[data-status='missed'] {

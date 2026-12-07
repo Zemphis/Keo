@@ -2,6 +2,7 @@ import * as RadixToast from '@radix-ui/react-toast';
 import { useCallback, useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
+import { punFor } from '../../app/playful';
 import { ToastContext, type ToastOptions } from './toast';
 import styles from './Toast.module.css';
 
@@ -16,6 +17,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ActiveToast[]>([]);
 
   const show = useCallback((toast: ToastOptions) => {
+    // Now and then a success with nothing more to say gets a gentle pun (Settings → Appearance turns them off).
+    const pun = toast.tone === 'success' && !toast.description && !toast.action ? punFor(Math.random()) : null;
+    if (pun) toast = { ...toast, description: pun };
     setToasts((list) => [...list.slice(-3), { ...toast, id: nextId++, open: true }]);
   }, []);
 

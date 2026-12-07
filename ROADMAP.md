@@ -549,6 +549,12 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
     - Not found page: a cat that has knocked something off the table.
     - Copy: a rare, gentle pun in success toasts only (e.g. "Purr-fect run"), with a Settings toggle to turn playful copy off.
     - Icons in the logo's line style (paw, whisker dividers) where a generic icon would otherwise go.
+    - **Done (2026-12-08):** paw prints on the streak calendar's met days (alternating, like a walk); the logo's face
+      with whiskers that twitch every few seconds while a runtime downloads (still under reduced motion); a cat on a
+      table edge above a tipped-over mug on the 404 page; and a pun in roughly one success toast in four that has
+      nothing else to say ("Purr-fect.", "Claw-some."…), with Settings → Appearance → Playful copy to turn them off
+      (on by default, saved on the device). Line-style icons were left out. All drawings are in `Cat.tsx` and shown in
+      the UI gallery.
 40. Small-window layout: review and drill screens work in a narrow or half-screen window; the coding workspace needs a wide one.
 41. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
 42. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.

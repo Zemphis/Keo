@@ -9,11 +9,13 @@ import { OfflineSettings } from '../app/OfflineSettings';
 import { LanguageSetting } from '../content/LanguageSetting';
 import { DailyGoalForm } from '../progress/DailyGoalForm';
 import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
+import { usePlayful } from '../app/playful';
 import { useTheme } from '../theme/theme';
 import styles from './Page.module.css';
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
+  const [playful, setPlayful] = usePlayful();
   const { state } = useAuth();
   const signedIn = state.status === 'signed_in';
   return (
@@ -39,6 +41,32 @@ export default function Settings() {
             onClick={() => setTheme('light')}
           >
             Light
+          </Button>
+        </div>
+      </div>
+      <div className={styles.settingRow}>
+        <div className={styles.settingText}>
+          <strong>Playful copy</strong>
+          <span className={styles.settingHint}>
+            Now and then, a gentle cat pun in a success message. Never in errors. Saved on this device.
+          </span>
+        </div>
+        <div role="group" aria-label="Playful copy" style={{ display: 'flex', gap: 8 }}>
+          <Button
+            variant={playful ? 'primary' : 'secondary'}
+            aria-pressed={playful}
+            onClick={() => setPlayful(true)}
+            data-testid="playful-on"
+          >
+            On
+          </Button>
+          <Button
+            variant={playful ? 'secondary' : 'primary'}
+            aria-pressed={!playful}
+            onClick={() => setPlayful(false)}
+            data-testid="playful-off"
+          >
+            Off
           </Button>
         </div>
       </div>

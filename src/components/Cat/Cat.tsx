@@ -69,3 +69,86 @@ export function PawPrint({ size = 32, stamped = false }: { size?: number; stampe
     </svg>
   );
 }
+
+/**
+ * The logo's face, small: nose, mouth and whiskers that twitch now and then. Shown while a code runtime downloads.
+ * Decorative; still under reduced motion.
+ */
+export function Whiskers({ size = 28 }: { size?: number }) {
+  return (
+    <svg
+      className={styles.whiskers}
+      width={size}
+      height={(size * 20) / 32}
+      viewBox="0 0 32 20"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      data-testid="whiskers"
+    >
+      {/* Nose: the logo's arch */}
+      <path d="M14 7.5 16 5l2 2.5z" fill="currentColor" strokeWidth={1.2} />
+      {/* Mouth: the logo's two curves */}
+      <path d="M12.6 10.5a1.7 1.7 0 0 0 3.4 0" stroke={LOGO_BLUE} strokeWidth={1.6} />
+      <path d="M16 10.5a1.7 1.7 0 0 0 3.4 0" stroke={LOGO_YELLOW} strokeWidth={1.6} />
+      <g className={styles.whiskerLeft} strokeWidth={1.3}>
+        <path d="M11 7 2 5M11 9H1.5M11 11l-9 2.5" />
+      </g>
+      <g className={styles.whiskerRight} strokeWidth={1.3}>
+        <path d="m21 7 9-2M21 9h9.5M21 11l9 2.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** For the not-found page: a cat on a table edge, a mug it has just pushed off on the floor below. Decorative. */
+export function KnockedOverCat({ width = 160 }: { width?: number }) {
+  return (
+    <svg
+      className={styles.knockedOver}
+      width={width}
+      height={(width * 112) / 160}
+      viewBox="0 0 160 112"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      data-testid="knocked-over-cat"
+    >
+      {/* Table top and a leg */}
+      <path d="M10 56h92M24 56v48" className={styles.furniture} />
+      {/* Sitting cat, seen from the side, tail hanging over the back of the table */}
+      <path d="M40 56c-2-14 4-26 16-28" />
+      <path d="M76 56c2-10-2-20-10-24" />
+      <path d="M40 56c-10 0-14 6-12 16" />
+      {/* Head */}
+      <path
+        d="M58 34c-7 0-11-5-11-11 0-5 2-8 4-10l-1-10 8 6c2-1 4-1 6 0l8-6-1 10c2 2 4 5 4 10 0 6-4 11-11 11z"
+        fill="var(--bg)"
+      />
+      {/* Eyes: the logo's curves, looking down at what it did */}
+      <path d="M53 22q2.5 2.5 5 0" stroke={LOGO_BLUE} strokeWidth={2.8} />
+      <path d="M62 22q2.5 2.5 5 0" stroke={LOGO_YELLOW} strokeWidth={2.8} />
+      <path d="M58.5 27.5l1.5-2 1.5 2z" fill="currentColor" strokeWidth={1.2} />
+      <path d="M53 28l-8-1M53 30l-7 2M67 28l8-1M67 30l7 2" strokeWidth={1.6} />
+      {/* The paw that did it, still out past the edge */}
+      <path d="M74 50c8 0 16 1 24 4" />
+      {/* The mug, on its side on the floor, and a small spill */}
+      <path d="M112 104h40" className={styles.furniture} />
+      {/* Mug on its side: open end to the left, handle up */}
+      <g className={styles.mug}>
+        <path d="M120 90h22v14h-22" />
+        <path d="M127 90c0-5 2-7 4-7s4 2 4 7" strokeWidth={3} />
+      </g>
+      <path d="M118 103c-6 1-14 1-20 0" className={styles.spill} strokeWidth={3} />
+      {/* Motion marks where it fell */}
+      <path d="M104 64l4 8M112 62l2 9" className={styles.motion} strokeWidth={2.5} />
+    </svg>
+  );
+}

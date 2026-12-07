@@ -33,10 +33,10 @@ test('meeting the daily goal starts a streak shown on the dashboard', async ({ p
   await expect(page.getByTestId('home')).toContainText('Daily goal met');
   await expect(page.getByTestId('streak-current')).toHaveText('1');
   await expect(page.getByTestId('streak-freezes')).toContainText('0 of 2 freezes');
-  await expect(page.getByRole('list', { name: 'Last 14 days' }).getByRole('listitem').last()).toHaveAttribute(
-    'data-status',
-    'met',
-  );
+  const today = page.getByRole('list', { name: 'Last 14 days' }).getByRole('listitem').last();
+  await expect(today).toHaveAttribute('data-status', 'met');
+  // A met day leaves a paw print.
+  await expect(today.getByTestId('paw-print')).toBeVisible();
   const track = page.getByTestId('home-mastery').locator('li').first();
   await expect(track.getByRole('progressbar', { name: 'Lessons done' })).toHaveAttribute('aria-valuenow', '1');
   await expect(track).toContainText('4 of');

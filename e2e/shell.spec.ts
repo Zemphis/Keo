@@ -119,7 +119,16 @@ test('support links point to Ko-fi and open in a new tab', async ({ page }) => {
 
 test('unknown routes show not found', async ({ page }) => {
   await page.goto('/nope');
-  await expect(page.getByText('Page not found')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await expect(page.getByTestId('knocked-over-cat')).toBeVisible();
+});
+
+test('playful copy can be turned off', async ({ page }) => {
+  await page.goto('/settings');
+  await expect(page.getByTestId('playful-on')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('playful-off').click();
+  await page.reload();
+  await expect(page.getByTestId('playful-off')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('unknown lessons show not found', async ({ page }) => {

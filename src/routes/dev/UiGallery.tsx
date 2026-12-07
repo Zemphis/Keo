@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, IconButton } from '../../components/Button/Button';
 import { Callout } from '../../components/Callout/Callout';
-import { PawPrint, SleepingCat } from '../../components/Cat/Cat';
+import { KnockedOverCat, PawPrint, SleepingCat, Whiskers } from '../../components/Cat/Cat';
 import { Icon } from '../../components/Icon/Icon';
 import { MarkdownNote } from '../../components/Markdown';
 import { Modal, ModalClose } from '../../components/Modal/Modal';
@@ -153,6 +153,8 @@ export default function UiGallery() {
           <SleepingCat />
           <PawPrint size={48} />
           <PawPrint size={24} />
+          <Whiskers size={48} />
+          <KnockedOverCat />
         </div>
       </Section>
 
