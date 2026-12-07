@@ -23,7 +23,9 @@ describe('language helpers', () => {
     expect(formatPythonSignature(sig)).toBe(
       'def longest_run(readings: list[int], label: str, ok: bool) -> list[list[float]]',
     );
-    expect(pythonSignature({ function: 'f', returns: 'int', params: [{ name: 'from', type: 'int' }] }).params[0].name).toBe('from_');
+    expect(
+      pythonSignature({ function: 'f', returns: 'int', params: [{ name: 'from', type: 'int' }] }).params[0].name,
+    ).toBe('from_');
     expect(pythonSignature({ function: 'f', returns: 'void', params: [] }, 'g')).toMatchObject({
       function: 'g',
       returns: null,

@@ -65,7 +65,9 @@ export function pythonKind(t: CppType): string {
 
 /** Python keywords (and the soft keywords that can't name a parameter cleanly). A name that is one gets a trailing underscore. */
 const PY_KEYWORDS = new Set(
-  'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '),
+  'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(
+    ' ',
+  ),
 );
 
 /** A C++ name as a Python name: snake_case, with `_` added to keywords (`from` → `from_`). */
