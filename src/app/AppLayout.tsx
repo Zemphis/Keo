@@ -15,11 +15,12 @@ import { KeyboardShortcuts } from './KeyboardShortcuts';
 import styles from './AppLayout.module.css';
 
 function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) => void }) {
-  const { isMobile, sidebarOpen, rightOpen, toggleSidebar, toggleRight, closeDrawers, rightPanelCount } = useLayout();
+  const { isMobile, isCompact, sidebarOpen, rightOpen, toggleSidebar, toggleRight, closeDrawers, rightPanelCount } =
+    useLayout();
   const { pathname } = useLocation();
   const hasRight = rightPanelCount > 0;
   const showRight = hasRight && rightOpen;
-  const drawerOpen = isMobile && (sidebarOpen || showRight);
+  const drawerOpen = (isMobile && sidebarOpen) || ((isMobile || isCompact) && showRight);
   const main = useRef<HTMLElement>(null);
   const firstPath = useRef(pathname);
 
@@ -36,6 +37,7 @@ function Shell({ setRightTarget }: { setRightTarget: (el: HTMLElement | null) =>
     <div
       className={styles.app}
       data-mobile={isMobile}
+      data-compact={isCompact}
       data-sidebar={sidebarOpen ? 'open' : 'closed'}
       data-right={showRight ? 'open' : 'closed'}
       data-testid="app-shell"

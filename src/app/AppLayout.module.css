@@ -144,7 +144,33 @@
   transform: none;
 }
 
-.app[data-mobile='true'] .scrim {
+/* Compact (a narrow desktop window): the sidebar docks as usual, the right panel slides over the page. */
+.app:not([data-mobile='true'])[data-compact='true'] {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0;
+}
+
+.app:not([data-mobile='true'])[data-compact='true'][data-sidebar='closed'] {
+  grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.app[data-compact='true'] .right {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(85vw, 320px);
+  z-index: var(--z-drawer);
+  box-shadow: var(--shadow);
+  transform: translateX(100%);
+  transition: transform var(--duration) var(--ease);
+}
+
+.app[data-compact='true'][data-right='open'] .right {
+  transform: none;
+}
+
+.app[data-mobile='true'] .scrim,
+.app[data-compact='true'] .scrim {
   display: block;
   position: fixed;
   inset: 0;

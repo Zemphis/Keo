@@ -13,3 +13,5 @@ export function useMediaQuery(query: string): boolean {
 }
 
 export const MOBILE_QUERY = '(max-width: 767px)';
+/** A narrow desktop window (half a screen, say): the right panel opens over the page instead of docking. */
+export const COMPACT_QUERY = '(max-width: 1199px)';

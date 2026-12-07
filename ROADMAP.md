@@ -556,6 +556,14 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       (on by default, saved on the device). Line-style icons were left out. All drawings are in `Cat.tsx` and shown in
       the UI gallery.
 40. Small-window layout: review and drill screens work in a narrow or half-screen window; the coding workspace needs a wide one.
+    - **Done (2026-12-08).** Below 1200px wide (a half-screen window) the right panel (outline, unit progress) opens over
+      the page as a drawer instead of docking, so lessons, drills and review keep a readable column; the sidebar still
+      docks. Mobile (under 768px) is unchanged. The workspace measures itself rather than the window: under 760px
+      (a narrow window, or a wider one with the sidebar open) the problem, code and result become tabs (←/→ between
+      them, a hint to widen the window), and it goes side by side again when there's room. Code blocks' language label
+      now has a background, so it no longer overlaps a long first line.
+    - Tests: `e2e/narrow.spec.ts` (960px: drawer panel and stacked or split workspace; 400px: lesson, drills and a
+      review with no sideways scrolling).
 41. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
 42. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
 

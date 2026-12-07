@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import { useSearchParams } from 'react-router';
 import { useLayout } from '../app/layout';
+import { useElementWidth } from '../hooks/useElementWidth';
 import { Button } from '../components/Button/Button';
 import { CodeEditor, type CodeEditorHandle, type EditorDiagnostic } from '../components/CodeEditor';
 import { Icon } from '../components/Icon/Icon';
@@ -46,6 +55,9 @@ const SAVE_DELAY_MS = 600;
 type Props = { lesson: BuiltLesson & { problem: BuiltProblem } };
 
 /** The coding step of a lesson: statement, editor and test console. Remount it (key) when the owner changes. */
+/** Below this workspace width, the problem, code and result are tabs rather than side by side. */
+const STACK_BELOW = 760;
+
 export function ProblemWorkspace({ lesson }: Props) {
   const [preferred] = useLanguage();
   // Opens in the learner's language when the problem has it; the toolbar switches for this visit.
@@ -97,6 +109,10 @@ function Workspace({
   const owner = useDataOwner();
   const db = localDb();
   const { isMobile } = useLayout();
+  // Side by side needs room; in a narrow or half-screen window (or with both side panels open) the problem, code
+  // and result become tabs instead. Measured on the workspace itself, so the side panels count.
+  const [frame, frameWidth] = useElementWidth<HTMLDivElement>();
+  const stacked = isMobile || (frameWidth > 0 && frameWidth < STACK_BELOW);
   const toolchain = useToolchain(language);
   const timeZone = useTimeZone();
   const toast = useToast();
@@ -196,7 +212,7 @@ function Workspace({
       setRunning(mode);
       setError(null);
       setTab('result');
-      if (isMobile) setMobile('console');
+      if (stacked) setMobile('console');
       loadToolchain(language);
       try {
         const r = await runProblem(runnerFor(language), problem, source, mode, undefined, language);
@@ -216,7 +232,7 @@ function Workspace({
     },
     // context and finishAttempt only read refs and stable values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, owner, problem, ref, isMobile, language],
+    [db, owner, problem, ref, stacked, language],
   );
 
   // Ctrl+Enter runs, Ctrl+Shift+Enter submits, from anywhere on the page (the editor handles its own).
@@ -249,11 +265,11 @@ function Workspace({
 
   const goTo = useCallback(
     (line: number, column: number | null) => {
-      if (isMobile) setMobile('code');
+      if (stacked) setMobile('code');
       // On mobile the editor mounts when its tab shows; give it a frame.
       requestAnimationFrame(() => editor.current?.goTo(line, column));
     },
-    [isMobile],
+    [stacked],
   );
 
   const root = useRef<HTMLDivElement>(null);
@@ -398,67 +414,83 @@ function Workspace({
     />
   );
 
-  if (isMobile) {
+  if (stacked) {
     const tabs: [Mobile, ReactNode][] = [
       ['problem', 'Problem'],
       ['code', 'Code'],
       ['console', 'Result'],
     ];
+    // ←/→ move between the tabs, as in any tab list.
+    const onTabKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const i = tabs.findIndex(([id]) => id === mobile);
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length][0];
+      setMobile(next);
+      e.currentTarget.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
+    };
     return (
-      <div className={styles.mobile} data-testid="workspace" data-toolchain={toolchain.status}>
-        <div className={styles.mobileTabs} role="tablist" aria-label="Workspace">
-          {tabs.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={mobile === id}
-              className={styles.consoleTab}
-              onClick={() => setMobile(id)}
-            >
-              {label}
-            </button>
-          ))}
+      <div ref={frame} className={styles.frame}>
+        <div className={styles.mobile} data-testid="workspace" data-layout="stacked" data-toolchain={toolchain.status}>
+          <div className={styles.mobileTabs} role="tablist" aria-label="Workspace" onKeyDown={onTabKey}>
+            {tabs.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={mobile === id}
+                tabIndex={mobile === id ? 0 : -1}
+                className={styles.consoleTab}
+                onClick={() => setMobile(id)}
+                data-tab={id}
+              >
+                {label}
+              </button>
+            ))}
+            {!isMobile && <span className={styles.stackedHint}>Widen the window to see them side by side</span>}
+          </div>
+          {mobile === 'problem' && statement}
+          {mobile === 'code' && (
+            <div className={styles.right}>
+              {toolbar}
+              {editorPane}
+            </div>
+          )}
+          {mobile === 'console' && (
+            <div className={styles.right}>
+              {toolbar}
+              {consolePane}
+            </div>
+          )}
+          {resetModal}
         </div>
-        {mobile === 'problem' && statement}
-        {mobile === 'code' && (
-          <div className={styles.right}>
-            {toolbar}
-            {editorPane}
-          </div>
-        )}
-        {mobile === 'console' && (
-          <div className={styles.right}>
-            {toolbar}
-            {consolePane}
-          </div>
-        )}
-        {resetModal}
       </div>
     );
   }
 
   return (
-    <div
-      ref={root}
-      className={styles.workspace}
-      style={{ gridTemplateColumns: `${cols.size * 100}% 6px minmax(0, 1fr)` }}
-      data-testid="workspace"
-      data-toolchain={toolchain.status}
-    >
-      {statement}
-      <div className={styles.handleX} aria-label="Resize the problem pane" {...cols.handleProps} />
-      <div ref={right} className={styles.right}>
-        {toolbar}
-        <div className={styles.split} style={{ flexGrow: rows.size }}>
-          {editorPane}
+    <div ref={frame} className={styles.frame}>
+      <div
+        ref={root}
+        className={styles.workspace}
+        style={{ gridTemplateColumns: `${cols.size * 100}% 6px minmax(0, 1fr)` }}
+        data-testid="workspace"
+        data-layout="split"
+        data-toolchain={toolchain.status}
+      >
+        {statement}
+        <div className={styles.handleX} aria-label="Resize the problem pane" {...cols.handleProps} />
+        <div ref={right} className={styles.right}>
+          {toolbar}
+          <div className={styles.split} style={{ flexGrow: rows.size }}>
+            {editorPane}
+          </div>
+          <div className={styles.handleY} aria-label="Resize the console" {...rows.handleProps} />
+          <div className={styles.split} style={{ flexGrow: 1 - rows.size }}>
+            {consolePane}
+          </div>
         </div>
-        <div className={styles.handleY} aria-label="Resize the console" {...rows.handleProps} />
-        <div className={styles.split} style={{ flexGrow: 1 - rows.size }}>
-          {consolePane}
-        </div>
+        {resetModal}
       </div>
-      {resetModal}
     </div>
   );
 }

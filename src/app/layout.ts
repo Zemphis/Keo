@@ -4,6 +4,8 @@ export const LAYOUT_KEY = 'keo.layout';
 
 export interface LayoutContextValue {
   isMobile: boolean;
+  /** Narrow but not mobile: the sidebar docks, the right panel is a drawer. */
+  isCompact: boolean;
   /** Desktop: docked panel shown. Mobile: drawer open. */
   sidebarOpen: boolean;
   rightOpen: boolean;
