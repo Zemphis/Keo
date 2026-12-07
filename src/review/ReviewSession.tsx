@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon/Icon';
 import { Modal } from '../components/Modal/Modal';
 import { ContentBoundary } from '../content/ContentBoundary';
 import { useLesson } from '../content/client';
+import { problemLanguage } from '../content/resolve';
+import { useLanguage } from '../content/useLanguage';
 import type { BuiltLesson, Card } from '../content/schema';
 import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
@@ -336,14 +338,17 @@ function ProblemItemCard({ lesson, onSkip }: { lesson: BuiltLesson; onSkip: () =
   const problem = lesson.problem!;
   const owner = useDataOwner();
   const navigate = useNavigate();
+  const [preferred] = useLanguage();
   const [busy, setBusy] = useState(false);
   const start = useCallback(() => {
     if (busy) return;
     setBusy(true);
-    void startResolve(localDb(), owner, problem.id, problem.starter.cpp).then(() =>
+    // The workspace opens in the learner's language; reset that language's code.
+    const language = problemLanguage(problem, preferred);
+    void startResolve(localDb(), owner, problem.id, language, problem.starter[language]!).then(() =>
       navigate(`/lesson/${lesson.id}/code?resolve=1`),
     );
-  }, [busy, owner, problem, lesson.id, navigate]);
+  }, [busy, owner, problem, lesson.id, navigate, preferred]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

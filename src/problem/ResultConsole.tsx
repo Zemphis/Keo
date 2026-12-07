@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { Link } from 'react-router';
 import { buttonClass } from '../components/Button/buttonClass';
 import { Button } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
+import type { Language } from '../content/language';
 import type { BuiltProblem } from '../content/schema';
 import type { Diagnostic } from '../runner/diagnostics';
 import type { ProblemOutcome, ProblemReport, RunMode, TestReport, TestVerdict } from '../runner/problemRun';
-import { formatArgs, formatMs, formatSignature, formatValue } from './format';
-import { formatMb, loadToolchain, useToolchain } from './toolchain';
+import { formatArgs, formatMs, signatureIn, valueIn } from './format';
+import { formatMb, loadToolchain, RUNTIME_NAME, useToolchain } from './toolchain';
+
+/** The workspace's language, for the console's parts. */
+const LanguageContext = createContext<Language>('cpp');
+const useLang = () => useContext(LanguageContext);
 import styles from './Workspace.module.css';
 
 export type ConsoleTab = 'tests' | 'result';
@@ -42,6 +47,7 @@ const VERDICT_LABEL: Record<TestVerdict, string> = {
 
 interface Props {
   problem: BuiltProblem;
+  language: Language;
   tab: ConsoleTab;
   onTab: (tab: ConsoleTab) => void;
   running: RunMode | null;
@@ -53,8 +59,16 @@ interface Props {
   reward: Reward | null;
 }
 
-export function ResultConsole({ problem, tab, onTab, running, report, error, onGoTo, onRetry, reward }: Props) {
-  const tc = useToolchain();
+export function ResultConsole(props: Props) {
+  return (
+    <LanguageContext.Provider value={props.language}>
+      <Console {...props} />
+    </LanguageContext.Provider>
+  );
+}
+
+function Console({ problem, language, tab, onTab, running, report, error, onGoTo, onRetry, reward }: Props) {
+  const tc = useToolchain(language);
   return (
     <section className={styles.console} aria-label="Test console" data-testid="console">
       <div className={styles.consoleTabs} role="tablist" aria-label="Console">
@@ -90,8 +104,11 @@ export function ResultConsole({ problem, tab, onTab, running, report, error, onG
         {!running && tc.status === 'loading' && <ToolchainBar progress={tc.progress} />}
         {!running && tc.status === 'error' && (
           <div className={styles.consoleMessage} data-testid="toolchain-error">
-            <Icon name="alert" /> <span>The C++ compiler didn't load: {tc.message}</span>
-            <Button size="sm" onClick={loadToolchain}>
+            <Icon name="alert" />{' '}
+            <span>
+              The {RUNTIME_NAME[language]} didn't load: {tc.message}
+            </span>
+            <Button size="sm" onClick={() => loadToolchain(language)}>
               Try again
             </Button>
           </div>
@@ -143,7 +160,7 @@ function RewardLine({ reward }: { reward: Reward }) {
 
 /** Download progress for the toolchain, or a spinner while compiling and running. */
 export function Running({ mode }: { mode: RunMode }) {
-  const tc = useToolchain();
+  const tc = useToolchain(useLang());
   const p = tc.status === 'loading' ? tc.progress : null;
   return (
     <div className={styles.running} aria-live="polite" data-testid="running">
@@ -159,20 +176,21 @@ export function Running({ mode }: { mode: RunMode }) {
 }
 
 export function ToolchainBar({ progress }: { progress: { doneBytes: number; totalBytes: number } | null }) {
+  const name = RUNTIME_NAME[useLang()];
   const pct = progress && progress.totalBytes ? Math.min(100, (progress.doneBytes / progress.totalBytes) * 100) : 0;
   const downloading = progress && progress.doneBytes < progress.totalBytes;
   return (
     <div className={styles.toolchain} data-testid="toolchain-progress">
       <div className={styles.toolchainText}>
         {downloading
-          ? `Downloading the C++ compiler: ${formatMb(progress.doneBytes)} of ${formatMb(progress.totalBytes)}`
-          : 'Starting the C++ compiler…'}
+          ? `Downloading the ${name}: ${formatMb(progress.doneBytes)} of ${formatMb(progress.totalBytes)}`
+          : `Starting the ${name}…`}
         <span className={styles.muted}> · only the first time, then it's cached</span>
       </div>
       <div
         className={styles.bar}
         role="progressbar"
-        aria-label="Compiler download"
+        aria-label={`${name} download`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={downloading ? Math.round(pct) : undefined}
@@ -184,6 +202,7 @@ export function ToolchainBar({ progress }: { progress: { doneBytes: number; tota
 }
 
 function TestCases({ problem }: { problem: BuiltProblem }) {
+  const language = useLang();
   const visible = problem.tests.filter((t) => !t.hidden);
   const [i, setI] = useState(0);
   const t = visible[i];
@@ -201,24 +220,25 @@ function TestCases({ problem }: { problem: BuiltProblem }) {
           <IoRows problem={problem} args={t.args} />
           <dt>Expected</dt>
           <dd>
-            <code>{formatValue(t.expected)}</code>
+            <code>{valueIn(language)(t.expected)}</code>
           </dd>
         </dl>
       )}
       <p className={styles.muted}>
         Submit also runs {problem.tests.length - visible.length} hidden tests. Your function:{' '}
-        <code>{formatSignature(problem.signature)}</code>
+        <code>{signatureIn(problem, language)}</code>
       </p>
     </div>
   );
 }
 
 function IoRows({ problem, args }: { problem: BuiltProblem; args: unknown[] }) {
+  const language = useLang();
   return (
     <>
       <dt>Input</dt>
       <dd>
-        {formatArgs(problem.signature, args).map((a) => (
+        {formatArgs(problem.signature, args, language, problem.python?.function).map((a) => (
           <code key={a.name} className={styles.arg}>
             {a.name} = {a.value}
           </code>
@@ -237,13 +257,18 @@ function Report({
   report: ProblemReport;
   onGoTo: (line: number, column: number | null) => void;
 }) {
+  const language = useLang();
   const ok = report.outcome === 'accepted';
   const warnings = report.diagnostics.filter((d) => d.severity === 'warning');
   return (
     <div data-testid="run-report" data-outcome={report.outcome} data-mode={report.mode}>
       <div className={styles.reportHead}>
         <strong className={ok ? styles.good : styles.bad} data-testid="run-outcome">
-          {report.mode === 'run' && ok ? 'Examples passed' : OUTCOME_LABEL[report.outcome]}
+          {report.mode === 'run' && ok
+            ? 'Examples passed'
+            : language === 'python' && report.outcome === 'compile_error'
+              ? 'Syntax error'
+              : OUTCOME_LABEL[report.outcome]}
         </strong>
         {report.outcome !== 'compile_error' && (
           <span className={styles.muted}>
@@ -251,8 +276,14 @@ function Report({
           </span>
         )}
         <span className={styles.muted}>
-          compiled in {formatMs(report.timings.compileMs)}
-          {report.outcome !== 'compile_error' && ` · ran in ${formatMs(report.timings.runMs)}`}
+          {language === 'python' ? (
+            <>ran in {formatMs(report.timings.runMs)}</>
+          ) : (
+            <>
+              compiled in {formatMs(report.timings.compileMs)}
+              {report.outcome !== 'compile_error' && ` · ran in ${formatMs(report.timings.runMs)}`}
+            </>
+          )}
         </span>
       </div>
       {report.outcome === 'compile_error' ? (
@@ -287,18 +318,19 @@ function CompileErrors({
   report: ProblemReport;
   onGoTo: (line: number, column: number | null) => void;
 }) {
+  const language = useLang();
   const inHarness = report.diagnostics.some((d) => d.inHarness);
   return (
     <>
       {inHarness && (
         <p className={styles.note} data-testid="signature-hint">
-          <Icon name="info" size={14} /> The tests call <code>{formatSignature(problem.signature)}</code>. Keep the
-          function's name, return type and parameters as in the starter code.
+          <Icon name="info" size={14} /> The tests call <code>{signatureIn(problem, language)}</code>. Keep the
+          function's name{language === 'cpp' ? ', return type' : ''} and parameters as in the starter code.
         </p>
       )}
       <DiagnosticList list={report.diagnostics.filter((d) => d.severity === 'error')} onGoTo={onGoTo} />
       <details className={styles.details}>
-        <summary>Full compiler output</summary>
+        <summary>{language === 'python' ? 'Full error' : 'Full compiler output'}</summary>
         <pre className={styles.pre}>{report.compilerOutput.trim()}</pre>
       </details>
     </>
@@ -335,6 +367,7 @@ function DiagnosticList({
 }
 
 function TestResults({ problem, report }: { problem: BuiltProblem; report: ProblemReport }) {
+  const value = valueIn(useLang());
   const firstBad = report.tests.findIndex((t) => t.verdict !== 'passed');
   const [i, setI] = useState(firstBad >= 0 ? firstBad : 0);
   const t: TestReport | undefined = report.tests[i];
@@ -370,11 +403,11 @@ function TestResults({ problem, report }: { problem: BuiltProblem; report: Probl
               <IoRows problem={problem} args={t.args} />
               <dt>Output</dt>
               <dd>
-                <code data-testid="actual">{t.actual === undefined ? '—' : formatValue(t.actual)}</code>
+                <code data-testid="actual">{t.actual === undefined ? '—' : value(t.actual)}</code>
               </dd>
               <dt>Expected</dt>
               <dd>
-                <code>{formatValue(t.expected)}</code>
+                <code>{value(t.expected)}</code>
               </dd>
               {t.stdout && (
                 <>

@@ -6,23 +6,13 @@
 // to see it), which means a program that is killed for running too long still shows what it printed, e.g. which
 // test the problem harness was on.
 import { ConsoleStdout, File, OpenFile, WASI, WASIProcExit } from '@bjorn3/browser_wasi_shim';
+import type { ExecMessage } from '../supervise';
 
 export interface ExecRequest {
   wasm: Uint8Array;
   stdin: string;
   outputLimitBytes: number;
 }
-
-export type ExecMessage =
-  | { type: 'output'; stream: 'stdout' | 'stderr'; text: string }
-  | {
-      type: 'exit';
-      status: 'ok' | 'runtime_error' | 'output_limit';
-      exitCode: number | null;
-      /** Extra text for stderr, e.g. the WebAssembly trap message. */
-      trap: string;
-      runMs: number;
-    };
 
 class OutputLimitExceeded extends Error {}
 

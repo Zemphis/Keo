@@ -1,0 +1,4 @@
+hints:
+  - Look at each value once.
+  - Keep a counter and add one for every value greater than `limit`.
+  - '`return sum(1 for v in values if v > limit)`'

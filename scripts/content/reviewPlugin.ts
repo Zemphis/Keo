@@ -8,10 +8,10 @@ import type { ReviewCheckResponse, ReviewDraft, ReviewDraftSummary } from '../..
 import { LESSON_FILES, PROBLEM_FILES } from '../../tools/generate/files.ts';
 import { checkLesson } from './checkLesson.ts';
 import { approveDraft, draftIds, loadDraft, moveDir } from './drafts.ts';
-import { contentPaths, draftDirFor, type ContentPaths } from './load.ts';
+import { contentPaths, draftDirFor, PYTHON_VARIANT_FILES, type ContentPaths } from './load.ts';
 
 const PREFIX = '/__keo/review/';
-const EDITABLE = new Set<string>([...LESSON_FILES, ...PROBLEM_FILES]);
+const EDITABLE = new Set<string>([...LESSON_FILES, ...PROBLEM_FILES, ...PYTHON_VARIANT_FILES]);
 
 function draftPayload(paths: ContentPaths, id: string): ReviewDraft {
   const d = loadDraft(paths, id);
@@ -28,6 +28,8 @@ function draftPayload(paths: ContentPaths, id: string): ReviewDraft {
     unit: d.place?.unit.title ?? null,
     brief: d.place?.lesson.brief ?? null,
     replacesApproved: d.replacesApproved,
+    overlay: d.overlay,
+    language: d.place?.lesson.language ?? null,
     files,
     lesson: d.lesson,
     issues: d.issues.map((i) => ({ file: i.file.replace(/^.*?_drafts\/[^/]+\//, ''), message: i.message })),
@@ -70,6 +72,7 @@ export function reviewPlugin(): Plugin {
                 kind: p.kind,
                 issueCount: p.issues.length,
                 replacesApproved: p.replacesApproved,
+                overlay: p.overlay,
               };
             });
             return send(res, 200, list);

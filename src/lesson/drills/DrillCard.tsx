@@ -185,7 +185,7 @@ export function DrillCard({ drill, seed, onDone, wrongNote }: DrillCardProps) {
       const a = answer as Extract<DrillAnswer, { type: 'mcq' | 'complexity-pick' }>;
       input = (
         <>
-          {drill.type === 'complexity-pick' && drill.code && <CodeBlock code={drill.code} lang="cpp" />}
+          {drill.type === 'complexity-pick' && drill.code && <CodeBlock code={drill.code} lang={drill.language} />}
           <Choices drill={drill} choice={a.choice} checked={!!result} onPick={(i) => setAnswer({ ...a, choice: i })} />
         </>
       );
@@ -220,7 +220,7 @@ export function DrillCard({ drill, seed, onDone, wrongNote }: DrillCardProps) {
       const a = answer as Extract<DrillAnswer, { type: 'predict-output' }>;
       input = (
         <>
-          <CodeBlock code={drill.code} lang="cpp" />
+          <CodeBlock code={drill.code} lang={drill.language} />
           <label className={styles.outputLabel}>
             Output
             <textarea

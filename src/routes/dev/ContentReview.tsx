@@ -6,7 +6,10 @@ import { Modal, ModalClose } from '../../components/Modal/Modal';
 import { Tabs } from '../../components/Tabs/Tabs';
 import { useToast } from '../../components/Toast/toast';
 import { reviewApi, type ReviewCheckResponse, type ReviewDraft, type ReviewDraftSummary } from '../../content/review';
+import { LANGUAGE_LABEL, PYTHON_VARIANT_FILES, type Language } from '../../content/language';
+import { problemLanguages, problemText, resolveLesson } from '../../content/resolve';
 import type { BuiltLesson, Card, Drill } from '../../content/schema';
+import { formatArgs, signatureIn } from '../../problem/format';
 import styles from './ContentReview.module.css';
 
 const fence = (lang: string, code: string) => `~~~${lang}\n${code.replace(/\n$/, '')}\n~~~`;
@@ -17,7 +20,7 @@ function DrillPreview({ drill }: { drill: Drill }) {
     case 'mcq':
     case 'complexity-pick':
       body =
-        (drill.type === 'complexity-pick' && drill.code ? fence('cpp', drill.code) + '\n\n' : '') +
+        (drill.type === 'complexity-pick' && drill.code ? fence(drill.language, drill.code) + '\n\n' : '') +
         drill.choices
           .map((c, i) => `- ${i === drill.answer ? '**✓ ' : ''}${c}${i === drill.answer ? '**' : ''}`)
           .join('\n') +
@@ -30,10 +33,10 @@ function DrillPreview({ drill }: { drill: Drill }) {
         .join('');
       break;
     case 'order-lines':
-      body = fence(drill.language === 'cpp' ? 'cpp' : 'text', drill.lines.join('\n'));
+      body = fence(drill.language, drill.lines.join('\n'));
       break;
     case 'predict-output':
-      body = `${fence('cpp', drill.code)}\n\nAnswer:\n\n${fence('text', drill.answer)}`;
+      body = `${fence(drill.language, drill.code)}\n\nAnswer:\n\n${fence('text', drill.answer)}`;
       break;
   }
   return (
@@ -60,10 +63,10 @@ function CardPreview({ card }: { card: Card }) {
       back = card.text.replace(/\{\{(.+?)\}\}/g, '**$1**') + (card.extra ? `\n\n${card.extra}` : '');
       break;
     case 'code-recall':
-      [front, back] = [card.front, fence('cpp', card.back)];
+      [front, back] = [card.front, fence(card.language, card.back)];
       break;
     case 'complexity-recall':
-      front = card.front + (card.code ? `\n\n${fence('cpp', card.code)}` : '');
+      front = card.front + (card.code ? `\n\n${fence(card.language, card.code)}` : '');
       back = `Time ${card.time} · Space ${card.space}${card.explanation ? `\n\n${card.explanation}` : ''}`;
       break;
   }
@@ -80,23 +83,31 @@ function CardPreview({ card }: { card: Card }) {
   );
 }
 
-function ProblemPreview({ lesson }: { lesson: BuiltLesson }) {
+function ProblemPreview({ lesson, language }: { lesson: BuiltLesson; language: Language }) {
   const p = lesson.problem;
   if (!p) return <p className={styles.muted}>This lesson has no problem.</p>;
-  const sig = `${p.signature.returns} ${p.signature.function}(${p.signature.params.map((x) => `${x.type} ${x.name}`).join(', ')})`;
+  if (p.starter[language] === undefined)
+    return <p className={styles.muted}>This problem has no {LANGUAGE_LABEL[language]} version yet.</p>;
+  const sig = signatureIn(p, language);
+  const text = problemText(p, language);
+  const limit = language === 'python' && p.python ? p.python.timeLimitMs : p.timeLimitMs;
+  const args = (values: unknown[]) =>
+    formatArgs(p.signature, values, language, p.python?.function)
+      .map((a) => `${a.name}=${a.value}`)
+      .join(', ');
   const tests = p.tests
     .map(
       (t, i) =>
-        `| ${i} | ${t.hidden ? 'hidden' : 'visible'} | \`${JSON.stringify(t.args).slice(1, -1)}\` | \`${JSON.stringify(t.expected)}\` |`,
+        `| ${i} | ${t.hidden ? 'hidden' : 'visible'} | \`${args(t.args).slice(0, 300)}\` | \`${JSON.stringify(t.expected).slice(0, 200)}\` |`,
     )
     .join('\n');
   const source = `## ${p.title}
 
-_${p.difficulty}_ · ${p.tags.map((t) => `\`${t}\``).join(' ')} · compare: ${p.compare.mode}${p.compare.output ? ` (${p.compare.output})` : ''} · ${p.timeLimitMs} ms
+_${p.difficulty}_ · ${p.tags.map((t) => `\`${t}\``).join(' ')} · compare: ${p.compare.mode}${p.compare.output ? ` (${p.compare.output})` : ''} · ${limit} ms
 
-${fence('cpp', sig)}
+${fence(language, sig)}
 
-${p.statement}
+${text.statement}
 
 ## Tests
 
@@ -106,25 +117,29 @@ ${tests}
 
 ## Hints
 
-${p.hints.map((h, i) => `${i + 1}. ${h.replace(/\n/g, ' ')}`).join('\n')}
+${text.hints.map((h, i) => `${i + 1}. ${h.replace(/\n/g, ' ')}`).join('\n')}
 
 ## Starter
 
-${fence('cpp', p.starter.cpp)}
+${fence(language, p.starter[language] ?? '')}
 
 ## Reference solution
 
-${fence('cpp', p.solution.cpp)}
+${fence(language, p.solution[language] ?? '')}
 
 ## Editorial
 
-${p.editorial}`;
+${text.editorial}`;
   return <MarkdownNote source={source} />;
 }
 
 function FilesEditor({ draft, onSaved }: { draft: ReviewDraft; onSaved: (d: ReviewDraft) => void }) {
   const toast = useToast();
-  const paths = Object.keys(draft.files);
+  // An overlay draft can add any Python variant file it doesn't have yet (saving creates it).
+  const paths = [
+    ...Object.keys(draft.files),
+    ...(draft.overlay ? PYTHON_VARIANT_FILES.filter((p) => !(p in draft.files)) : []),
+  ];
   const [path, setPath] = useState(paths[0] ?? 'notes.md');
   const [text, setText] = useState(draft.files[path] ?? '');
   const [saving, setSaving] = useState(false);
@@ -160,7 +175,7 @@ function FilesEditor({ draft, onSaved }: { draft: ReviewDraft; onSaved: (d: Revi
             className={styles.fileButton}
             onClick={() => open(p)}
           >
-            {p}
+            {p in draft.files ? p : `+ ${p}`}
             {draft.issues.some((i) => i.file === p) && <span className={styles.dot} aria-label="has problems" />}
           </button>
         ))}
@@ -225,6 +240,7 @@ function DraftView({ id, onChanged }: { id: string; onChanged: () => void }) {
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState<boolean[]>([]);
   const [busy, setBusy] = useState(false);
+  const [previewLanguage, setPreviewLanguage] = useState<Language>('python');
 
   useEffect(() => {
     let live = true;
@@ -289,27 +305,59 @@ function DraftView({ id, onChanged }: { id: string; onChanged: () => void }) {
     onChanged();
   };
 
-  const lesson = draft.lesson;
+  const base = draft.lesson;
+  const hasPython =
+    !!base &&
+    !base.language &&
+    (!!base.variants?.python || (!!base.problem && problemLanguages(base.problem).includes('python')));
+  const shownLanguage: Language = base?.language ?? (hasPython ? previewLanguage : 'cpp');
+  const lesson = base && resolveLesson(base, shownLanguage);
   const preview: ReactNode = lesson ? (
-    <Tabs
-      label="Preview sections"
-      items={[
-        { value: 'notes', label: 'Notes', content: <MarkdownNote source={lesson.notes} /> },
-        {
-          value: 'drills',
-          label: `Drills (${lesson.drills.length})`,
-          content: lesson.drills.map((d) => <DrillPreview key={d.id} drill={d} />),
-        },
-        {
-          value: 'cards',
-          label: `Cards (${lesson.cards.length})`,
-          content: lesson.cards.map((c) => <CardPreview key={c.id} card={c} />),
-        },
-        ...(lesson.problem
-          ? [{ value: 'problem', label: 'Problem', content: <ProblemPreview lesson={lesson} /> }]
-          : []),
-      ]}
-    />
+    <>
+      {hasPython && (
+        <div className={styles.row} role="group" aria-label="Preview language">
+          {(['cpp', 'python'] as const).map((l) => (
+            <Button
+              key={l}
+              size="sm"
+              variant={l === shownLanguage ? 'primary' : 'ghost'}
+              onClick={() => setPreviewLanguage(l)}
+              aria-pressed={l === shownLanguage}
+            >
+              {LANGUAGE_LABEL[l]}
+            </Button>
+          ))}
+          {lesson.fallback && (
+            <span className={styles.muted}>No Python notes yet: notes, drills and cards are shown in C++.</span>
+          )}
+        </div>
+      )}
+      <Tabs
+        label="Preview sections"
+        items={[
+          { value: 'notes', label: 'Notes', content: <MarkdownNote source={lesson.notes} /> },
+          {
+            value: 'drills',
+            label: `Drills (${lesson.drills.length})`,
+            content: lesson.drills.map((d) => <DrillPreview key={d.id} drill={d} />),
+          },
+          {
+            value: 'cards',
+            label: `Cards (${lesson.cards.length})`,
+            content: lesson.cards.map((c) => <CardPreview key={c.id} card={c} />),
+          },
+          ...(lesson.problem
+            ? [
+                {
+                  value: 'problem',
+                  label: 'Problem',
+                  content: <ProblemPreview lesson={lesson} language={shownLanguage} />,
+                },
+              ]
+            : []),
+        ]}
+      />
+    </>
   ) : (
     <Callout type="warning" title="Fix the problems below to see the preview" />
   );
@@ -323,6 +371,12 @@ function DraftView({ id, onChanged }: { id: string; onChanged: () => void }) {
           </div>
           <h1 className={styles.draftTitle}>{draft.title}</h1>
           {draft.brief && <p className={styles.muted}>{draft.brief}</p>}
+          {draft.overlay && (
+            <Callout type="info" title="Adds files to an approved lesson">
+              This draft has no notes.md, so its files are laid over the approved lesson. Approving copies them in; any
+              file they replace is kept in content/_drafts/_replaced/.
+            </Callout>
+          )}
           {draft.replacesApproved && (
             <Callout type="warning" title="Replaces an approved lesson">
               Approving moves the current version to content/_drafts/_replaced/.

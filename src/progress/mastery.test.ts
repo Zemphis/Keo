@@ -7,6 +7,7 @@ const lesson = (id: string, cardCount: number) => ({
   title: id,
   kind: 'concept' as const,
   hasProblem: false,
+  hasPython: false,
   drillCount: 1,
   cardCount,
 });

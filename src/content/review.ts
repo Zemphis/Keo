@@ -1,4 +1,5 @@
 // Shapes of the dev-only review API (/__keo/review/, scripts/content/reviewPlugin.ts) shared with /dev/review.
+import type { Language } from './language.ts';
 import type { BuiltLesson, LessonKind } from './schema.ts';
 
 export interface ReviewIssue {
@@ -13,6 +14,8 @@ export interface ReviewDraftSummary {
   kind: LessonKind | null;
   issueCount: number;
   replacesApproved: boolean;
+  /** Files to add to an approved lesson (e.g. its Python variant) rather than a whole lesson. */
+  overlay: boolean;
 }
 
 export interface ReviewDraft {
@@ -23,7 +26,10 @@ export interface ReviewDraft {
   unit: string | null;
   brief: string | null;
   replacesApproved: boolean;
-  /** Editable files by path. */
+  overlay: boolean;
+  /** The lesson's own language, for lessons about one language. */
+  language: Language | null;
+  /** Editable files by path (for an overlay draft, only the files it adds or replaces). */
   files: Record<string, string>;
   /** Null while the draft has validation issues. */
   lesson: BuiltLesson | null;

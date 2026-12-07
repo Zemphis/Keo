@@ -147,3 +147,46 @@ test('a solved problem comes back in the review queue to re-solve from scratch',
   await page.getByTestId('back-to-reviews').click();
   await expect(page.getByTestId('review-done')).toBeVisible();
 });
+
+test('solving in Python: the language setting, Python errors, and code kept per language', async ({ page }) => {
+  // Choose Python in Settings; the problem then opens in Python.
+  await page.goto('/settings');
+  await page.getByTestId('language-python').click();
+  await expect(page.getByTestId('language-python')).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/lesson/count-above');
+  await expect(page.getByText('Not in Python yet')).toBeVisible();
+  await page.goto('/lesson/count-above/code');
+  await expect(page.getByTestId('language-select')).toHaveValue('python');
+  await expect(page.getByTestId('testcases')).toContainText('def count_above(values: list[int], limit: int) -> int');
+
+  // A syntax error points at the learner's line.
+  await setCode(page, 'def count_above(values, limit)\n    return 0\n');
+  const broken = await go(page, 'run');
+  await expect(broken).toHaveAttribute('data-outcome', 'compile_error');
+  await expect(broken).toContainText('Syntax error');
+  await expect(page.getByTestId('diagnostics').getByRole('button', { name: 'Line 1:31' })).toBeVisible();
+
+  // A crash shows the learner's traceback.
+  await setCode(page, 'def count_above(values, limit):\n    return values[10]\n');
+  const crashed = await go(page, 'run');
+  await expect(crashed).toHaveAttribute('data-outcome', 'runtime_error');
+  await expect(crashed).toContainText('IndexError');
+
+  // An endless loop is stopped, and the next run gets a fresh interpreter.
+  await setCode(page, 'def count_above(values, limit):\n    while True:\n        pass\n');
+  await expect(await go(page, 'run')).toHaveAttribute('data-outcome', 'timeout');
+
+  await setCode(page, 'def count_above(values, limit):\n    return sum(v > limit for v in values)\n');
+  const solved = await go(page, 'submit');
+  await expect(solved).toHaveAttribute('data-outcome', 'accepted');
+  await expect(page.getByTestId('reward-xp')).toHaveText('+15 XP');
+
+  // C++ has its own code (the starter) and the problem stays solved; switching back restores the Python.
+  await page.getByTestId('language-select').selectOption('cpp');
+  await expect(page.getByRole('textbox', { name: 'Your solution to Count above' })).toContainText('return 0;');
+  await expect(page.getByTestId('solved-badge')).toBeVisible();
+  await page.getByTestId('language-select').selectOption('python');
+  await expect(page.getByRole('textbox', { name: 'Your solution to Count above' })).toContainText(
+    'sum(v > limit for v in values)',
+  );
+});

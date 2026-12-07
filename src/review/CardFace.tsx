@@ -31,7 +31,7 @@ export function CardFace({ card, revealed, onReveal, preview }: CardFaceProps) {
     return (
       <>
         <MarkdownNote source={card.front} className={styles.front} />
-        {card.code && <CodeBlock code={card.code.replace(/\s+$/, '')} lang="cpp" />}
+        {card.code && <CodeBlock code={card.code.replace(/\s+$/, '')} lang={card.language} />}
         <MarkdownNote
           source={[`Time: ${card.time}`, `Space: ${card.space}`, card.explanation ?? ''].join('\n\n')}
           className={styles.back}
@@ -68,7 +68,14 @@ function CodeRecall({ card, revealed, onReveal }: { card: CardOf<'code-recall'> 
       {!revealed ? (
         <div className={styles.answerField}>
           <span className={styles.fieldLabel}>Write it from memory</span>
-          <CodeEditor value={code} onChange={setCode} onSubmit={onReveal} autoFocus label="Your code" />
+          <CodeEditor
+            value={code}
+            onChange={setCode}
+            onSubmit={onReveal}
+            autoFocus
+            label="Your code"
+            language={card.language}
+          />
         </div>
       ) : (
         <div className={styles.back}>
@@ -110,7 +117,7 @@ function ComplexityRecall({
   return (
     <>
       <MarkdownNote source={card.front} className={styles.front} />
-      {card.code && <CodeBlock code={card.code.replace(/\s+$/, '')} lang="cpp" />}
+      {card.code && <CodeBlock code={card.code.replace(/\s+$/, '')} lang={card.language} />}
       <div className={styles.complexity}>
         {fields.map(({ key, label, expected }, i) => {
           const right = complexityMatches(answer[key], expected);

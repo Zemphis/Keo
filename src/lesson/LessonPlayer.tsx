@@ -5,15 +5,16 @@ import { Button } from '../components/Button/Button';
 import { buttonClass } from '../components/Button/buttonClass';
 import { PawPrint } from '../components/Cat/Cat';
 import { Icon } from '../components/Icon/Icon';
+import { Callout } from '../components/Callout/Callout';
 import { MarkdownNote } from '../components/Markdown';
-import type { BuiltLesson } from '../content/schema';
+import type { ResolvedLesson } from '../content/resolve';
 import type { Track, Unit } from '../data/types';
 import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import { useTimeZone } from '../progress/hooks';
 import { completeLessons, getLessonProgress, saveLessonStep, type CompletionResult } from '../progress/lessonProgress';
 import { useLiveQuery } from '../progress/useLiveQuery';
-import { getSubmission } from '../problem/submission';
+import { getSubmissions } from '../problem/submission';
 import type { LessonProgressRow } from '../db/types';
 import { hashString } from './grading';
 import { nextLessonAfter } from './next';
@@ -112,7 +113,7 @@ function UnitPanel({ unit }: { unit: Unit }) {
 
 const LOADING = Symbol('loading');
 
-type Props = { lesson: BuiltLesson; tracks: Track[]; unit: Unit };
+type Props = { lesson: ResolvedLesson; tracks: Track[]; unit: Unit };
 
 /** Learn → Drill for one lesson, then Code (the problem workspace, its own route) for coding lessons. */
 export function LessonPlayer(props: Props) {
@@ -135,7 +136,7 @@ function Player({ lesson, tracks, unit, progress }: Props & { progress: LessonPr
   const completed = progress?.status === 'completed';
   const problemId = lesson.problem?.id;
   const solved = useLiveQuery(
-    async () => (problemId ? !!(await getSubmission(db, owner, problemId))?.solved_at : false),
+    async () => (problemId ? (await getSubmissions(db, owner, problemId)).some((r) => r.solved_at) : false),
     [db, owner, problemId],
     false,
   );
@@ -226,6 +227,12 @@ function Player({ lesson, tracks, unit, progress }: Props & { progress: LessonPr
 
       {view === 'learn' && (
         <>
+          {lesson.fallback && !lesson.language && (
+            <Callout type="note" title="Not in Python yet">
+              This lesson hasn't been written for Python yet, so it's shown in C++.
+              {lesson.problem?.starter.python !== undefined && ' Its problem can already be solved in Python.'}
+            </Callout>
+          )}
           <MarkdownNote source={lesson.notes} />
           <div className={styles.learnFooter}>
             {completed && (

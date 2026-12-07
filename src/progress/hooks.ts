@@ -1,6 +1,7 @@
 import { use, useMemo } from 'react';
 import { browserTimeZone, useAuth } from '../auth/auth';
 import { loadCurriculum, toTracks } from '../content/client';
+import { useLanguage } from '../content/useLanguage';
 import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import type { LessonProgressRow } from '../db/types';
@@ -33,7 +34,8 @@ export function useTracks(): Track[] {
   const index = use(loadCurriculum());
   const progress = useLessonProgressMap() ?? EMPTY;
   const { byLesson } = useDueSummary();
-  return useMemo(() => toTracks(index, progress, byLesson), [index, progress, byLesson]);
+  const [language] = useLanguage();
+  return useMemo(() => toTracks(index, progress, byLesson, language), [index, progress, byLesson, language]);
 }
 
 /** Time zone for calendar days: the profile's, else the browser's. */

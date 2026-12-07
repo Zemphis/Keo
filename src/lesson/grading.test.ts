@@ -15,6 +15,7 @@ const pick: DrillOf<'complexity-pick'> = {
   ...base,
   id: 'l:pick',
   type: 'complexity-pick',
+  language: 'cpp',
   measure: 'time',
   choices: ['O(1)', 'O(n)'],
   answer: 1,
@@ -37,6 +38,7 @@ const predict: DrillOf<'predict-output'> = {
   ...base,
   id: 'l:out',
   type: 'predict-output',
+  language: 'cpp',
   code: '',
   answer: '3 0\n4\n',
 };

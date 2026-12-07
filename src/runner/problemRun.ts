@@ -2,14 +2,10 @@
 // "Run" uses the visible tests (the examples); "Submit" uses every test, hidden ones included.
 import type { BuiltProblem, ProblemTest } from '../content/schema';
 import { parseDiagnostics, type Diagnostic } from './diagnostics';
-import {
-  buildCppHarness,
-  encodeTestInput,
-  parseHarnessOutput,
-  resultsEqual,
-  resultType,
-  TEST_START_MARKER,
-} from './harness/cppHarness';
+import type { Language } from '../content/language';
+import { buildCppHarness } from './harness/cppHarness';
+import { encodeTestInput, parseHarnessOutput, resultsEqual, resultType, TEST_START_MARKER } from './harness/protocol';
+import { buildPythonHarness } from './harness/pyHarness';
 import type { RunRequest, RunResult, ToolchainProgress } from './types';
 
 export type RunMode = 'run' | 'submit';
@@ -52,24 +48,37 @@ export interface ProblemReport {
 /** Extra time for the first test, covering starting the program (instantiating the WebAssembly module). */
 const FIRST_TEST_GRACE_MS = 2000;
 /** Upper bound for a whole run, however many tests. */
-const MAX_TOTAL_MS = 60_000;
+const MAX_TOTAL_MS = 120_000;
 
 export function testsFor(problem: Pick<BuiltProblem, 'tests'>, mode: RunMode): { test: ProblemTest; index: number }[] {
   return problem.tests.map((test, index) => ({ test, index })).filter(({ test }) => mode === 'submit' || !test.hidden);
 }
 
+type RunnableProblem = Pick<BuiltProblem, 'signature' | 'compare' | 'tests' | 'timeLimitMs' | 'python'>;
+
+/** The per-test time limit in a language (Python's is longer; see language.ts). */
+export function timeLimitFor(problem: Pick<BuiltProblem, 'timeLimitMs' | 'python'>, language: Language): number {
+  return language === 'python' && problem.python ? problem.python.timeLimitMs : problem.timeLimitMs;
+}
+
 /** The program and input that run `code` against the mode's tests. */
 export function buildProblemRun(
-  problem: Pick<BuiltProblem, 'signature' | 'compare' | 'tests' | 'timeLimitMs'>,
+  problem: RunnableProblem,
   code: string,
   mode: RunMode,
+  language: Language = 'cpp',
 ): RunRequest {
   const tests = testsFor(problem, mode).map((t) => t.test);
+  const opts = { signature: problem.signature, output: problem.compare.output };
+  const limit = timeLimitFor(problem, language);
   return {
-    source: buildCppHarness(code, { signature: problem.signature, output: problem.compare.output }),
+    source:
+      language === 'python'
+        ? buildPythonHarness(code, { ...opts, pyFunction: problem.python?.function })
+        : buildCppHarness(code, opts),
     stdin: encodeTestInput(tests),
-    timeoutMs: Math.min(MAX_TOTAL_MS, problem.timeLimitMs * Math.max(1, tests.length) + FIRST_TEST_GRACE_MS),
-    step: { marker: TEST_START_MARKER, timeoutMs: problem.timeLimitMs, firstStepGraceMs: FIRST_TEST_GRACE_MS },
+    timeoutMs: Math.min(MAX_TOTAL_MS, limit * Math.max(1, tests.length) + FIRST_TEST_GRACE_MS),
+    step: { marker: TEST_START_MARKER, timeoutMs: limit, firstStepGraceMs: FIRST_TEST_GRACE_MS },
   };
 }
 
@@ -78,9 +87,10 @@ export function gradeProblemRun(
   problem: Pick<BuiltProblem, 'signature' | 'compare' | 'tests'>,
   mode: RunMode,
   run: RunResult,
+  language: Language = 'cpp',
 ): ProblemReport {
   const selected = testsFor(problem, mode);
-  const diagnostics = parseDiagnostics(run.diagnostics);
+  const diagnostics = parseDiagnostics(run.diagnostics, language);
   const base = {
     mode,
     total: selected.length,
@@ -147,11 +157,12 @@ interface Runner {
 /** Compiles `code` with the harness, runs the mode's tests and grades them. */
 export async function runProblem(
   runner: Runner,
-  problem: Pick<BuiltProblem, 'signature' | 'compare' | 'tests' | 'timeLimitMs'>,
+  problem: RunnableProblem,
   code: string,
   mode: RunMode,
   onProgress?: (p: ToolchainProgress) => void,
+  language: Language = 'cpp',
 ): Promise<ProblemReport> {
-  const result = await runner.run(buildProblemRun(problem, code, mode), onProgress);
-  return gradeProblemRun(problem, mode, result);
+  const result = await runner.run(buildProblemRun(problem, code, mode, language), onProgress);
+  return gradeProblemRun(problem, mode, result, language);
 }

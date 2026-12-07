@@ -6,13 +6,15 @@ import { CodeEditor, type CodeEditorHandle, type EditorDiagnostic } from '../com
 import { Icon } from '../components/Icon/Icon';
 import { Modal, ModalClose } from '../components/Modal/Modal';
 import { useToast } from '../components/Toast/toast';
+import { LANGUAGE_LABEL, LANGUAGE_VERSION_LABEL, type Language } from '../content/language';
+import { problemLanguage, problemLanguages } from '../content/resolve';
 import type { BuiltLesson, BuiltProblem } from '../content/schema';
+import { useLanguage } from '../content/useLanguage';
 import { localDb } from '../db/localDb';
 import { useDataOwner } from '../db/owner';
 import type { LocalRow } from '../db/types';
 import { useTimeZone } from '../progress/hooks';
 import { useLiveQuery } from '../progress/useLiveQuery';
-import { sharedCppRunner } from '../runner/cpp/cppRunner';
 import { runProblem, type ProblemReport, type RunMode } from '../runner/problemRun';
 import { useNow } from '../srs/hooks';
 import { formatInterval } from '../srs/scheduler';
@@ -22,6 +24,7 @@ import {
   createProblemScheduler,
   getProblemItem,
   getSubmission,
+  getSubmissions,
   giveUp,
   isDueToday,
   recordSubmit,
@@ -33,7 +36,7 @@ import {
   startResolve,
   type AttemptResult,
 } from './submission';
-import { loadToolchain, useToolchain } from './toolchain';
+import { loadToolchain, runnerFor, RUNTIME_NAME, useToolchain } from './toolchain';
 import { useSplit } from './useSplit';
 import styles from './Workspace.module.css';
 
@@ -44,37 +47,63 @@ type Props = { lesson: BuiltLesson & { problem: BuiltProblem } };
 
 /** The coding step of a lesson: statement, editor and test console. Remount it (key) when the owner changes. */
 export function ProblemWorkspace({ lesson }: Props) {
+  const [preferred] = useLanguage();
+  // Opens in the learner's language when the problem has it; the toolbar switches for this visit.
+  const [language, setLanguage] = useState<Language>(() => problemLanguage(lesson.problem, preferred));
+  return <LanguageWorkspace key={language} lesson={lesson} language={language} onLanguage={setLanguage} />;
+}
+
+type LanguageProps = Props & { language: Language; onLanguage: (l: Language) => void };
+
+function LanguageWorkspace({ lesson, language, onLanguage }: LanguageProps) {
   const owner = useDataOwner();
   const db = localDb();
   const problemId = lesson.problem.id;
-  const row = useLiveQuery(() => getSubmission(db, owner, problemId), [db, owner, problemId], LOADING);
+  const rows = useLiveQuery(() => getSubmissions(db, owner, problemId), [db, owner, problemId], LOADING);
   // The saved code, read once so the editor starts with it (later saves come from the editor itself).
   const [initial, setInitial] = useState<string | null | typeof LOADING>(LOADING);
   useEffect(() => {
     let live = true;
-    void getSubmission(db, owner, problemId).then((r) => live && setInitial(r?.code || null));
+    void getSubmission(db, owner, problemId, language).then((r) => live && setInitial(r?.code || null));
     return () => {
       live = false;
     };
-  }, [db, owner, problemId]);
-  if (initial === LOADING || row === LOADING) return null;
-  return <Workspace lesson={lesson} initialCode={initial ?? lesson.problem.starter.cpp} row={row ?? null} />;
+  }, [db, owner, problemId, language]);
+  if (initial === LOADING || rows === LOADING) return null;
+  return (
+    <Workspace
+      lesson={lesson}
+      language={language}
+      onLanguage={onLanguage}
+      initialCode={initial ?? lesson.problem.starter[language]!}
+      rows={rows}
+    />
+  );
 }
 
 type Mobile = 'problem' | 'code' | 'console';
 
-function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; row: LocalRow<'submissions'> | null }) {
+function Workspace({
+  lesson,
+  language,
+  onLanguage,
+  initialCode,
+  rows: subs,
+}: LanguageProps & { initialCode: string; rows: LocalRow<'submissions'>[] }) {
   const problem = lesson.problem;
+  const row = subs.find((r) => r.language === language) ?? null;
+  /** Solved or given up in some language: the solution is unlocked and solving earns no more XP. */
+  const done = subs.some((r) => r.solved_at || r.gave_up_at);
   const owner = useDataOwner();
   const db = localDb();
   const { isMobile } = useLayout();
-  const toolchain = useToolchain();
+  const toolchain = useToolchain(language);
   const timeZone = useTimeZone();
   const toast = useToast();
   const scheduler = useMemo(() => createProblemScheduler(), []);
   const ref = useMemo(
-    () => ({ id: problem.id, lessonId: lesson.id, version: problem.version }),
-    [problem.id, problem.version, lesson.id],
+    () => ({ id: problem.id, lessonId: lesson.id, version: problem.version, language }),
+    [problem.id, problem.version, lesson.id, language],
   );
 
   // Re-solve mode (?resolve=1, from the review queue): start from scratch; the result reviews the problem.
@@ -105,7 +134,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   const setHandle = useCallback((h: CodeEditorHandle | null) => (editor.current = h), []);
 
   // Nothing downloads until a coding step is opened; from then on the toolchain stays warm for the session.
-  useEffect(() => loadToolchain(), []);
+  useEffect(() => loadToolchain(language), [language]);
 
   // Autosave the code a moment after typing stops, and on leaving the page.
   const lastSaved = useRef(initialCode);
@@ -113,15 +142,15 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
     if (code === lastSaved.current) return;
     const id = setTimeout(() => {
       lastSaved.current = code;
-      void saveCode(db, owner, problem.id, code);
+      void saveCode(db, owner, problem.id, language, code);
     }, SAVE_DELAY_MS);
     return () => clearTimeout(id);
-  }, [code, db, owner, problem.id]);
+  }, [code, db, owner, problem.id, language]);
   useEffect(
     () => () => {
-      if (codeRef.current !== lastSaved.current) void saveCode(db, owner, problem.id, codeRef.current);
+      if (codeRef.current !== lastSaved.current) void saveCode(db, owner, problem.id, language, codeRef.current);
     },
-    [db, owner, problem.id],
+    [db, owner, problem.id, language],
   );
 
   const context = () => ({ now: new Date(), timeZone, scheduler, resolving: resolvingRef.current });
@@ -145,8 +174,8 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   };
 
   const beginResolve = async () => {
-    const starter = problem.starter.cpp;
-    await startResolve(db, owner, problem.id, starter);
+    const starter = problem.starter[language]!;
+    await startResolve(db, owner, problem.id, language, starter);
     lastSaved.current = starter;
     setCode(starter);
     setReport(null);
@@ -168,9 +197,9 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
       setError(null);
       setTab('result');
       if (isMobile) setMobile('console');
-      loadToolchain();
+      loadToolchain(language);
       try {
-        const r = await runProblem(sharedCppRunner(), problem, source, mode);
+        const r = await runProblem(runnerFor(language), problem, source, mode, undefined, language);
         setReward(null);
         if (mode === 'submit') {
           const attempt = await recordSubmit(db, owner, ref, source, r.outcome, context());
@@ -187,7 +216,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
     },
     // context and finishAttempt only read refs and stable values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [db, owner, problem, ref, isMobile],
+    [db, owner, problem, ref, isMobile, language],
   );
 
   // Ctrl+Enter runs, Ctrl+Shift+Enter submits, from anywhere on the page (the editor handles its own).
@@ -236,9 +265,11 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
     <StatementPane
       lesson={lesson}
       row={row}
+      rows={subs}
+      language={language}
       tab={leftTab}
       onTab={setLeftTab}
-      onRevealHint={(n) => void revealHints(db, owner, problem.id, codeRef.current, n)}
+      onRevealHint={(n) => void revealHints(db, owner, problem.id, language, codeRef.current, n)}
       onGiveUp={() =>
         void giveUp(db, owner, ref, context()).then((r) => {
           if (!r) return;
@@ -252,7 +283,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
           ? due
             ? `Re-solving it earns ${RESOLVE_XP} XP. Hints are fine, but they count as a harder recall.`
             : null
-          : row?.solved_at || row?.gave_up_at
+          : done
             ? null
             : `Solving it without hints earns ${SOLVE_XP} XP; with hints, ${SOLVE_XP_HINTED} XP.`
       }
@@ -266,7 +297,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
                 : "Practice from scratch. This problem isn't due, so this attempt won't change its schedule."}
             </span>
           </div>
-        ) : due && (row?.solved_at || row?.gave_up_at) ? (
+        ) : due && done ? (
           <div className={styles.banner} data-testid="due-banner">
             <Icon name="cards" size={16} />
             <span>This problem is due for review. Solve it again from scratch for {RESOLVE_XP} XP.</span>
@@ -281,8 +312,8 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
 
   const toolbar = (
     <div className={styles.toolbar}>
-      <span className={styles.lang}>C++20</span>
-      <ToolchainStatus />
+      <LanguagePicker problem={problem} language={language} onLanguage={onLanguage} disabled={!!running || resolving} />
+      <ToolchainStatus language={language} />
       <span className={styles.spacer} />
       <Button size="sm" variant="ghost" onClick={() => setResetOpen(true)} disabled={!!running}>
         Reset
@@ -316,6 +347,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
         onChange={setCode}
         keys={editorKeys}
         label={`Your solution to ${problem.title}`}
+        language={language}
         height="100%"
         minHeight="0"
         diagnostics={markers}
@@ -328,6 +360,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   const consolePane = (
     <ResultConsole
       problem={problem}
+      language={language}
       tab={tab}
       onTab={setTab}
       running={running}
@@ -353,7 +386,7 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
           <Button
             variant="danger"
             onClick={() => {
-              setCode(problem.starter.cpp);
+              setCode(problem.starter[language]!);
               setResetOpen(false);
             }}
             data-testid="confirm-reset"
@@ -430,14 +463,47 @@ function Workspace({ lesson, initialCode, row }: Props & { initialCode: string; 
   );
 }
 
-/** A compact compiler status next to the language label. */
-function ToolchainStatus() {
-  const tc = useToolchain();
+/** The language label, or a switch when the problem comes in more than one language. */
+function LanguagePicker({
+  problem,
+  language,
+  onLanguage,
+  disabled,
+}: {
+  problem: BuiltProblem;
+  language: Language;
+  onLanguage: (l: Language) => void;
+  disabled: boolean;
+}) {
+  const langs = problemLanguages(problem);
+  if (langs.length < 2) return <span className={styles.lang}>{LANGUAGE_VERSION_LABEL[language]}</span>;
+  return (
+    <select
+      className={styles.langSelect}
+      value={language}
+      onChange={(e) => onLanguage(e.target.value as Language)}
+      disabled={disabled}
+      aria-label="Language"
+      title={disabled ? 'Finish the current run or re-solve to switch language' : 'Your code is kept for each language'}
+      data-testid="language-select"
+    >
+      {langs.map((l) => (
+        <option key={l} value={l}>
+          {l === language ? LANGUAGE_VERSION_LABEL[l] : LANGUAGE_LABEL[l]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** A compact runtime status next to the language label. */
+function ToolchainStatus({ language }: { language: Language }) {
+  const tc = useToolchain(language);
   if (tc.status === 'ready' || tc.status === 'idle') return null;
   if (tc.status === 'error')
     return (
       <span className={styles.tcStatus} data-state="error" title={tc.message}>
-        <Icon name="alert" size={12} /> Compiler failed to load
+        <Icon name="alert" size={12} /> {language === 'python' ? 'Python failed to load' : 'Compiler failed to load'}
       </span>
     );
   const p = tc.progress;
@@ -445,7 +511,9 @@ function ToolchainStatus() {
   return (
     <span className={styles.tcStatus} data-state="loading" data-testid="toolchain-status">
       <span className={styles.spinner} aria-hidden />
-      {pct !== null && pct < 100 ? `Downloading compiler ${pct}%` : 'Starting compiler…'}
+      {pct !== null && pct < 100
+        ? `Downloading ${RUNTIME_NAME[language]} ${pct}%`
+        : `Starting ${RUNTIME_NAME[language]}…`}
     </span>
   );
 }

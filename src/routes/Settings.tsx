@@ -5,6 +5,7 @@ import { buttonClass } from '../components/Button/buttonClass';
 import { Icon } from '../components/Icon/Icon';
 import { SPONSOR_URL } from '../lib/sponsor';
 import { DataSection } from '../account/DataSection';
+import { LanguageSetting } from '../content/LanguageSetting';
 import { DailyGoalForm } from '../progress/DailyGoalForm';
 import { ReviewSettingsForm } from '../review/ReviewSettingsForm';
 import { useTheme } from '../theme/theme';
@@ -40,6 +41,8 @@ export default function Settings() {
           </Button>
         </div>
       </div>
+      <h2 className={styles.sectionTitle}>Learning</h2>
+      <LanguageSetting signedIn={signedIn} />
       <h2 className={styles.sectionTitle}>Daily goal</h2>
       <DailyGoalForm signedIn={signedIn} />
       <h2 className={styles.sectionTitle}>Reviews</h2>

@@ -8,6 +8,7 @@ import {
   createProblemScheduler,
   getProblemItem,
   getSubmission,
+  getSubmissions,
   giveUp,
   problemItemId,
   recordSubmit,
@@ -31,7 +32,7 @@ afterEach(async () => {
   await db.delete();
 });
 
-const problem = { id: 'count-above-limit', lessonId: 'count-above', version: 1 };
+const problem = { id: 'count-above-limit', lessonId: 'count-above', version: 1, language: 'cpp' as const };
 const TZ = 'Australia/Adelaide';
 const at = (iso: string, resolving = false): AttemptContext => ({
   now: new Date(iso),
@@ -44,12 +45,16 @@ const xpOn = async (day: string) => (await db.daily_stats.get([GUEST, day]))?.xp
 
 describe('saving code and hints', () => {
   it('saves code without touching the result, and reveals hints up to three', async () => {
-    await saveCode(db, GUEST, problem.id, 'int x;');
-    expect(await getSubmission(db, GUEST, problem.id)).toMatchObject({ code: 'int x;', status: null, hints_used: 0 });
-    expect(await revealHints(db, GUEST, problem.id, '', 2)).toBe(2);
-    expect(await revealHints(db, GUEST, problem.id, '', 1)).toBe(2); // never hides one
-    expect(await revealHints(db, GUEST, problem.id, '', 9)).toBe(3);
-    expect((await getSubmission(db, GUEST, problem.id))?.code).toBe('int x;');
+    await saveCode(db, GUEST, problem.id, 'cpp', 'int x;');
+    expect(await getSubmission(db, GUEST, problem.id, 'cpp')).toMatchObject({
+      code: 'int x;',
+      status: null,
+      hints_used: 0,
+    });
+    expect(await revealHints(db, GUEST, problem.id, 'cpp', '', 2)).toBe(2);
+    expect(await revealHints(db, GUEST, problem.id, 'cpp', '', 1)).toBe(2); // never hides one
+    expect(await revealHints(db, GUEST, problem.id, 'cpp', '', 9)).toBe(3);
+    expect((await getSubmission(db, GUEST, problem.id, 'cpp'))?.code).toBe('int x;');
   });
 });
 
@@ -80,7 +85,7 @@ describe('recordSubmit', () => {
   });
 
   it('hints lower the XP and the grade', async () => {
-    await revealHints(db, GUEST, problem.id, '', 1);
+    await revealHints(db, GUEST, problem.id, 'cpp', '', 1);
     const r = await recordSubmit(db, GUEST, problem, 'code', 'accepted', at(day0));
     expect(r).toMatchObject({ xp: SOLVE_XP_HINTED, review: { grade: Rating.Hard } });
   });
@@ -94,12 +99,12 @@ describe('recordSubmit', () => {
 describe('giving up', () => {
   it('is offered after a Submit or all hints, and unlocks the solution', async () => {
     expect(canGiveUp(null)).toBe(false);
-    await saveCode(db, GUEST, problem.id, 'x');
-    expect(canGiveUp(await getSubmission(db, GUEST, problem.id))).toBe(false);
+    await saveCode(db, GUEST, problem.id, 'cpp', 'x');
+    expect(canGiveUp(await getSubmission(db, GUEST, problem.id, 'cpp'))).toBe(false);
     expect(await giveUp(db, GUEST, problem, at(day0))).toBeNull();
 
-    await revealHints(db, GUEST, problem.id, '', 3);
-    expect(canGiveUp(await getSubmission(db, GUEST, problem.id))).toBe(true);
+    await revealHints(db, GUEST, problem.id, 'cpp', '', 3);
+    expect(canGiveUp(await getSubmission(db, GUEST, problem.id, 'cpp'))).toBe(true);
     const r = await giveUp(db, GUEST, problem, at(day0));
     expect(r).toMatchObject({ xp: 0, review: { grade: Rating.Again } });
     expect(solutionUnlocked(r!.row)).toBe(true);
@@ -125,8 +130,8 @@ describe('re-solving a due problem', () => {
     await solveOn(day0);
     const due = (await getProblemItem(db, GUEST, problem.lessonId))!.due;
 
-    await startResolve(db, GUEST, problem.id, 'starter');
-    const row = await getSubmission(db, GUEST, problem.id);
+    await startResolve(db, GUEST, problem.id, 'cpp', 'starter');
+    const row = await getSubmission(db, GUEST, problem.id, 'cpp');
     expect(row).toMatchObject({ code: 'starter', status: null, hints_used: 0, gave_up_at: null });
     expect(row?.solved_at).not.toBeNull();
     // The earlier solve doesn't make the solution "given up": giving up still needs a Submit or all hints.
@@ -141,7 +146,7 @@ describe('re-solving a due problem', () => {
 
   it('does not change the schedule when the problem is not due', async () => {
     await solveOn(day0);
-    await startResolve(db, GUEST, problem.id, 'starter');
+    await startResolve(db, GUEST, problem.id, 'cpp', 'starter');
     const r = await recordSubmit(db, GUEST, problem, 'again', 'accepted', at('2026-12-06T05:00:00Z', true));
     expect(r).toMatchObject({ xp: 0, review: null });
   });
@@ -149,10 +154,40 @@ describe('re-solving a due problem', () => {
   it('giving up on a due re-solve is Again', async () => {
     await solveOn(day0);
     const due = (await getProblemItem(db, GUEST, problem.lessonId))!.due;
-    await startResolve(db, GUEST, problem.id, 'starter');
+    await startResolve(db, GUEST, problem.id, 'cpp', 'starter');
     await recordSubmit(db, GUEST, problem, 'oops', 'wrong_answer', at(due, true));
     const r = await giveUp(db, GUEST, problem, at(due, true));
     expect(r).toMatchObject({ review: { grade: Rating.Again } });
     expect(await getProblemItem(db, GUEST, problem.lessonId)).toMatchObject({ lapses: 1 });
+  });
+});
+
+describe('languages', () => {
+  const python = { ...problem, language: 'python' as const };
+
+  it('keeps code and hints per language', async () => {
+    await saveCode(db, GUEST, problem.id, 'cpp', 'int x;');
+    await saveCode(db, GUEST, problem.id, 'python', 'x = 1');
+    await revealHints(db, GUEST, problem.id, 'python', 'x = 1', 2);
+    expect(await getSubmission(db, GUEST, problem.id, 'cpp')).toMatchObject({ code: 'int x;', hints_used: 0 });
+    expect(await getSubmission(db, GUEST, problem.id, 'python')).toMatchObject({ code: 'x = 1', hints_used: 2 });
+  });
+
+  it('a solve in one language counts for the problem: no second XP, solution unlocked', async () => {
+    const first = await recordSubmit(db, GUEST, problem, 'code', 'accepted', at(day0));
+    expect(first).toMatchObject({ xp: SOLVE_XP, firstSolve: true });
+    const again = await recordSubmit(db, GUEST, python, 'def f(): ...', 'accepted', at(day0));
+    expect(again).toMatchObject({ xp: 0, firstSolve: false, review: null });
+    expect(await xpOn('2026-12-06')).toBe(SOLVE_XP);
+    const rows = await getSubmissions(db, GUEST, problem.id);
+    expect(rows.map((r) => r.language).sort()).toEqual(['cpp', 'python']);
+    expect(solutionUnlocked(rows)).toBe(true);
+  });
+
+  it('giving up in one language means no XP for solving in the other', async () => {
+    await recordSubmit(db, GUEST, python, 'pass', 'wrong_answer', at(day0));
+    await giveUp(db, GUEST, python, at(day0));
+    const r = await recordSubmit(db, GUEST, problem, 'code', 'accepted', at(day0));
+    expect(r.xp).toBe(0);
   });
 });

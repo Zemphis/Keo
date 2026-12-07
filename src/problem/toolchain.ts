@@ -1,8 +1,11 @@
-// Loading the C++ toolchain (~39 MB compressed, cached after the first time) once per session, with progress that
-// any number of components can watch. Nothing downloads until a coding step is first opened.
+// Loading each language's runtime once per session, with progress that any number of components can watch: the
+// C++ toolchain (~39 MB compressed) and Pyodide for Python (~13 MB), both cached after the first time. Nothing
+// downloads until a coding step in that language is first opened.
 import { useSyncExternalStore } from 'react';
+import type { Language } from '../content/language';
 import { sharedCppRunner } from '../runner/cpp/cppRunner';
-import type { ToolchainProgress } from '../runner/types';
+import { sharedPythonRunner } from '../runner/python/pythonRunner';
+import type { RunRequest, RunResult, ToolchainProgress } from '../runner/types';
 
 export type ToolchainState =
   | { status: 'idle' }
@@ -10,11 +13,24 @@ export type ToolchainState =
   | { status: 'ready'; loadMs: number }
   | { status: 'error'; message: string };
 
-let state: ToolchainState = { status: 'idle' };
+export interface LanguageRunner {
+  warmup(onProgress?: (p: ToolchainProgress) => void): Promise<number>;
+  run(req: RunRequest, onProgress?: (p: ToolchainProgress) => void): Promise<RunResult>;
+}
+
+/** The session's runner for a language (kept warm once loaded). */
+export function runnerFor(language: Language): LanguageRunner {
+  return language === 'python' ? sharedPythonRunner() : sharedCppRunner();
+}
+
+/** What the runtime is called in messages: "the C++ compiler", "the Python runtime". */
+export const RUNTIME_NAME: Record<Language, string> = { cpp: 'C++ compiler', python: 'Python runtime' };
+
+const states: Record<Language, ToolchainState> = { cpp: { status: 'idle' }, python: { status: 'idle' } };
 const listeners = new Set<() => void>();
 
-function set(next: ToolchainState) {
-  state = next;
+function set(language: Language, next: ToolchainState) {
+  states[language] = next;
   for (const l of listeners) l();
 }
 
@@ -37,20 +53,22 @@ async function serviceWorkerInControl(): Promise<void> {
   });
 }
 
-/** Starts loading the toolchain if it isn't loaded or loading already. */
-export function loadToolchain(): void {
-  if (state.status === 'loading' || state.status === 'ready') return;
+/** Starts loading a language's runtime if it isn't loaded or loading already. */
+export function loadToolchain(language: Language = 'cpp'): void {
+  const s = states[language];
+  if (s.status === 'loading' || s.status === 'ready') return;
   const startedAt = performance.now();
-  set({ status: 'loading', progress: null, startedAt });
+  set(language, { status: 'loading', progress: null, startedAt });
   serviceWorkerInControl()
     .then(() =>
-      sharedCppRunner().warmup((progress) => {
-        if (state.status === 'loading') set({ ...state, progress });
+      runnerFor(language).warmup((progress) => {
+        const now = states[language];
+        if (now.status === 'loading') set(language, { ...now, progress });
       }),
     )
     .then(
-      (loadMs) => set({ status: 'ready', loadMs }),
-      (e: unknown) => set({ status: 'error', message: e instanceof Error ? e.message : String(e) }),
+      (loadMs) => set(language, { status: 'ready', loadMs }),
+      (e: unknown) => set(language, { status: 'error', message: e instanceof Error ? e.message : String(e) }),
     );
 }
 
@@ -58,10 +76,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-const snapshot = () => state;
 
-/** The toolchain's loading state, live. */
-export function useToolchain(): ToolchainState {
+/** A language's runtime loading state, live. */
+export function useToolchain(language: Language = 'cpp'): ToolchainState {
+  const snapshot = () => states[language];
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 

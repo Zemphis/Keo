@@ -140,6 +140,7 @@ export function buildContent(paths: ContentPaths): BuildResult {
           .map((u) => ({
             id: u.id,
             title: u.title,
+            ...(u.pythonTitle ? { pythonTitle: u.pythonTitle } : {}),
             lessons: u.lessons.flatMap((l): LessonIndexEntry[] => {
               const built = byId.get(l.id);
               if (!built) return [];
@@ -147,7 +148,10 @@ export function buildContent(paths: ContentPaths): BuildResult {
                 {
                   id: l.id,
                   title: l.title,
+                  ...(l.pythonTitle ? { pythonTitle: l.pythonTitle } : {}),
                   kind: l.kind,
+                  ...(l.language ? { language: l.language } : {}),
+                  hasPython: l.language === 'python' || !!built.variants?.python?.notes,
                   hasProblem: !!built.problem,
                   drillCount: built.drills.length,
                   cardCount: built.cards.length,

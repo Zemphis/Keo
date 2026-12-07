@@ -1,4 +1,5 @@
 import { cpp } from '@codemirror/lang-cpp';
+import { python } from '@codemirror/lang-python';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import CodeMirror, { EditorSelection, EditorView, keymap, Prec, type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -55,7 +56,7 @@ function shortcuts(latest: Latest, hasSubmit: boolean, keySpec: string) {
   return Prec.highest(keymap.of(bindings));
 }
 
-/** CodeMirror with C++ highlighting, themed to match the app. Loaded lazily through ./index. */
+/** CodeMirror with C++ or Python highlighting, themed to match the app. Loaded lazily through ./index. */
 export default function CodeEditor({
   value,
   onChange,
@@ -63,6 +64,7 @@ export default function CodeEditor({
   keys,
   readOnly,
   autoFocus,
+  language = 'cpp',
   label,
   minHeight = '120px',
   height,
@@ -83,7 +85,7 @@ export default function CodeEditor({
   const hasDiagnostics = !!diagnostics;
   const extensions = useMemo(
     () => [
-      cpp(),
+      language === 'python' ? python() : cpp(),
       base,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': label }),
@@ -92,7 +94,7 @@ export default function CodeEditor({
       // eslint-disable-next-line react/refs
       shortcuts(getLatest, hasSubmit, keySpec),
     ],
-    [label, hasSubmit, keySpec, hasDiagnostics, getLatest],
+    [language, label, hasSubmit, keySpec, hasDiagnostics, getLatest],
   );
 
   // Diagnostics are pushed into the editor whenever they change; CodeMirror moves them along with later edits.

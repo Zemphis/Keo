@@ -6,6 +6,10 @@
 // `<lesson-id>:problem`, scheduled by FSRS without minute-scale learning steps (so its shortest interval is a day).
 // When it comes due, the review queue offers to re-solve it from scratch ("re-solve mode"): accepted without hints
 // is Good, accepted with hints Hard, giving up Again. Outside re-solve mode, Submits never touch the schedule.
+//
+// Code, hints and the last result are kept per language (a submissions row per problem and language). The review
+// item, solve XP and the unlocked solution belong to the problem: solving it in one language counts for both.
+import { LANGUAGES, type Language } from '../content/language';
 import { progressScope, type KeoDb } from '../db/localDb';
 import type { CardStateRow, LocalRow, Owner, SubmissionRow } from '../db/types';
 import { addToDailyStats } from '../progress/dailyStats';
@@ -21,7 +25,6 @@ type Row = LocalRow<'submissions'>;
 
 /** Longest code the submissions table accepts. */
 export const MAX_CODE_LENGTH = 100_000;
-const LANGUAGE = 'cpp';
 
 /** The problem's three hint tiers. */
 export const HINT_TIERS = 3;
@@ -43,6 +46,7 @@ export interface ProblemRef {
   id: string;
   lessonId: string;
   version: number;
+  language: Language;
 }
 
 export interface AttemptContext {
@@ -64,15 +68,26 @@ export interface AttemptResult {
   review: { grade: Grade; due: string } | null;
 }
 
-export async function getSubmission(db: KeoDb, owner: Owner, problemId: string): Promise<Row | undefined> {
-  return db.submissions.get([owner, problemId, LANGUAGE]);
+export async function getSubmission(
+  db: KeoDb,
+  owner: Owner,
+  problemId: string,
+  language: Language,
+): Promise<Row | undefined> {
+  return db.submissions.get([owner, problemId, language]);
 }
 
-function blank(owner: Owner, problemId: string, code: string, iso: string): Row {
+/** The problem's rows in every language. */
+export async function getSubmissions(db: KeoDb, owner: Owner, problemId: string): Promise<Row[]> {
+  const rows = await Promise.all(LANGUAGES.map((l) => getSubmission(db, owner, problemId, l)));
+  return rows.filter((r): r is Row => !!r);
+}
+
+function blank(owner: Owner, problemId: string, language: Language, code: string, iso: string): Row {
   return {
     owner,
     problem_id: problemId,
-    language: LANGUAGE,
+    language,
     code,
     status: null,
     solved_at: null,
@@ -92,13 +107,24 @@ async function putSubmission(db: KeoDb, row: Row) {
 }
 
 /** Saves the editor's code. Leaves the last result alone. */
-export async function saveCode(db: KeoDb, owner: Owner, problemId: string, code: string, now = new Date()) {
+export async function saveCode(
+  db: KeoDb,
+  owner: Owner,
+  problemId: string,
+  language: Language,
+  code: string,
+  now = new Date(),
+) {
   const iso = now.toISOString();
   const clipped = clip(code);
   await db.transaction('rw', progressScope(db), async () => {
-    const row = await getSubmission(db, owner, problemId);
+    const row = await getSubmission(db, owner, problemId, language);
     if (row?.code === clipped) return;
-    await putSubmission(db, { ...(row ?? blank(owner, problemId, clipped, iso)), code: clipped, updated_at: iso });
+    await putSubmission(db, {
+      ...(row ?? blank(owner, problemId, language, clipped, iso)),
+      code: clipped,
+      updated_at: iso,
+    });
   });
 }
 
@@ -112,22 +138,27 @@ export async function revealHints(
   db: KeoDb,
   owner: Owner,
   problemId: string,
+  language: Language,
   code: string,
   count: number,
   now = new Date(),
 ): Promise<number> {
   const iso = now.toISOString();
   return db.transaction('rw', progressScope(db), async () => {
-    const row = (await getSubmission(db, owner, problemId)) ?? blank(owner, problemId, clip(code), iso);
+    const row =
+      (await getSubmission(db, owner, problemId, language)) ?? blank(owner, problemId, language, clip(code), iso);
     const shown = Math.min(HINT_TIERS, Math.max(row.hints_used ?? 0, count));
     if (shown !== row.hints_used) await putSubmission(db, { ...row, hints_used: shown, updated_at: iso });
     return shown;
   });
 }
 
-/** Whether the editorial and reference solution are shown: after solving or giving up. */
-export function solutionUnlocked(row: Pick<Row, 'solved_at' | 'gave_up_at'> | null | undefined): boolean {
-  return !!row && (!!row.solved_at || !!row.gave_up_at);
+/** Whether the editorial and reference solution are shown: after solving or giving up (in any language). */
+export function solutionUnlocked(
+  rows: Pick<Row, 'solved_at' | 'gave_up_at'> | readonly Pick<Row, 'solved_at' | 'gave_up_at'>[] | null | undefined,
+): boolean {
+  const list = Array.isArray(rows) ? rows : rows ? [rows] : [];
+  return list.some((r) => !!r.solved_at || !!r.gave_up_at);
 }
 
 type GiveUpFields = Pick<Row, 'status' | 'hints_used' | 'solved_at' | 'gave_up_at'>;
@@ -196,9 +227,13 @@ export async function recordSubmit(
 ): Promise<AttemptResult> {
   const iso = ctx.now.toISOString();
   return db.transaction('rw', progressScope(db), async () => {
-    const row = (await getSubmission(db, owner, problem.id)) ?? blank(owner, problem.id, clip(code), iso);
+    const all = await getSubmissions(db, owner, problem.id);
+    const row =
+      all.find((r) => r.language === problem.language) ?? blank(owner, problem.id, problem.language, clip(code), iso);
     const accepted = outcome === 'accepted';
-    const firstSolve = accepted && !row.solved_at;
+    // The first solve of the problem in any language; solving it again in another language earns no more XP.
+    const firstSolve = accepted && !all.some((r) => r.solved_at);
+    const gaveUp = all.some((r) => r.gave_up_at);
     const next: Row = {
       ...row,
       code: clip(code),
@@ -210,7 +245,7 @@ export async function recordSubmit(
     if (!accepted) return { row: next, xp: 0, firstSolve, review: null };
 
     const hinted = (row.hints_used ?? 0) > 0;
-    const solveXp = firstSolve && !row.gave_up_at && !ctx.resolving ? (hinted ? SOLVE_XP_HINTED : SOLVE_XP) : 0;
+    const solveXp = firstSolve && !gaveUp && !ctx.resolving ? (hinted ? SOLVE_XP_HINTED : SOLVE_XP) : 0;
     if (solveXp) await addToDailyStats(db, owner, localDay(ctx.now, ctx.timeZone), { xp: solveXp }, iso);
     const review = await schedule(db, owner, problem, hinted ? Rating.Hard : Rating.Good, ctx);
     return {
@@ -231,7 +266,7 @@ export async function giveUp(
 ): Promise<AttemptResult | null> {
   const iso = ctx.now.toISOString();
   return db.transaction('rw', progressScope(db), async () => {
-    const row = await getSubmission(db, owner, problem.id);
+    const row = await getSubmission(db, owner, problem.id, problem.language);
     if (!row || !canGiveUp(row, ctx.resolving)) return null;
     const next = { ...row, gave_up_at: iso, updated_at: iso };
     await putSubmission(db, next);
@@ -244,10 +279,18 @@ export async function giveUp(
  * Starts a re-solve: the editor goes back to the starter code with no hints shown and no result yet. The earlier
  * code is replaced (the reference solution is still there once the attempt ends).
  */
-export async function startResolve(db: KeoDb, owner: Owner, problemId: string, starter: string, now = new Date()) {
+export async function startResolve(
+  db: KeoDb,
+  owner: Owner,
+  problemId: string,
+  language: Language,
+  starter: string,
+  now = new Date(),
+) {
   const iso = now.toISOString();
   await db.transaction('rw', progressScope(db), async () => {
-    const row = (await getSubmission(db, owner, problemId)) ?? blank(owner, problemId, starter, iso);
+    const row =
+      (await getSubmission(db, owner, problemId, language)) ?? blank(owner, problemId, language, starter, iso);
     await putSubmission(db, { ...row, code: starter, status: null, hints_used: 0, gave_up_at: null, updated_at: iso });
   });
 }

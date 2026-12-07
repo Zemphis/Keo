@@ -12,10 +12,10 @@ export default defineConfig({
   plugins: [react(), contentPlugin(), reviewPlugin()],
   // Written into progress backups.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  // The clang toolchain loads its .wasm/.tar files via new URL(..., import.meta.url);
+  // The clang toolchain and Pyodide load its .wasm/.tar files via new URL(..., import.meta.url);
   // pre-bundling would break those paths, so leave it as-is.
   optimizeDeps: {
-    exclude: ['@yowasp/clang'],
+    exclude: ['@yowasp/clang', 'pyodide'],
     // Only imported from a worker, so list it to avoid a mid-session reload when first used.
     include: ['@bjorn3/browser_wasi_shim'],
   },

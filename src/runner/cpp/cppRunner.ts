@@ -1,6 +1,7 @@
 import type { RunRequest, RunResult, ToolchainProgress } from '../types';
 import type { CompilerRequest, CompilerResponse } from './compiler.worker';
-import type { ExecMessage, ExecRequest } from './exec.worker';
+import { supervise } from '../supervise';
+import type { ExecRequest } from './exec.worker';
 
 const DEFAULT_TIMEOUT_MS = 5000;
 const OUTPUT_LIMIT_BYTES = 1 << 20; // 1 MiB of stdout + stderr
@@ -117,67 +118,14 @@ export function sharedCppRunner(): CppRunner {
   return shared;
 }
 
-type ExecOutcome = Pick<RunResult, 'status' | 'exitCode' | 'stdout' | 'stderr'> & { runMs: number };
-
-/** Runs a program in a fresh worker. Output written before a timeout or output-limit stop is kept. */
-function execWithTimeout(req: ExecRequest, timeoutMs: number, step?: RunRequest['step']): Promise<ExecOutcome> {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./exec.worker.ts', import.meta.url), { type: 'module' });
-    const started = performance.now();
-    let stdout = '';
-    let stderr = '';
-    let settled = false;
-    const stop = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(total);
-      clearTimeout(stepTimer);
-      worker.terminate();
-      resolve({ status: 'timeout', exitCode: null, stdout, stderr, runMs: performance.now() - started });
-    };
-    const total = setTimeout(stop, timeoutMs);
-    let stepTimer: ReturnType<typeof setTimeout> | undefined;
-    /** Markers before this index have been counted. */
-    let scanned = 0;
-    const armStep = (ms: number) => {
-      clearTimeout(stepTimer);
-      stepTimer = setTimeout(stop, ms);
-    };
-    if (step) armStep(step.timeoutMs + (step.firstStepGraceMs ?? 0));
-
-    worker.onmessage = (e: MessageEvent<ExecMessage>) => {
-      if (settled) return;
-      const msg = e.data;
-      if (msg.type === 'output') {
-        if (msg.stream === 'stdout') {
-          // Look for a marker in the new text, plus enough of the old to catch one split across two chunks.
-          const from = Math.max(scanned, stdout.length - (step?.marker.length ?? 0) + 1, 0);
-          stdout += msg.text;
-          if (step) {
-            let found = false;
-            for (let i = stdout.indexOf(step.marker, from); i >= 0; i = stdout.indexOf(step.marker, i + 1)) {
-              found = true;
-              scanned = i + 1;
-            }
-            if (found) armStep(step.timeoutMs);
-          }
-        } else stderr += msg.text;
-        return;
-      }
-      settled = true;
-      clearTimeout(total);
-      clearTimeout(stepTimer);
-      worker.terminate();
-      resolve({ status: msg.status, exitCode: msg.exitCode, stdout, stderr: stderr + msg.trap, runMs: msg.runMs });
-    };
-    worker.onerror = (e) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(total);
-      clearTimeout(stepTimer);
-      worker.terminate();
-      reject(new Error(`exec worker crashed: ${e.message}`));
-    };
-    worker.postMessage(req, [req.wasm.buffer]);
-  });
+/** Runs a program in a fresh worker, terminated when it finishes or runs out of time. */
+async function execWithTimeout(req: ExecRequest, timeoutMs: number, step?: RunRequest['step']) {
+  const worker = new Worker(new URL('./exec.worker.ts', import.meta.url), { type: 'module' });
+  const outcome = supervise(worker, { timeoutMs, step, stop: () => worker.terminate() });
+  worker.postMessage(req, [req.wasm.buffer]);
+  try {
+    return await outcome;
+  } finally {
+    worker.terminate();
+  }
 }

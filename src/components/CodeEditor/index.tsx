@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import type { Language } from '../../content/language';
 import styles from './CodeEditor.module.css';
 
 /** A problem to underline in the code (1-based line and column). */
@@ -25,6 +26,8 @@ export interface CodeEditorProps {
   keys?: { key: string; run: () => void }[];
   readOnly?: boolean;
   autoFocus?: boolean;
+  /** Syntax highlighting. Default C++. */
+  language?: Language;
   /** Accessible name for the editing area. */
   label: string;
   minHeight?: string;

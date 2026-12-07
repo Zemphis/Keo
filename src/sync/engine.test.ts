@@ -130,8 +130,8 @@ describe('outbox', () => {
 
   it('keeps one entry per row, re-queued on each change', async () => {
     const db = await device();
-    await saveCode(db, USER, 'p1', 'a', now);
-    await saveCode(db, USER, 'p1', 'ab', now);
+    await saveCode(db, USER, 'p1', 'cpp', 'a', now);
+    await saveCode(db, USER, 'p1', 'cpp', 'ab', now);
     const entries = await db.outbox.toArray();
     expect(entries).toHaveLength(1);
     expect(entries[0].seq).toBe(2);
@@ -171,11 +171,11 @@ describe('push', () => {
 
   it("doesn't drop a change made while its row was being pushed", async () => {
     const db = await device();
-    await saveCode(db, USER, 'p1', 'first', now);
+    await saveCode(db, USER, 'p1', 'cpp', 'first', now);
     const remote = server.remote();
     const realUpsert = remote.upsert;
     remote.upsert = async (table, rows) => {
-      await saveCode(db, USER, 'p1', 'second', new Date(now.getTime() + 1000));
+      await saveCode(db, USER, 'p1', 'cpp', 'second', new Date(now.getTime() + 1000));
       await realUpsert(table, rows);
     };
     await pushOutbox(db, remote, USER);
@@ -209,8 +209,8 @@ describe('two devices', () => {
   it('a newer change wins over an older offline one, on the server and on both devices', async () => {
     const a = await device();
     const b = await device();
-    await saveCode(a, USER, 'p1', 'from a (newer)', new Date(now.getTime() + 60_000));
-    await saveCode(b, USER, 'p1', 'from b (older, offline)', now);
+    await saveCode(a, USER, 'p1', 'cpp', 'from a (newer)', new Date(now.getTime() + 60_000));
+    await saveCode(b, USER, 'p1', 'cpp', 'from b (older, offline)', now);
     await syncOnce(a, server.remote(), USER);
     await syncOnce(b, server.remote(), USER);
     expect(server.all('submissions')).toMatchObject([{ code: 'from a (newer)' }]);

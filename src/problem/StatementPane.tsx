@@ -4,6 +4,8 @@ import { Button } from '../components/Button/Button';
 import { Icon } from '../components/Icon/Icon';
 import { MarkdownNote } from '../components/Markdown';
 import { Modal, ModalClose } from '../components/Modal/Modal';
+import type { Language } from '../content/language';
+import { problemText } from '../content/resolve';
 import type { BuiltLesson, BuiltProblem } from '../content/schema';
 import type { SubmissionRow } from '../db/types';
 import { canGiveUp, HINT_TIERS, solutionUnlocked } from './submission';
@@ -15,7 +17,11 @@ const TIER_LABEL = ['A nudge', 'The key idea', 'Nearly the solution'];
 
 interface Props {
   lesson: BuiltLesson & { problem: BuiltProblem };
+  /** This language's row: hints shown and the last result. */
   row: SubmissionRow | null;
+  /** Every language's row: solving or giving up in any of them unlocks the solution. */
+  rows: readonly SubmissionRow[];
+  language: Language;
   tab: LeftTab;
   onTab: (tab: LeftTab) => void;
   onRevealHint: (count: number) => void;
@@ -28,10 +34,23 @@ interface Props {
   xpNote: string | null;
 }
 
-export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp, banner, resolving, xpNote }: Props) {
+export function StatementPane({
+  lesson,
+  row,
+  rows,
+  language,
+  tab,
+  onTab,
+  onRevealHint,
+  onGiveUp,
+  banner,
+  resolving,
+  xpNote,
+}: Props) {
   const problem = lesson.problem;
+  const text = problemText(problem, language);
   const hints = Math.min(row?.hints_used ?? 0, HINT_TIERS);
-  const unlocked = solutionUnlocked(row) && !resolving;
+  const unlocked = solutionUnlocked(rows) && !resolving;
   const [confirm, setConfirm] = useState(false);
 
   const tabs: [LeftTab, React.ReactNode][] = [
@@ -61,7 +80,7 @@ export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp,
               {t}
             </span>
           ))}
-          {row?.solved_at && (
+          {rows.some((r) => r.solved_at) && (
             <span className={styles.solved} data-testid="solved-badge">
               <Icon name="check" size={12} /> Solved
             </span>
@@ -87,13 +106,13 @@ export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp,
       </div>
       <div className={styles.leftBody} role="tabpanel" id={`left-panel-${tab}`} aria-labelledby={`left-tab-${tab}`}>
         {banner}
-        {tab === 'description' && <MarkdownNote source={problem.statement} />}
+        {tab === 'description' && <MarkdownNote source={text.statement} />}
 
         {tab === 'hints' && (
           <div className={styles.hints} data-testid="hints">
             {xpNote && hints < HINT_TIERS && <p className={styles.muted}>{xpNote}</p>}
             <ol className={styles.hintList}>
-              {problem.hints.slice(0, hints).map((h, i) => (
+              {text.hints.slice(0, hints).map((h, i) => (
                 <li key={i} className={styles.hint} data-testid={`hint-${i + 1}`}>
                   <div className={styles.hintLabel}>
                     Hint {i + 1} · {TIER_LABEL[i]}
@@ -116,9 +135,9 @@ export function StatementPane({ lesson, row, tab, onTab, onRevealHint, onGiveUp,
         {tab === 'solution' &&
           (unlocked ? (
             <div data-testid="solution">
-              <MarkdownNote source={problem.editorial} />
+              <MarkdownNote source={text.editorial} />
               <h2 className={styles.solutionTitle}>Reference solution</h2>
-              <MarkdownNote source={'```cpp\n' + problem.solution.cpp.trimEnd() + '\n```'} />
+              <MarkdownNote source={'```' + language + '\n' + (problem.solution[language] ?? '').trimEnd() + '\n```'} />
             </div>
           ) : (
             <div className={styles.locked} data-testid="solution-locked">

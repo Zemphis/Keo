@@ -6,15 +6,27 @@ import { parse as parseYaml, YAMLParseError } from 'yaml';
 import type { z } from 'zod';
 import { checkValue, parseCppType } from '../../src/content/cppTypes.ts';
 import {
-  Card,
+  LANGUAGE_LABEL,
+  LANGUAGES,
+  PYTHON_VARIANT_FILES,
+  pythonSignature,
+  pythonTimeLimit,
+  type Language,
+} from '../../src/content/language.ts';
+import {
+  cardSchema,
   CONTENT_SCHEMA_VERSION,
-  Drill,
+  drillSchema,
   NotesFrontmatter,
   ProblemMeta,
   ProblemTests,
+  PythonProblemMeta,
   Syllabus,
   type BuiltLesson,
   type BuiltProblem,
+  type Card,
+  type Drill,
+  type LessonVariant,
   type SyllabusLesson,
 } from '../../src/content/schema.ts';
 import { resultType } from '../../src/runner/harness/cppHarness.ts';
@@ -169,6 +181,11 @@ export interface LoadLessonOptions {
   paths: ContentPaths;
   /** The lesson's folder (approved or draft). */
   dir: string;
+  /**
+   * Files here take the place of the same files in `dir` (an overlay draft: Python variant files for an approved
+   * lesson, say). Issues name the file where it was found.
+   */
+  overlayDir?: string;
   place: LessonPlace;
   /** Lessons that links may point at. */
   knownLessons: ReadonlySet<string>;
@@ -181,44 +198,71 @@ export interface LoadedLesson {
 
 const readText = (file: string) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
+export { PYTHON_VARIANT_FILES };
+
+/** Resolves a lesson file, preferring the overlay. */
+function lessonFiles(paths: ContentPaths, dir: string, overlayDir?: string) {
+  const f = (name: string) => {
+    const over = overlayDir && join(overlayDir, name);
+    return over && existsSync(over) ? over : join(dir, name);
+  };
+  return { f, r: (name: string) => rel(paths, f(name)), has: (name: string) => existsSync(f(name)) };
+}
+
+/** Reads notes.md-style Markdown with an `id`/`version` frontmatter block. */
+function readNotes(
+  paths: ContentPaths,
+  file: string,
+  id: string,
+  knownLessons: ReadonlySet<string>,
+  issues: Issue[],
+): { body: string; version: number } | null {
+  const where = rel(paths, file);
+  let split: ReturnType<typeof splitFrontmatter> = null;
+  try {
+    split = splitFrontmatter(readText(file));
+  } catch (e) {
+    issues.push({ file: where, message: `invalid frontmatter YAML: ${(e as Error).message.split('\n')[0]}` });
+    return null;
+  }
+  if (!split) {
+    issues.push({ file: where, message: 'needs a --- frontmatter block (id, version)' });
+    return null;
+  }
+  let version = 1;
+  const fm = NotesFrontmatter.safeParse(split.data);
+  if (!fm.success) issues.push(...zodIssues(where, fm.error));
+  else {
+    version = fm.data.version;
+    if (fm.data.id !== id)
+      issues.push({ file: where, message: `id "${fm.data.id}" does not match the lesson id "${id}"` });
+  }
+  const body = split.body.trim() + '\n';
+  if (!split.body.trim()) issues.push({ file: where, message: 'notes are empty' });
+  checkLinks(body, where, knownLessons, issues);
+  return { body, version };
+}
+
 /** Loads one lesson folder into its built form, collecting every problem found rather than stopping at the first. */
-export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOptions): LoadedLesson {
+export function loadLessonDir({ paths, dir, overlayDir, place, knownLessons }: LoadLessonOptions): LoadedLesson {
   const issues: Issue[] = [];
   const id = place.lesson.id;
-  const f = (name: string) => join(dir, name);
-  const r = (name: string) => rel(paths, f(name));
+  const language = place.lesson.language;
+  const { f, r, has } = lessonFiles(paths, dir, overlayDir);
 
   // notes.md
   let notes = '';
   let version = 1;
-  if (!existsSync(f('notes.md'))) issues.push({ file: r('notes.md'), message: 'missing' });
+  if (!has('notes.md')) issues.push({ file: r('notes.md'), message: 'missing' });
   else {
-    let split: ReturnType<typeof splitFrontmatter> = null;
-    try {
-      split = splitFrontmatter(readText(f('notes.md')));
-    } catch (e) {
-      issues.push({ file: r('notes.md'), message: `invalid frontmatter YAML: ${(e as Error).message.split('\n')[0]}` });
-    }
-    if (!split) {
-      if (!issues.length) issues.push({ file: r('notes.md'), message: 'needs a --- frontmatter block (id, version)' });
-    } else {
-      const fm = NotesFrontmatter.safeParse(split.data);
-      if (!fm.success) issues.push(...zodIssues(r('notes.md'), fm.error));
-      else {
-        version = fm.data.version;
-        if (fm.data.id !== id)
-          issues.push({ file: r('notes.md'), message: `id "${fm.data.id}" does not match the lesson id "${id}"` });
-      }
-      notes = split.body.trim() + '\n';
-      if (!split.body.trim()) issues.push({ file: r('notes.md'), message: 'notes are empty' });
-      checkLinks(notes, r('notes.md'), knownLessons, issues);
-    }
+    const n = readNotes(paths, f('notes.md'), id, knownLessons, issues);
+    if (n) ({ body: notes, version } = n);
   }
 
-  // drills.yaml and cards.yaml
-  const listFile = <T>(name: string, schema: z.ZodType<T>, what: string): T[] => {
-    if (!existsSync(f(name))) {
-      issues.push({ file: r(name), message: 'missing' });
+  // drills.yaml and cards.yaml (and their Python variants)
+  const listFile = <T>(name: string, schema: z.ZodType<T>, what: string, required = true): T[] => {
+    if (!has(name)) {
+      if (required) issues.push({ file: r(name), message: 'missing' });
       return [];
     }
     const raw = readYaml(paths, f(name), issues);
@@ -243,9 +287,22 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
     });
     return items;
   };
-  const drills = listFile('drills.yaml', Drill, 'drills');
-  const cards = listFile('cards.yaml', Card, 'cards');
+  const base = language ?? 'cpp';
+  const drills = listFile('drills.yaml', drillSchema(base), 'drills');
+  const cards = listFile('cards.yaml', cardSchema(base), 'cards');
 
+  const checkDrill = (d: Drill, file: string) => {
+    if ((d.type === 'mcq' || d.type === 'complexity-pick') && d.answer >= d.choices.length)
+      issues.push({ file, message: `${d.id}: answer ${d.answer} is out of range` });
+    if ((d.type === 'mcq' || d.type === 'complexity-pick') && new Set(d.choices).size !== d.choices.length)
+      issues.push({ file, message: `${d.id}: choices must be distinct` });
+    if (d.type === 'fill-blank') {
+      const count = d.text.split('___').length - 1;
+      if (count !== d.blanks.length)
+        issues.push({ file, message: `${d.id}: text has ${count} ___ blank(s) but ${d.blanks.length} answer list(s)` });
+    }
+    for (const t of drillText(d)) checkLinks(t, file, knownLessons, issues);
+  };
   const childIds = new Set<string>();
   const checkChildId = (childId: string, file: string) => {
     if (!childId.startsWith(`${id}:`)) issues.push({ file, message: `${childId}: id must start with "${id}:"` });
@@ -254,19 +311,7 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
   };
   for (const d of drills) {
     checkChildId(d.id, r('drills.yaml'));
-    if ((d.type === 'mcq' || d.type === 'complexity-pick') && d.answer >= d.choices.length)
-      issues.push({ file: r('drills.yaml'), message: `${d.id}: answer ${d.answer} is out of range` });
-    if ((d.type === 'mcq' || d.type === 'complexity-pick') && new Set(d.choices).size !== d.choices.length)
-      issues.push({ file: r('drills.yaml'), message: `${d.id}: choices must be distinct` });
-    if (d.type === 'fill-blank') {
-      const count = d.text.split('___').length - 1;
-      if (count !== d.blanks.length)
-        issues.push({
-          file: r('drills.yaml'),
-          message: `${d.id}: text has ${count} ___ blank(s) but ${d.blanks.length} answer list(s)`,
-        });
-    }
-    for (const t of drillText(d)) checkLinks(t, r('drills.yaml'), knownLessons, issues);
+    checkDrill(d, r('drills.yaml'));
   }
   for (const c of cards) {
     checkChildId(c.id, r('cards.yaml'));
@@ -279,9 +324,52 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
     for (const t of cardText(c)) checkLinks(t, r('cards.yaml'), knownLessons, issues);
   }
 
+  // Python variant: overrides by id, so a card keeps one schedule whichever language it is shown in.
+  let variant: LessonVariant | undefined;
+  // A Python lesson's own problem files share names with the variant files; they aren't variants there.
+  const ownFiles: readonly string[] =
+    language === 'python' ? ['problem/starter.py', 'problem/solution.py', 'problem/python.yaml'] : [];
+  const variantFiles = PYTHON_VARIANT_FILES.filter((name) => has(name) && !ownFiles.includes(name));
+  if (language && variantFiles.length) {
+    for (const name of variantFiles)
+      issues.push({
+        file: r(name),
+        message: `a ${language} lesson has no variants (language is set in syllabus.yaml)`,
+      });
+  } else if (variantFiles.length) {
+    variant = {};
+    if (place.lesson.pythonTitle) variant.title = place.lesson.pythonTitle;
+    if (has('notes.python.md')) {
+      const n = readNotes(paths, f('notes.python.md'), id, knownLessons, issues);
+      if (n) variant.notes = n.body;
+    }
+    const overrides = <T extends { id: string }>(name: string, items: T[], baseIds: Set<string>, what: string) => {
+      const seen = new Set<string>();
+      for (const item of items) {
+        if (!baseIds.has(item.id))
+          issues.push({ file: r(name), message: `${item.id}: no ${what} with this id in the base lesson to replace` });
+        if (seen.has(item.id)) issues.push({ file: r(name), message: `${item.id}: duplicate id` });
+        seen.add(item.id);
+      }
+    };
+    const pyDrills = listFile('drills.python.yaml', drillSchema('python'), 'drills', false);
+    overrides('drills.python.yaml', pyDrills, new Set(drills.map((d) => d.id)), 'drill');
+    for (const d of pyDrills) checkDrill(d, r('drills.python.yaml'));
+    const pyCards = listFile('cards.python.yaml', cardSchema('python'), 'cards', false);
+    overrides('cards.python.yaml', pyCards, new Set(cards.map((c) => c.id)), 'card');
+    for (const c of pyCards) for (const t of cardText(c)) checkLinks(t, r('cards.python.yaml'), knownLessons, issues);
+    if (pyDrills.length) variant.drills = pyDrills;
+    if (pyCards.length) variant.cards = pyCards;
+  }
+  if (place.lesson.pythonTitle && language)
+    issues.push({
+      file: 'content/syllabus.yaml',
+      message: `lesson ${id}: pythonTitle is for lessons without a language`,
+    });
+
   // problem/
   let problem: BuiltProblem | undefined;
-  const hasProblemDir = existsSync(f('problem'));
+  const hasProblemDir = has('problem');
   if (place.lesson.kind === 'coding' && !hasProblemDir)
     issues.push({ file: r('problem'), message: 'coding lessons need a problem/ folder' });
   if (place.lesson.kind !== 'coding' && hasProblemDir)
@@ -289,7 +377,8 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
       file: r('problem'),
       message: `${place.lesson.kind} lessons must not have a problem (kind is set in syllabus.yaml)`,
     });
-  if (place.lesson.kind === 'coding' && hasProblemDir) problem = loadProblem(paths, f('problem'), knownLessons, issues);
+  if (place.lesson.kind === 'coding' && hasProblemDir)
+    problem = loadProblem(paths, (name) => f(`problem/${name}`), language, knownLessons, issues);
   if (problem) {
     const { difficulty, tags = [] } = place.lesson;
     if (difficulty && problem.difficulty !== difficulty)
@@ -312,6 +401,7 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
       id,
       title: place.lesson.title,
       kind: place.lesson.kind,
+      ...(language ? { language } : {}),
       version,
       trackId: place.track.id,
       unitId: place.unit.id,
@@ -319,23 +409,48 @@ export function loadLessonDir({ paths, dir, place, knownLessons }: LoadLessonOpt
       drills,
       cards,
       ...(problem ? { problem } : {}),
+      ...(variant && Object.keys(variant).length ? { variants: { python: variant } } : {}),
     },
     issues,
   };
 }
 
-const PROBLEM_FILES = ['problem.yaml', 'statement.md', 'starter.cpp', 'solution.cpp', 'editorial.md', 'tests.yaml'];
+const PROBLEM_FILES = ['problem.yaml', 'statement.md', 'editorial.md', 'tests.yaml'];
+/** The code files each language's problem needs. */
+const CODE_FILES: Record<Language, [starter: string, solution: string]> = {
+  cpp: ['starter.cpp', 'solution.cpp'],
+  python: ['starter.py', 'solution.py'],
+};
 
 function loadProblem(
   paths: ContentPaths,
-  dir: string,
+  f: (name: string) => string,
+  lessonLanguage: Language | undefined,
   knownLessons: ReadonlySet<string>,
   issues: Issue[],
 ): BuiltProblem | undefined {
-  const f = (name: string) => join(dir, name);
   const r = (name: string) => rel(paths, f(name));
   const before = issues.length;
   for (const name of PROBLEM_FILES) if (!existsSync(f(name))) issues.push({ file: r(name), message: 'missing' });
+
+  // Which languages the problem comes in: a language lesson's own; otherwise C++, plus Python when its files exist.
+  const languages: Language[] = [];
+  for (const lang of LANGUAGES) {
+    const [starter, solution] = CODE_FILES[lang];
+    const present = [starter, solution].filter((n) => existsSync(f(n)));
+    const wanted = lessonLanguage ? lang === lessonLanguage : lang === 'cpp' || present.length > 0;
+    if (wanted) {
+      for (const n of [starter, solution])
+        if (!existsSync(f(n)))
+          issues.push({ file: r(n), message: present.length ? `missing (${present[0]} exists)` : 'missing' });
+      languages.push(lang);
+    } else
+      for (const n of present)
+        issues.push({
+          file: r(n),
+          message: `a ${lessonLanguage} lesson's problem has no ${LANGUAGE_LABEL[lang]} code`,
+        });
+  }
   if (issues.length > before) return undefined;
 
   const metaRaw = readYaml(paths, f('problem.yaml'), issues);
@@ -347,6 +462,13 @@ function loadProblem(
   if (!meta?.success || !tests?.success) return undefined;
 
   const { origin: _origin, ...m } = meta.data;
+  let pyMeta: z.infer<typeof PythonProblemMeta> | undefined;
+  if (existsSync(f('python.yaml'))) {
+    const raw = readYaml(paths, f('python.yaml'), issues);
+    const parsed = raw === undefined ? null : PythonProblemMeta.safeParse(raw ?? {});
+    if (parsed && !parsed.success) issues.push(...zodIssues(r('python.yaml'), parsed.error));
+    else if (parsed) pyMeta = parsed.data;
+  }
   const sig = m.signature;
   const names = sig.params.map((p) => p.name);
   if (new Set(names).size !== names.length)
@@ -355,6 +477,8 @@ function loadProblem(
     issues.push({ file: r('problem.yaml'), message: 'returns: void needs compare.output set to a parameter name' });
   if (sig.returns !== 'void' && m.compare.output)
     issues.push({ file: r('problem.yaml'), message: 'compare.output is only for returns: void' });
+  if (pyMeta && !languages.includes('python'))
+    issues.push({ file: r('python.yaml'), message: 'needs the Python files (starter.py, solution.py)' });
 
   let outType: ReturnType<typeof resultType> | null = null;
   try {
@@ -394,24 +518,65 @@ function loadProblem(
   if (hidden < MIN_HIDDEN_TESTS)
     issues.push({ file: r('tests.yaml'), message: `needs at least ${MIN_HIDDEN_TESTS} hidden tests (has ${hidden})` });
 
-  const statement = readText(f('statement.md')).trim() + '\n';
-  const editorial = readText(f('editorial.md')).trim() + '\n';
-  checkLinks(statement, r('statement.md'), knownLessons, issues);
-  checkLinks(editorial, r('editorial.md'), knownLessons, issues);
-  for (const h of m.hints) checkLinks(h, r('problem.yaml'), knownLessons, issues);
-  const starter = readText(f('starter.cpp'));
-  const solution = readText(f('solution.cpp'));
-  for (const [name, src] of [
-    ['starter.cpp', starter],
-    ['solution.cpp', solution],
-  ] as const) {
-    if (!new RegExp(`\\b${sig.function}\\s*\\(`).test(src))
-      issues.push({ file: r(name), message: `does not define ${sig.function}(...)` });
-    if (/\bint\s+main\s*\(/.test(src))
-      issues.push({ file: r(name), message: 'must not define main(); the test harness provides it' });
+  const markdown = (name: string) => {
+    if (!existsSync(f(name))) return undefined;
+    const text = readText(f(name)).trim() + '\n';
+    checkLinks(text, r(name), knownLessons, issues);
+    return text;
+  };
+  const statement = markdown('statement.md')!;
+  const editorial = markdown('editorial.md')!;
+  for (const h of [...m.hints, ...(pyMeta?.hints ?? [])]) checkLinks(h, r('problem.yaml'), knownLessons, issues);
+
+  const py = pythonSignature(sig, pyMeta?.function);
+  const starter: BuiltProblem['starter'] = {};
+  const solution: BuiltProblem['solution'] = {};
+  for (const lang of languages) {
+    const [starterFile, solutionFile] = CODE_FILES[lang];
+    starter[lang] = readText(f(starterFile));
+    solution[lang] = readText(f(solutionFile));
+    for (const name of [starterFile, solutionFile]) {
+      const src = readText(f(name));
+      if (lang === 'cpp') {
+        if (!new RegExp(`\\b${sig.function}\\s*\\(`).test(src))
+          issues.push({ file: r(name), message: `does not define ${sig.function}(...)` });
+        if (/\bint\s+main\s*\(/.test(src))
+          issues.push({ file: r(name), message: 'must not define main(); the test harness provides it' });
+      } else if (!new RegExp(`^def\\s+${py.function}\\s*\\(`, 'm').test(src))
+        issues.push({
+          file: r(name),
+          message: `does not define ${py.function}(...) at the top level${pyMeta?.function ? '' : ' (the C++ name in snake_case; set function in problem/python.yaml to change it)'}`,
+        });
+    }
   }
 
-  return { ...m, statement, editorial, starter: { cpp: starter }, solution: { cpp: solution }, tests: tests.data };
+  const statementPy = markdown('statement.python.md');
+  const editorialPy = markdown('editorial.python.md');
+  if ((statementPy || editorialPy) && !languages.includes('python'))
+    issues.push({
+      file: r('statement.python.md'),
+      message: 'Python statement/editorial need starter.py and solution.py',
+    });
+
+  return {
+    ...m,
+    statement,
+    editorial,
+    starter,
+    solution,
+    tests: tests.data,
+    ...(languages.includes('python')
+      ? {
+          python: {
+            function: py.function,
+            timeLimitMs: pythonTimeLimit(m.timeLimitMs, pyMeta?.timeLimitMs),
+            ...(statementPy ? { statement: statementPy } : {}),
+            ...(editorialPy ? { editorial: editorialPy } : {}),
+            ...(pyMeta?.hints ? { hints: pyMeta.hints } : {}),
+          },
+        }
+      : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

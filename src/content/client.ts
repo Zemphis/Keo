@@ -5,7 +5,10 @@
 import { use } from 'react';
 import type { LessonStatus, Track } from '../data/types';
 import type { LessonProgressRow } from '../db/types';
+import type { Language } from './language';
+import { resolveLesson, type ResolvedLesson } from './resolve';
 import type { BuiltLesson, CurriculumIndex } from './schema';
+import { useLanguage } from './useLanguage';
 
 const cache = new Map<string, Promise<unknown>>();
 const failed = new Set<string>();
@@ -56,7 +59,9 @@ export function toTracks(
   index: CurriculumIndex,
   progress: ReadonlyMap<string, Pick<LessonProgressRow, 'status'>> = new Map(),
   due: ReadonlyMap<string, number> = new Map(),
+  language: Language = 'cpp',
 ): Track[] {
+  const py = language === 'python';
   const statusOf = (id: string): LessonStatus => {
     const s = progress.get(id)?.status;
     return s === 'completed' ? 'done' : s === 'in_progress' ? 'in_progress' : 'available';
@@ -66,10 +71,10 @@ export function toTracks(
     title: t.title,
     units: t.units.map((u) => ({
       id: u.id,
-      title: u.title,
+      title: (py && u.pythonTitle && u.lessons.some((l) => l.hasPython) && u.pythonTitle) || u.title,
       lessons: u.lessons.map((l) => ({
         id: l.id,
-        title: l.title,
+        title: (py && l.hasPython && l.pythonTitle) || l.title,
         status: statusOf(l.id),
         dueCount: due.get(l.id) ?? 0,
       })),
@@ -77,19 +82,30 @@ export function toTracks(
   }));
 }
 
-const tracksCache = new WeakMap<CurriculumIndex, Track[]>();
+const tracksCache = new WeakMap<CurriculumIndex, Partial<Record<Language, Track[]>>>();
 
-/** Suspends until the curriculum has loaded. */
+/** Suspends until the curriculum has loaded. Titles are in the learner's language. */
 export function useCurriculum(): Track[] {
   const index = use(loadCurriculum());
-  let tracks = tracksCache.get(index);
-  if (!tracks) tracksCache.set(index, (tracks = toTracks(index)));
-  return tracks;
+  const [language] = useLanguage();
+  let byLang = tracksCache.get(index);
+  if (!byLang) tracksCache.set(index, (byLang = {}));
+  return (byLang[language] ??= toTracks(index, undefined, undefined, language));
 }
 
-/** Suspends until the lesson has loaded; null when no such lesson exists. */
-export function useLesson(id: string): BuiltLesson | null {
-  return use(
+const resolvedCache = new WeakMap<BuiltLesson, Partial<Record<Language, ResolvedLesson>>>();
+
+/** A lesson as shown in a language, the same object each time (so memos and effects keyed on it hold). */
+export function resolved(lesson: BuiltLesson, language: Language): ResolvedLesson {
+  let byLang = resolvedCache.get(lesson);
+  if (!byLang) resolvedCache.set(lesson, (byLang = {}));
+  return (byLang[language] ??= resolveLesson(lesson, language));
+}
+
+/** Suspends until the lesson has loaded; null when no such lesson exists. Shown in the learner's language. */
+export function useLesson(id: string): ResolvedLesson | null {
+  const [language] = useLanguage();
+  const lesson = use(
     (cache.get(`lesson-or-null:${id}`) as Promise<BuiltLesson | null> | undefined) ??
       remember(
         `lesson-or-null:${id}`,
@@ -99,6 +115,7 @@ export function useLesson(id: string): BuiltLesson | null {
         }),
       ),
   );
+  return lesson && resolved(lesson, language);
 }
 
 const remember = track;
@@ -111,12 +128,14 @@ export function findInTracks(tracks: Track[], lessonId: string) {
 }
 
 /** Suspends until every listed lesson has loaded (e.g. a whole unit, for its test-out quiz). */
-export function useLessons(ids: string[]): BuiltLesson[] {
+export function useLessons(ids: string[]): ResolvedLesson[] {
+  const [language] = useLanguage();
   const key = `lessons:${ids.join(',')}`;
-  return use(
+  const lessons = use(
     (cache.get(key) as Promise<BuiltLesson[]> | undefined) ??
       remember(key, Promise.all(ids.map((id) => loadLesson(id)))),
   );
+  return lessons.map((l) => resolved(l, language));
 }
 
 export interface LessonPlace {

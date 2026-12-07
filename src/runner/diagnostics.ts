@@ -4,6 +4,7 @@
 // "harness.cpp", and the STL lives in library headers. An error inside a library template is moved to the
 // learner's line that instantiated it (clang's "in instantiation of ... requested here" note), so the editor can
 // underline the line the learner wrote.
+import type { Language } from '../content/language.ts';
 
 export type Severity = 'error' | 'warning';
 
@@ -22,8 +23,11 @@ export interface Diagnostic {
 }
 
 const HEAD = /^(.+?):(\d+):(\d+): (fatal error|error|warning|note): (.*)$/;
-const USER_FILE = 'solution.cpp';
-const HARNESS_FILE = 'harness.cpp';
+/** The learner's file(s) and the generated harness, per language (Python reports syntax errors the same way). */
+const FILES: Record<Language, { user: readonly string[]; harness: string }> = {
+  cpp: { user: ['solution.cpp'], harness: 'harness.cpp' },
+  python: { user: ['solution.py', 'main.py'], harness: 'harness.py' },
+};
 
 interface Block {
   file: string;
@@ -35,7 +39,9 @@ interface Block {
 }
 
 /** Parses clang output into diagnostics, errors before warnings, each in the order clang printed it. */
-export function parseDiagnostics(output: string): Diagnostic[] {
+export function parseDiagnostics(output: string, language: Language = 'cpp'): Diagnostic[] {
+  const isUser = (file: string) => FILES[language].user.includes(file);
+  const HARNESS_FILE = FILES[language].harness;
   const blocks: Block[] = [];
   let current: Block | null = null;
   // "In file included from ..." lines come before the diagnostic they belong to.
@@ -64,14 +70,14 @@ export function parseDiagnostics(output: string): Diagnostic[] {
   }
 
   const userNote = (b: Block, re: RegExp) =>
-    b.lines.map((l) => HEAD.exec(l)).find((m) => m && m[1] === USER_FILE && m[4] === 'note' && re.test(m[5]));
+    b.lines.map((l) => HEAD.exec(l)).find((m) => m && isUser(m[1]) && m[4] === 'note' && re.test(m[5]));
 
   // A '{' in the learner's code that is never closed swallows the harness that follows it, which then reports a
   // cascade of confusing errors. Report the unclosed brace instead.
   for (const b of blocks) {
     const open = b.message === "expected '}'" ? userNote(b, /to match this '\{'/) : undefined;
     if (!open) continue;
-    const own = blocks.filter((x) => x.file === USER_FILE && x.severity !== 'warning');
+    const own = blocks.filter((x) => isUser(x.file) && x.severity !== 'warning');
     const unclosed: Diagnostic = {
       severity: 'error',
       message: "this '{' is never closed: add the missing '}'",
@@ -90,7 +96,7 @@ export function parseDiagnostics(output: string): Diagnostic[] {
   function toDiagnostic(b: Block): Diagnostic {
     const severity: Severity = b.severity === 'warning' ? 'warning' : 'error';
     const text = b.lines.join('\n').trimEnd();
-    if (b.file === USER_FILE)
+    if (isUser(b.file))
       return {
         severity,
         message: b.message,
