@@ -496,7 +496,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 
 35. Add a Pyodide worker that uses the same runner interface as C++. Add Python starter code, harnesses and reference solutions to existing problems; generate them with the pipeline and review them. Add a language setting to the profile.
 
-### Phase 10 — Polish & hardening (code done 2026-12-08; the core-loop e2e still needs a run against a local stack)
+### Phase 10 — Polish & hardening ✅ (done 2026-12-08)
 
 **Decisions (2026-12-08):**
 
@@ -576,15 +576,15 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       gz, entry CSS 25 kB gz, any lazy chunk 220 kB gz (the editor is 189), 16 MB stored offline (12.4 now).
       Highlighter grammars and the runtimes are exempt. `KEO_SKIP_BUDGET=1` builds anyway, to measure.
 42. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
-    - **Written (2026-12-08), not yet run.** `e2e/core-loop.spec.ts` signs in with an emailed code (read from the
-      local stack's mail server), does a lesson and its drills, solves in Python, reviews a card and syncs. Then a
-      second browser context signs in to the same account and checks the XP, due count, finished lesson, solved
-      problem with its code, language setting, card list and today's reviews. It runs only with
-      `KEO_E2E_SUPABASE_URL`/`KEO_E2E_SUPABASE_ANON_KEY` set, refuses non-local URLs and stacks without Keo's
-      tables, and is skipped otherwise (docs/supabase-setup.md §7). Keo's local stack moved to ports 553xx, so it can
-      run next to another project's stack on the default ports, and its email templates now carry the code like the
-      hosted project's. It hasn't been run yet: this machine's only local stack belongs to another project, and Docker
-      is only in WSL.
+    - **Done (2026-12-08), passing against Keo's local stack.** `e2e/core-loop.spec.ts` signs in with an emailed
+      code (read from the local stack's mail server), does a lesson and its drills, solves in Python, reviews a card and
+      syncs. Then a second browser context signs in to the same account and checks the XP, due count, finished lesson,
+      solved problem with its code, language setting, card list and today's review count all match the first. It
+      runs only with `KEO_E2E_SUPABASE_URL`/`KEO_E2E_SUPABASE_ANON_KEY` set, refuses non-local URLs and stacks
+      without Keo's tables, and is skipped otherwise (docs/supabase-setup.md §7). Keo's local stack uses ports 553xx,
+      so it runs next to another project's stack on the default ports, and its email templates carry the code like
+      the hosted project's. Running it here took the CLI's Linux binary in WSL (Docker is only there) and setting the
+      hosted PostgREST version pin aside (no image exists for it yet).
 
 ### Phase 11 — Desktop app & launch
 

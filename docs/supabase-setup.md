@@ -137,9 +137,14 @@ arrived. It runs against a **local** Supabase stack, never the hosted project, a
 one.
 
 1. Install Docker (Docker Desktop, or Docker in WSL). The Supabase CLI must run where `docker` is on the PATH: with
-   Docker only in WSL, run the commands below from a WSL shell in the repo folder.
+   Docker only in WSL, run the commands below from a WSL shell in the repo folder. WSL's own Node may be too old for
+   `npx supabase`; the CLI's Linux binary (`supabase_linux_amd64.tar.gz` from the Supabase CLI's GitHub releases,
+   the version in `package.json`) works on its own.
 2. Start Keo's stack from the repo root: `npx supabase start`. It applies `supabase/migrations/` and uses ports
    55321–55329 (`supabase/config.jsonc`), so it can run next to another project's stack on the default 543xx ports.
+   If it fails to pull a PostgREST image ("manifest unknown"), the version comes from the hosted project
+   (`supabase/.temp/rest-version`, written by `supabase link`) and has no local image yet: move that file aside for
+   the start (the CLI then uses its own default) and put it back afterwards.
    Its emails (with the sign-in code, `supabase/templates/`) go to the local mail server at
    `http://127.0.0.1:55324`.
 3. `npx supabase status` prints the API URL and the anon (publishable) key. Run the test with them:

@@ -25,19 +25,29 @@ test.beforeAll(async ({ request }) => {
   // run on the same machine.
   if (!['127.0.0.1', 'localhost'].includes(new URL(API).hostname))
     throw new Error(`KEO_E2E_SUPABASE_URL must be a local stack, not ${API}`);
+  // Keo's table exists (anon may not read it: 401/403); another project's stack answers 404 (no such table).
   const res = await request.get(`${API}/rest/v1/review_log?select=user_id&limit=0`, { headers: { apikey: ANON } });
-  if (!res.ok())
+  if (res.status() === 404 || res.status() >= 500)
     throw new Error(
       `${API} doesn't look like Keo's local stack (review_log: HTTP ${res.status()}). Run \`npx supabase start\` in this repo.`,
     );
 });
 
 interface MailpitList {
-  messages: { ID: string; Created: string; To: { Address: string }[] }[];
+  messages: { ID: string }[];
 }
 
-/** The sign-in code from the newest email to `email` sent after `since`, from the stack's mail server. */
-async function mailedCode(request: APIRequestContext, email: string, since: number): Promise<string> {
+/** IDs of the emails to `email` on the stack's mail server so far. */
+async function mailIds(request: APIRequestContext, email: string): Promise<Set<string>> {
+  const res = await request.get(`${MAIL}/api/v1/search`, { params: { query: `to:"${email}"` } });
+  return new Set(((await res.json()) as MailpitList).messages.map((m) => m.ID));
+}
+
+/**
+ * The sign-in code from a new email to `email` (one not in `before`). Matched by ID rather than time: the mail
+ * server's clock (Docker, often in WSL) can be well off from this machine's.
+ */
+async function mailedCode(request: APIRequestContext, email: string, before: Set<string>): Promise<string> {
   let code = '';
   await expect
     .poll(
@@ -45,10 +55,11 @@ async function mailedCode(request: APIRequestContext, email: string, since: numb
         const list = (await (
           await request.get(`${MAIL}/api/v1/search`, { params: { query: `to:"${email}"` } })
         ).json()) as MailpitList;
-        const msg = list.messages.find((m) => Date.parse(m.Created) >= since - 1000);
+        const msg = list.messages.find((m) => !before.has(m.ID));
         if (!msg) return '';
         const body = (await (await request.get(`${MAIL}/api/v1/message/${msg.ID}`)).json()) as { Text: string };
-        code = /code in Keo:\s*(\d{6,10})/.exec(body.Text)?.[1] ?? '';
+        // The plain-text part renders <strong> as *123456*.
+        code = /code in Keo:\W*(\d{6,10})/.exec(body.Text)?.[1] ?? '';
         return code;
       },
       { message: `a sign-in email to ${email}`, timeout: 30_000 },
@@ -59,11 +70,11 @@ async function mailedCode(request: APIRequestContext, email: string, since: numb
 
 async function signIn(page: Page, request: APIRequestContext, email: string) {
   await page.goto('/signin');
-  const since = Date.now();
+  const before = await mailIds(request, email);
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
   await expect(page.getByRole('status')).toContainText(email);
-  await page.getByLabel('Code').fill(await mailedCode(request, email, since));
+  await page.getByLabel('Code').fill(await mailedCode(request, email, before));
   await page.getByRole('button', { name: 'Sign in with code' }).click();
   await expect(page.getByTestId('account-link')).toBeVisible();
 }
@@ -109,12 +120,16 @@ test('progress made on one device shows up on another', async ({ browser, reques
   // Review one card.
   await a.goto('/review');
   await a.getByTestId('show-answer').click();
-  await a.getByTestId('rate-good').click();
+  await a.getByTestId('rate-easy').click(); // Easy graduates a new card: due in days, not later today.
   await expect(a.getByTestId('status-due')).toContainText('3 due');
 
   await synced(a);
   const goal = (await a.getByTestId('status-goal').textContent())?.trim();
   expect(goal).toMatch(/^\d+\/\d+ XP$/);
+  // Today's review log on this device: the rated card, plus what solving logged.
+  await a.goto('/stats');
+  const reviewsToday = (await a.getByTestId('stats-today').textContent())?.trim() ?? '';
+  expect(Number(reviewsToday)).toBeGreaterThanOrEqual(1);
 
   // Device 2: a fresh browser, same account ---------------------------------------------------------------------
   const two = await browser.newContext();
@@ -137,7 +152,7 @@ test('progress made on one device shows up on another', async ({ browser, reques
   await b.goto('/cards');
   await expect(b.getByTestId('card-table').locator('tbody tr')).toHaveCount(4);
   await b.goto('/stats');
-  await expect(b.getByTestId('stats-today')).toHaveText('1');
+  await expect(b.getByTestId('stats-today')).toHaveText(reviewsToday);
 
   await one.close();
   await two.close();
