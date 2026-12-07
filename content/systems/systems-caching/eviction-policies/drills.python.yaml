@@ -1,0 +1,44 @@
+- id: eviction-policies:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from collections import OrderedDict
+
+    items = OrderedDict()
+    capacity = 2
+
+    def get(key):
+        if key not in items:
+            return -1
+        items.move_to_end(key)
+        return items[key]
+
+    def put(key, value):
+        if key in items:
+            items[key] = value
+            items.move_to_end(key)
+            return
+        if len(items) == capacity:
+            items.popitem(last=False)
+        items[key] = value
+
+    put(1, 10)
+    put(2, 20)
+    print(get(1), end=" ")
+    put(3, 30)
+    print(get(2), get(3), get(1))
+  answer: "10 -1 30 10\n"
+  explanation: >-
+    `get(1)` returns 10 and makes key 1 the most recent, so `put(3, 30)` evicts key 2. Then key 2 is missing (-1),
+    key 3 holds 30, and key 1 is still there with 10.
+- id: eviction-policies:sync
+  type: mcq
+  prompt: In a hand-built LRU cache, why does each linked-list node store the key alongside the value?
+  choices:
+    - To sort the list by key
+    - So that evicting the last node can also erase its entry from the hash map
+    - Because linked lists require pairs
+    - To detect duplicate values
+  answer: 1
+  explanation: >-
+    When the back node is evicted, the cache must remove the matching map entry, and it needs the key to find it.

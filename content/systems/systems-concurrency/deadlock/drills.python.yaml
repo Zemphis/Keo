@@ -1,0 +1,7 @@
+- id: deadlock:scoped
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Python has no call that takes several locks at once safely, so code that needs two locks takes them in a fixed global ___.
+  blanks: [[order]]
+  explanation: >-
+    Sorting the locks (say by account id) before acquiring them makes a circular wait impossible.

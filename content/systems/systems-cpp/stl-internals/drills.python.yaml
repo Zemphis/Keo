@@ -1,0 +1,69 @@
+- id: stl-internals:predict-map
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    d = {}
+    for word in ["pear", "apple", "fig", "apple"]:
+        d[word] = d.get(word, 0) + 1
+    d["pear"] = 10
+    print(list(d.items()))
+  answer: "[('pear', 10), ('apple', 2), ('fig', 1)]\n"
+  explanation: >-
+    Dicts keep insertion order; updating an existing key keeps its original position.
+- id: stl-internals:predict-heap
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import heapq
+
+    a = [5, 1, 8, 3, 9, 2]
+    heapq.heapify(a)
+    out = [heapq.heappop(a) for _ in range(3)]
+    print(out, a[0], len(a))
+  answer: "[1, 2, 3] 5 3\n"
+  explanation: >-
+    heapify makes a min-heap in place; each heappop removes the current smallest. The smallest left is 5.
+- id: stl-internals:invalidate
+  type: mcq
+  prompt: What happens when you delete keys from a dict while iterating over it directly?
+  choices:
+    - The deleted keys are skipped safely
+    - RuntimeError - dictionary changed size during iteration
+    - The loop restarts
+    - Nothing; it's always fine
+  answer: 1
+  explanation: >-
+    Iterate over a snapshot, for k in list(d), or build a new dict with a comprehension.
+- id: stl-internals:map-impl
+  type: mcq
+  prompt: How are Python dicts implemented?
+  choices: [Red-black trees, Open-addressing hash tables, Sorted arrays, Linked lists of buckets]
+  answer: 1
+  explanation: >-
+    Hashes index a sparse table; entries sit in a compact array in insertion order.
+- id: stl-internals:rehash
+  type: mcq
+  prompt: Why is `queue.pop(0)` on a long list slow?
+  choices:
+    - Lists are linked lists
+    - Every remaining reference shifts one slot left, so it's O(n)
+    - It triggers garbage collection
+    - It sorts the list
+  answer: 1
+  explanation: >-
+    collections.deque.popleft() is O(1).
+- id: stl-internals:sso
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To build a long string from many pieces efficiently, collect them in a list and call "".___(pieces) once.
+  blanks: [[join]]
+  explanation: >-
+    Strings are immutable, so repeated += can copy the growing string every time.
+- id: stl-internals:push-back
+  type: complexity-pick
+  prompt: What is the amortised time of list.append?
+  measure: time
+  choices: [O(1), O(log n), O(n), O(n log n)]
+  answer: 0
+  explanation: >-
+    Over-allocation spreads the occasional O(n) resize across many cheap appends.

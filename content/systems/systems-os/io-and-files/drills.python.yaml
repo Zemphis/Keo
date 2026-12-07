@@ -1,0 +1,11 @@
+- id: io-and-files:endl
+  type: mcq
+  prompt: Why does print(x, flush=True) in a tight loop run slowly?
+  choices:
+    - It prints two newlines
+    - It flushes the stream every time, forcing a system call per line
+    - It converts numbers to text
+    - It allocates memory
+  answer: 1
+  explanation: >-
+    Without flush=True, the buffer fills and is written in large chunks.

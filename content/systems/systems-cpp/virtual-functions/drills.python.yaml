@@ -1,0 +1,83 @@
+- id: virtual-functions:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class Base:
+        def run(self):
+            return self.step() + self.name()
+
+        def step(self):
+            return "base-step "
+
+        def name(self):
+            return "base"
+
+    class Derived(Base):
+        def step(self):
+            return "derived-step "
+
+    print(Derived().run())
+  answer: "derived-step base\n"
+  explanation: >-
+    run is inherited, but self.step() is looked up on the Derived object and finds the override. name isn't overridden,
+    so Base.name runs.
+- id: virtual-functions:ctor
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class A:
+        def hello(self):
+            return "A"
+
+    class B(A):
+        def hello(self):
+            return "B" + super().hello()
+
+    class C(B):
+        def hello(self):
+            return "C" + super().hello()
+
+    print(C().hello(), [k.__name__ for k in C.__mro__])
+  answer: "CBA ['C', 'B', 'A', 'object']\n"
+  explanation: >-
+    Each super() call moves to the next class in the MRO, C then B then A, so the strings are built as C + B + A.
+- id: virtual-functions:dtor
+  type: mcq
+  prompt: Shape is an ABC with an abstract area(). Circle(Shape) forgets to define area. When is the mistake caught?
+  choices:
+    - Never
+    - When Circle() is called, with a TypeError
+    - When area() is called on a Circle
+    - When the module is imported
+  answer: 1
+  explanation: >-
+    ABCMeta refuses to instantiate a class that still has abstract methods.
+- id: virtual-functions:vtable
+  type: mcq
+  prompt: How does Python find the method for obj.method()?
+  choices:
+    - A vtable pointer stored in the object
+    - It looks the name up on the instance, then the class and its bases in MRO order
+    - Only on the class named in the type hint
+    - It is fixed when the code is compiled
+  answer: 1
+  explanation: >-
+    The lookup happens at run time on every call, which is flexible and comparatively slow.
+- id: virtual-functions:override
+  type: mcq
+  prompt: A function only calls x.read(). Which objects can it accept?
+  choices:
+    - Only subclasses of a Readable base class
+    - Any object with a read() method that returns the right thing
+    - Only file objects
+    - Only objects declared with a Protocol
+  answer: 1
+  explanation: >-
+    Duck typing: what matters is the behaviour. Protocol only helps type checkers; it isn't enforced at run time.
+- id: virtual-functions:abstract
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To make len(x) work on your class, define the special method ___.
+  blanks: [[__len__, __len__(self)]]
+  explanation: >-
+    len calls x.__len__() and checks that it returns a non-negative int.

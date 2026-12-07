@@ -1,0 +1,36 @@
+- id: locks-and-synchronization:raii
+  type: mcq
+  prompt: Why prefer `with lock:` over calling lock.acquire() and lock.release()?
+  choices:
+    - It is faster
+    - It releases automatically on every path out of the block, including early returns and exceptions
+    - It allows two threads in at once
+    - It never blocks
+  answer: 1
+  explanation: >-
+    The with statement calls release in its exit step, whatever way the block ends.
+- id: locks-and-synchronization:readers
+  type: mcq
+  prompt: Writers take a lock before changing an object, but readers don't. Is this safe?
+  choices:
+    - Yes, reads never cause problems
+    - No, a reader can see a half-updated object
+    - Yes, if there's only one writer
+    - Yes, the GIL makes reads safe
+  answer: 1
+  explanation: >-
+    An update that takes several steps can be observed midway by an unlocked reader.
+- id: locks-and-synchronization:semaphore
+  type: mcq
+  prompt: At most 5 threads may use a connection pool at once. Which primitive fits?
+  choices: [A Lock, threading.Semaphore(5), A Condition alone, A shared boolean flag]
+  answer: 1
+  explanation: >-
+    Each user acquires (decrement) and releases (increment); the sixth blocks at zero.
+- id: locks-and-synchronization:wait-fill
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Condition.wait_for(predicate) releases the condition's ___ while sleeping and reacquires it before returning.
+  blanks: [[lock, mutex]]
+  explanation: >-
+    Otherwise the producer could never get in to change the condition.

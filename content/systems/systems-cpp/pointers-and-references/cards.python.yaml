@@ -1,0 +1,15 @@
+- id: pointers-and-references:vs
+  type: basic
+  front: '`==` vs `is`?'
+  back: == compares values (calls __eq__); is checks that both names refer to the same object. Use is for None.
+- id: pointers-and-references:const-read
+  type: cloze
+  text: For a list, xs += [1] {{mutates the list in place}}; for an int, n += 1 {{rebinds n to a new object}}.
+- id: pointers-and-references:passing
+  type: basic
+  front: How does Python pass arguments?
+  back: As object references (call by sharing). Mutating the object is visible to the caller; rebinding the parameter isn't.
+- id: pointers-and-references:dangle
+  type: basic
+  front: Two common aliasing bugs?
+  back: A mutable default argument (def f(x, seen=[])) shared across calls, and [[0] * n] * m repeating one inner list.

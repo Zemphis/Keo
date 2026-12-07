@@ -1,0 +1,71 @@
+- id: pointers-and-references:predict-ref
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [1, 2, 3]
+    b = a
+    b.append(4)
+    c = a[:]
+    c.append(5)
+    print(a, len(c))
+  answer: "[1, 2, 3, 4] 5\n"
+  explanation: >-
+    b names the same list as a, so the append shows in a. a[:] is a new list, so appending to c leaves a alone.
+- id: pointers-and-references:predict-arith
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def f(lst, n):
+        lst.append(n)
+        lst = [0]
+        n += 1
+        return n
+
+    xs = [1]
+    k = 10
+    r = f(xs, k)
+    print(xs, k, r)
+  answer: "[1, 10] 10 11\n"
+  explanation: >-
+    Appending mutates the caller's list. Rebinding lst and n only moves the local names, so xs keeps [1, 10] and k stays
+    10; the returned value is 11.
+- id: pointers-and-references:const
+  type: mcq
+  prompt: '`n = 5; m = n; n += 1`. What is m afterwards, and why?'
+  choices:
+    - 6, because m and n share an object
+    - 5, because ints are immutable and += rebinds n to a new object
+    - 6, because += mutates in place
+    - An error, because ints can't be shared
+  answer: 1
+  explanation: >-
+    m still names the object 5; n now names a new object 6.
+- id: pointers-and-references:param
+  type: mcq
+  prompt: A function receives a list and must not change the caller's list. What's the safest approach?
+  choices:
+    - Nothing; Python passes a copy
+    - Work on a copy, such as list(items) or items[:]
+    - Declare the parameter const
+    - Use the global keyword
+  answer: 1
+  explanation: >-
+    Python passes a reference to the same list, so any mutation would be visible to the caller.
+- id: pointers-and-references:dangling
+  type: mcq
+  prompt: What is wrong with `def add(x, seen=[]):`?
+  choices:
+    - Nothing
+    - The default list is created once and shared by every call that doesn't pass seen
+    - Lists can't be default values
+    - It makes x immutable
+  answer: 1
+  explanation: >-
+    Defaults are evaluated when the function is defined. Use seen=None and create a new list inside.
+- id: pointers-and-references:null
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To test whether a variable holds no value, write `if x is ___:`.
+  blanks: [[None]]
+  explanation: >-
+    None is a singleton, so an identity check is correct and fast.

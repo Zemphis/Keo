@@ -1,0 +1,64 @@
+- id: copy-and-move:count
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    a = [1, 2]
+    b = a
+    c = a[:]
+    a.append(3)
+    print(len(b), len(c), b is a, c == [1, 2])
+  answer: "3 2 True True\n"
+  explanation: >-
+    b names the same list as a; c is a separate shallow copy made before the append.
+- id: copy-and-move:shallow
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    import copy
+
+    grid = [[0, 0], [0, 0]]
+    s = grid[:]
+    d = copy.deepcopy(grid)
+    s[0][0] = 1
+    d[1][1] = 2
+    s.append([5])
+    print(grid)
+  answer: "[[1, 0], [0, 0]]\n"
+  explanation: >-
+    The shallow copy shares row 0, so its change shows in grid. The deep copy and the append to s's outer list don't.
+- id: copy-and-move:move-is
+  type: mcq
+  prompt: Which creates an independent copy of a list of lists?
+  choices: ['grid[:]', 'list(grid)', '[row[:] for row in grid]', 'grid']
+  answer: 2
+  explanation: >-
+    The other options share the inner rows; copying each row makes them independent (as does copy.deepcopy).
+- id: copy-and-move:rule
+  type: mcq
+  prompt: Why can't a list be a dict key?
+  choices:
+    - Lists are too slow to compare
+    - Lists are mutable, so their hash could change while they sit in the dict
+    - Dict keys must be strings
+    - Lists have no __eq__
+  answer: 1
+  explanation: >-
+    A key whose hash changed would be lost in the wrong bucket. Use a tuple instead.
+- id: copy-and-move:return
+  type: mcq
+  prompt: A function builds a 10 MB list and returns it. How much is copied on return?
+  choices:
+    - The whole list
+    - Nothing; the caller receives a reference to the same list object
+    - Half of it
+    - It depends on the list's type hint
+  answer: 1
+  explanation: >-
+    Returning passes a reference, so no copy is made (Python never needs C++-style moves).
+- id: copy-and-move:noexcept
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A class that defines __eq__ becomes unhashable unless it also defines ___.
+  blanks: [[__hash__]]
+  explanation: >-
+    Python sets __hash__ to None so equal objects can't end up with different hashes.

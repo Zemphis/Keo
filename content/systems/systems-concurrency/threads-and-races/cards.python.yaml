@@ -1,0 +1,15 @@
+- id: threads-and-races:race-def
+  type: basic
+  front: Data race vs race condition?
+  back:
+    A data race is unsynchronised concurrent access to the same data with at least one write. A race condition is any bug
+    where the result depends on thread timing.
+- id: threads-and-races:increment
+  type: cloze
+  text: count += 1 is three steps - {{read, add, write}} - so concurrent increments can be lost.
+- id: threads-and-races:fixes
+  type: basic
+  front: Three ways to make shared-counter code correct.
+  back:
+    Guard it with a threading.Lock, pass updates through a queue.Queue to one owner, or give each thread its own counter
+    and add them at the end.

@@ -1,0 +1,21 @@
+- id: stl-internals:underneath
+  type: basic
+  front: What is each built-in container underneath - list, dict, set, deque?
+  back: list - dynamic array of references; dict and set - open-addressing hash tables; deque - doubly linked list of
+    fixed-size blocks.
+- id: stl-internals:vector-inval
+  type: cloze
+  text: list.insert(0, x) and list.pop(0) are {{O(n)}} because every later element shifts.
+- id: stl-internals:unordered
+  type: basic
+  front: When do dict lookups stop being O(1)?
+  back: When many keys collide (a poor __hash__), probing degrades towards O(n). Resizing is O(n) but amortised away.
+- id: stl-internals:list-when
+  type: basic
+  front: When should you use collections.deque instead of a list?
+  back: When you add or remove at the front, as in a FIFO queue or BFS - deque does both ends in O(1).
+- id: stl-internals:pq
+  type: complexity-recall
+  front: heapq.heappush and heapq.heappop.
+  time: O(log n)
+  space: O(n)

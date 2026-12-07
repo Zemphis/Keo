@@ -1,0 +1,52 @@
+- id: threads-and-races:not-atomic
+  type: mcq
+  prompt: Why can two threads running `count += 1` a million times each end with less than two million?
+  choices:
+    - Integers overflow
+    - "`count += 1` is a read, an add and a write, and interleaved threads overwrite each other's results"
+    - Threads run only half the iterations
+    - The GIL skips some iterations
+  answer: 1
+  explanation: >-
+    Both threads can read the same old value and both write old + 1, losing an increment. The GIL can switch threads
+    between those steps.
+- id: threads-and-races:definition
+  type: mcq
+  prompt: Which is a race?
+  choices:
+    - Two threads reading the same constant
+    - Two threads writing to different list elements
+    - One thread writing a variable while another reads it, with no synchronisation
+    - Two threads each taking a lock before writing
+  answer: 2
+  explanation: >-
+    Same data, at least one write, no synchronisation. Different elements are different data.
+- id: threads-and-races:atomic-limits
+  type: mcq
+  prompt: 'Two threads run `if balance >= 10: balance -= 10` on a shared balance with no lock. Is it safe?'
+  choices:
+    - Yes, the GIL makes each line atomic
+    - No, both threads can pass the check before either subtracts
+    - Yes, if the balance is positive
+    - No, numbers can't be shared between threads
+  answer: 1
+  explanation: >-
+    Check-then-act as a sequence isn't atomic; hold a lock around both the check and the update.
+- id: threads-and-races:join
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: To wait for a threading.Thread t to finish, call t.___().
+  blanks: [[join]]
+  explanation: >-
+    join blocks until the thread's target function returns.
+- id: threads-and-races:ub
+  type: mcq
+  prompt: What does CPython's GIL guarantee about `count += 1` run from two threads?
+  choices:
+    - The increment is atomic
+    - Nothing useful; threads can switch between the read and the write, losing updates
+    - The program crashes on a conflict
+    - It raises an exception
+  answer: 1
+  explanation: >-
+    The GIL protects the interpreter's internals, not multi-step operations in your code.

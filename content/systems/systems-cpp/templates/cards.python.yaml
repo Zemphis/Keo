@@ -1,0 +1,20 @@
+- id: templates:instantiation
+  type: basic
+  front: Are Python type hints enforced at run time?
+  back: No. The interpreter ignores them (apart from storing them); checkers like mypy and pyright and editors use them.
+- id: templates:static-dynamic
+  type: basic
+  front: Duck typing vs C++ templates?
+  back: A Python function works on any object supporting its operations, with errors at run time; C++ templates generate
+    code per type and report errors at compile time.
+- id: templates:headers
+  type: cloze
+  text: typing.{{Protocol}} describes structural types - any class with the right methods matches.
+- id: templates:generic
+  type: code-recall
+  front: A generic function returning the first element, typed with a TypeVar.
+  back: |
+    T = TypeVar("T")
+
+    def first(items: list[T]) -> T:
+        return items[0]

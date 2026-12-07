@@ -1,0 +1,9 @@
+- id: ood-principles:interface
+  type: code-recall
+  front: Declare an abstract interface in Python.
+  back: |
+    from abc import ABC, abstractmethod
+
+    class Notifier(ABC):
+        @abstractmethod
+        def send(self, msg: str) -> None: ...

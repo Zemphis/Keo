@@ -1,0 +1,19 @@
+- id: virtual-functions:mechanism
+  type: basic
+  front: What is the MRO?
+  back: The method resolution order - a single list of a class and its bases (children before parents, each once) that
+    attribute lookup and super() follow.
+- id: virtual-functions:slicing
+  type: basic
+  front: What is duck typing?
+  back: Code works with any object that has the methods it uses, regardless of its class. typing.Protocol documents such
+    expectations for type checkers.
+- id: virtual-functions:costs
+  type: basic
+  front: Why are Python method calls slower than C++ virtual calls, and what helps?
+  back:
+    Each call does dictionary lookups (instance, class, bases). __slots__ trims per-instance dicts; binding a method to
+    a local avoids repeated lookups in hot loops.
+- id: virtual-functions:ctor-card
+  type: cloze
+  text: super().method() calls the {{next class in the MRO}}, usually the parent.

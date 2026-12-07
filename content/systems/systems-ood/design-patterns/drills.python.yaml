@@ -1,0 +1,56 @@
+- id: design-patterns:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class Thermostat:
+        def __init__(self):
+            self.listeners = []
+
+        def subscribe(self, f):
+            self.listeners.append(f)
+
+        def set(self, t):
+            for f in self.listeners:
+                f(t)
+
+    th = Thermostat()
+    alerts = []
+    th.subscribe(lambda t: print("display", t))
+    th.subscribe(lambda t: alerts.append(t) if t > 25 else None)
+    th.set(22)
+    th.set(28)
+    th.set(30)
+    print("alerts", len(alerts))
+  answer: "display 22\ndisplay 28\ndisplay 30\nalerts 2\n"
+  explanation: >-
+    Every set notifies both listeners: the display prints each temperature, and the alert listener records 28 and 30.
+- id: design-patterns:strategy-predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class Flat:
+        def cost(self, kg):
+            return 5
+
+    class PerKilo:
+        def cost(self, kg):
+            return 2 * kg
+
+    def checkout(kg, rule):
+        return 10 + rule.cost(kg)
+
+    print(checkout(1, Flat()), checkout(1, PerKilo()), checkout(4, PerKilo()))
+  answer: "15 12 18\n"
+  explanation: >-
+    The same checkout code uses whichever strategy it's given: 10 + 5, 10 + 2, 10 + 8.
+- id: design-patterns:singleton
+  type: mcq
+  prompt: Why is a singleton often considered a design smell?
+  choices:
+    - It is slow
+    - It is hidden global state, coupling code to one instance and making tests interfere
+    - Python can't create one
+    - It uses too much memory
+  answer: 1
+  explanation: >-
+    Passing one instance explicitly keeps dependencies visible and testable.

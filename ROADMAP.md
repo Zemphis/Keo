@@ -418,7 +418,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 33. **System design / CS theory.** Mostly cards and drills, no coding: complexity, OS, networking, databases, caching, scaling building blocks, and system design walkthroughs.
 34. Content QA pass: every lesson approved, every problem's tests verified, and an editing pass on difficulty and wording.
 
-### Phase 9 — Python runtime (in progress: runtime, content model and app done 2026-12-07; Python content being drafted)
+### Phase 9 — Python runtime (done 2026-12-07: runtime, content model, app and all Python content)
 
 **Decisions (2026-12-07):**
 
@@ -462,7 +462,8 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - Testing: a Python e2e test (setting, syntax error, traceback, timeout and fresh interpreter, submit, switching
   language) on the fixture curriculum, whose problem now has Python files; Node tests run the harness in Pyodide.
 
-**Status (2026-12-07):** all drafts wait at `/dev/review` (633/633 checks pass across 142 drafts):
+**Status (2026-12-07):** all Python content is written and **approved** (at the user's request, in one batch rather
+than one by one at `/dev/review`); every lesson and problem except the three C++ Foundations lessons now has Python:
 
 - **Python Foundations:** 8 lessons.
 - **Every problem in Python:** 83 overlay drafts (all problems except the three C++ Foundations ones, which stay C++).
@@ -480,7 +481,14 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
   replace captured lambdas in tree and backtracking recursion, explicit stacks are recommended wherever recursion could
   pass depth 1,000, `float("inf")` is the unreachable sentinel, and `O(n^2)`/`3^n` limits are lowered for Python speed.
 
-Not done: Python mirrors for System Design (including the Python Internals counterparts),
+- **Lesson mirrors: all of System Design** (46 lessons). Concurrency is rewritten around `threading` (the GIL, why
+  `count += 1` still races, `with lock:`, `Condition.wait_for`, `queue.Queue`, `ThreadPoolExecutor`, lock ordering
+  instead of `scoped_lock`); OOD uses `abc.ABC`, `Protocol`, dataclasses and enums; LRU uses `OrderedDict`; lessons
+  with no language-specific content get an identical Python copy. The **Python Internals** unit is new writing under
+  the C++ Internals ids: names and references, reference counting and context managers, dynamic dispatch and the MRO,
+  copying and hashability, duck typing and type hints, and how the built-in containers work.
+
+Not done: an editing pass on the batch-approved Python content (it was checked automatically, not read by a human),
 generator support for Python
 variants (`npm run generate` still writes C++ lessons only), and per-test run times. Content tooling got faster
 along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) brings listing ~100 drafts down from

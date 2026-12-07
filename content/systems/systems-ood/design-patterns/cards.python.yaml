@@ -1,0 +1,7 @@
+- id: design-patterns:singleton-card
+  type: code-recall
+  front: The simplest singleton in Python.
+  back: |
+    # config.py
+    class Config: ...
+    config = Config()   # modules are imported once

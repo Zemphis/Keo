@@ -1,0 +1,10 @@
+- id: eviction-policies:splice
+  type: code-recall
+  front: In an OrderedDict-based LRU cache `items`, mark `key` as most recently used.
+  back: |
+    items.move_to_end(key)
+- id: eviction-policies:evict-code
+  type: code-recall
+  front: Evict the least recently used entry from the OrderedDict `items` (least recent first).
+  back: |
+    items.popitem(last=False)

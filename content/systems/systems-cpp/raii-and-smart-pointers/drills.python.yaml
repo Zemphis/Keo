@@ -1,0 +1,80 @@
+- id: raii-and-smart-pointers:order
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    from contextlib import contextmanager
+
+    @contextmanager
+    def resource(name):
+        print("open", name)
+        try:
+            yield name
+        finally:
+            print("close", name)
+
+    with resource("a"):
+        with resource("b"):
+            print("work")
+  answer: "open a\nopen b\nwork\nclose b\nclose a\n"
+  explanation: >-
+    Resources are released in the reverse order they were acquired: the inner with-block ends first.
+- id: raii-and-smart-pointers:shared
+  type: predict-output
+  prompt: What does this program print (in CPython)?
+  code: |
+    import weakref
+
+    class Box:
+        pass
+
+    a = Box()
+    b = a
+    w = weakref.ref(a)
+    del a
+    print(w() is b)
+    b = None
+    print(w())
+  answer: "True\nNone\n"
+  explanation: >-
+    del a removes one name; b still holds the object, so the weak reference still finds it. When b lets go, the count
+    reaches zero, the object is freed, and the weak reference returns None.
+- id: raii-and-smart-pointers:unique-copy
+  type: mcq
+  prompt: What does `del x` do?
+  choices:
+    - Frees the object x refers to immediately
+    - Removes the name x; the object is freed only if nothing else refers to it
+    - Calls x.close()
+    - Sets x to None
+  answer: 1
+  explanation: >-
+    The object's reference count drops by one; other references keep it alive.
+- id: raii-and-smart-pointers:cycle
+  type: mcq
+  prompt: Two objects refer to each other and nothing else refers to either. What happens in CPython?
+  choices:
+    - They leak forever
+    - Reference counting frees them immediately
+    - The cycle collector frees them later
+    - Python raises an error
+  answer: 2
+  explanation: >-
+    Their counts never reach zero, so reference counting can't free them; the gc module's cycle detection does.
+- id: raii-and-smart-pointers:default
+  type: mcq
+  prompt: What should release an open file in Python?
+  choices:
+    - The object's __del__ method
+    - A with statement (or an explicit close())
+    - The garbage collector
+    - Setting the variable to None
+  answer: 1
+  explanation: >-
+    with closes the file at a known point, even on exceptions; the others may run late or not at all.
+- id: raii-and-smart-pointers:raii-fill
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: A context manager defines __enter__ and ___, which runs when the with-block ends, even if it raised.
+  blanks: [[__exit__]]
+  explanation: >-
+    contextlib.contextmanager builds both from a generator with a yield.

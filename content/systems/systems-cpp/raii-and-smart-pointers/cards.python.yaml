@@ -1,0 +1,25 @@
+- id: raii-and-smart-pointers:raii
+  type: basic
+  front: What is Python's equivalent of C++ RAII?
+  back: Context managers and the with statement - a resource is acquired in __enter__ and released in __exit__ when the block ends.
+- id: raii-and-smart-pointers:which
+  type: basic
+  front: When does CPython free an object?
+  back: As soon as its reference count reaches zero; objects in unreachable cycles are freed later by the cycle collector.
+- id: raii-and-smart-pointers:order-card
+  type: cloze
+  text: Nested with-blocks release their resources in {{reverse}} order of acquisition.
+- id: raii-and-smart-pointers:make
+  type: code-recall
+  front: A context manager from a generator that prints "done" when the block ends.
+  back: |
+    @contextmanager
+    def tracked():
+        try:
+            yield
+        finally:
+            print("done")
+- id: raii-and-smart-pointers:shared-cost
+  type: basic
+  front: What does a weak reference do?
+  back: Points at an object without increasing its reference count; calling it returns the object or None once it's freed.

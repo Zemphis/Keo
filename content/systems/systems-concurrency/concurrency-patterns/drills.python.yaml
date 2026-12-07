@@ -1,0 +1,19 @@
+- id: concurrency-patterns:future
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: Calling ___() on a concurrent.futures.Future waits for the result if it isn't ready yet and returns it.
+  blanks: [[result]]
+  explanation: >-
+    The executor sets the value when the submitted function returns (or the exception it raised).
+- id: concurrency-patterns:static
+  type: mcq
+  prompt: Many threads call a zero-argument loader decorated with @functools.cache at once. Is the loader run exactly once?
+  choices:
+    - Yes, the cache is thread-safe
+    - No, two threads can both miss the cache and run it twice; guard it with a lock
+    - Only if it returns a constant
+    - Only for integers
+  answer: 1
+  explanation: >-
+    The cache won't corrupt, but the check and the call aren't one atomic step. Module-level initialisation or a lock
+    around the check runs it once.

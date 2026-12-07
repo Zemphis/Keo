@@ -1,0 +1,63 @@
+- id: templates:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def largest(items):
+        best = items[0]
+        for x in items[1:]:
+            if x > best:
+                best = x
+        return best
+
+    print(largest([3, 9, 4]), largest(["pear", "fig", "plum"]), largest([(1, "b"), (1, "c")]))
+  answer: "9 plum (1, 'c')\n"
+  explanation: >-
+    The same function works on any type with >: ints, strings (alphabetical) and tuples (compared item by item).
+- id: templates:specialise
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    def scale(x: int, k: int) -> int:
+        return x * k
+
+    print(scale(3, 2), scale("ab", 3), scale([0], 2))
+  answer: "6 ababab [0, 0]\n"
+  explanation: >-
+    Hints aren't enforced at run time: * works on strings and lists too, so the calls succeed. A type checker would flag
+    the last two.
+- id: templates:deduce
+  type: mcq
+  prompt: When are Python type hints checked?
+  choices:
+    - Every time the function is called
+    - By separate tools such as mypy or pyright, before the code runs
+    - Only when the module is imported
+    - Never by anything
+  answer: 1
+  explanation: >-
+    The interpreter stores hints but doesn't enforce them.
+- id: templates:cost
+  type: mcq
+  prompt: 'What does `def first(items: list[T]) -> T` (with T a TypeVar) tell a type checker?'
+  choices:
+    - first only accepts lists of ints
+    - The return type is the element type of the list passed in
+    - T is a runtime check
+    - The function is a template compiled per type
+  answer: 1
+  explanation: >-
+    first(["a"]) is known to return a str, first([1]) an int.
+- id: templates:vs-virtual
+  type: mcq
+  prompt: Which describes "any object with a read() -> str method", without requiring inheritance?
+  choices: [An abstract base class, A typing.Protocol, A TypeVar, A Union]
+  answer: 1
+  explanation: >-
+    Protocols are structural: a class matches by having the methods, not by subclassing.
+- id: templates:concept
+  type: fill-blank
+  prompt: Fill in the blank.
+  text: The modern spelling of Optional[int] is int ___ None.
+  blanks: [['|']]
+  explanation: >-
+    Since Python 3.10, X | Y can be written instead of Union[X, Y].

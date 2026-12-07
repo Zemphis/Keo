@@ -1,0 +1,17 @@
+- id: locks-and-synchronization:guard-code
+  type: code-recall
+  front: Increment a shared counter safely with a lock.
+  back: |
+    with lock:
+        count += 1
+- id: locks-and-synchronization:cv
+  type: code-recall
+  front: Wait on a condition variable until the deque q is non-empty, then take an item.
+  back: |
+    with cv:
+        cv.wait_for(lambda: len(q) > 0)
+        x = q.popleft()
+- id: locks-and-synchronization:rw-card
+  type: basic
+  front: What does a read-write lock allow?
+  back: Many readers at once or one writer alone. Python's standard library has none; C++ has std::shared_mutex.

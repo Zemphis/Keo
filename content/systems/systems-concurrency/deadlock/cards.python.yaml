@@ -1,0 +1,4 @@
+- id: deadlock:fixes
+  type: basic
+  front: Three ways to prevent deadlock.
+  back: A global lock order; one coarser lock for the whole group; acquire(timeout=...) with random back-off on failure.

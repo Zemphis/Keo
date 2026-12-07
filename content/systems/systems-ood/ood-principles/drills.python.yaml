@@ -1,0 +1,24 @@
+- id: ood-principles:predict
+  type: predict-output
+  prompt: What does this program print?
+  code: |
+    class Animal:
+        def speak(self):
+            return "..."
+
+        def name(self):
+            return "animal"
+
+    class Dog(Animal):
+        def speak(self):
+            return "woof"
+
+        def name(self):
+            return "dog"
+
+    a: Animal = Dog()
+    print(a.speak(), a.name())
+  answer: "woof dog\n"
+  explanation: >-
+    Every Python method is looked up on the object at run time, so both calls run Dog's versions. The type hint Animal
+    changes nothing. (In C++, only virtual methods behave this way.)

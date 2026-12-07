@@ -1,0 +1,11 @@
+- id: concurrency-patterns:queue
+  type: basic
+  front: What makes a blocking queue thread-safe and bounded?
+  back:
+    A lock around the deque, a "not full" condition for producers and a "not empty" one for consumers, with a capacity
+    check. queue.Queue(maxsize=n) packages all of it.
+- id: concurrency-patterns:once
+  type: basic
+  front: Two safe ways to lazily initialise something once in Python?
+  back: Module-level initialisation (runs once under the import lock), or a threading.Lock held around the "is it None?"
+    check and the load.

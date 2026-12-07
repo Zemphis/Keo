@@ -1,0 +1,19 @@
+- id: copy-and-move:shallow-deep
+  type: basic
+  front: Shallow vs deep copy in Python?
+  back:
+    A shallow copy (a[:], list(a), copy.copy) makes a new container sharing the same inner objects; copy.deepcopy copies
+    the inner objects too, recursively.
+- id: copy-and-move:rules
+  type: basic
+  front: Which built-in types are immutable (and hashable)?
+  back: int, float, bool, str, bytes, tuple (if its contents are hashable) and frozenset.
+- id: copy-and-move:move-card
+  type: cloze
+  text: A tuple is only fully immutable if {{everything it contains is immutable}}.
+- id: copy-and-move:move-ctor
+  type: code-recall
+  front: Store a defensive copy of the members list passed to Team's constructor.
+  back: |
+    def __init__(self, members):
+        self._members = list(members)
