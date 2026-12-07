@@ -2,7 +2,7 @@
 
 ## Context
 
-Keo is a web app for software-engineering interview prep and skill growth. It combines three things:
+Keo is a desktop app for software-engineering interview prep and skill growth. It combines three things:
 
 - **Anki**: spaced repetition.
 - **Duolingo**: short step-by-step lessons, streaks and daily goals.
@@ -14,9 +14,9 @@ The look follows Obsidian's layout (dark-first, sidebar, tabs, minimal) with **o
 
 | Area           | Decision                                                                                                                    |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Platform       | Static web app (SPA) on GitHub Pages + Supabase as the backend; desktop app later                                           |
+| Platform       | Desktop app (Tauri, Windows first) wrapping the React app; Supabase for accounts and sync                                   |
 | Stack          | React + TypeScript + Vite                                                                                                   |
-| Code execution | In-browser, in a Web Worker                                                                                                 |
+| Code execution | Inside the app (WebAssembly in a Web Worker), no server                                                                     |
 | Languages      | **C++ first**, then Python                                                                                                  |
 | Accounts       | Supabase Auth: Google sign-in (plus email magic link as a fallback)                                                         |
 | Storage        | Supabase Postgres holds progress; IndexedDB is a local cache for offline use and fast reviews; JSON export kept as a backup |
@@ -57,7 +57,7 @@ Lesson content stays as static files, not in the database. Only user data lives 
 - C++ compiler: `@yowasp/clang` (fallback: binji's wasm-clang)
 - Running compiled C++: `@bjorn3/browser_wasi_shim`
 - Python: `pyodide`
-- Offline support: `vite-plugin-pwa`
+- Desktop shell: Tauri 2 (Edge WebView2 on Windows), with its deep-link and updater plugins
 - Tests: `vitest` + `playwright`
 
 ## Data model (summary)
@@ -96,7 +96,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - C++ compiles and runs in the browser with `@yowasp/clang` + a precompiled STL header: ~2–2.8 s per compile once warm, ~0.5–1 s for small programs. Timeouts, compile errors, runtime errors and output limits all verified in Playwright.
 - Without the precompiled header a compile takes ~4.5 s, so the header is required.
 - `-fno-exceptions` is required: the WASM C++ library has no exception support, so `throw` / `.at()` out of range abort the program (reported as a runtime error). Lessons must not rely on exceptions.
-- Download: ~39 MB compressed (compiler 22.6 MB + libraries 4.3 MB + header 11.8 MB), cached after the first visit. Largest single file is 74 MB uncompressed, so **Cloudflare Pages (25 MiB per-file limit) can't host it directly**; see step 43.
+- Download: ~39 MB compressed (compiler 22.6 MB + libraries 4.3 MB + header 11.8 MB), cached after the first visit. Largest single file is 74 MB uncompressed, so too big for some web hosts. Moot for the desktop app, which ships these files in its installer (step 43).
 - ts-fsrs lets Easy go up to 2 days past the maximum interval; the wrapper (`src/srs/scheduler.ts`) clamps it.
 - Docker isn't installed, so the local Supabase stack (`supabase start`) can't run yet; use a hosted dev project or install Docker Desktop.
 
@@ -147,7 +147,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - Auth uses the PKCE flow. A magic link only works in the browser that requested it, so the email also carries a one-time
   code (the Magic Link and Confirm signup templates need `{{ .Token }}`).
 - Supabase's built-in email only reaches members of your Supabase org, a few per hour; custom SMTP is needed before
-  launch (step 45).
+  launch (step 46).
 - Signed-out visitors land in the app as guests. Guests can open the first unit of every track; `/account` and later
   units ask them to sign in.
 - `profiles.timezone` starts empty (the sign-up trigger can't see the browser) and the app fills it in on first sign-in.
@@ -311,7 +311,7 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - **Toolchain loading.** Nothing downloads until a coding step opens; progress (compiler plus precompiled header)
   shows in the toolbar and the console. A small hand-written service worker (`public/sw.js`, production builds only)
   caches the toolchain cache-first by versioned URL (Vite hashes the compiler files' names; the header files are
-  fetched with `?v=<stamp>`) and deletes older versions; Phase 10's offline PWA replaces it. A first visit waits up
+  fetched with `?v=<stamp>`) and deletes older versions. The desktop app ships these files in its installer instead (step 43). A first visit waits up
   to 3 s for the worker to take control, so the first download is cached too.
 - Fixed: Vitest runs Vite in serve mode, which started the content dev plugin and rebuilt `public/content` under a
   running dev server.
@@ -498,7 +498,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 
 ### Phase 10 — Polish & hardening
 
-36. Offline PWA support, so the app works without a connection after the first load and syncs when back online.
+36. Offline first: the app works without a connection from first launch (lessons, C++ and Python all run locally) and syncs progress when back online.
 37. Keyboard-first navigation throughout.
 38. Accessibility pass (WCAG AA contrast with the orange/teal palette).
 39. **Subtle cat theme.** The logo is a cat's nose and whiskers; carry that through the app with small touches that reward a second look, never get in the way, and stay true to the calm Obsidian-like feel. Rules: no mascot pop-ups, no sounds, at most one cat touch per screen, never in error messages or while answering a question, and all motion respects `prefers-reduced-motion`. Candidate touches:
@@ -509,24 +509,22 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
     - Not found page: a cat that has knocked something off the table.
     - Copy: a rare, gentle pun in success toasts only (e.g. "Purr-fect run"), with a Settings toggle to turn playful copy off.
     - Icons in the logo's line style (paw, whisker dividers) where a generic icon would otherwise go.
-40. Mobile-friendly review and drill screens. The coding workspace stays desktop-first.
+40. Small-window layout: review and drill screens work in a narrow or half-screen window; the coding workspace needs a wide one.
 41. Performance budget: code-splitting, plus lazy loading of the runtimes and content per track.
 42. End-to-end Playwright tests for the core loop: sign in → lesson → drill → code → review → sync → second device sees progress.
 
-### Phase 11 — Launch
+### Phase 11 — Desktop app & launch
 
-43. Deploy the web version to **GitHub Pages**, for people who'd rather not download the desktop app, pointed at the prod Supabase project. Apply database migrations to prod from CI.
-    - Build and publish from GitHub Actions (`actions/deploy-pages`) on each release; the generated toolchain and Pyodide files are built in CI, not committed.
-    - Fits Pages' limits: the build is ~140 MB with the largest file 74 MB (Pages allows 100 MB per file and 1 GB per site). Check after the first deploy that the large `.wasm` files are served compressed and cached; if not, serve them from a CDN.
-    - Site path: `zemphis.github.io/Keo/` until a custom domain is added, so set Vite's `base`, the router's `basename` and the service worker scope to `/Keo/` (or `/` with a custom domain).
-    - Pages has no server rewrites: copy `index.html` to `404.html` so deep links (`/lesson/…`, `/auth/callback`) load the app.
-    - Pages can't set custom headers, so nothing may depend on cross-origin isolation (`SharedArrayBuffer`).
-    - Add the Pages URL to Supabase's redirect URLs and the Google OAuth client.
-44. Google sign-in go-live: publish the OAuth consent screen, add the privacy policy and terms pages Google requires, and set the production redirect URLs.
-45. Supabase hardening: review row-level security on every table, set auth rate limits, and turn on backups if the plan allows. Watch free-tier usage.
-46. Add privacy-friendly analytics, or none.
-47. Open-source repo with a README, CONTRIBUTING guide and a content style guide.
-48. Landing page, demo GIFs, and launch posts on Show HN, r/cscareerquestions and dev communities.
+43. **Desktop app with Tauri** (Windows first). Wrap the existing Vite build in a Tauri 2 window, so there is one codebase.
+    - Ship the C++ toolchain, the precompiled header, Pyodide and all lesson content inside the installer: no first-run download, fully offline after install (~150 MB installer, mostly runtimes).
+    - Progress stays in the app's local database (IndexedDB in WebView2) and syncs to Supabase as today.
+    - Desktop basics: remembered window size and position, a single running instance, a minimal app menu, and external links (Ko-fi, docs) opening in the system browser.
+44. **Desktop sign-in.** Google sign-in opens the system browser and returns through a `keo://auth/callback` deep link (Tauri deep-link plugin, PKCE as now). Email sign-in uses the one-time code, which already works without leaving the app. Publish the Google OAuth consent screen, add the privacy policy and terms pages Google requires, and register the deep-link redirect in Supabase and Google.
+45. **Installer, releases and updates.** GitHub Actions builds the Windows installer on each version tag and attaches it to a GitHub Release. The Tauri updater checks those releases and installs signed updates. Without a code-signing certificate, Windows SmartScreen shows an "unknown publisher" warning on first install; buy one if that proves to put people off. macOS and Linux builds come later.
+46. Supabase hardening: review row-level security on every table, set auth rate limits, and turn on backups if the plan allows. Watch free-tier usage. Apply database migrations to prod from CI.
+47. Add privacy-friendly analytics, or none.
+48. Open-source repo with a README (download link, screenshots), CONTRIBUTING guide and a content style guide.
+49. Launch: demo GIFs on the README and GitHub Release, and posts on Show HN, r/cscareerquestions and dev communities.
 
 ### After launch (backlog)
 
@@ -536,7 +534,8 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 - Obsidian extras: `[[wikilinks]]` and backlinks between concepts, a graph view colored by mastery, a Ctrl+P command palette.
 - Optional live AI hints through a Supabase Edge Function, now that there is a backend and logins.
 - Leaderboards and following friends, built on the existing accounts.
-- A desktop app (Windows `.exe`, via Tauri) for people who want Keo installed and fully offline, built from the same code as the GitHub Pages version. Needs a desktop sign-in redirect (deep link or local port) and optional code signing.
+- macOS and Linux builds of the desktop app.
+- A hosted web version: shelved for now. The app is still a static build, so it remains possible.
 
 ---
 
@@ -546,6 +545,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 - **Quality of AI-generated content.** Mitigated by the review gate and by automatically checking that every reference solution passes its tests.
 - **Sync bugs and data leaks.** Mitigated by row-level security tests, simple newest-change-wins rules, and an append-only review log that can rebuild card states.
 - **Supabase free-tier limits.** Content is static, so only small user rows hit the database. Free projects pause after a week with no activity, which stops being an issue once there is steady traffic; otherwise upgrade to Pro.
+- **Installer size and SmartScreen.** ~150 MB is large but normal for an app with two language runtimes. Without code signing, Windows warns on first install; the README should explain the warning.
 - **Copyright.** All problems are original. LeetCode is used only as inspiration for topic coverage.
 
 ## Verification
@@ -556,11 +556,13 @@ Each phase ends with:
 - Row-level security tests against the local Supabase stack.
 - A content build that validates the schema and runs every reference solution.
 - A Playwright end-to-end run of the core loop.
-- A manual check in the browser (`npm run dev`).
+- A manual check in the dev server (`npm run dev`), and from Phase 11 in the desktop app.
 
 Launch readiness means:
 
-- Signing in with Google works on the production domain.
+- A fresh install on a clean Windows PC works with no internet connection: lessons, reviews, C++ and Python.
+- Signing in with Google works from the installed app.
+- Updating from the previous release keeps all progress.
 - Progress made on one device appears on another after signing in there.
 - A review done offline syncs correctly once back online.
 - All CI checks pass.

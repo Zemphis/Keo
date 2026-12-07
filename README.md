@@ -8,7 +8,8 @@
 # Keo
 
 Learn coding concepts for technical interviews step by step: short lessons and drills, spaced-repetition review, and
-coding problems you solve in C++ (Python later), all in the browser.
+coding problems you solve in C++ or Python. Keo is becoming a desktop app (Windows first) where everything, including
+running your code, works offline on your own computer.
 
 See [ROADMAP.md](ROADMAP.md) for the plan. Phases 1 and 2 are done: the app shell and Obsidian-style design system,
 plus accounts (Google sign-in and email magic link via Supabase), the progress tables with row-level security, and guest
