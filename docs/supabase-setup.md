@@ -28,8 +28,8 @@ npx supabase db push --remote --dry-run          # lists the migrations it would
 npx supabase db push --remote                    # applies every migration not yet on the project
 ```
 
-`--remote` is required: without it the CLI pushes to a **local** Supabase stack on `127.0.0.1:54322`, which may belong
-to a different project (for example one running in Docker under WSL). If a push without `--remote` complains about
+`--remote` is required: without it the CLI pushes to a **local** Supabase stack, which may belong to a different
+project (for example one running in Docker under WSL on the default port `54322`; Keo's own local stack uses `55322`). If a push without `--remote` complains about
 "remote migration versions not found", that's the cause; don't run the `migration repair` it suggests, which would
 rewrite that other database's history. On Windows PowerShell, use `npx.cmd` if `npx` is blocked by the script policy.
 
@@ -128,6 +128,33 @@ the **service_role** key to create and delete those users.
 
 The test users have random `@example.test` addresses and are deleted at the end of the run, which also deletes their
 rows.
+
+## 7. Core-loop e2e (local stack)
+
+`e2e/core-loop.spec.ts` runs the whole loop signed in for real: sign in with an emailed code, a lesson and its
+drills, a Python solve, a review, sync, then a second browser signs in to the same account and checks that everything
+arrived. It runs against a **local** Supabase stack, never the hosted project, and is skipped unless you point it at
+one.
+
+1. Install Docker (Docker Desktop, or Docker in WSL). The Supabase CLI must run where `docker` is on the PATH: with
+   Docker only in WSL, run the commands below from a WSL shell in the repo folder.
+2. Start Keo's stack from the repo root: `npx supabase start`. It applies `supabase/migrations/` and uses ports
+   55321–55329 (`supabase/config.jsonc`), so it can run next to another project's stack on the default 543xx ports.
+   Its emails (with the sign-in code, `supabase/templates/`) go to the local mail server at
+   `http://127.0.0.1:55324`.
+3. `npx supabase status` prints the API URL and the anon (publishable) key. Run the test with them:
+
+   ```powershell
+   $env:KEO_E2E_SUPABASE_URL = 'http://127.0.0.1:55321'
+   $env:KEO_E2E_SUPABASE_ANON_KEY = '<anon key from supabase status>'
+   npx playwright test e2e/core-loop.spec.ts
+   ```
+
+   With those set, the e2e build talks to the local stack instead of `.env.local`'s project. The test refuses any
+   URL that isn't on this machine, or a stack without Keo's tables, so it can't sign up users in another project's
+   database. Each run signs up a new `keo-e2e-<time>@example.test` address.
+
+4. `npx supabase stop` when done.
 
 ## Troubleshooting
 
