@@ -462,11 +462,21 @@ Every table has `user_id`, `updated_at`, and **row-level security** so a user ca
 - Testing: a Python e2e test (setting, syntax error, traceback, timeout and fresh interpreter, submit, switching
   language) on the fixture curriculum, whose problem now has Python files; Node tests run the harness in Pyodide.
 
-**Status (2026-12-07):** Python Foundations drafted (8 lessons, all checks pass) and waiting at `/dev/review`, with a
-Python overlay draft for `two-pointers` as the pattern for problem mirrors. Not done: Python files for the other 85
-problems, Python notes/drills/cards for the 187 existing lessons, the C++-specific counterparts (Sorting in Python,
-Python Internals), generator support for Python variants (`npm run generate` still writes C++ lessons only), and
-per-test run times.
+**Status (2026-12-07):** all drafts wait at `/dev/review` (470/470 checks pass):
+
+- **Python Foundations:** 8 lessons.
+- **Every problem in Python:** 83 overlay drafts (all problems except the three C++ Foundations ones, which stay C++).
+  Each has `starter.py`, `solution.py` and a Python editorial; 15 have a reworded statement and 36 Python hints
+  (camelCase names become snake_case, `from` becomes `from_`, and C++ details such as `long long`, overflow and
+  `lower_bound` are reworded). No problem needed a longer Python time limit; the slowest reference test takes
+  867 ms (`sorted-triples`).
+- **Lesson mirrors:** the Complexity and Arrays & Hashing units (10 lessons) have Python notes, drills and cards.
+
+Not done: Python mirrors for the rest of DSA Fundamentals (from Two Pointers & Sliding Window on), Interview Patterns
+and System Design (including the counterparts Sorting in Python and Python Internals), generator support for Python
+variants (`npm run generate` still writes C++ lessons only), and per-test run times. Content tooling got faster
+along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) brings listing ~100 drafts down from
+~60 s to ~13 s.
 
 35. Add a Pyodide worker that uses the same runner interface as C++. Add Python starter code, harnesses and reference solutions to existing problems; generate them with the pipeline and review them. Add a language setting to the profile.
 
