@@ -530,6 +530,17 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       expand or step out, Home/End. The code editor never traps Tab (it indents with Ctrl+] / Ctrl+[).
     - Tests: `e2e/keyboard.spec.ts`, and a tree unit test.
 38. Accessibility pass (WCAG AA contrast with the orange/teal palette).
+    - **Done (2026-12-08).** Same hues, adjusted tones: faint text, dark-theme danger, and in light the orange, teal,
+      warning, info and accent-text shades now reach 4.5:1 as text on every surface and on their own tints (callout
+      titles, badges). White on the light orange button is 4.9:1. Solid danger fills use a new `--danger-strong`.
+      Form fields get a 3:1 `--border-input` outline (WCAG 1.4.11). The code editor no longer uses CodeMirror's
+      built-in themes: it is styled from tokens, with AA-checked `--syn-*` syntax colors in both themes. The
+      "example" callout's purple has a light-theme shade. GFM task-list checkboxes have names, and the 404 page has an
+      h1.
+    - Tests: `scripts/a11y/contrast.test.ts` checks every text, tint, button, focus-ring, field-outline and syntax
+      pair in both themes from `tokens.css`; `e2e/a11y.spec.ts` runs axe (WCAG 2.1 A/AA) on nine screens plus an
+      answered drill, in both themes (`@axe-core/playwright`). Shiki-highlighted lesson code keeps the GitHub themes'
+      colors and isn't scanned.
 39. **Subtle cat theme.** The logo is a cat's nose and whiskers; carry that through the app with small touches that reward a second look, never get in the way, and stay true to the calm Obsidian-like feel. Rules: no mascot pop-ups, no sounds, at most one cat touch per screen, never in error messages or while answering a question, and all motion respects `prefers-reduced-motion`. Candidate touches:
     - Empty states: a curled-up sleeping cat when no reviews are due ("All caught up").
     - Lesson complete: a small paw-print stamp next to the XP.

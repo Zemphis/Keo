@@ -87,7 +87,7 @@
 .filters input,
 .filters select {
   padding: 6px 10px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);

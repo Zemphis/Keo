@@ -1,19 +1,54 @@
 import { cpp } from '@codemirror/lang-cpp';
 import { python } from '@codemirror/lang-python';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
+import { tags as t } from '@lezer/highlight';
 import CodeMirror, { EditorSelection, EditorView, keymap, Prec, type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useTheme } from '../../theme/theme';
 import type { CodeEditorProps, EditorDiagnostic } from './index';
 import styles from './CodeEditor.module.css';
 
+// The editor's look comes entirely from the app's tokens (src/styles/tokens.css), so it follows the theme without
+// remounting and its syntax colors are the AA-checked --syn-* ones (scripts/a11y/contrast.test.ts).
 const base = EditorView.theme({
-  '&': { fontSize: '14px', backgroundColor: 'var(--code-bg)' },
+  '&': { fontSize: '14px', color: 'var(--text)', backgroundColor: 'var(--code-bg)' },
   '.cm-content, .cm-gutter': { fontFamily: 'var(--font-mono)' },
-  '.cm-gutters': { backgroundColor: 'var(--code-bg)', borderRight: '1px solid var(--border)' },
+  '.cm-content': { caretColor: 'var(--accent)' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent)' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
+    backgroundColor: 'var(--accent-muted) !important',
+  },
+  '.cm-gutters': {
+    backgroundColor: 'var(--code-bg)',
+    color: 'var(--text-faint)',
+    borderRight: '1px solid var(--border)',
+  },
+  '.cm-activeLine': { backgroundColor: 'var(--bg-hover)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--bg-hover)', color: 'var(--text-muted)' },
+  '&.cm-focused .cm-matchingBracket': {
+    backgroundColor: 'var(--bg-active)',
+    outline: '1px solid var(--border-strong)',
+  },
+  '.cm-tooltip': { backgroundColor: 'var(--bg-raised)', color: 'var(--text)', border: '1px solid var(--border)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-tooltip-lint': { fontFamily: 'var(--font-mono)', fontSize: '12px' },
 });
+
+const highlight = syntaxHighlighting(
+  HighlightStyle.define([
+    {
+      tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword],
+      color: 'var(--syn-keyword)',
+    },
+    { tag: [t.string, t.special(t.string), t.character, t.regexp], color: 'var(--syn-string)' },
+    { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--syn-number)' },
+    { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: 'var(--syn-comment)', fontStyle: 'italic' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: 'var(--syn-function)' },
+    { tag: [t.typeName, t.className, t.namespace, t.standard(t.typeName)], color: 'var(--syn-type)' },
+    { tag: [t.processingInstruction, t.meta, t.annotation], color: 'var(--syn-meta)' },
+    { tag: t.invalid, color: 'var(--danger)' },
+  ]),
+);
 
 /** Converts line/column diagnostics into CodeMirror ranges: the rest of the word at the column, or the whole line. */
 function toRanges(view: EditorView, list: EditorDiagnostic[]): Diagnostic[] {
@@ -72,7 +107,6 @@ export default function CodeEditor({
   handle,
   className,
 }: CodeEditorProps) {
-  const { theme } = useTheme();
   const ref = useRef<ReactCodeMirrorRef>(null);
   // Keep the latest callbacks without rebuilding the extensions (which would reset the editor's state).
   const latest = useRef({ onSubmit, keys });
@@ -87,6 +121,7 @@ export default function CodeEditor({
     () => [
       language === 'python' ? python() : cpp(),
       base,
+      highlight,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': label }),
       ...(hasDiagnostics ? [lintGutter()] : []),
@@ -130,7 +165,7 @@ export default function CodeEditor({
       value={value}
       onChange={onChange}
       extensions={extensions}
-      theme={theme}
+      theme="none"
       readOnly={readOnly}
       editable={!readOnly}
       autoFocus={autoFocus}

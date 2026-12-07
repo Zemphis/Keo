@@ -13,13 +13,17 @@
   --bg-overlay: rgba(0, 0, 0, 0.55);
   --border: #363636;
   --border-strong: #4a4a4a;
+  /* Form fields' outline: 3:1 against the surfaces, so a field is visible as one (WCAG 1.4.11). */
+  --border-input: #6f6f6f;
 
   --text: #dcddde;
-  --text-muted: #a3a3a3;
-  --text-faint: #7a7a7a;
+  --text-muted: #a8a8a8;
+  --text-faint: #959595;
   --text-on-accent: #1e1e1e;
 
-  /* Orange: main accent (actions, streak). Teal: success, "due", mastery. */
+  /* Orange: main accent (actions, streak). Teal: success, "due", mastery.
+   * Every text color here is at least 4.5:1 (WCAG AA) on --bg, --bg-alt and --bg-raised, in both themes; see
+   * scripts/a11y/contrast.test.ts. */
   --accent: #f28c28;
   --accent-hover: #f5a04d;
   --accent-muted: rgba(242, 140, 40, 0.16);
@@ -28,12 +32,17 @@
   --accent-2-hover: #3fc7b7;
   --accent-2-muted: rgba(43, 179, 163, 0.16);
   --accent-2-text: #3fc7b7;
-  --danger: #e5534b;
-  --danger-muted: rgba(229, 83, 75, 0.16);
+  --danger: #ff7b72;
+  --danger-muted: rgba(255, 123, 114, 0.1);
+  /* Solid danger fills (the danger button) carry white text. */
+  --danger-strong: #be342d;
   --warning: #e0b341;
   --warning-muted: rgba(224, 179, 65, 0.16);
-  --info: #5a9ee6;
-  --info-muted: rgba(90, 158, 230, 0.16);
+  --info: #6eaaec;
+  --info-muted: rgba(110, 170, 236, 0.12);
+  /* Example callouts. */
+  --example: #b394ff;
+  --example-muted: rgba(179, 148, 255, 0.12);
   /* Data viz: review ratings (validated with the dataviz palette checker against --bg-alt). */
   --viz-again: #d9475a;
   --viz-hard: #d28e05;
@@ -41,6 +50,14 @@
   --viz-easy: #338ced;
 
   --code-bg: #262626;
+  /* Code editor syntax colors (4.5:1 on --code-bg). */
+  --syn-keyword: #ff7b72;
+  --syn-string: #a5d6ff;
+  --syn-number: #79c0ff;
+  --syn-comment: #9aa3ad;
+  --syn-function: #d2a8ff;
+  --syn-type: #ffa657;
+  --syn-meta: #8ddb8c;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   --focus-ring: 0 0 0 2px var(--accent);
 
@@ -56,27 +73,31 @@
   --bg-overlay: rgba(0, 0, 0, 0.35);
   --border: #e0e0e0;
   --border-strong: #c8c8c8;
+  --border-input: #8e8e8e;
 
   --text: #222222;
   --text-muted: #5c5c5c;
-  --text-faint: #8a8a8a;
+  --text-faint: #717171;
   --text-on-accent: #ffffff;
 
   /* Darker shades in light mode so text and icons keep AA contrast on white. */
-  --accent: #d26a0b;
-  --accent-hover: #b85c08;
-  --accent-muted: rgba(210, 106, 11, 0.12);
-  --accent-text: #a8540a;
-  --accent-2: #13857a;
+  --accent: #b15909;
+  --accent-hover: #9a4d07;
+  --accent-muted: rgba(177, 89, 9, 0.12);
+  --accent-text: #994c08;
+  --accent-2: #127f74;
   --accent-2-hover: #0f6f66;
-  --accent-2-muted: rgba(19, 133, 122, 0.12);
+  --accent-2-muted: rgba(18, 127, 116, 0.12);
   --accent-2-text: #0f6f66;
-  --danger: #c8372f;
-  --danger-muted: rgba(200, 55, 47, 0.1);
-  --warning: #a87a00;
-  --warning-muted: rgba(168, 122, 0, 0.12);
-  --info: #2f6fbf;
-  --info-muted: rgba(47, 111, 191, 0.1);
+  --danger: #be342d;
+  --danger-muted: rgba(190, 52, 45, 0.1);
+  --danger-strong: #be342d;
+  --warning: #7f5c00;
+  --warning-muted: rgba(127, 92, 0, 0.1);
+  --info: #2a67b3;
+  --info-muted: rgba(42, 103, 179, 0.1);
+  --example: #7048c8;
+  --example-muted: rgba(112, 72, 200, 0.1);
   /* Data viz: review ratings (light amber is under 3:1, so charts carry a legend, tooltips and a table). */
   --viz-again: #ec4647;
   --viz-hard: #f2a600;
@@ -84,6 +105,13 @@
   --viz-easy: #257de0;
 
   --code-bg: #f3f3f3;
+  --syn-keyword: #c11d2a;
+  --syn-string: #0a3069;
+  --syn-number: #0550ae;
+  --syn-comment: #5c636b;
+  --syn-function: #7140c7;
+  --syn-type: #8a3300;
+  --syn-meta: #116329;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
 
   color-scheme: light;

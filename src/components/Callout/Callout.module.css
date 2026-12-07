@@ -15,11 +15,13 @@
 
 .tip {
   --tone: var(--accent);
+  --tone-text: var(--accent-text);
   --tone-bg: var(--accent-muted);
 }
 
 .success {
   --tone: var(--accent-2);
+  --tone-text: var(--accent-2-text);
   --tone-bg: var(--accent-2-muted);
 }
 
@@ -39,8 +41,8 @@
 }
 
 .example {
-  --tone: #a882ff;
-  --tone-bg: rgba(168, 130, 255, 0.14);
+  --tone: var(--example);
+  --tone-bg: var(--example-muted);
 }
 
 .quote {
@@ -52,7 +54,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--tone);
+  /* Tones whose fill shade is too light for text on the tint have a text shade. */
+  color: var(--tone-text, var(--tone));
   font-weight: 600;
 }
 

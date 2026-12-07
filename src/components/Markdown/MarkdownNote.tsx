@@ -19,6 +19,13 @@ type AsideProps = ComponentProps<'aside'> & {
 };
 
 const components: Components = {
+  // GFM task lists render read-only checkboxes; give them a name (WCAG 4.1.2).
+  input: ({ node: _node, ...props }) =>
+    props.type === 'checkbox' ? (
+      <input {...props} aria-label={props.checked ? 'Done' : 'Not done'} />
+    ) : (
+      <input {...props} />
+    ),
   aside: ({ node: _node, ...props }) => {
     const p = props as AsideProps;
     if (!p['data-callout']) return <aside {...props} />;

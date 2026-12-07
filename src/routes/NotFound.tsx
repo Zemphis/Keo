@@ -7,7 +7,7 @@ export default function NotFound() {
     <div className={`${styles.page} ${styles.reading}`}>
       <div className={styles.empty}>
         <Logo height={36} />
-        <strong>Page not found</strong>
+        <h1 className={styles.emptyTitle}>Page not found</h1>
         <Link to="/">Back to Today</Link>
       </div>
     </div>

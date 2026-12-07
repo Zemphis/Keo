@@ -73,6 +73,12 @@
   text-align: center;
 }
 
+.emptyTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
 .empty svg {
   color: var(--text-faint);
 }
