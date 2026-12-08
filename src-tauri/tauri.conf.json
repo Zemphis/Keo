@@ -50,6 +50,11 @@
       }
     }
   },
+  "plugins": {
+    "deep-link": {
+      "desktop": { "schemes": ["keo"] }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],

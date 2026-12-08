@@ -608,6 +608,18 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       `npm run desktop:build` (installer in `src-tauri/target/release/bundle/nsis/`). Building needs Rust and the
       VS C++ Build Tools.
 44. **Desktop sign-in.** Google sign-in opens the system browser and returns through a `keo://auth/callback` deep link (Tauri deep-link plugin, PKCE as now). Email sign-in uses the one-time code, which already works without leaving the app. Publish the Google OAuth consent screen, add the privacy policy and terms pages Google requires, and register the deep-link redirect in Supabase and Google.
+    - **Done (2026-12-08), code side.** In the app, Google sign-in asks Supabase for the consent URL
+      (`skipBrowserRedirect`) and opens it in the system browser; the sign-in page says to continue there. Supabase
+      redirects to `keo://auth/callback?code=…`; the deep-link plugin hands it to the page (or a second launch hands
+      it to the running window through single-instance), and `src/desktop/signIn.ts` swaps the code for a session with
+      the PKCE verifier stored when the sign-in started, then goes where the learner was headed. Errors land on the
+      callback page. The email link uses the same `keo://` redirect, and the emailed code works as before. The
+      installer registers `keo://`, and the app re-registers it at startup.
+    - Checked in the release build: links delivered while Keo runs and as the launch argument (Keo closed) both
+      reach the page; a cancelled consent and a code without its verifier show a readable error. The Google round
+      trip itself needs `keo://auth/callback` in the project's redirect URLs. **By hand** (docs/supabase-setup.md
+      §8): add that redirect, publish the consent screen with the privacy policy and terms pages (step 48's
+      `site/`), and set up the production project.
 45. **Installer, releases and updates.** GitHub Actions builds the Windows installer on each version tag and attaches it to a GitHub Release. The Tauri updater checks those releases and installs signed updates. Without a code-signing certificate, Windows SmartScreen shows an "unknown publisher" warning on first install; buy one if that proves to put people off. macOS and Linux builds come later.
     - **Accounts work out of the box:** the release build bakes in the project URL and anon key (public by design; row-level security keeps each user's data private), passed to the build job from GitHub repository secrets as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Users never set up keys. The `service_role` key never goes into the app or the release job.
     - Builds without the keys (forks, CI test builds) keep running in guest-only mode, as now.

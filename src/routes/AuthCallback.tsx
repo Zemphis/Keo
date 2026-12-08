@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { takeNext } from '../auth/authApi';
 import { useAuth } from '../auth/auth';
+import { isDesktop } from '../desktop/platform';
 import styles from './Auth.module.css';
 
 /** Reads an error Supabase or Google put in the query string or hash, e.g. a cancelled consent screen. */
@@ -42,8 +43,9 @@ export default function AuthCallback() {
               {failed}
             </p>
             <p className={styles.sub}>
-              Magic links only work in the browser you requested them from. If you opened the email elsewhere, use the
-              code from the email instead.
+              {isDesktop
+                ? 'Email links only work on the computer you requested them from. If you opened the email elsewhere, use the code from the email instead.'
+                : 'Magic links only work in the browser you requested them from. If you opened the email elsewhere, use the code from the email instead.'}
             </p>
             <Link to="/signin">Try again</Link>
           </>

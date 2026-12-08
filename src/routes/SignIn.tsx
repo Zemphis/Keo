@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { safeNext, sendMagicLink, signInWithGoogle, verifyEmailCode } from '../auth/authApi';
 import { useAuth } from '../auth/auth';
+import { isDesktop } from '../desktop/platform';
 import { Button } from '../components/Button/Button';
 import { Logo } from '../components/Logo/Logo';
 import styles from './Auth.module.css';
@@ -40,6 +41,8 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<'google' | 'email' | 'code' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Desktop app: Google is open in the system browser. */
+  const [inBrowser, setInBrowser] = useState(false);
 
   if (state.status === 'signed_in') return <Navigate to={next} replace />;
 
@@ -47,7 +50,11 @@ export default function SignIn() {
     setError(null);
     setBusy('google');
     try {
-      await signInWithGoogle(next); // navigates away on success
+      // In a browser this navigates away; in the desktop app Google opens in the system browser.
+      if ((await signInWithGoogle(next)) === 'browser') {
+        setInBrowser(true);
+        setBusy(null);
+      }
     } catch (e) {
       setError(message(e));
       setBusy(null);
@@ -98,6 +105,13 @@ export default function SignIn() {
           </p>
         )}
 
+        {inBrowser && !error && (
+          <p className={styles.notice} role="status" data-testid="signin-in-browser">
+            Continue in your browser. Once you&apos;ve chosen your Google account, your browser asks to open Keo, and
+            you&apos;re signed in here.
+          </p>
+        )}
+
         {error && (
           <p className={styles.error} role="alert">
             {error}
@@ -107,8 +121,8 @@ export default function SignIn() {
         {sentTo ? (
           <form className={styles.form} onSubmit={verify}>
             <p className={styles.notice} role="status">
-              We sent a sign-in link to <strong>{sentTo}</strong>. Open it in this browser, or enter the code from the
-              email.
+              We sent a sign-in link to <strong>{sentTo}</strong>. Open it{' '}
+              {isDesktop ? 'on this computer' : 'in this browser'}, or enter the code from the email.
             </p>
             <label className={styles.label} htmlFor="otp">
               Code

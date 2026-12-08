@@ -64,7 +64,7 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
     }
 }
 
-/// Brings the existing window forward (a second launch, or a sign-in coming back from the browser).
+/// Brings the existing window forward (a second launch, or a sign-in link coming back from the browser).
 fn focus_main<R: Runtime>(app: &AppHandle<R>) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
@@ -89,6 +89,20 @@ pub fn run() {
         // Restores the window's size, position and maximized state from the last run.
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
+        // keo:// links: sign-in comes back as keo://auth/callback (src/desktop/authLink.ts). The installer registers
+        // the scheme; registering at startup too covers development builds and a moved install.
+        .plugin(tauri_plugin_deep_link::init())
+        .setup(|app| {
+            #[cfg(any(windows, target_os = "linux"))]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                if let Err(e) = app.deep_link().register_all() {
+                    eprintln!("could not register keo:// links: {e}");
+                }
+            }
+            let _ = app;
+            Ok(())
+        })
         .menu(build_menu)
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
         .run(tauri::generate_context!())

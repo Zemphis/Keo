@@ -83,7 +83,7 @@ The email provider is on by default. Two changes make it work well:
 2. Open **Google Auth Platform** (formerly "OAuth consent screen"):
    - **Branding**: app name `Keo`, your support email, developer contact email.
    - **Audience**: user type **External**. Leave the publishing status as **Testing** for now, and add your own
-     Google account under **Test users** (only test users can sign in until the app is published in Phase 11).
+     Google account under **Test users** (only test users can sign in until the app is published, §8b).
    - **Data access**: the default `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile` scopes are all
      Keo needs. Don't add sensitive scopes.
 3. **Clients → Create client**:
@@ -161,6 +161,36 @@ one.
 
 4. `npx supabase stop` when done.
 
+## 8. Production and the desktop app
+
+The installed app talks to a separate **production** project (`keo-prod`), set up like the dev one (§1–§5) with
+these differences. Its URL and anon key go into the release build from GitHub secrets (see
+`.github/workflows/release.yml`); they are public by design.
+
+### 8a. Desktop sign-in
+
+The desktop app can't receive a web redirect, so Google and the email link come back through a `keo://` link: Supabase
+redirects the system browser to `keo://auth/callback?code=…`, Windows opens Keo (the installer registers the
+scheme), and the app swaps the code for a session (PKCE, as on the web). The emailed code works as before, without
+leaving the app.
+
+1. **Authentication → URL Configuration**: add `keo://auth/callback` to **Redirect URLs** (in the dev project too, to
+   sign in from `npm run desktop`). Set **Site URL** to `https://zemphis.github.io/Keo/`.
+2. Nothing changes in Google Cloud: Google still redirects to Supabase's own callback URL, and Supabase then sends the
+   browser on to `keo://`. Create a separate **Web application** client for production with the production project's
+   callback URL (`https://<prod-ref>.supabase.co/auth/v1/callback`) and enter it on the production project's Google
+   provider page.
+
+### 8b. Publish the Google consent screen
+
+Until it's published, only test users can sign in. In **Google Auth Platform**:
+
+1. **Branding**: app name `Keo`, logo (`src-tauri/icons/128x128.png`), home page `https://zemphis.github.io/Keo/`,
+   privacy policy `https://zemphis.github.io/Keo/privacy/`, terms `https://zemphis.github.io/Keo/terms/`, and add
+   `zemphis.github.io` under **Authorized domains**. The pages come from `site/` (the Pages workflow deploys them).
+2. **Audience → Publish app**. Keo only asks for the basic `openid`, email and profile scopes, so Google doesn't
+   require a verification review; the consent screen shows "Keo" once branding is approved.
+
 ## Troubleshooting
 
 | Symptom                                                      | Likely cause                                                                                       |
@@ -168,6 +198,8 @@ one.
 | Back on Keo with "redirect_to is not allowed" or on Home     | The redirect URL isn't in **Authentication → URL Configuration**.                                  |
 | Google says `redirect_uri_mismatch`                          | The Google client's redirect URI must be the Supabase callback URL, not a localhost URL.           |
 | Google says "access blocked: app not verified" / not tester  | Add your account under **Audience → Test users**.                                                  |
+| Desktop: browser says it can't open the `keo://` link        | Keo isn't installed, or was moved. Run it once (it re-registers the link) and try again.           |
+| Desktop: Supabase lands on the Site URL instead of Keo       | `keo://auth/callback` is missing from **Redirect URLs** (§8a).                                     |
 | Magic link opens Keo but says the link expired or is invalid | Opened in a different browser than the one that asked for it. Use the code from the email instead. |
 | No email arrives                                             | Built-in email only sends to your Supabase org's members, a few per hour. Check spam or wait.      |
 | `npm run test:rls` says "skipped"                            | `.env.local` or `.env.test.local` is missing a value.                                              |

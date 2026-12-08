@@ -1,3 +1,5 @@
+import { DESKTOP_CALLBACK_URL } from '../desktop/authLink';
+import { isDesktop } from '../desktop/platform';
 import { getSupabase } from '../lib/supabase';
 
 /** Where OAuth and magic links send the browser back to. Must be in Supabase's redirect allow-list. */
@@ -36,20 +38,29 @@ export function takeNext(): string {
   }
 }
 
+/** In the desktop app, the system browser hands sign-in back through a keo:// link (src/desktop/authLink.ts). */
 function callbackUrl() {
-  return `${window.location.origin}${CALLBACK_PATH}`;
+  return isDesktop ? DESKTOP_CALLBACK_URL : `${window.location.origin}${CALLBACK_PATH}`;
 }
 
-/** Leaves the page for Google's consent screen; the browser comes back to /auth/callback. */
-export async function signInWithGoogle(next: string) {
+/**
+ * Sends the learner to Google's consent screen. In a browser the page leaves and comes back to /auth/callback
+ * ('redirected'); in the desktop app Google opens in the system browser and Keo stays open until the keo:// link
+ * returns ('browser').
+ */
+export async function signInWithGoogle(next: string): Promise<'redirected' | 'browser'> {
   rememberNext(next);
-  const { error } = await (
+  const { data, error } = await (
     await requireClient()
   ).auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: callbackUrl() },
+    options: { redirectTo: callbackUrl(), skipBrowserRedirect: isDesktop },
   });
   if (error) throw error;
+  if (!isDesktop) return 'redirected';
+  const { openInBrowser } = await import('../desktop/signIn');
+  await openInBrowser(data.url);
+  return 'browser';
 }
 
 /**
