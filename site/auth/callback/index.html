@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <!-- The one-time sign-in code is in this page's address: never send it anywhere else as a referrer. -->
+    <meta name="referrer" content="no-referrer" />
+    <title>Signing in · Keo</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="stylesheet" href="../../site.css" />
+    <!--
+      Where Supabase sends the browser after Google (or an email link) when the sign-in started in the desktop app.
+      It passes the result to the app through keo://auth/callback, where the app finishes signing in (PKCE: the code
+      is useless without the verifier the app kept), and tells the learner they can close the tab. Browsers only let
+      a script close a tab a script opened, so closing is attempted but can't be relied on.
+    -->
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../../favicon.svg" alt="" />
+        <a href="../../">Keo</a>
+      </header>
+      <h1 id="title">Returning to Keo…</h1>
+      <p id="message">If your browser asks, allow it to open Keo.</p>
+      <p><a id="open" href="keo://auth/callback">Open Keo</a></p>
+    </main>
+    <script>
+      // Only the query and fragment are forwarded, always to the same fixed keo:// address.
+      const target = 'keo://auth/callback' + location.search + location.hash;
+      const params = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const failed = params.has('error') || hash.has('error');
+      document.getElementById('open').href = target;
+      if (failed) {
+        document.getElementById('title').textContent = "Sign-in didn't finish";
+        document.getElementById('message').textContent = 'Keo will show what went wrong. You can close this tab.';
+      }
+      location.href = target;
+      setTimeout(() => {
+        if (!failed) {
+          document.getElementById('title').textContent = "You're signed in";
+          document.getElementById('message').textContent =
+            'Head back to Keo. You can close this tab. If Keo didn’t open, use the button below.';
+        }
+        // Drop the code from the address bar and history, then try to close (works only where the browser allows).
+        history.replaceState(null, '', location.pathname);
+        window.close();
+      }, 1500);
+    </script>
+  </body>
+</html>

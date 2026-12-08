@@ -7,3 +7,5 @@ supabase/.temp
 content/ids.lock.json
 src-tauri/target
 src-tauri/gen
+# Search Console ownership file: must stay exactly as Google issued it.
+site/google*.html

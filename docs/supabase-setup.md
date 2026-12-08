@@ -170,12 +170,14 @@ these differences. Its URL and anon key go into the release build from GitHub se
 ### 8a. Desktop sign-in
 
 The desktop app can't receive a web redirect, so Google and the email link come back through a `keo://` link: Supabase
-redirects the system browser to `keo://auth/callback?code=…`, Windows opens Keo (the installer registers the
-scheme), and the app swaps the code for a session (PKCE, as on the web). The emailed code works as before, without
+redirects the system browser to `https://zemphis.github.io/Keo/auth/callback/` (from `site/auth/callback/`), which
+opens `keo://auth/callback?code=…` and tells you the tab can be closed. Windows opens Keo (the installer registers
+the scheme), and the app swaps the code for a session (PKCE, as on the web). The emailed code works as before, without
 leaving the app.
 
-1. **Authentication → URL Configuration**: add `keo://auth/callback` to **Redirect URLs** (in the dev project too, to
-   sign in from `npm run desktop`). Set **Site URL** to `https://zemphis.github.io/Keo/`.
+1. **Authentication → URL Configuration**: add `https://zemphis.github.io/Keo/auth/callback/` to **Redirect URLs**
+   (in the dev project too, to sign in from `npm run desktop`). Keep `keo://auth/callback` for builds from before
+   this page existed (0.1.0). Set **Site URL** to `https://zemphis.github.io/Keo/`.
 2. Nothing changes in Google Cloud: Google still redirects to Supabase's own callback URL, and Supabase then sends the
    browser on to `keo://`. Create a separate **Web application** client for production with the production project's
    callback URL (`https://<prod-ref>.supabase.co/auth/v1/callback`) and enter it on the production project's Google
@@ -234,7 +236,7 @@ The anon key is public by design, so the project's own limits are what stop abus
 | Google says `redirect_uri_mismatch`                          | The Google client's redirect URI must be the Supabase callback URL, not a localhost URL.           |
 | Google says "access blocked: app not verified" / not tester  | Add your account under **Audience → Test users**.                                                  |
 | Desktop: browser says it can't open the `keo://` link        | Keo isn't installed (or the install was moved): reinstall it and try again.                        |
-| Desktop: Supabase lands on the Site URL instead of Keo       | `keo://auth/callback` is missing from **Redirect URLs** (§8a).                                     |
+| Desktop: Supabase lands on the Site URL instead of Keo       | `https://zemphis.github.io/Keo/auth/callback/` is missing from **Redirect URLs** (§8a).            |
 | Magic link opens Keo but says the link expired or is invalid | Opened in a different browser than the one that asked for it. Use the code from the email instead. |
 | No email arrives                                             | Built-in email only sends to your Supabase org's members, a few per hour. Check spam or wait.      |
 | `npm run test:rls` says "skipped"                            | `.env.local` or `.env.test.local` is missing a value.                                              |

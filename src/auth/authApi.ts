@@ -38,7 +38,7 @@ export function takeNext(): string {
   }
 }
 
-/** In the desktop app, the system browser hands sign-in back through a keo:// link (src/desktop/authLink.ts). */
+/** In the desktop app, the system browser hands sign-in back through Keo's site and a keo:// link (src/desktop/authLink.ts). */
 function callbackUrl() {
   return isDesktop ? DESKTOP_CALLBACK_URL : `${window.location.origin}${CALLBACK_PATH}`;
 }
