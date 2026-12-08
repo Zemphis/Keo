@@ -104,6 +104,19 @@ writeFileSync(
   toBytes(await render(dataUrl(SOURCES.dark), { width: 180, square: true, pad: 0.12, background: DARK_BG })),
 );
 
+// Web app icons (manifest.webmanifest): square tiles for the home screen and app list. The maskable one keeps the logo
+// inside the central circle Android may crop the tile to.
+for (const [size, pad, name] of [
+  [192, 0.12, 'icon-192.png'],
+  [512, 0.12, 'icon-512.png'],
+  [512, 0.24, 'icon-maskable-512.png'],
+]) {
+  writeFileSync(
+    `public/${name}`,
+    toBytes(await render(dataUrl(SOURCES.dark), { width: size, square: true, pad, background: DARK_BG })),
+  );
+}
+
 // Desktop app icon source (rounded tile, transparent corners). `npx tauri icon src-tauri/app-icon.png` turns it into
 // the .ico/.png sizes in src-tauri/icons.
 mkdirSync('src-tauri', { recursive: true });
@@ -116,5 +129,5 @@ writeFileSync(
 
 await browser.close();
 console.log(
-  'build-brand: wrote public/brand/logo-{dark,light}.png, favicon.svg, favicon-32.png, apple-touch-icon.png, src-tauri/app-icon.png',
+  'build-brand: wrote public/brand/logo-{dark,light}.png, favicon.svg, favicon-32.png, apple-touch-icon.png, icon-*.png, src-tauri/app-icon.png',
 );
