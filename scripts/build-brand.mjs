@@ -19,9 +19,9 @@ const page = await browser.newPage();
  * Runs in the page: crops `src` to its visible pixels (plus padding) and draws it
  * centred on a canvas of the given size. Returns a PNG data URL.
  */
-async function render(src, { width, height, square = false, pad = 0.04, background = null }) {
+async function render(src, { width, height, square = false, pad = 0.04, background = null, radius = 0 }) {
   return page.evaluate(
-    async ({ src, width, height, square, pad, background }) => {
+    async ({ src, width, height, square, pad, background, radius }) => {
       const img = new Image();
       img.src = src;
       await img.decode();
@@ -48,7 +48,9 @@ async function render(src, { width, height, square = false, pad = 0.04, backgrou
       const ctx = canvas.getContext('2d');
       if (background) {
         ctx.fillStyle = background;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.roundRect(0, 0, canvas.width, canvas.height, radius * canvas.width);
+        ctx.fill();
       }
       ctx.imageSmoothingQuality = 'high';
       const scale = Math.min((canvas.width * (1 - 2 * pad)) / cw, (canvas.height * (1 - 2 * pad)) / ch);
@@ -62,7 +64,7 @@ async function render(src, { width, height, square = false, pad = 0.04, backgrou
         r.readAsDataURL(blob);
       });
     },
-    { src, width, height, square, pad, background },
+    { src, width, height, square, pad, background, radius },
   );
 }
 
@@ -102,5 +104,17 @@ writeFileSync(
   toBytes(await render(dataUrl(SOURCES.dark), { width: 180, square: true, pad: 0.12, background: DARK_BG })),
 );
 
+// Desktop app icon source (rounded tile, transparent corners). `npx tauri icon src-tauri/app-icon.png` turns it into
+// the .ico/.png sizes in src-tauri/icons.
+mkdirSync('src-tauri', { recursive: true });
+writeFileSync(
+  'src-tauri/app-icon.png',
+  toBytes(
+    await render(dataUrl(SOURCES.dark), { width: 1024, square: true, pad: 0.1, background: DARK_BG, radius: 0.18 }),
+  ),
+);
+
 await browser.close();
-console.log('build-brand: wrote public/brand/logo-{dark,light}.png, favicon.svg, favicon-32.png, apple-touch-icon.png');
+console.log(
+  'build-brand: wrote public/brand/logo-{dark,light}.png, favicon.svg, favicon-32.png, apple-touch-icon.png, src-tauri/app-icon.png',
+);

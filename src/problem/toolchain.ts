@@ -2,6 +2,7 @@
 // C++ toolchain (~39 MB compressed) and Pyodide for Python (~13 MB), both cached after the first time. Nothing
 // downloads until a coding step in that language is first opened.
 import { useSyncExternalStore } from 'react';
+import { offlineSupported } from '../app/offline';
 import type { Language } from '../content/language';
 import { sharedCppRunner } from '../runner/cpp/cppRunner';
 import { sharedPythonRunner } from '../runner/python/pythonRunner';
@@ -42,7 +43,7 @@ const SW_WAIT_MS = 3000;
  * download started before it does isn't cached. Wait for it briefly. Later visits are controlled from the start.
  */
 async function serviceWorkerInControl(): Promise<void> {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || navigator.serviceWorker.controller) return;
+  if (!offlineSupported || navigator.serviceWorker.controller) return;
   await new Promise<void>((resolve) => {
     const done = () => {
       clearTimeout(timer);

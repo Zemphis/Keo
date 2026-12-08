@@ -5,6 +5,7 @@ import { useToast } from '../components/Toast/toast';
 import { LANGUAGE_LABEL, LANGUAGES, type Language } from '../content/language';
 import { formatMb, RUNTIME_NAME } from '../problem/toolchain';
 import styles from '../routes/Page.module.css';
+import { isDesktop } from '../desktop/platform';
 import { downloadRuntime, offlineStatus, offlineSupported, type OfflineStatus } from './offline';
 
 export function OfflineSettings() {
@@ -23,6 +24,19 @@ export function OfflineSettings() {
     return () => navigator.serviceWorker.removeEventListener('controllerchange', refresh);
   }, [refresh]);
 
+  if (isDesktop) {
+    return (
+      <div className={styles.settingRow} data-testid="offline-app">
+        <div className={styles.settingText}>
+          <strong>Offline use</strong>
+          <span className={styles.settingHint}>
+            Included in the app: every lesson, and the C++ and Python runtimes, work without a connection. Progress
+            syncs when you reconnect.
+          </span>
+        </div>
+      </div>
+    );
+  }
   if (!offlineSupported) {
     return (
       <div className={styles.settingRow}>

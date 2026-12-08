@@ -2,10 +2,14 @@
 // learner when an update is ready, and Settings → Offline (what's stored on this device, downloading the runtimes).
 import { useSyncExternalStore } from 'react';
 import type { Language } from '../content/language';
+import { isDesktop } from '../desktop/platform';
 
-/** The service worker only runs in production builds: the dev server serves files under unversioned URLs. */
+/**
+ * The service worker only runs in production builds: the dev server serves files under unversioned URLs. The desktop
+ * app doesn't need it: the app, lessons and runtimes are inside the installed program.
+ */
 export const offlineSupported =
-  import.meta.env.PROD && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+  import.meta.env.PROD && !isDesktop && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
 
 /** The cache public/sw.js keeps the runtimes in. */
 const TOOLCHAIN_CACHE = 'keo-toolchain-v1';

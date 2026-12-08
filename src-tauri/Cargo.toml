@@ -1,0 +1,34 @@
+[package]
+name = "keo"
+version = "0.1.0"
+description = "Keo: software-engineering interview prep with lessons, spaced repetition and coding problems"
+authors = ["Zemphis"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Zemphis/Keo"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+# The _lib suffix keeps the library's name apart from the binary's (a Cargo limitation on Windows).
+name = "keo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-window-state = "2"
+serde_json = "1"
+
+[target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+# Smaller installer; the app's own Rust is tiny, so build time is unaffected.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -592,6 +592,21 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
     - Ship the C++ toolchain, the precompiled header, Pyodide and all lesson content inside the installer: no first-run download, fully offline after install (~150 MB installer, mostly runtimes).
     - Progress stays in the app's local database (IndexedDB in WebView2) and syncs to Supabase as today.
     - Desktop basics: remembered window size and position, a single running instance, a minimal app menu, and external links (Ko-fi, docs) opening in the system browser.
+    - **Done (2026-12-08).** `src-tauri/` wraps `dist/` in a Tauri 2 window (identifier `dev.zemphis.keo`, version
+      from `package.json`, now 0.1.0). Everything in `dist/`, including the C++ toolchain, the precompiled header,
+      Pyodide and every lesson, is compiled into `keo.exe`: the NSIS installer is **40 MB** (brotli shrinks the
+      runtimes far more than expected), and nothing is downloaded on first run. The page detects the shell at
+      runtime (`src/desktop/platform.ts`), so one build serves both: in the app the service worker is skipped,
+      Settings → Offline says everything is included, and every off-site link (Ko-fi, lesson links) opens in the
+      system browser. Window size, position and maximized state are restored (window-state plugin); a second launch
+      focuses the running window (single-instance plugin); the menu has File (Settings, Exit), View (Reload) and Help
+      (keyboard shortcuts, GitHub, report a problem, Ko-fi, About). A strict CSP allows only the app itself, WASM and
+      Supabase. The app icon is the logo on a rounded dark tile (`npm run build:brand`, then `npx tauri icon`).
+    - Checked in the release build by driving WebView2 over its debugging port: no console errors; a C++ problem
+      compiles (1.65 s) and runs, 5.2 s for the first run including loading the toolchain; Python warms up in 2.8 s
+      and runs; one instance; window state saved on close. Commands: `npm run desktop` (dev, hot reload) and
+      `npm run desktop:build` (installer in `src-tauri/target/release/bundle/nsis/`). Building needs Rust and the
+      VS C++ Build Tools.
 44. **Desktop sign-in.** Google sign-in opens the system browser and returns through a `keo://auth/callback` deep link (Tauri deep-link plugin, PKCE as now). Email sign-in uses the one-time code, which already works without leaving the app. Publish the Google OAuth consent screen, add the privacy policy and terms pages Google requires, and register the deep-link redirect in Supabase and Google.
 45. **Installer, releases and updates.** GitHub Actions builds the Windows installer on each version tag and attaches it to a GitHub Release. The Tauri updater checks those releases and installs signed updates. Without a code-signing certificate, Windows SmartScreen shows an "unknown publisher" warning on first install; buy one if that proves to put people off. macOS and Linux builds come later.
     - **Accounts work out of the box:** the release build bakes in the project URL and anon key (public by design; row-level security keeps each user's data private), passed to the build job from GitHub repository secrets as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Users never set up keys. The `service_role` key never goes into the app or the release job.

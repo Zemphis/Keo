@@ -5,3 +5,5 @@ package-lock.json
 supabase/.temp
 # Written by scripts/content/build.ts in its own JSON layout.
 content/ids.lock.json
+src-tauri/target
+src-tauri/gen

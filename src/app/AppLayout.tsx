@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { AccountButton } from '../auth/AccountButton';
 import { IconButton } from '../components/Button/Button';
@@ -8,6 +8,7 @@ import { Sidebar } from '../components/Sidebar/Sidebar';
 import { StatusBar } from '../components/StatusBar/StatusBar';
 import { useToast } from '../components/Toast/toast';
 import { ContentBoundary } from '../content/ContentBoundary';
+import { isDesktop } from '../desktop/platform';
 import { useLayout } from './layout';
 import { LayoutProvider } from './LayoutProvider';
 import { useUpdateReady } from './offline';
@@ -124,6 +125,9 @@ function UpdatePrompt() {
   return null;
 }
 
+/** Menu items from the desktop app's window (desktop only, so browsers never load it). */
+const DesktopBridge = isDesktop ? lazy(() => import('../desktop/DesktopBridge')) : null;
+
 /** Obsidian-style shell: sidebar | main view | optional right panel, with a status bar along the bottom. */
 export function AppLayout() {
   const [rightTarget, setRightTarget] = useState<HTMLElement | null>(null);
@@ -132,6 +136,11 @@ export function AppLayout() {
       <Shell setRightTarget={setRightTarget} />
       <UpdatePrompt />
       <KeyboardShortcuts />
+      {DesktopBridge && (
+        <Suspense fallback={null}>
+          <DesktopBridge />
+        </Suspense>
+      )}
     </LayoutProvider>
   );
 }
