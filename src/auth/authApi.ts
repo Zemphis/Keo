@@ -68,13 +68,14 @@ export async function signInWithGoogle(next: string): Promise<'redirected' | 'br
  * docs/supabase-setup.md for the template). The link only works in this browser (PKCE); the code
  * works anywhere.
  */
-export async function sendMagicLink(email: string, next: string) {
+export async function sendMagicLink(email: string, next: string, captchaToken?: string) {
   rememberNext(next);
   const { error } = await (
     await requireClient()
   ).auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: callbackUrl(), shouldCreateUser: true },
+    // captchaToken: the Turnstile check (src/auth/captchaFrame.ts), required when the project has CAPTCHA turned on.
+    options: { emailRedirectTo: callbackUrl(), shouldCreateUser: true, captchaToken },
   });
   if (error) throw error;
 }

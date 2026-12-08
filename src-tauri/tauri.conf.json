@@ -31,7 +31,7 @@
         "font-src": "'self' data:",
         "img-src": "'self' data: blob: https:",
         "connect-src": "'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co",
-        "frame-src": "'none'",
+        "frame-src": "https://zemphis.github.io",
         "object-src": "'none'",
         "base-uri": "'self'",
         "form-action": "'self'"
@@ -44,7 +44,7 @@
         "font-src": "'self' data:",
         "img-src": "'self' data: blob: https:",
         "connect-src": "'self' ipc: http://ipc.localhost ws://localhost:5173 https://*.supabase.co wss://*.supabase.co http://127.0.0.1:* ws://127.0.0.1:*",
-        "frame-src": "'none'",
+        "frame-src": "https://zemphis.github.io",
         "object-src": "'none'",
         "base-uri": "'self'"
       }

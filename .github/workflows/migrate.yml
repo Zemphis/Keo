@@ -1,0 +1,52 @@
+name: Migrate production database
+
+# Applies supabase/migrations to the production project once they're on main and the database tests pass.
+# Runs in the `production` environment: add a required reviewer there (Settings → Environments) to approve each run.
+#
+# Secrets (in the `production` environment):
+#   SUPABASE_ACCESS_TOKEN   a personal access token (supabase.com/dashboard/account/tokens)
+#   SUPABASE_PROJECT_REF    the production project's ref (the <ref> in https://<ref>.supabase.co)
+#   SUPABASE_DB_PASSWORD    the production database password
+# The service_role key is not needed and must never be added here.
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Every migration in an in-process Postgres: row-level security, sync rules and the schema audit.
+      - run: npx vitest run supabase/tests
+
+  migrate:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+      - name: Migrations to apply
+        run: npx supabase db push --remote --dry-run
+      - run: npx supabase db push --remote

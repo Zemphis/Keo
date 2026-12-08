@@ -638,6 +638,20 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       0.1.1 with the 15 XP still there. Then uninstalled. **By hand:** add the `TAURI_SIGNING_PRIVATE_KEY`,
       `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `VITE_*` secrets, back the key up, and run the first tagged release.
 46. Supabase hardening: review row-level security on every table, set auth rate limits (and optionally a sign-up CAPTCHA, since the anon key is public), and turn on backups if the plan allows. Watch free-tier usage. Apply database migrations to prod from CI.
+    - **Done (2026-12-08), code side.** RLS review: every table has row-level security with own-row policies,
+      `review_log` is append-only, `daily_stats_deltas` is reachable only through `apply_daily_deltas()`, anon has
+      no grants, and the security definer functions pin an empty `search_path`. A new migration caps
+      `profiles.settings` at 16 kB and revokes the sync trigger function's default PUBLIC execute.
+      `supabase/tests/audit.pglite.test.ts` now checks all of this for every future migration. Email sign-in has a
+      Cloudflare Turnstile check (`src/auth/Captcha.tsx`): the widget runs on the Pages site (`site/captcha/`) in a
+      frame, since the desktop page can't be a Turnstile hostname, and posts its one-time token back (origin-checked
+      both ways). It's on only in builds with `VITE_TURNSTILE_SITE_KEY`. Checked with Cloudflare's test key in the
+      browser: the token arrives and the send button enables. `.github/workflows/migrate.yml` tests and then pushes
+      migrations to production from `main` (a `production` environment with a reviewer). `supabase/queries/usage.sql`
+      watches free-tier usage.
+    - **By hand** (docs/supabase-setup.md §8c): custom SMTP, the rate limits, the Turnstile widget and secrets
+      (switch CAPTCHA on only after a release with the site key), the `production` environment's secrets, and Pro
+      for backups once people rely on sync. The free plan has no backups.
 47. Add privacy-friendly analytics, or none.
 48. Open-source repo with a README (download link, screenshots), CONTRIBUTING guide and a content style guide.
 49. Launch: demo GIFs on the README and GitHub Release, and posts on Show HN, r/cscareerquestions and dev communities.

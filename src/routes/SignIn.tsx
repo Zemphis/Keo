@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { safeNext, sendMagicLink, signInWithGoogle, verifyEmailCode } from '../auth/authApi';
 import { useAuth } from '../auth/auth';
+import { Captcha } from '../auth/Captcha';
+import { captchaEnabled } from '../auth/captchaFrame';
 import { isDesktop } from '../desktop/platform';
 import { Button } from '../components/Button/Button';
 import { Logo } from '../components/Logo/Logo';
@@ -43,6 +45,10 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   /** Desktop app: Google is open in the system browser. */
   const [inBrowser, setInBrowser] = useState(false);
+  /** Turnstile's one-time token for the next code request; the frame is remounted (key) for a fresh one. */
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const onCaptchaError = useCallback((m: string) => setError(m), []);
 
   if (state.status === 'signed_in') return <Navigate to={next} replace />;
 
@@ -66,12 +72,17 @@ export default function SignIn() {
     setError(null);
     setBusy('email');
     try {
-      await sendMagicLink(email.trim(), next);
+      await sendMagicLink(email.trim(), next, captchaToken ?? undefined);
       setSentTo(email.trim());
     } catch (err) {
       setError(message(err));
     } finally {
       setBusy(null);
+      // A token works once: get a new one for a retry or "Use a different email".
+      if (captchaEnabled) {
+        setCaptchaToken(null);
+        setCaptchaKey((k) => k + 1);
+      }
     }
   };
 
@@ -184,8 +195,20 @@ export default function SignIn() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={!configured}
               />
-              <Button type="submit" variant="primary" className={styles.full} disabled={!configured || busy !== null}>
-                {busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
+              {captchaEnabled && configured && (
+                <Captcha key={captchaKey} onToken={setCaptchaToken} onError={onCaptchaError} />
+              )}
+              <Button
+                type="submit"
+                variant="primary"
+                className={styles.full}
+                disabled={!configured || busy !== null || (captchaEnabled && !captchaToken)}
+              >
+                {busy === 'email'
+                  ? 'Sending…'
+                  : captchaEnabled && !captchaToken
+                    ? 'Checking you’re not a bot…'
+                    : 'Email me a sign-in link'}
               </Button>
             </form>
           </>

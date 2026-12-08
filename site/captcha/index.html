@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Sign-in check · Keo</title>
+    <!--
+      Keo's email sign-in embeds this page in a frame. Cloudflare Turnstile only runs on the web domains its site key
+      lists, and the desktop app's page isn't one (it's served from tauri.localhost), so the check runs here and its
+      one-time token is handed to the app with postMessage. Supabase verifies the token when the code is requested.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+      #widget {
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="widget"></div>
+    <script>
+      // Only Keo's own pages may receive the token.
+      const ALLOWED = [
+        'http://tauri.localhost',
+        'https://tauri.localhost',
+        'http://localhost:5173',
+        'http://localhost:4173',
+      ];
+      const params = new URLSearchParams(location.search);
+      const origin = params.get('origin');
+      const sitekey = params.get('sitekey');
+      const theme = params.get('theme') === 'light' ? 'light' : 'dark';
+      const send = (msg) => {
+        if (origin && ALLOWED.includes(origin) && window.parent !== window) {
+          window.parent.postMessage({ source: 'keo-captcha', ...msg }, origin);
+        }
+      };
+      new ResizeObserver(() => send({ type: 'size', height: document.body.scrollHeight })).observe(document.body);
+
+      window.onTurnstileLoad = () => {
+        if (!sitekey) return send({ type: 'error', code: 'missing-sitekey' });
+        window.turnstile.render('#widget', {
+          sitekey,
+          theme,
+          appearance: 'interaction-only',
+          callback: (token) => send({ type: 'token', token }),
+          'expired-callback': () => send({ type: 'expired' }),
+          'error-callback': (code) => send({ type: 'error', code: String(code) }),
+        });
+      };
+    </script>
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit"
+      async
+      defer
+    ></script>
+  </body>
+</html>

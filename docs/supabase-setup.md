@@ -191,6 +191,41 @@ Until it's published, only test users can sign in. In **Google Auth Platform**:
 2. **Audience → Publish app**. Keo only asks for the basic `openid`, email and profile scopes, so Google doesn't
    require a verification review; the consent screen shows "Keo" once branding is approved.
 
+### 8c. Hardening (before launch)
+
+The anon key is public by design, so the project's own limits are what stop abuse.
+
+1. **Email sending.** The built-in sender only mails your organization's members, a few per hour. Set up custom SMTP
+   (**Authentication → Emails → SMTP Settings**; Resend, Postmark or Amazon SES all have free tiers) so anyone can
+   get a code, using the same Magic Link template as §4.
+2. **Rate limits** (**Authentication → Rate Limits**), per IP address unless noted:
+
+   | Limit                                 | Value                                 |
+   | ------------------------------------- | ------------------------------------- |
+   | Emails sent (whole project, per hour) | 60 (raise it if real sign-ups hit it) |
+   | Sign-ups and sign-ins (per 5 minutes) | 20                                    |
+   | Token verifications (per 5 minutes)   | 20 (an emailed code is 6–10 digits)   |
+   | Token refreshes (per 5 minutes)       | 150 (default)                         |
+
+3. **CAPTCHA (Cloudflare Turnstile).** In the Cloudflare dashboard, **Turnstile → Add widget**: hostname
+   `zemphis.github.io`, mode **Managed**. Put the **secret key** in Supabase (**Authentication → Attack Protection →
+   Enable Captcha protection**, provider Turnstile) and the **site key** in the `VITE_TURNSTILE_SITE_KEY` repository
+   secret, then release a build: from then on, requesting an email code needs a token. Google sign-in isn't affected.
+   The widget runs on `https://zemphis.github.io/Keo/captcha/` (from `site/captcha/`) in a frame, because the desktop
+   app's own page can't be a Turnstile hostname. Turn CAPTCHA on only once a release with the site key is out:
+   older builds can't send a token, so their email sign-in would fail (Google still works).
+4. **Database.** Migrations reach production through `.github/workflows/migrate.yml`: on a push to `main` that
+   changes `supabase/migrations/`, it runs the database tests (including `supabase/tests/audit.pglite.test.ts`: RLS
+   on every table, nothing granted to anon, pinned `search_path`) and then `supabase db push`. Create a
+   `production` environment with yourself as required reviewer, and add `SUPABASE_ACCESS_TOKEN`,
+   `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD` to it. Never add the service_role key to GitHub.
+5. **Backups.** The free plan has no automatic backups. Users can export their own progress (Settings → Your data),
+   and every review is in the append-only `review_log`, but upgrade to Pro (daily backups, 7 days kept) once real
+   users depend on sync. Free projects also pause after a week without requests, which steady use prevents.
+6. **Usage.** Check **Reports** weekly at first: database size (free limit 500 MB), auth users, emails sent and
+   egress. `supabase/queries/usage.sql` has read-only queries for the database size, the largest tables and the
+   accounts storing the most rows.
+
 ## Troubleshooting
 
 | Symptom                                                      | Likely cause                                                                                       |
