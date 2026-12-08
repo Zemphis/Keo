@@ -7,7 +7,7 @@
     <title>Sign-in check · Keo</title>
     <!--
       Keo's email sign-in embeds this page in a frame. Cloudflare Turnstile only runs on the web domains its site key
-      lists, and the desktop app's page isn't one (it's served from tauri.localhost on Windows, tauri://localhost on macOS), so the check runs here and its
+      lists, and the desktop app's page isn't one (it's served from tauri.localhost), so the check runs here and its
       one-time token is handed to the app with postMessage. Supabase verifies the token when the code is requested.
     -->
     <style>
@@ -30,7 +30,6 @@
       const ALLOWED = [
         'http://tauri.localhost',
         'https://tauri.localhost',
-        'tauri://localhost',
         'http://localhost:5173',
         'http://localhost:4173',
       ];

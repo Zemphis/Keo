@@ -1,9 +1,8 @@
 name: Release
 
-# Builds the Windows installer and the universal macOS .dmg for a version tag (v0.1.0, …) and attaches them to a draft
-# GitHub Release, with the signed update bundles and latest.json that installed copies check for updates. Publish the
-# draft once you've tried the installers: installed apps only see a release once it's published (it becomes
-# /releases/latest). To try a macOS build without a release, run the "macOS test build" workflow instead.
+# Builds the Windows installer for a version tag (v0.1.0, …) and attaches it to a draft GitHub Release, with the
+# signed update bundle and latest.json that installed copies check for updates. Publish the draft once you've tried
+# the installer: installed apps only see a release once it's published (it becomes /releases/latest).
 #
 #   npm version 0.2.0 --no-git-tag-version   # bump package.json (the app's version comes from it)
 #   git commit -am "Release 0.2.0" && git tag v0.2.0 && git push --follow-tags
@@ -28,8 +27,6 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    outputs:
-      release-id: ${{ steps.tauri.outputs.releaseId }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -73,13 +70,9 @@ jobs:
           prerelease: false
           includeUpdaterJson: true
           releaseBody: |
-            **Windows:** download the **x64-setup.exe** file below and run it. It installs for your user only (no administrator rights needed) and updates itself from then on.
+            Download the **x64-setup.exe** file below and run it. It installs for your user only (no administrator rights needed) and updates itself from then on.
 
             Windows may show "Windows protected your PC" the first time, because the installer isn't signed with a paid certificate yet: click **More info → Run anyway**.
-
-            **macOS** (12 Monterey or later, Apple Silicon and Intel): download the **universal.dmg** file below, open it and drag Keo into Applications. It updates itself from then on.
-
-            Keo isn't notarized by Apple yet, so the first time you open it macOS says it can't check the app for malware: click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Keo. (On macOS 12–14 you can instead right-click Keo in Applications and choose **Open**.)
       - name: Add checksums to the release notes
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -91,52 +84,3 @@ jobs:
           $notes = (gh release view $env:GITHUB_REF_NAME --json body --jq .body) -join "`n"
           $body = "$notes`n`n**SHA-256**`n$($lines -join "`n")"
           gh release edit $env:GITHUB_REF_NAME --notes "$body"
-
-  macos:
-    # Runs after the Windows job: it adds its files to the draft release that job created and merges the macOS entries
-    # into latest.json. Two jobs updating latest.json at the same moment could drop one platform's entry.
-    needs: windows
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      # Both architectures, combined into one universal app.
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
-      - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
-      - run: npm ci
-      - uses: actions/cache@v4
-        with:
-          path: public/toolchain
-          key: pch-mac-${{ hashFiles('package-lock.json', 'src/runner/cpp/toolchain.json', 'scripts/build-pch.mjs') }}
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
-        with:
-          # Ad-hoc signed (tauri.macos.conf.json), not notarized: no Apple Developer account yet.
-          args: --target universal-apple-darwin --config src-tauri/tauri.release.conf.json
-          releaseId: ${{ needs.windows.outputs.release-id }}
-          includeUpdaterJson: true
-      - name: Add checksums to the release notes
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Appended under the Windows job's SHA-256 list (this job always runs after it).
-          lines=$(for f in src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg; do
-            printf -- '- `%s`: `%s`\n' "$(basename "$f")" "$(shasum -a 256 "$f" | cut -d' ' -f1)"
-          done)
-          notes=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)
-          gh release edit "$GITHUB_REF_NAME" --notes "$notes
-          $lines"
