@@ -44,8 +44,13 @@ jobs:
         with:
           path: public/toolchain
           key: pch-${{ hashFiles('package-lock.json', 'src/runner/cpp/toolchain.json', 'scripts/build-pch.mjs') }}
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # chromium = Windows WebView2, webkit = macOS WKWebView (playwright.config.ts).
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e -- --project=chromium
+      # One test at a time: several WebKit instances compiling C++ at once can stall a run past its timeout (only under
+      # parallel load; a learner only ever has one window).
+      - run: npm run test:e2e -- --project=webkit --workers=1
+        if: success() || failure()
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
