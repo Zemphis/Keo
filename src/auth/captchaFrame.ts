@@ -1,8 +1,8 @@
 // Bot check for email sign-in (Cloudflare Turnstile, verified by Supabase Auth when it sends the code).
 //
-// Turnstile only runs on web domains listed for its site key, and the desktop app's page (tauri.localhost) can't be
-// one, so the widget runs on Keo's public site (site/captcha/index.html on GitHub Pages) inside a frame and posts its
-// one-time token back. Builds without VITE_TURNSTILE_SITE_KEY (development, the local stack, forks) skip the check;
+// Turnstile only runs on web domains listed for its site key, and the desktop app's page (http://tauri.localhost on
+// Windows, tauri://localhost on macOS) can't be one, so the widget runs on Keo's public site (site/captcha/index.html
+// on GitHub Pages) inside a frame and posts its one-time token back. Builds without VITE_TURNSTILE_SITE_KEY (development, the local stack, forks) skip the check;
 // the Supabase project decides whether a token is required.
 
 const siteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) || '';
