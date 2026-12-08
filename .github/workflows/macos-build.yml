@@ -1,0 +1,50 @@
+name: macOS test build
+
+# Builds the universal macOS app from any branch, without a release, for trying it on a Mac: run it from the Actions
+# tab (Run workflow), then download the keo-macos artifact from the finished run. The .dmg inside is ad-hoc signed
+# like a release build; open it past Gatekeeper the same way (release notes in release.yml), or clear the download's
+# quarantine flag: xattr -dr com.apple.quarantine /Applications/Keo.app
+#
+# It has the same VITE_ secrets as a release (so sign-in and the bot check work) but no updater signing key, so it
+# makes no update bundle. Trying updates needs two published releases.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: public/toolchain
+          key: pch-mac-${{ hashFiles('package-lock.json', 'src/runner/cpp/toolchain.json', 'scripts/build-pch.mjs') }}
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+        with:
+          args: --target universal-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keo-macos
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          # Already compressed.
+          compression-level: 0
