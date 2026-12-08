@@ -4,15 +4,20 @@ name: Pages
 # and the desktop sign-in return page) at the top, and the web app (the same build the desktop app wraps, installable on
 # phones) under /Keo/app/. One-time setup: Settings → Pages → Source: GitHub Actions.
 #
-# Pages replaces the whole site on every deploy, so each run publishes both. site/ comes from the pushed commit; the
-# app is built from the newest v* tag, so it matches the desktop release and a change to site/ never ships unreleased
-# app code. Run it by hand with app_ref (a branch, tag or commit) to publish something else, e.g. main to try a change.
+# Pages replaces the whole site on every deploy, so each run publishes both. site/ comes from main; the app is built
+# from the newest v* tag, so it matches the desktop release and a change to site/ never ships unreleased app code. Run
+# it by hand with app_ref (a branch, tag or commit) to publish something else, e.g. main to try a change.
+#
+# A release reaches the web app when the Release workflow finishes, not on the tag push: the github-pages environment
+# only accepts deploys from main, and a workflow_run always runs on main.
 
 on:
   push:
     branches: [main]
-    tags: ['v*'] # A release: rebuild the app. (Path filters don't apply to tags.)
     paths: ['site/**', '.github/workflows/pages.yml', 'scripts/web/**']
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
     inputs:
       app_ref:

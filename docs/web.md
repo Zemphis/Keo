@@ -14,7 +14,8 @@ previous one:
   tag**, so it matches the desktop release. A push to `site/` reuses that build (cached per commit) and never ships
   unreleased app code.
 
-It runs on every release tag, on pushes that change `site/`, and by hand (Actions → Pages → Run workflow). By hand,
+It runs when the Release workflow finishes (so a release reaches the web app a little after its installers are
+built), on pushes that change `site/`, and by hand (Actions → Pages → Run workflow). By hand,
 **app_ref** picks what to build the app from instead, e.g. `main` to try a change before releasing it; run it again
 with app_ref empty to go back to the release. Releases from before the web build existed (0.1.1 and older) are
 skipped, so the app first appears with the next release.
