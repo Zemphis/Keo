@@ -11,6 +11,26 @@ const KOFI_URL: &str = "https://ko-fi.com/zemphis";
 /// The page listens for this (src/desktop/bridge.ts) and handles the menu items that act inside the app.
 const MENU_EVENT: &str = "keo://menu";
 
+fn about_metadata<R: Runtime>(app: &AppHandle<R>) -> AboutMetadata<'static> {
+    AboutMetadata {
+        name: Some("Keo".into()),
+        version: Some(app.package_info().version.to_string()),
+        comments: Some("Learn, drill, code and review for software-engineering interviews.".into()),
+        website: Some(GITHUB_URL.into()),
+        website_label: Some("Keo on GitHub".into()),
+        license: Some("GPL-3.0-or-later (code), CC BY-SA 4.0 (lessons)".into()),
+        // macOS's About panel shows copyright and credits instead of the fields above.
+        copyright: Some("Code GPL-3.0-or-later, lessons CC BY-SA 4.0".into()),
+        credits: Some(format!(
+            "Learn, drill, code and review for software-engineering interviews.
+{GITHUB_URL}"
+        )),
+        ..Default::default()
+    }
+}
+
+/// Windows and Linux: File, View, Help, with Alt-key mnemonics.
+#[cfg(not(target_os = "macos"))]
 fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let file = SubmenuBuilder::new(app, "&File")
         .text("settings", "&Settings")
@@ -20,15 +40,6 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let view = SubmenuBuilder::new(app, "&View")
         .text("reload", "&Reload")
         .build()?;
-    let about = AboutMetadata {
-        name: Some("Keo".into()),
-        version: Some(app.package_info().version.to_string()),
-        comments: Some("Learn, drill, code and review for software-engineering interviews.".into()),
-        website: Some(GITHUB_URL.into()),
-        website_label: Some("Keo on GitHub".into()),
-        license: Some("GPL-3.0-or-later (code), CC BY-SA 4.0 (lessons)".into()),
-        ..Default::default()
-    };
     let help = SubmenuBuilder::new(app, "&Help")
         .text("shortcuts", "&Keyboard shortcuts")
         .separator()
@@ -37,9 +48,66 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .text("kofi", "Support Keo on K&o-fi")
         .separator()
         .text("updates", "Check for &updates")
-        .about_with_text("&About Keo", Some(about))
+        .about_with_text("&About Keo", Some(about_metadata(app)))
         .build()?;
     MenuBuilder::new(app).items(&[&file, &view, &help]).build()
+}
+
+/// macOS: the app menu (About, Settings, Hide, Quit) plus Edit and Window. Without the Edit menu's items, Cmd+C/V/X/A/Z
+/// do nothing in the page's text fields and code editor.
+#[cfg(target_os = "macos")]
+fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    use tauri::menu::MenuItemBuilder;
+    let settings = MenuItemBuilder::with_id("settings", "Settings…")
+        .accelerator("Cmd+,")
+        .build(app)?;
+    let reload = MenuItemBuilder::with_id("reload", "Reload")
+        .accelerator("Cmd+R")
+        .build(app)?;
+    let keo = SubmenuBuilder::new(app, "Keo")
+        .about(Some(about_metadata(app)))
+        .text("updates", "Check for Updates…")
+        .separator()
+        .item(&settings)
+        .separator()
+        .services()
+        .separator()
+        .hide()
+        .hide_others()
+        .show_all()
+        .separator()
+        .quit()
+        .build()?;
+    let edit = SubmenuBuilder::new(app, "Edit")
+        .undo()
+        .redo()
+        .separator()
+        .cut()
+        .copy()
+        .paste()
+        .select_all()
+        .build()?;
+    let view = SubmenuBuilder::new(app, "View")
+        .item(&reload)
+        .separator()
+        .fullscreen()
+        .build()?;
+    let window = SubmenuBuilder::new(app, "Window")
+        .minimize()
+        .maximize()
+        .separator()
+        .close_window()
+        .build()?;
+    let help = SubmenuBuilder::new(app, "Help")
+        .text("shortcuts", "Keyboard Shortcuts")
+        .separator()
+        .text("github", "Keo on GitHub")
+        .text("issue", "Report a Problem")
+        .text("kofi", "Support Keo on Ko-fi")
+        .build()?;
+    MenuBuilder::new(app)
+        .items(&[&keo, &edit, &view, &window, &help])
+        .build()
 }
 
 fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
