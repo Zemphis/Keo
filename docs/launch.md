@@ -56,7 +56,7 @@ Windows; keep each under ~5 MB so GitHub renders it inline.
 >   reference solution runs against its tests in CI.
 > - No ads, analytics or tracking.
 >
-> Windows only for now (macOS and Linux are next). I'd love feedback on the lessons and the review flow.
+> Windows and macOS for now (Linux is next). I'd love feedback on the lessons and the review flow.
 >
 > Download: https://github.com/Zemphis/Keo/releases/latest — Source: https://github.com/Zemphis/Keo
 
