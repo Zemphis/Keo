@@ -614,7 +614,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       it to the running window through single-instance), and `src/desktop/signIn.ts` swaps the code for a session with
       the PKCE verifier stored when the sign-in started, then goes where the learner was headed. Errors land on the
       callback page. The email link uses the same `keo://` redirect, and the emailed code works as before. The
-      installer registers `keo://`, and the app re-registers it at startup.
+      installer registers `keo://` (development builds register themselves).
     - Checked in the release build: links delivered while Keo runs and as the launch argument (Keo closed) both
       reach the page; a cancelled consent and a code without its verifier show a readable error. The Google round
       trip itself needs `keo://auth/callback` in the project's redirect URLs. **By hand** (docs/supabase-setup.md
@@ -623,6 +623,20 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 45. **Installer, releases and updates.** GitHub Actions builds the Windows installer on each version tag and attaches it to a GitHub Release. The Tauri updater checks those releases and installs signed updates. Without a code-signing certificate, Windows SmartScreen shows an "unknown publisher" warning on first install; buy one if that proves to put people off. macOS and Linux builds come later.
     - **Accounts work out of the box:** the release build bakes in the project URL and anon key (public by design; row-level security keeps each user's data private), passed to the build job from GitHub repository secrets as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Users never set up keys. The `service_role` key never goes into the app or the release job.
     - Builds without the keys (forks, CI test builds) keep running in guest-only mode, as now.
+    - **Done (2026-12-08), code side.** `.github/workflows/release.yml` runs on a `v*` tag (it fails if the tag doesn't
+      match `package.json`): it builds on `windows-latest` with tauri-action, signs an update bundle
+      (`src-tauri/tauri.release.conf.json` turns that on, so local builds need no key), and attaches the installer,
+      its `.sig` and `latest.json` to a **draft** release with the SmartScreen note and each file's SHA-256. The
+      Supabase URL and anon key (and the Turnstile site key) come from repository secrets; without them the build is
+      guest-only. In the app, `src/desktop/updates.ts` checks `releases/latest/download/latest.json` 15 s after
+      start, every 6 hours and from Help → Check for updates, and offers the update in a toast that stays until
+      dismissed. Install runs the NSIS installer in passive mode and Keo restarts on the new version. The signing key
+      pair was generated into `%USERPROFILE%\.tauri` (outside the repo); its public half is in `tauri.conf.json`.
+      `npm version` also syncs `src-tauri/Cargo.toml`. How-to: `docs/desktop.md`.
+    - Checked end to end on this PC: installed a 0.1.0 build pointed at a local update server, earned 15 XP in it,
+      served a signed 0.1.1 with its `latest.json`, and the app offered the update, installed it and restarted as
+      0.1.1 with the 15 XP still there. Then uninstalled. **By hand:** add the `TAURI_SIGNING_PRIVATE_KEY`,
+      `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `VITE_*` secrets, back the key up, and run the first tagged release.
 46. Supabase hardening: review row-level security on every table, set auth rate limits (and optionally a sign-up CAPTCHA, since the anon key is public), and turn on backups if the plan allows. Watch free-tier usage. Apply database migrations to prod from CI.
 47. Add privacy-friendly analytics, or none.
 48. Open-source repo with a README (download link, screenshots), CONTRIBUTING guide and a content style guide.

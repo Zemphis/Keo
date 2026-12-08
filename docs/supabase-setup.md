@@ -198,7 +198,7 @@ Until it's published, only test users can sign in. In **Google Auth Platform**:
 | Back on Keo with "redirect_to is not allowed" or on Home     | The redirect URL isn't in **Authentication → URL Configuration**.                                  |
 | Google says `redirect_uri_mismatch`                          | The Google client's redirect URI must be the Supabase callback URL, not a localhost URL.           |
 | Google says "access blocked: app not verified" / not tester  | Add your account under **Audience → Test users**.                                                  |
-| Desktop: browser says it can't open the `keo://` link        | Keo isn't installed, or was moved. Run it once (it re-registers the link) and try again.           |
+| Desktop: browser says it can't open the `keo://` link        | Keo isn't installed (or the install was moved): reinstall it and try again.                        |
 | Desktop: Supabase lands on the Site URL instead of Keo       | `keo://auth/callback` is missing from **Redirect URLs** (§8a).                                     |
 | Magic link opens Keo but says the link expired or is invalid | Opened in a different browser than the one that asked for it. Use the code from the email instead. |
 | No email arrives                                             | Built-in email only sends to your Supabase org's members, a few per hour. Check spam or wait.      |

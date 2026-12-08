@@ -36,6 +36,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .text("issue", "&Report a problem")
         .text("kofi", "Support Keo on K&o-fi")
         .separator()
+        .text("updates", "Check for &updates")
         .about_with_text("&About Keo", Some(about))
         .build()?;
     MenuBuilder::new(app).items(&[&file, &view, &help]).build()
@@ -57,7 +58,7 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
         "github" => open(GITHUB_URL),
         "issue" => open(ISSUES_URL),
         "kofi" => open(KOFI_URL),
-        // settings, shortcuts: the page navigates or opens its overlay.
+        // settings, shortcuts, updates: the page navigates, opens its overlay or checks for an update.
         other => {
             let _ = app.emit(MENU_EVENT, other);
         }
@@ -90,10 +91,13 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         // keo:// links: sign-in comes back as keo://auth/callback (src/desktop/authLink.ts). The installer registers
-        // the scheme; registering at startup too covers development builds and a moved install.
+        // the scheme (and the uninstaller removes it); development builds register themselves at startup.
         .plugin(tauri_plugin_deep_link::init())
+        // Signed updates from GitHub Releases (latest.json); the page checks and asks (src/desktop/updates.ts).
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
-            #[cfg(any(windows, target_os = "linux"))]
+            #[cfg(all(debug_assertions, any(windows, target_os = "linux")))]
             {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 if let Err(e) = app.deep_link().register_all() {
