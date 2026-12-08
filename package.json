@@ -9,6 +9,7 @@
     "build:pch": "node scripts/build-pch.mjs",
     "build:pyodide": "node scripts/build-pyodide.mjs",
     "build:brand": "node scripts/build-brand.mjs",
+    "build:web": "npm run build -- --base=/Keo/app/",
     "preview": "vite preview",
     "tauri": "tauri",
     "desktop": "tauri dev",

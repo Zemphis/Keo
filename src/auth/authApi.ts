@@ -40,7 +40,9 @@ export function takeNext(): string {
 
 /** In the desktop app, the system browser hands sign-in back through Keo's site and a keo:// link (src/desktop/authLink.ts). */
 function callbackUrl() {
-  return isDesktop ? DESKTOP_CALLBACK_URL : `${window.location.origin}${CALLBACK_PATH}`;
+  if (isDesktop) return DESKTOP_CALLBACK_URL;
+  // Router paths leave out the base (/Keo/app/ on GitHub Pages); the redirect needs the full address.
+  return `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${CALLBACK_PATH}`;
 }
 
 /**
