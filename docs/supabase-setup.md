@@ -83,7 +83,7 @@ The email provider is on by default. Two changes make it work well:
 2. Open **Google Auth Platform** (formerly "OAuth consent screen"):
    - **Branding**: app name `Keo`, your support email, developer contact email.
    - **Audience**: user type **External**. Leave the publishing status as **Testing** for now, and add your own
-     Google account under **Test users** (only test users can sign in until the app is published, §8b).
+     Google account under **Test users** (only test users can sign in until the app is published, §8c).
    - **Data access**: the default `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile` scopes are all
      Keo needs. Don't add sensitive scopes.
 3. **Clients → Create client**:
@@ -183,7 +183,14 @@ leaving the app.
    callback URL (`https://<prod-ref>.supabase.co/auth/v1/callback`) and enter it on the production project's Google
    provider page.
 
-### 8b. Publish the Google consent screen
+### 8b. Web app sign-in
+
+The web app on GitHub Pages (`https://zemphis.github.io/Keo/app/`, docs/web.md) signs in like any web build and comes
+back to `/Keo/app/auth/callback`. **Authentication → URL Configuration**: add
+`https://zemphis.github.io/Keo/app/auth/callback` to **Redirect URLs** on the production project. The email bot check
+already works there: the Turnstile site key lists `zemphis.github.io` for the captcha page.
+
+### 8c. Publish the Google consent screen
 
 Until it's published, only test users can sign in. In **Google Auth Platform**:
 
@@ -193,7 +200,7 @@ Until it's published, only test users can sign in. In **Google Auth Platform**:
 2. **Audience → Publish app**. Keo only asks for the basic `openid`, email and profile scopes, so Google doesn't
    require a verification review; the consent screen shows "Keo" once branding is approved.
 
-### 8c. Hardening (before launch)
+### 8d. Hardening (before launch)
 
 The anon key is public by design, so the project's own limits are what stop abuse.
 

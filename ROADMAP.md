@@ -658,7 +658,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       browser: the token arrives and the send button enables. `.github/workflows/migrate.yml` tests and then pushes
       migrations to production from `main` (a `production` environment with a reviewer). `supabase/queries/usage.sql`
       watches free-tier usage.
-    - **By hand** (docs/supabase-setup.md §8c): custom SMTP, the rate limits, the Turnstile widget and secrets
+    - **By hand** (docs/supabase-setup.md §8d): custom SMTP, the rate limits, the Turnstile widget and secrets
       (switch CAPTCHA on only after a release with the site key), the `production` environment's secrets, and Pro
       for backups once people rely on sync. The free plan has no backups.
 47. Add privacy-friendly analytics, or none.
@@ -688,7 +688,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 - Optional live AI hints through a Supabase Edge Function, now that there is a backend and logins.
 - Leaderboards and following friends, built on the existing accounts.
 - A Linux build of the desktop app (and notarizing the macOS one with an Apple Developer ID).
-- A hosted web version: shelved for now. The app is still a static build, so it remains possible.
+- ~~A hosted web version~~: done 2026-12-09 as the installable web app on GitHub Pages (docs/web.md). Store apps for iPhone and Android (Tauri mobile) could follow if people use it on phones.
 
 ---
 
