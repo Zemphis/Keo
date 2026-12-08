@@ -1,0 +1,93 @@
+/* Keo's public pages (GitHub Pages): privacy policy, terms, and the desktop sign-in helper. Same palette as the app. */
+:root {
+  color-scheme: dark light;
+  --bg: #1e1e1e;
+  --bg-alt: #262626;
+  --text: #dcddde;
+  --muted: #a3a3a3;
+  --border: #3a3a3a;
+  --accent: #f28c28;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f6f6f6;
+    --text: #222222;
+    --muted: #5c5c5c;
+    --border: #dddddd;
+    --accent: #b15909;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.65 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 16px 80px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+header img {
+  width: 36px;
+  height: 36px;
+}
+header a {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 18px;
+  text-decoration: none;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.25;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 20px;
+  margin: 36px 0 8px;
+}
+a {
+  color: var(--accent);
+}
+.updated {
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+li + li {
+  margin-top: 6px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+footer {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}

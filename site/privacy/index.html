@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy policy · Keo</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../favicon.svg" alt="" />
+        <a href="../">Keo</a>
+      </header>
+
+      <h1>Privacy policy</h1>
+      <p class="updated">Last updated 8 December 2026</p>
+
+      <p>
+        Keo is a free, open-source app for software-engineering interview practice. It is built to collect as little as
+        possible: no ads, no analytics, no tracking. This page explains what the app stores, where, and how to remove
+        it.
+      </p>
+
+      <h2>Without an account</h2>
+      <p>
+        You can use Keo without signing in. Your progress then stays on your computer, in the app's local storage, and
+        is never sent anywhere. Uninstalling Keo, or deleting its data folder, removes it.
+      </p>
+
+      <h2>With an account</h2>
+      <p>
+        Signing in saves your progress to your account so it follows you between devices. Accounts and progress are
+        stored with <a href="https://supabase.com/privacy">Supabase</a>, which hosts Keo's database. Keo stores:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>What</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Your email address, and if you use Google sign-in, your Google name and profile picture</td>
+            <td>To sign you in and show who is signed in</td>
+          </tr>
+          <tr>
+            <td>Your display name, time zone, daily goal and app settings</td>
+            <td>To count streaks and daily goals in your time zone and keep your settings on every device</td>
+          </tr>
+          <tr>
+            <td>
+              Your learning progress: lessons finished, review-card schedules and history, the code you wrote for each
+              problem, and daily totals (XP, reviews, minutes)
+            </td>
+            <td>To sync your progress between devices</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Row-level security in the database means each account can read and change only its own data. Keo does not sell,
+        share or analyse your data, and nobody but you sees your progress.
+      </p>
+
+      <h2>Signing in</h2>
+      <ul>
+        <li>
+          <strong>Google sign-in</strong> sends you to Google to confirm. Keo asks only for your email, name and profile
+          picture. Google's <a href="https://policies.google.com/privacy">privacy policy</a> covers what Google does.
+        </li>
+        <li>
+          <strong>Email sign-in</strong> sends a one-time code to your address. To stop automated sign-ups, this step
+          runs a <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile</a> check, which
+          sees technical details of your browser to tell people from bots.
+        </li>
+      </ul>
+
+      <h2>Updates</h2>
+      <p>
+        The desktop app checks Keo's releases on GitHub for a newer version. That request shows GitHub your IP address
+        and the app version, as any download would; see
+        <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+          >GitHub's privacy statement</a
+        >. Nothing about your progress is included.
+      </p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li><strong>Export</strong>: Settings → Your data exports all your progress to a file at any time.</li>
+        <li>
+          <strong>Delete</strong>: Account → Danger zone permanently deletes your account and all its progress from the
+          database. It can't be undone.
+        </li>
+        <li>
+          <strong>Sign out</strong>: progress on that device stays local until you delete it or uninstall the app.
+        </li>
+      </ul>
+      <p>
+        Supabase keeps database backups for a limited time, after which deleted data is gone from them too. Server logs
+        (for example, sign-in attempts and IP addresses) are kept by Supabase for a short time for security and are not
+        used for anything else.
+      </p>
+
+      <h2>Children</h2>
+      <p>Keo is not meant for children under 13, and accounts are not knowingly created for them.</p>
+
+      <h2>Changes and contact</h2>
+      <p>
+        If this policy changes, the new version is posted here with a new date, and big changes are noted in the release
+        notes. Questions or requests:
+        <a href="https://github.com/Zemphis/Keo/issues">open an issue on GitHub</a>.
+      </p>
+
+      <footer><a href="../terms/">Terms of use</a> · <a href="https://github.com/Zemphis/Keo">Keo on GitHub</a></footer>
+    </main>
+  </body>
+</html>

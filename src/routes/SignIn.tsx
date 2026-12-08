@@ -217,6 +217,10 @@ export default function SignIn() {
         <p className={styles.foot}>
           <Link to={next}>Continue as guest</Link> · progress made as a guest moves to your account when you sign in.
         </p>
+        <p className={styles.foot}>
+          By signing in you agree to the <a href="https://zemphis.github.io/Keo/terms/">terms</a> and{' '}
+          <a href="https://zemphis.github.io/Keo/privacy/">privacy policy</a>.
+        </p>
       </div>
     </div>
   );

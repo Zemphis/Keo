@@ -586,7 +586,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       the hosted project's. Running it here took the CLI's Linux binary in WSL (Docker is only there) and setting the
       hosted PostgREST version pin aside (no image exists for it yet).
 
-### Phase 11 — Desktop app & launch
+### Phase 11 — Desktop app & launch (code done 2026-12-08; setup by hand and the launch remain)
 
 43. **Desktop app with Tauri** (Windows first). Wrap the existing Vite build in a Tauri 2 window, so there is one codebase.
     - Ship the C++ toolchain, the precompiled header, Pyodide and all lesson content inside the installer: no first-run download, fully offline after install (~150 MB installer, mostly runtimes).
@@ -658,7 +658,17 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       the releases' download counts (`gh release view --json assets`), feedback comes through GitHub issues, and
       the privacy policy says so. Revisit only with an opt-in toggle, off by default.
 48. Open-source repo with a README (download link, screenshots), CONTRIBUTING guide and a content style guide.
+    - **Done (2026-12-08), except README and CONTRIBUTING (written by hand).** `docs/content-style.md` is the content
+      style guide for contributors (audience, voice, notes, drills, cards, original problems, inclusive examples, a
+      pre-PR checklist), consistent with the generator's prompt. `site/` is Keo's public site on GitHub Pages
+      (`.github/workflows/pages.yml`): a home page with the download link, the privacy policy and terms Google's
+      consent screen needs, and the Turnstile check page. It uses the app's palette in dark and light and works at
+      phone width. The sign-in page links the terms and privacy policy.
 49. Launch: demo GIFs on the README and GitHub Release, and posts on Show HN, r/cscareerquestions and dev communities.
+    - **Kit ready (2026-12-08); the launch itself is by hand.** `docs/launch.md` has the pre-launch checklist (clean-PC
+      offline test, update test, consent screen, Supabase hardening, Pages), four demo GIFs to record, the
+      SmartScreen note, and drafts for Show HN, r/cscareerquestions and dev communities, plus what to watch in the
+      first week.
 
 ### After launch (backlog)
 
