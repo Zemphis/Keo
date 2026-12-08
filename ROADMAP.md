@@ -620,7 +620,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       trip itself needs `keo://auth/callback` in the project's redirect URLs. **By hand** (docs/supabase-setup.md
       §8): add that redirect, publish the consent screen with the privacy policy and terms pages (step 48's
       `site/`), and set up the production project.
-45. **Installer, releases and updates.** GitHub Actions builds the Windows installer on each version tag and attaches it to a GitHub Release. The Tauri updater checks those releases and installs signed updates. Without a code-signing certificate, Windows SmartScreen shows an "unknown publisher" warning on first install; buy one if that proves to put people off. macOS and Linux builds come later.
+45. **Installer, releases and updates.** GitHub Actions builds the Windows installer on each version tag and attaches it to a GitHub Release. The Tauri updater checks those releases and installs signed updates. Without a code-signing certificate, Windows SmartScreen shows an "unknown publisher" warning on first install; buy one if that proves to put people off. A universal macOS build joined it on 2026-12-09 (see below); Linux comes later.
     - **Accounts work out of the box:** the release build bakes in the project URL and anon key (public by design; row-level security keeps each user's data private), passed to the build job from GitHub repository secrets as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Users never set up keys. The `service_role` key never goes into the app or the release job.
     - Builds without the keys (forks, CI test builds) keep running in guest-only mode, as now.
     - **Done (2026-12-08), code side.** `.github/workflows/release.yml` runs on a `v*` tag (it fails if the tag doesn't
@@ -637,6 +637,15 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       served a signed 0.1.1 with its `latest.json`, and the app offered the update, installed it and restarted as
       0.1.1 with the 15 XP still there. Then uninstalled. **By hand:** add the `TAURI_SIGNING_PRIVATE_KEY`,
       `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `VITE_*` secrets, back the key up, and run the first tagged release.
+    - **macOS (2026-12-09), code side.** One universal `.dmg` (Apple Silicon and Intel, macOS 12+), ad-hoc signed
+      and not notarized (no Apple Developer account yet; the release notes explain Open Anyway).
+      `src-tauri/tauri.macos.conf.json` adds the targets; `release.yml` gains a macOS job that runs after the Windows
+      one and adds the `.dmg`, the signed `.app.tar.gz` and the darwin entries in `latest.json` to the same draft
+      release. `macos-build.yml` builds a test `.dmg` artifact from any branch. The app has a proper macOS menu bar
+      (app menu with Settings Cmd+, and Quit Cmd+Q, plus Edit, so copy and paste work), and the captcha page accepts
+      the macOS origin `tauri://localhost`. **To check on a Mac:** install and open past Gatekeeper, C++ and Python
+      runs, offline, Turnstile email sign-in, Google sign-in through `keo://` (app running and closed), window state,
+      menus, and an update from one published release to the next.
 46. Supabase hardening: review row-level security on every table, set auth rate limits (and optionally a sign-up CAPTCHA, since the anon key is public), and turn on backups if the plan allows. Watch free-tier usage. Apply database migrations to prod from CI.
     - **Done (2026-12-08), code side.** RLS review: every table has row-level security with own-row policies,
       `review_log` is append-only, `daily_stats_deltas` is reachable only through `apply_daily_deltas()`, anon has
@@ -678,7 +687,7 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
 - Obsidian extras: `[[wikilinks]]` and backlinks between concepts, a graph view colored by mastery, a Ctrl+P command palette.
 - Optional live AI hints through a Supabase Edge Function, now that there is a backend and logins.
 - Leaderboards and following friends, built on the existing accounts.
-- macOS and Linux builds of the desktop app.
+- A Linux build of the desktop app (and notarizing the macOS one with an Apple Developer ID).
 - A hosted web version: shelved for now. The app is still a static build, so it remains possible.
 
 ---
