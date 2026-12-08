@@ -653,6 +653,10 @@ along the way: a fast path for `tests.yaml` (30× quicker than the YAML parser) 
       (switch CAPTCHA on only after a release with the site key), the `production` environment's secrets, and Pro
       for backups once people rely on sync. The free plan has no backups.
 47. Add privacy-friendly analytics, or none.
+    - **Decided (2026-12-08): none.** Keo sends no analytics, telemetry or crash reports; the only requests it makes
+      on its own are Supabase sync (signed in) and the update check to GitHub Releases. Adoption is measured from
+      the releases' download counts (`gh release view --json assets`), feedback comes through GitHub issues, and
+      the privacy policy says so. Revisit only with an opt-in toggle, off by default.
 48. Open-source repo with a README (download link, screenshots), CONTRIBUTING guide and a content style guide.
 49. Launch: demo GIFs on the README and GitHub Release, and posts on Show HN, r/cscareerquestions and dev communities.
 
