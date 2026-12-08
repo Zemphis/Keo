@@ -2,16 +2,19 @@
 // Runs one compiled WASI program. This worker is cheap and disposable:
 // the main thread terminates it when the program exceeds its time limit.
 //
-// Output is streamed to the main thread as it is written (the program runs synchronously, so this is the only way
-// to see it), which means a program that is killed for running too long still shows what it printed, e.g. which
-// test the problem harness was on.
+// Output is streamed to the main thread as it is written, in small batches (the program runs synchronously, so this
+// is the only way to see it), which means a program that is killed for running too long still shows what it
+// printed, e.g. which test the problem harness was on.
 import { ConsoleStdout, File, OpenFile, WASI, WASIProcExit } from '@bjorn3/browser_wasi_shim';
+import { createOutputBatcher } from '../outputBatcher';
 import type { ExecMessage } from '../supervise';
 
 export interface ExecRequest {
   wasm: Uint8Array;
   stdin: string;
   outputLimitBytes: number;
+  /** Text that must reach the page as soon as it is written (the harness's per-test marker). */
+  flushMarker?: string;
 }
 
 class OutputLimitExceeded extends Error {}
@@ -19,14 +22,14 @@ class OutputLimitExceeded extends Error {}
 const post = (msg: ExecMessage) => self.postMessage(msg);
 
 self.onmessage = async (event: MessageEvent<ExecRequest>) => {
-  const { wasm, stdin, outputLimitBytes } = event.data;
+  const { wasm, stdin, outputLimitBytes, flushMarker } = event.data;
   const decoder = { stdout: new TextDecoder(), stderr: new TextDecoder() };
+  const out = createOutputBatcher((stream, text) => post({ type: 'output', stream, text }), { flushMarker });
   let written = 0;
   const sink = (stream: 'stdout' | 'stderr') => (bytes: Uint8Array) => {
     written += bytes.length;
     if (written > outputLimitBytes) throw new OutputLimitExceeded();
-    const text = decoder[stream].decode(bytes, { stream: true });
-    if (text) post({ type: 'output', stream, text });
+    out.write(stream, decoder[stream].decode(bytes, { stream: true }));
   };
 
   const wasi = new WASI(
@@ -60,5 +63,6 @@ self.onmessage = async (event: MessageEvent<ExecRequest>) => {
       status = 'runtime_error';
     }
   }
+  out.flush();
   post({ type: 'exit', status, exitCode, trap, runMs: performance.now() - t0 });
 };

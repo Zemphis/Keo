@@ -41,8 +41,8 @@ test('a failed sign-in redirect shows the error', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/signin');
 });
 
-test('sign-in ignores off-site next= targets', async ({ page }) => {
+test('sign-in ignores off-site next= targets', async ({ page, baseURL }) => {
   await page.goto('/signin?next=//evil.example');
   await page.getByRole('link', { name: 'Continue as guest' }).click();
-  await expect(page).toHaveURL(/localhost:4173\/$/);
+  await expect(page).toHaveURL(`${new URL(baseURL!).origin}/`);
 });

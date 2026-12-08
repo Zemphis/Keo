@@ -100,6 +100,7 @@ export class PythonRunner {
       stdin: req.stdin ?? '',
       outputLimitBytes: OUTPUT_LIMIT_BYTES,
       recursionLimit: DEFAULT_RECURSION_LIMIT,
+      flushMarker: req.step?.marker,
     } satisfies PythonRequest);
     const exec = await outcome;
     return {

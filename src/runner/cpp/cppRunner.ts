@@ -92,7 +92,12 @@ export class CppRunner {
     if (compiled.type !== 'compiled') throw new Error(`unexpected compiler reply: ${compiled.type}`);
 
     const exec = await execWithTimeout(
-      { wasm: compiled.wasm, stdin: req.stdin ?? '', outputLimitBytes: OUTPUT_LIMIT_BYTES },
+      {
+        wasm: compiled.wasm,
+        stdin: req.stdin ?? '',
+        outputLimitBytes: OUTPUT_LIMIT_BYTES,
+        flushMarker: req.step?.marker,
+      },
       req.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       req.step,
     );

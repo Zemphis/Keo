@@ -37,13 +37,16 @@ test('go-to shortcuts and the shortcuts overlay', async ({ page }) => {
   await expect(dialog).toBeVisible();
 });
 
-test('the skip link and the curriculum tree', async ({ page }) => {
+test('the skip link and the curriculum tree', async ({ page, browserName }) => {
   await page.goto('/lesson/big-o');
   await expect(page.getByRole('heading', { name: 'Big-O notation', level: 1 })).toBeVisible();
 
-  // The first Tab stop skips to the page.
-  await page.keyboard.press('Tab');
+  // The first Tab stop skips to the page. WebKit, like Safari and the macOS app, Tabs only between form fields by
+  // default (macOS users reach links with Option+Tab or the "Keyboard navigation" setting, which Playwright's WebKit
+  // can't simulate), so there the link is focused directly.
   const skip = page.getByRole('link', { name: 'Skip to content' });
+  if (browserName === 'webkit') await skip.focus();
+  else await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
   await skip.press('Enter');
   await expect(page.locator('main')).toBeFocused();

@@ -77,15 +77,19 @@ test('running, compile errors, submitting and the rewards of a first solve', asy
   await page.goto('/lesson/count-above');
   await expect(page.getByTestId('step-code')).toHaveAttribute('data-state', 'done');
 
-  // The service worker cached the toolchain for the next visit.
+  // The service worker cached the toolchain for the next visit. The biggest files (74 MB, 20 MB) can still be being
+  // written to the cache when the run finishes, so keep checking for a while.
   // (Scripts run in the page are strings: the e2e TypeScript project has no DOM types.)
-  const cached: string[] = await page.evaluate(`(async () => {
-    const keys = await (await caches.open('keo-toolchain-v1')).keys();
-    return keys.map((r) => new URL(r.url).pathname);
-  })()`);
-  expect(cached).toEqual(
-    expect.arrayContaining([expect.stringMatching(/\/assets\/llvm\.core-.*\.wasm$/), '/toolchain/stl.h.pch']),
-  );
+  await expect
+    .poll(
+      () =>
+        page.evaluate(`(async () => {
+          const keys = await (await caches.open('keo-toolchain-v1')).keys();
+          return keys.map((r) => new URL(r.url).pathname);
+        })()`) as Promise<string[]>,
+      { timeout: 60_000 },
+    )
+    .toEqual(expect.arrayContaining([expect.stringMatching(/\/assets\/llvm\.core-.*\.wasm$/), '/toolchain/stl.h.pch']));
 });
 
 test('hints come one at a time, and giving up shows the solution', async ({ page }) => {

@@ -6,11 +6,21 @@
 // Pyodide's files are self-hosted under /pyodide/<version>/ (copied there by scripts/build-pyodide.mjs) and cached
 // by the service worker like the C++ toolchain.
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
+import { createOutputBatcher } from '../outputBatcher';
 import type { ExecMessage } from '../supervise';
 import { INSTALL_PY_SUPPORT } from './support';
 
 export type PythonRequest =
-  { type: 'warmup' } | { type: 'run'; source: string; stdin: string; outputLimitBytes: number; recursionLimit: number };
+  | { type: 'warmup' }
+  | {
+      type: 'run';
+      source: string;
+      stdin: string;
+      outputLimitBytes: number;
+      recursionLimit: number;
+      /** Text that must reach the page as soon as it is written (the harness's per-test marker). */
+      flushMarker?: string;
+    };
 
 export type PythonMessage =
   | { type: 'progress'; doneBytes: number; totalBytes: number }
@@ -83,6 +93,9 @@ self.onmessage = async (event: MessageEvent<PythonRequest>) => {
 
   const { py, run } = loaded;
   const decoder = { stdout: new TextDecoder(), stderr: new TextDecoder() };
+  const out = createOutputBatcher((stream, text) => post({ type: 'output', stream, text }), {
+    flushMarker: req.flushMarker,
+  });
   let written = 0;
   let overLimit = false;
   const sink = (stream: 'stdout' | 'stderr') => ({
@@ -92,8 +105,7 @@ self.onmessage = async (event: MessageEvent<PythonRequest>) => {
         overLimit = true;
         throw new OutputLimitExceeded();
       }
-      const text = decoder[stream].decode(bytes, { stream: true });
-      if (text) post({ type: 'output', stream, text });
+      out.write(stream, decoder[stream].decode(bytes, { stream: true }));
       return bytes.length;
     },
   });
@@ -105,6 +117,7 @@ self.onmessage = async (event: MessageEvent<PythonRequest>) => {
   const [status, text] = result.toJs() as ['ok' | 'compile_error' | 'runtime_error', string];
   result.destroy();
   const runMs = performance.now() - t0;
+  out.flush();
   post({
     type: 'exit',
     status: overLimit ? 'output_limit' : status,
