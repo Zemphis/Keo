@@ -49,4 +49,6 @@ jobs:
       - run: npx supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
       - name: Migrations to apply
         run: npx supabase db push --remote --dry-run
-      - run: npx supabase db push --remote
+      # --yes: CI has no terminal for the CLI's confirmation prompt. The `production` environment's required reviewer is
+      # the confirmation, and the dry run above lists what will be applied.
+      - run: npx supabase db push --remote --yes
