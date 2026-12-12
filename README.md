@@ -8,25 +8,8 @@
 # Keo
 
 Learn coding concepts for technical interviews step by step: short lessons and drills, spaced-repetition review, and
-coding problems you solve in C++ or Python. Keo is becoming a desktop app (Windows first) where everything, including
+coding problems you solve in C++ or Python. Keo is a desktop and web app where everything, including
 running your code, works offline on your own computer.
-
-See [ROADMAP.md](ROADMAP.md) for the plan. Phases 1 and 2 are done: the app shell and Obsidian-style design system,
-plus accounts (Google sign-in and email magic link via Supabase), the progress tables with row-level security, and guest
-mode (progress kept in IndexedDB and moved to the account at sign-in). Phase 3 adds the content pipeline: lessons are
-files in `content/`, drafted with Claude, reviewed at `/dev/review`, and built into static JSON — see
-[docs/content.md](docs/content.md). Phase 4 adds the lesson player: read the note, then work through drills (missed
-ones come back at the end), earn XP, and the lesson's cards join the review queue; each unit has an optional test-out
-quiz. Phase 5 adds spaced-repetition review: an Anki-style queue (FSRS) with basic, cloze, code-recall and
-complexity cards, daily limits in Settings, a card browser at `/cards` and review stats at `/stats`. Phase 6 adds the
-C++ problem workspace at `/lesson/<id>/code`: write the function in the browser, run the examples or submit against
-hidden tests (compiled to WebAssembly in a worker; the ~39 MB toolchain downloads on the first coding step and is
-cached by a service worker), with hint tiers, an editorial after solving or giving up, and solved problems coming
-back in the review queue to re-solve from scratch. Phase 7 adds the daily goal and streak (with earned streak
-freezes), the Today dashboard with per-track mastery, sync between devices (an IndexedDB outbox pushed to Supabase
-and changes pulled on sign-in, focus and reconnect), undo of the last review rating, and an Account page with progress
-export/import and account deletion. The Phase 0 checks and a local-data panel are at `/dev`, and the
-component gallery is at `/dev/ui`.
 
 ## Getting started
 
@@ -36,10 +19,14 @@ Requires Node 22.18+ (it runs the TypeScript scripts directly).
 npm install
 npm run dev        # builds the precompiled C++ header on first run (~30 s), then starts Vite on :5173
 ```
+## Future Steps
+- A design and UI update with a redo of the assets and the logo by an actual designer rather than just me.
+- A proper mobile app that is local on the phone storage for both Apple and Android.
+- Perhaps more optional social aspects such as friends and community lesson so anyone can make and download lessons in the app.
+- Lesson maker UI an functionality for users personal use. As well as a way to import and export curriculums.
+- Really far down the line, perhaps enable the possibility of something like Keo Classrooms which allow classes to be set and organised by teachers.
+- Perhaps issues with streak tracking. Unsure as to what in particular.
 
-The app runs without a backend (everyone is a guest). To turn on accounts, follow
-[docs/supabase-setup.md](docs/supabase-setup.md): create a Supabase project, copy `.env.example` to `.env.local`, push
-the migrations and set up Google sign-in.
 
 ## Scripts
 
